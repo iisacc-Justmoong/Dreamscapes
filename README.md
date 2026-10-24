@@ -1,5 +1,7 @@
 # Dreamscapes
 
+[Windows 빌드 및 실행](docs/WindowsBuildAndRun.md)
+
 Native `.iisc` cards in Continue creating use iiSharedCanvas's composed document
 preview API through an asynchronous image provider on desktop and mobile. Existing
 files need no resave. See [Canvas previews](docs/CanvasPreviews.md).
