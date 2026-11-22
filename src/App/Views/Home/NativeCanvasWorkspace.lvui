@@ -11,7 +11,6 @@ EventListener(id: "newCanvasSurface", width: 0, height: 0, flex: 1, onSizeChange
                 InputField(text: vm.query, accessibilityName: "Search sizes or formats", onEdited: vm.search)
                 HStack(height: 0, flex: 1, spacing: Metric.space8, alignment: .stretch) {
                     VStack(width: vm.detailWidth, spacing: Metric.space4, alignment: .stretch) {
-                        LabelButton(text: "Custom dimensions", tone: .default, onClick: vm.custom)
                         for (item in vm.categories, key: item.id, id: "canvasCategories", itemHeight: Metric.size44,
                              width: vm.detailWidth, height: 0, flex: 1, overscan: 1) {
                             HStack(spacing: Metric.space4, alignment: .center) {
@@ -19,6 +18,7 @@ EventListener(id: "newCanvasSurface", width: 0, height: 0, flex: 1, onSizeChange
                                 if (item.selected) { Label(text: "Selected", style: .caption) }
                             }
                         }
+                        LabelButton(id: "canvasCustomDimensions", text: "Custom dimensions", tone: .default, onClick: vm.custom)
                     }
                     for (item in vm.presets, key: item.id, id: "canvasPresets", itemHeight: Metric.size44,
                          width: vm.detailWidth, height: 0, flex: 1, overscan: 1) {

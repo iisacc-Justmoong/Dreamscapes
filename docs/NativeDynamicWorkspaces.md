@@ -732,7 +732,7 @@ can use the same open path. Unsaved work cannot be silently replaced.
 The New Canvas route uses the existing canvas preset catalogue and validation
 rules to create an unsaved in-memory iiSharedCanvas document. Creation must not
 overwrite another unsaved document or write a file. Unit conversion and
-background selection operate on the draft.
+background selection operate on the draft. Custom dimensions stays below the scrollable category list.
 The catalogue is loaded on entry to New Canvas rather than at application
 startup; changing a dimension does not rebuild an unchanged preset list.
 

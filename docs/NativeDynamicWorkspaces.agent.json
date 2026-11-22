@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "docs/NativeDynamicWorkspaces.md",
-    "sha256": "6e44025c923e2eea32d06e1c74925a0ac693552cb7fcf0c9af3bced9605bb11a",
-    "bytes": 51631,
+    "sha256": "89896e621f95fe9b2aa02192178c110aed13a9bbf7cc03cd47c9db6fab30f0da",
+    "bytes": 51691,
     "line_count": 764,
     "encoding": "utf-8",
     "language": "en"
@@ -899,7 +899,7 @@
       "kind": "paragraph",
       "start_line": 732,
       "end_line": 737,
-      "raw": "The New Canvas route uses the existing canvas preset catalogue and validation\nrules to create an unsaved in-memory iiSharedCanvas document. Creation must not\noverwrite another unsaved document or write a file. Unit conversion and\nbackground selection operate on the draft.\nThe catalogue is loaded on entry to New Canvas rather than at application\nstartup; changing a dimension does not rebuild an unchanged preset list.\n"
+      "raw": "The New Canvas route uses the existing canvas preset catalogue and validation\nrules to create an unsaved in-memory iiSharedCanvas document. Creation must not\noverwrite another unsaved document or write a file. Unit conversion and\nbackground selection operate on the draft. Custom dimensions stays below the scrollable category list.\nThe catalogue is loaded on entry to New Canvas rather than at application\nstartup; changing a dimension does not rebuild an unchanged preset list.\n"
     },
     {
       "id": "b000124",

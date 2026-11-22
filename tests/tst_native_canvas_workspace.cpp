@@ -1,7 +1,12 @@
 #include "App/Views/Home/NativeCanvasWorkspace.h"
+#include "App/Views/Home/NativeCanvasWorkspaceView.h"
 #include "App/Native/NativeDocumentSession.h"
 #include "NativeAssets.h"
+#if defined(DREAMSCAPES_CANVAS_WIDGET_TEST)
+#include <iiGUI/WidgetState.h>
+#endif
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 
 void check(bool value,const char *message) {if (!value) throw std::runtime_error(message);}
@@ -10,6 +15,21 @@ int main() {
     try {
         using namespace dreamscapes;
         auto model=canvas::WorkspaceModel::create(native::canvasCatalog);
+#if defined(DREAMSCAPES_CANVAS_WIDGET_TEST)
+        auto tree=std::make_shared<ii::gui::detail::WidgetState>([](ii::runtime::Task task){task();});
+        auto host=tree->content_host({},"host",{1280,800}); check(bool(host),"canvas host failed");
+        good(host->set_content([&](auto &builder){return canvas::buildWorkspace(builder,{},model);}));
+        check(bool(tree->drawing_snapshot({1280,800})),"canvas view failed to draw");
+        auto nodes=tree->snapshots();check(bool(nodes),"canvas widget snapshot failed");
+        std::optional<ii::gui::Rect> categories,custom;
+        for(const auto &node:*nodes){
+            if(node.id.ends_with("/canvasCategories")) categories=node.bounds;
+            if(node.id.ends_with("/canvasCustomDimensions")) custom=node.bounds;
+        }
+        check(categories&&custom&&custom->y>=categories->y+categories->height,
+              "custom dimensions must follow the category list");
+        tree->close();
+#endif
         check(!model->categories.get().empty() && !model->presets.get().empty(),"original canvas catalogue was not loaded");
         good(model->search("X"));
         check(!model->presets.get().empty(),"search did not preserve the X platform name");
