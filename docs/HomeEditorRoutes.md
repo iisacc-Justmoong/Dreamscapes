@@ -8,13 +8,11 @@ Home의 All files와 Generation History / View all은 Dreamscapes 내부의 전�
 
 ## 진입점
 
-| 동작 | 입력 UI | Editor에 전달하는 내용 |
-| --- | --- | --- |
-| 파일 열기 | 데스크톱 Continue creating의 Open file, 모바일 Open file, 플랫폼 Open 단축키 | `.iiscp` 프로젝트, `.iisc` 작업 문서 또는 이미지 원본 |
-| 최근 파일 열기 | Home의 최근 파일 카드 | 실제 `path`의 문서·이미지. 미리보기는 실제 경로가 없을 때 사용한다. |
-| 새 캔버스 | 데스크톱 Canvas, 모바일 새 캔버스, 플랫폼 New 단축키 | 기존 NewCanvasDialog가 검증한 치수·배경의 새 네이티브 문서 |
-| 생성 이미지 한 장 | 생성 이력 카드, 결과 화면 Select → 한 장 선택 → Edit (1), 고급 생성 Open in canvas | 원본 비트맵 레이어와 선택 항목의 메타데이터 |
-| 생성 이미지 여러 장 | 생성 이력·결과 갤러리·고급 생성의 Select → 항목 선택 → Edit (개수) | 하나의 `.iisc` 문서 안의 독립적인 대지들 |
+- 동작: 파일 열기; 입력 UI: 데스크톱 Continue creating의 Open file, 모바일 Open file, 플랫폼 Open 단축키; Editor에 전달하는 내용: `.iiscp` 프로젝트, `.iisc` 작업 문서 또는 이미지 원본
+- 동작: 최근 파일 열기; 입력 UI: Home의 최근 파일 카드; Editor에 전달하는 내용: 실제 `path`의 문서·이미지. 미리보기는 실제 경로가 없을 때 사용한다.
+- 동작: 새 캔버스; 입력 UI: 데스크톱 Canvas, 모바일 새 캔버스, 플랫폼 New 단축키; Editor에 전달하는 내용: 기존 NewCanvasDialog가 검증한 치수·배경의 새 네이티브 문서
+- 동작: 생성 이미지 한 장; 입력 UI: 생성 이력 카드, 결과 화면 Select → 한 장 선택 → Edit (1), 고급 생성 Open in canvas; Editor에 전달하는 내용: 원본 비트맵 레이어와 선택 항목의 메타데이터
+- 동작: 생성 이미지 여러 장; 입력 UI: 생성 이력·결과 갤러리·고급 생성의 Select → 항목 선택 → Edit (개수); Editor에 전달하는 내용: 하나의 `.iisc` 문서 안의 독립적인 대지들
 
 모바일 Home의 파일 카드 클릭과 다중 선택을 Main에 연결한다. 모바일 Storage는 내부 전체 파일 탐색, Tools는 Editor 진입, Home은 Home 스크롤 복귀를 수행한다. 영상은 기존 영상 결과 화면으로 이어지며 이미지 다중 선택에 포함하지 않는다.
 

@@ -1,0 +1,8 @@
+{
+  "feature": "error_notifications",
+  "presentation": {"host": "application_shell", "position": "top_right", "component": "LVUI Popover"},
+  "behavior": {"order": "FIFO", "dismiss": "advance_only", "retain_duplicate_occurrences": true, "retain_original_error": true},
+  "sources": ["Home errors", "canvas file errors", "generation service setup and failed jobs", "video reference selection failures", "asynchronous review file save failures", "failed publication outcomes", "explicit audio and background panel failures"],
+  "classification": "Explicit errors only; normal progress and success statuses are excluded.",
+  "limits": "Fatal pre-window errors cannot be presented; unconnected service-specific errors remain in their existing views."
+}

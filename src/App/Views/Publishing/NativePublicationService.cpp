@@ -56,11 +56,15 @@ std::vector<PublicationOutcome> execute(const std::vector<WorkItem> &items,Trans
     }
     Context context{transport};context.stop=stop;
     for (const auto &item:items) {
-        if (stop.stop_requested()) {out.push_back(failure(item.id,"Publishing was cancelled"));continue;}
+        if (stop.stop_requested()) {
+            auto value=failure(item.id,"Publishing was cancelled");value.canceled=true;
+            out.push_back(std::move(value));continue;
+        }
         try {
             auto result=publishPlan(item.plan,item.account,context);
             PublicationOutcome value;value.id=item.id;value.published=result.published();value.postId=result.result.postId;
             value.completed=result.completed.size();value.needsReconciliation=result.requiresReconciliation();
+            value.canceled=result.result.error==Error::Cancelled;
             value.message=value.published?"Published":result.result.message;
             if (value.message.empty()) value.message="Publication failed";
             out.push_back(std::move(value));

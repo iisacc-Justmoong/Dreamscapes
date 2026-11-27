@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/DesktopHome.md",
-    "sha256": "278e622276cd8a707aeed4aad6a4c50058eeb00f9fcce767ce6691abbc826b8f",
-    "bytes": 7871,
-    "line_count": 62,
+    "sha256": "66968f5eb2658c6d1773a93e2de3dda259b1967ba63d72afbd285399f31b643b",
+    "bytes": 8330,
+    "line_count": 60,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -170,103 +170,114 @@
     },
     {
       "id": "b000021",
-      "kind": "table",
       "start_line": 24,
-      "end_line": 40,
-      "raw": "| 기능 또는 인자 | 연결 경로 |\n|---|---|\n| 프롬프트, Clear, 여러 줄, Ctrl/Cmd+Return | 공유 QuickGenerate 초안과 submit |\n| Image / Video / Audio / Board | 기존 미디어 선택과 미지원 알림; 초안 보존 |\n| 모델 | 기존 이미지·비디오 모델 목록과 선택 |\n| 종횡비 | 기존 5개 비율과 프리셋의 사용자 규격 |\n| 이미지 해상도 | 짧은 변 512/576/768/1024/1536 및 8px 양자화 |\n| 생성 수량 | 1부터 1000까지 기존 선택지 전체 |\n| 시드 | Random 또는 배치 범위를 고려한 32비트 시드 |\n| Negative prompt | 기본값 추종 및 사용자 수정 보존 |\n| 프리셋 저장·불러오기 | AdvancedImageParameters 전체 설정과 검증 |\n| 참조 이미지와 iisc | HomeCanvas의 원본 입력, 미리보기, 제거 및 불변 작업 입력 |\n| Paint canvas | 기존 새 캔버스 흐름 |\n| 비디오 길이·FPS | 기존 duration/FPS 메뉴 및 실제 비디오 recipe |\n| 고급 생성 | 현재 초안을 Image/Video의 기존 전체 파라미터 화면으로 전달 |\n| Generate, 중복 제출 방지 | 기존 enqueue/recipe 수락과 즉시 생성 진행 화면 전환 |\n| 추가 VAE·모델/저장소 설정 | Assets와 기존 확장 설정 슬롯 |\n",
-      "columns": [
-        "기능 또는 인자",
-        "연결 경로"
-      ],
-      "rows": [
-        [
-          "프롬프트, Clear, 여러 줄, Ctrl/Cmd+Return",
-          "공유 QuickGenerate 초안과 submit"
-        ],
-        [
-          "Image / Video / Audio / Board",
-          "기존 미디어 선택과 미지원 알림; 초안 보존"
-        ],
-        [
-          "모델",
-          "기존 이미지·비디오 모델 목록과 선택"
-        ],
-        [
-          "종횡비",
-          "기존 5개 비율과 프리셋의 사용자 규격"
-        ],
-        [
-          "이미지 해상도",
-          "짧은 변 512/576/768/1024/1536 및 8px 양자화"
-        ],
-        [
-          "생성 수량",
-          "1부터 1000까지 기존 선택지 전체"
-        ],
-        [
-          "시드",
-          "Random 또는 배치 범위를 고려한 32비트 시드"
-        ],
-        [
-          "Negative prompt",
-          "기본값 추종 및 사용자 수정 보존"
-        ],
-        [
-          "프리셋 저장·불러오기",
-          "AdvancedImageParameters 전체 설정과 검증"
-        ],
-        [
-          "참조 이미지와 iisc",
-          "HomeCanvas의 원본 입력, 미리보기, 제거 및 불변 작업 입력"
-        ],
-        [
-          "Paint canvas",
-          "기존 새 캔버스 흐름"
-        ],
-        [
-          "비디오 길이·FPS",
-          "기존 duration/FPS 메뉴 및 실제 비디오 recipe"
-        ],
-        [
-          "고급 생성",
-          "현재 초안을 Image/Video의 기존 전체 파라미터 화면으로 전달"
-        ],
-        [
-          "Generate, 중복 제출 방지",
-          "기존 enqueue/recipe 수락과 즉시 생성 진행 화면 전환"
-        ],
-        [
-          "추가 VAE·모델/저장소 설정",
-          "Assets와 기존 확장 설정 슬롯"
-        ]
+      "end_line": 38,
+      "raw": "- 기능 또는 인자: 프롬프트, Clear, 여러 줄, Ctrl/Cmd+Return; 연결 경로: 공유 QuickGenerate 초안과 submit\n- 기능 또는 인자: Image / Video / Audio / Board; 연결 경로: 기존 미디어 선택과 미지원 알림; 초안 보존\n- 기능 또는 인자: 모델; 연결 경로: 기존 이미지·비디오 모델 목록과 선택\n- 기능 또는 인자: 종횡비; 연결 경로: 기존 5개 비율과 프리셋의 사용자 규격\n- 기능 또는 인자: 이미지 해상도; 연결 경로: 짧은 변 512/576/768/1024/1536 및 8px 양자화\n- 기능 또는 인자: 생성 수량; 연결 경로: 1부터 1000까지 기존 선택지 전체\n- 기능 또는 인자: 시드; 연결 경로: Random 또는 배치 범위를 고려한 32비트 시드\n- 기능 또는 인자: Negative prompt; 연결 경로: 기본값 추종 및 사용자 수정 보존\n- 기능 또는 인자: 프리셋 저장·불러오기; 연결 경로: AdvancedImageParameters 전체 설정과 검증\n- 기능 또는 인자: 참조 이미지와 iisc; 연결 경로: HomeCanvas의 원본 입력, 미리보기, 제거 및 불변 작업 입력\n- 기능 또는 인자: Paint canvas; 연결 경로: 기존 새 캔버스 흐름\n- 기능 또는 인자: 비디오 길이·FPS; 연결 경로: 기존 duration/FPS 메뉴 및 실제 비디오 recipe\n- 기능 또는 인자: 고급 생성; 연결 경로: 현재 초안을 Image/Video의 기존 전체 파라미터 화면으로 전달\n- 기능 또는 인자: Generate, 중복 제출 방지; 연결 경로: 기존 enqueue/recipe 수락과 즉시 생성 진행 화면 전환\n- 기능 또는 인자: 추가 VAE·모델/저장소 설정; 연결 경로: Assets와 기존 확장 설정 슬롯\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 프롬프트, Clear, 여러 줄, Ctrl/Cmd+Return; 연결 경로: 공유 QuickGenerate 초안과 submit",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: Image / Video / Audio / Board; 연결 경로: 기존 미디어 선택과 미지원 알림; 초안 보존",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 모델; 연결 경로: 기존 이미지·비디오 모델 목록과 선택",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 종횡비; 연결 경로: 기존 5개 비율과 프리셋의 사용자 규격",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 이미지 해상도; 연결 경로: 짧은 변 512/576/768/1024/1536 및 8px 양자화",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 생성 수량; 연결 경로: 1부터 1000까지 기존 선택지 전체",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 시드; 연결 경로: Random 또는 배치 범위를 고려한 32비트 시드",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: Negative prompt; 연결 경로: 기본값 추종 및 사용자 수정 보존",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 프리셋 저장·불러오기; 연결 경로: AdvancedImageParameters 전체 설정과 검증",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 참조 이미지와 iisc; 연결 경로: HomeCanvas의 원본 입력, 미리보기, 제거 및 불변 작업 입력",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: Paint canvas; 연결 경로: 기존 새 캔버스 흐름",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 비디오 길이·FPS; 연결 경로: 기존 duration/FPS 메뉴 및 실제 비디오 recipe",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 고급 생성; 연결 경로: 현재 초안을 Image/Video의 기존 전체 파라미터 화면으로 전달",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: Generate, 중복 제출 방지; 연결 경로: 기존 enqueue/recipe 수락과 즉시 생성 진행 화면 전환",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "기능 또는 인자: 추가 VAE·모델/저장소 설정; 연결 경로: Assets와 기존 확장 설정 슬롯",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000022",
+      "kind": "blank",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "paragraph",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "생성 엔진, 저장소 스키마, 기본 파라미터와 기존 검증을 바꾸지 않는다. UI를 압축하기 위해 파라미터를 삭제하지 않는다. Figma의 예시 파일·이미지·모델·시드는 실제 앱에 넣지 않는다.\n"
+    },
+    {
+      "id": "b000024",
       "kind": "blank",
       "start_line": 41,
       "end_line": 41,
       "raw": "\n"
     },
     {
-      "id": "b000023",
-      "kind": "paragraph",
-      "start_line": 42,
-      "end_line": 42,
-      "raw": "생성 엔진, 저장소 스키마, 기본 파라미터와 기존 검증을 바꾸지 않는다. UI를 압축하기 위해 파라미터를 삭제하지 않는다. Figma의 예시 파일·이미지·모델·시드는 실제 앱에 넣지 않는다.\n"
-    },
-    {
-      "id": "b000024",
-      "kind": "blank",
-      "start_line": 43,
-      "end_line": 43,
-      "raw": "\n"
-    },
-    {
       "id": "b000025",
       "kind": "heading",
-      "start_line": 44,
-      "end_line": 44,
+      "start_line": 42,
+      "end_line": 42,
       "raw": "## 읽기 전용 파일 정보\n",
       "level": 2,
       "title": "읽기 전용 파일 정보"
@@ -274,71 +285,71 @@
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 45,
-      "end_line": 45,
+      "start_line": 43,
+      "end_line": 43,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 46,
-      "end_line": 46,
+      "start_line": 44,
+      "end_line": 44,
       "raw": "`HomeFileDetails`는 선택한 로컬 파일 한 개의 정보를 C++ 작업 스레드에서 읽는다. 일반 이미지는 QImageReader의 헤더 크기를 읽고, iisc는 iiSharedCanvas DocumentFile::readSnapshot으로 규격·레이어·아트보드·프레임 정보를 얻는다. 저작용 DocumentFile을 열거나 포맷을 업그레이드하거나 저장하지 않는다. 오래된 선택의 결과는 요청 번호로 버리고, 다운로드되지 않은 파일은 정보 조회 때문에 다운로드하지 않는다.\n"
     },
     {
       "id": "b000028",
+      "kind": "blank",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "메타데이터 검사 메모리는 파일 64MiB, 래스터 16M 픽셀로 제한한다. 이 범위를 넘거나 SDK가 읽을 수 없는 상세 정보는 Unavailable로 남기며 미리보기·다운로드·열기를 막지 않는다. ARGB 8-bit는 네이티브 캔버스의 저장 표현이며 임의의 sRGB 프로필을 추정하지 않는다. 이미지 미리보기는 기존 CanvasPreview의 비동기 공급자를 사용한다. 파일 목록 전체를 매번 디코딩하거나 선택 시 저장소를 재검색하지 않는다.\n"
+    },
+    {
+      "id": "b000030",
       "kind": "blank",
       "start_line": 47,
       "end_line": 47,
       "raw": "\n"
     },
     {
-      "id": "b000029",
+      "id": "b000031",
       "kind": "paragraph",
       "start_line": 48,
       "end_line": 48,
-      "raw": "메타데이터 검사 메모리는 파일 64MiB, 래스터 16M 픽셀로 제한한다. 이 범위를 넘거나 SDK가 읽을 수 없는 상세 정보는 Unavailable로 남기며 미리보기·다운로드·열기를 막지 않는다. ARGB 8-bit는 네이티브 캔버스의 저장 표현이며 임의의 sRGB 프로필을 추정하지 않는다. 이미지 미리보기는 기존 CanvasPreview의 비동기 공급자를 사용한다. 파일 목록 전체를 매번 디코딩하거나 선택 시 저장소를 재검색하지 않는다.\n"
+      "raw": "HomeFileFacts.js는 이미 제공된 저장소·생성 스냅샷의 표시만 담당한다. 누락된 모델·시드·색상 정보를 추측하지 않는다. 생성 큐와 모델 상태도 실제 제공된 값만 표시한다.\n"
     },
     {
-      "id": "b000030",
+      "id": "b000032",
       "kind": "blank",
       "start_line": 49,
       "end_line": 49,
       "raw": "\n"
     },
     {
-      "id": "b000031",
+      "id": "b000033",
       "kind": "paragraph",
       "start_line": 50,
       "end_line": 50,
-      "raw": "HomeFileFacts.js는 이미 제공된 저장소·생성 스냅샷의 표시만 담당한다. 누락된 모델·시드·색상 정보를 추측하지 않는다. 생성 큐와 모델 상태도 실제 제공된 값만 표시한다.\n"
+      "raw": "최근 이미지의 명시적 열기는 기존 비동기 문서 열기를 사용한다. 원본 버전 캡처와 SDK 내부의 읽기에만 원본 접근 잠금을 사용하고, 편집용 iisc를 Society에 등록하는 동안에는 원본 잠금을 유지하지 않는다. 저장소 파일 수집 작업의 등록 잠금과 원본 잠금이 역순으로 겹치는 것을 방지하며, 전후 버전 검사와 원본 바이트 보존은 유지한다.\n"
     },
     {
-      "id": "b000032",
+      "id": "b000034",
       "kind": "blank",
       "start_line": 51,
       "end_line": 51,
       "raw": "\n"
     },
     {
-      "id": "b000033",
-      "kind": "paragraph",
-      "start_line": 52,
-      "end_line": 52,
-      "raw": "최근 이미지의 명시적 열기는 기존 비동기 문서 열기를 사용한다. 원본 버전 캡처와 SDK 내부의 읽기에만 원본 접근 잠금을 사용하고, 편집용 iisc를 Society에 등록하는 동안에는 원본 잠금을 유지하지 않는다. 저장소 파일 수집 작업의 등록 잠금과 원본 잠금이 역순으로 겹치는 것을 방지하며, 전후 버전 검사와 원본 바이트 보존은 유지한다.\n"
-    },
-    {
-      "id": "b000034",
-      "kind": "blank",
-      "start_line": 53,
-      "end_line": 53,
-      "raw": "\n"
-    },
-    {
       "id": "b000035",
       "kind": "heading",
-      "start_line": 54,
-      "end_line": 54,
+      "start_line": 52,
+      "end_line": 52,
       "raw": "## 검증\n",
       "level": 2,
       "title": "검증"
@@ -346,57 +357,57 @@
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 55,
-      "end_line": 55,
+      "start_line": 53,
+      "end_line": 53,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 54,
+      "end_line": 54,
       "raw": "Dreamscapes.DesktopHome은 새 영역 배치, 좁은 창 접근성, 파일 선택과 명시적 열기, 필터·파일 추가 후 선택 보존, 초안·프리셋·첨부·생성 인자 보존, 큐 상태, 실제 미리보기와 전체 목록 경로를 검사한다. Dreamscapes.CanvasPreview는 iisc 메타데이터의 원본 바이트 보존 및 빠른 선택 전환 시 이전 결과 폐기를 검사한다.\n"
     },
     {
       "id": "b000038",
+      "kind": "blank",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 56,
+      "end_line": 56,
+      "raw": "최근 생성 결과의 복수 선택은 기존 선택 모델의 결과 목록과 실제 강조 색상으로 검사한다. 교체한 카드 컴포넌트의 이전 selected 속성에 의존하지 않는다. 프롬프트 드래그 검사는 새 12px 내부 여백에서도 텍스트 조작이 윈도우 이동을 발생시키지 않는지 확인한다.\n"
+    },
+    {
+      "id": "b000040",
       "kind": "blank",
       "start_line": 57,
       "end_line": 57,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000041",
       "kind": "paragraph",
       "start_line": 58,
       "end_line": 58,
-      "raw": "최근 생성 결과의 복수 선택은 기존 선택 모델의 결과 목록과 실제 강조 색상으로 검사한다. 교체한 카드 컴포넌트의 이전 selected 속성에 의존하지 않는다. 프롬프트 드래그 검사는 새 12px 내부 여백에서도 텍스트 조작이 윈도우 이동을 발생시키지 않는지 확인한다.\n"
+      "raw": "모델이 없는 비디오 요청의 거부는 특정 모델 브랜드가 오류 문구에 포함되는지가 아니라, 백엔드 오류가 비어 있지 않고 Home에 동일하게 전달되며 이미지 큐에 작업이 추가되지 않는지 검사한다. 이어서 이미지 생성 수량 메뉴가 실제 3개 작업을 제출하고 결과를 저장하는지 확인한다.\n"
     },
     {
-      "id": "b000040",
+      "id": "b000042",
       "kind": "blank",
       "start_line": 59,
       "end_line": 59,
       "raw": "\n"
     },
     {
-      "id": "b000041",
+      "id": "b000043",
       "kind": "paragraph",
       "start_line": 60,
       "end_line": 60,
-      "raw": "모델이 없는 비디오 요청의 거부는 특정 모델 브랜드가 오류 문구에 포함되는지가 아니라, 백엔드 오류가 비어 있지 않고 Home에 동일하게 전달되며 이미지 큐에 작업이 추가되지 않는지 검사한다. 이어서 이미지 생성 수량 메뉴가 실제 3개 작업을 제출하고 결과를 저장하는지 확인한다.\n"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
-      "raw": "\n"
-    },
-    {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 62,
       "raw": "QuickGenerate, PromptFields, HomeCanvasPreviews, HomeEditorRoutes, Video와 생성 회귀 검사를 함께 사용한다. build/home-redesign-20261025/에 빌드·테스트·설치 및 화면 검증 기록을 남긴다. 테스트는 격리된 Society 저장소를 사용하며 실제 모델 추론이나 사용자 작업을 시작하지 않는다. 빌드·설치본·현재 실행 중인 프로세스의 적용 여부를 구분한다.\n"
     }
   ],
@@ -431,7 +442,7 @@
       "level": 2,
       "title": "읽기 전용 파일 정보",
       "anchor": "읽기-전용-파일-정보",
-      "start_line": 44
+      "start_line": 42
     },
     {
       "block_id": "b000035",
@@ -439,7 +450,7 @@
       "level": 2,
       "title": "검증",
       "anchor": "검증",
-      "start_line": 54
+      "start_line": 52
     }
   ],
   "indexes": {
@@ -453,49 +464,49 @@
       },
       {
         "block_id": "b000023",
-        "line": 42,
+        "line": 40,
         "text": "생성 엔진, 저장소 스키마, 기본 파라미터와 기존 검증을 바꾸지 않는다. UI를 압축하기 위해 파라미터를 삭제하지 않는다. Figma의 예시 파일·이미지·모델·시드는 실제 앱에 넣지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000027",
-        "line": 46,
+        "line": 44,
         "text": "`HomeFileDetails`는 선택한 로컬 파일 한 개의 정보를 C++ 작업 스레드에서 읽는다. 일반 이미지는 QImageReader의 헤더 크기를 읽고, iisc는 iiSharedCanvas DocumentFile::readSnapshot으로 규격·레이어·아트보드·프레임 정보를 얻는다. 저작용 DocumentFile을 열거나 포맷을 업그레이드하거나 저장하지 않는다. 오래된 선택의 결과는 요청 번호로 버리고, 다운로드되지 않은 파일은 정보 조회 때문에 다운로드하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000029",
-        "line": 48,
+        "line": 46,
         "text": "메타데이터 검사 메모리는 파일 64MiB, 래스터 16M 픽셀로 제한한다. 이 범위를 넘거나 SDK가 읽을 수 없는 상세 정보는 Unavailable로 남기며 미리보기·다운로드·열기를 막지 않는다. ARGB 8-bit는 네이티브 캔버스의 저장 표현이며 임의의 sRGB 프로필을 추정하지 않는다. 이미지 미리보기는 기존 CanvasPreview의 비동기 공급자를 사용한다. 파일 목록 전체를 매번 디코딩하거나 선택 시 저장소를 재검색하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
-        "line": 50,
+        "line": 48,
         "text": "HomeFileFacts.js는 이미 제공된 저장소·생성 스냅샷의 표시만 담당한다. 누락된 모델·시드·색상 정보를 추측하지 않는다. 생성 큐와 모델 상태도 실제 제공된 값만 표시한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 52,
+        "line": 50,
         "text": "최근 이미지의 명시적 열기는 기존 비동기 문서 열기를 사용한다. 원본 버전 캡처와 SDK 내부의 읽기에만 원본 접근 잠금을 사용하고, 편집용 iisc를 Society에 등록하는 동안에는 원본 잠금을 유지하지 않는다. 저장소 파일 수집 작업의 등록 잠금과 원본 잠금이 역순으로 겹치는 것을 방지하며, 전후 버전 검사와 원본 바이트 보존은 유지한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000039",
-        "line": 58,
+        "line": 56,
         "text": "최근 생성 결과의 복수 선택은 기존 선택 모델의 결과 목록과 실제 강조 색상으로 검사한다. 교체한 카드 컴포넌트의 이전 selected 속성에 의존하지 않는다. 프롬프트 드래그 검사는 새 12px 내부 여백에서도 텍스트 조작이 윈도우 이동을 발생시키지 않는지 확인한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000043",
-        "line": 62,
+        "line": 60,
         "text": "QuickGenerate, PromptFields, HomeCanvasPreviews, HomeEditorRoutes, Video와 생성 회귀 검사를 함께 사용한다. build/home-redesign-20261025/에 빌드·테스트·설치 및 화면 검증 기록을 남긴다. 테스트는 격리된 Society 저장소를 사용하며 실제 모델 추론이나 사용자 작업을 시작하지 않는다. 빌드·설치본·현재 실행 중인 프로세스의 적용 여부를 구분한다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -511,77 +522,7 @@
         "line": 5
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000021",
-        "columns": [
-          "기능 또는 인자",
-          "연결 경로"
-        ],
-        "rows": [
-          [
-            "프롬프트, Clear, 여러 줄, Ctrl/Cmd+Return",
-            "공유 QuickGenerate 초안과 submit"
-          ],
-          [
-            "Image / Video / Audio / Board",
-            "기존 미디어 선택과 미지원 알림; 초안 보존"
-          ],
-          [
-            "모델",
-            "기존 이미지·비디오 모델 목록과 선택"
-          ],
-          [
-            "종횡비",
-            "기존 5개 비율과 프리셋의 사용자 규격"
-          ],
-          [
-            "이미지 해상도",
-            "짧은 변 512/576/768/1024/1536 및 8px 양자화"
-          ],
-          [
-            "생성 수량",
-            "1부터 1000까지 기존 선택지 전체"
-          ],
-          [
-            "시드",
-            "Random 또는 배치 범위를 고려한 32비트 시드"
-          ],
-          [
-            "Negative prompt",
-            "기본값 추종 및 사용자 수정 보존"
-          ],
-          [
-            "프리셋 저장·불러오기",
-            "AdvancedImageParameters 전체 설정과 검증"
-          ],
-          [
-            "참조 이미지와 iisc",
-            "HomeCanvas의 원본 입력, 미리보기, 제거 및 불변 작업 입력"
-          ],
-          [
-            "Paint canvas",
-            "기존 새 캔버스 흐름"
-          ],
-          [
-            "비디오 길이·FPS",
-            "기존 duration/FPS 메뉴 및 실제 비디오 recipe"
-          ],
-          [
-            "고급 생성",
-            "현재 초안을 Image/Video의 기존 전체 파라미터 화면으로 전달"
-          ],
-          [
-            "Generate, 중복 제출 방지",
-            "기존 enqueue/recipe 수락과 즉시 생성 진행 화면 전환"
-          ],
-          [
-            "추가 VAE·모델/저장소 설정",
-            "Assets와 기존 확장 설정 슬롯"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

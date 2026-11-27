@@ -244,7 +244,7 @@ ii::core::Result<void> AudioPanelModel::run(Job kind,Operation operation,bool re
             (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
         });
     } catch (...) {
-        cancellation_.reset();(void)busy.set(false);updateAvailability();(void)status.set("Audio worker is unavailable");
+        cancellation_.reset();(void)busy.set(false);updateAvailability();reportError("Audio worker is unavailable");
         return ii::core::fail(ErrorCode::failed,status.get(),std::current_exception());
     }
     return {};
@@ -357,7 +357,11 @@ ii::core::Result<void> AudioPanelModel::editTimelineClip(std::string track,std::
         return prepareAudioClipTrim(snapshot,generation,revision,track,clip,first,end,stopped);
     },false);
 }
-void AudioPanelModel::reportError(std::string message) {if (writable()) (void)status.set(std::move(message));}
+void AudioPanelModel::reportError(std::string message) {
+    if (!writable()) return;
+    (void)status.set(message);
+    if (!message.empty() && errorHandler_) errorHandler_(message);
+}
 void AudioPanelModel::deliver() {
     if (!active_) return;
     std::optional<ii::core::Result<PreparedAudioEdit>> completion;
@@ -372,13 +376,15 @@ void AudioPanelModel::deliver() {
         if (result) {
             if (job_==Job::create && selected_==jobSelection_) {selected_=std::move(created);project(true);}
             (void)status.set(job_==Job::import?"Audio imported":job_==Job::create?"Track created":job_==Job::trim?"Clip trimmed":job_==Job::timeline?"Audio clip updated":"Track updated");
-        } else (void)status.set(result.error().message);
-    } else (void)status.set(completion->error().message);
+        } else if (result.error().code==ErrorCode::cancelled) (void)status.set(result.error().message);
+        else reportError(result.error().message);
+    } else if (completion->error().code==ErrorCode::cancelled) (void)status.set(completion->error().message);
+    else reportError(completion->error().message);
     (void)busy.set(false);project();
 }
 void AudioPanelModel::close() {
     if (owner_!=std::this_thread::get_id()) throw std::logic_error("Audio panel requires its owner thread");
-    if (!active_) return;active_=false;visible_=false;generationObserver_={};revisionObserver_={};pick_={};
+    if (!active_) return;active_=false;visible_=false;generationObserver_={};revisionObserver_={};pick_={};errorHandler_={};
     if (cancellation_) cancellation_->store(true,std::memory_order_relaxed);cancellation_.reset();
     if (bridge_) {std::lock_guard lock(bridge_->mutex);bridge_->closed=true;bridge_->completion.reset();}
     (void)sender_.cancel(wake_);executor_.reset();(void)busy.set(false);updateAvailability();

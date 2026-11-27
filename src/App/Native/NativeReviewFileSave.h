@@ -18,6 +18,8 @@ class ReviewFileSave final : public std::enable_shared_from_this<ReviewFileSave>
     static std::shared_ptr<ReviewFileSave> create(ii::runtime::EventLoop &,CanvasFileModel::Submit);
     ~ReviewFileSave();
     void setPicker(Picker);
+    // Report asynchronous failures separately from success and progress text.
+    void setErrorHandler(std::function<void(const std::string &)>);
     [[nodiscard]] bool canSave(const vm::Value &) const;
     [[nodiscard]] ii::core::Result<void> save(const vm::Value &);
     void close();
@@ -30,11 +32,12 @@ class ReviewFileSave final : public std::enable_shared_from_this<ReviewFileSave>
     void start();
     void picked(std::uint64_t,Request,ii::core::Result<ii::gui::FileDialogSelection>);
     void deliver();
-    void finish(std::string);
+    void finish(std::string, bool failed=false);
     const std::thread::id owner_=std::this_thread::get_id();
     ii::runtime::EventLoop::Sender sender_;
     CanvasFileModel::Submit submit_;
     Picker picker_;
+    std::function<void(const std::string &)> errorHandler_;
     std::shared_ptr<Bridge> bridge_;
     std::shared_ptr<std::atomic_bool> canceled_;
     ii::runtime::TaskToken wake_;

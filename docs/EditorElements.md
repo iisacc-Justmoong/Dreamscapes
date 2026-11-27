@@ -2,18 +2,16 @@
 
 The Elements tool implements the ten supplied Figma frames from the Dreamscapes design file. The former all-in-one 18-field panel is replaced by the same icon and state navigation used by the editor's Text, Layer and Graphic panels.
 
-| View | Figma node | Visible controls |
-|---|---|---|
-| Rectangle | [585:94650](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=585-94650&m=dev) | Size, constrain proportions, corner radius, corner smoothing |
-| Ellipse | [650:15792](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15792&m=dev) | Size, constrain proportions, arc sweep, inner radius |
-| Polygon | [650:15793](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15793&m=dev) | Size, constrain proportions, sides, star mode, corner smoothing |
-| Line / Arrow | [650:15794](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15794&m=dev) | Size, constrain proportions, stroke summary and stroke navigation |
-| Fill | [650:15795](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15795&m=dev) | Fill type, color, opacity, blend, application scope |
-| Stroke | [650:15796](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15796&m=dev) | Width, color, location, cap and start/end markers |
-| Selection | [650:15797](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15797&m=dev) | Live selection count, Select all, Inspect/Multiple/Clear navigation |
-| Inspect | [662:16150](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=662-16150&m=dev) | Active shape, size, shape-specific geometry, fill color and stroke width |
-| Multiple | [662:16151](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=662-16151&m=dev) | Multiple-selection switch, scope, live rows and checkboxes, select all/invert/clear |
-| Clear | [662:16152](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=662-16152&m=dev) | Empty selection, live unchecked rows and recovery actions |
+- View: Rectangle; Figma node: [585:94650](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=585-94650&m=dev); Visible controls: Size, constrain proportions, corner radius, corner smoothing
+- View: Ellipse; Figma node: [650:15792](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15792&m=dev); Visible controls: Size, constrain proportions, arc sweep, inner radius
+- View: Polygon; Figma node: [650:15793](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15793&m=dev); Visible controls: Size, constrain proportions, sides, star mode, corner smoothing
+- View: Line / Arrow; Figma node: [650:15794](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15794&m=dev); Visible controls: Size, constrain proportions, stroke summary and stroke navigation
+- View: Fill; Figma node: [650:15795](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15795&m=dev); Visible controls: Fill type, color, opacity, blend, application scope
+- View: Stroke; Figma node: [650:15796](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15796&m=dev); Visible controls: Width, color, location, cap and start/end markers
+- View: Selection; Figma node: [650:15797](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=650-15797&m=dev); Visible controls: Live selection count, Select all, Inspect/Multiple/Clear navigation
+- View: Inspect; Figma node: [662:16150](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=662-16150&m=dev); Visible controls: Active shape, size, shape-specific geometry, fill color and stroke width
+- View: Multiple; Figma node: [662:16151](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=662-16151&m=dev); Visible controls: Multiple-selection switch, scope, live rows and checkboxes, select all/invert/clear
+- View: Clear; Figma node: [662:16152](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=662-16152&m=dev); Visible controls: Empty selection, live unchecked rows and recovery actions
 
 ## Presentation and assets
 

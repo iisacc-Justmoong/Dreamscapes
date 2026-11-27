@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/VideoGeneration.md",
-    "sha256": "bb807093aa49a910f1f236411cf9de06dbeb5144bb3a24311bac002047b30e0f",
-    "bytes": 5653,
-    "line_count": 39,
+    "sha256": "75e0ea548442be767f945a368d6345638788bcbe9906a6f36f801501047c14c8",
+    "bytes": 5724,
+    "line_count": 37,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -142,63 +142,64 @@
     },
     {
       "id": "b000017",
-      "kind": "table",
       "start_line": 17,
-      "end_line": 23,
-      "raw": "| 화면비 | 최종 크기 |\n| --- | --- |\n| 1:1 | 512 × 512 |\n| 4:3 | 640 × 480 |\n| 3:4 | 480 × 640 |\n| 16:9 | 1024 × 576 |\n| 9:16 | 576 × 1024 |\n",
-      "columns": [
-        "화면비",
-        "최종 크기"
-      ],
-      "rows": [
-        [
-          "1:1",
-          "512 × 512"
-        ],
-        [
-          "4:3",
-          "640 × 480"
-        ],
-        [
-          "3:4",
-          "480 × 640"
-        ],
-        [
-          "16:9",
-          "1024 × 576"
-        ],
-        [
-          "9:16",
-          "576 × 1024"
-        ]
+      "end_line": 21,
+      "raw": "- 화면비: 1:1; 최종 크기: 512 × 512\n- 화면비: 4:3; 최종 크기: 640 × 480\n- 화면비: 3:4; 최종 크기: 480 × 640\n- 화면비: 16:9; 최종 크기: 1024 × 576\n- 화면비: 9:16; 최종 크기: 576 × 1024\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "화면비: 1:1; 최종 크기: 512 × 512",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "화면비: 4:3; 최종 크기: 640 × 480",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "화면비: 3:4; 최종 크기: 480 × 640",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "화면비: 16:9; 최종 크기: 1024 × 576",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "화면비: 9:16; 최종 크기: 576 × 1024",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000018",
+      "kind": "blank",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "모든 크기는 정확한 화면비를 유지하며 LTX의 32px 격자를 충족한다. 이미지 생성의 기존 크기는 변경하지 않는다. 24/30/60/120 FPS는 LTX 생성 뒤 SDK의 프레임 보간을 거치며 12 FPS는 직접 LTX 경로를 사용한다. 원본 생성 FPS 제한과 실제 보간 간격은 iiLocalDiffusion 모듈이 결정한다. 현재 LTX 원본 상한 정책은 명목 프레임레이트 25 FPS이며, 기본 간격 2에서 60 FPS는 간격 3, 120 FPS는 간격 5로 자동 증가한다. 앱은 최종 FPS와 프레임 수를 전달하며 출력 재생 시간을 변경하거나 자체 보간을 수행하지 않는다. 30초·120 FPS의 3600프레임도 기존 4097프레임 한도 내에서 허용한다.\n"
+    },
+    {
+      "id": "b000020",
       "kind": "blank",
       "start_line": 24,
       "end_line": 24,
       "raw": "\n"
     },
     {
-      "id": "b000019",
-      "kind": "paragraph",
-      "start_line": 25,
-      "end_line": 25,
-      "raw": "모든 크기는 정확한 화면비를 유지하며 LTX의 32px 격자를 충족한다. 이미지 생성의 기존 크기는 변경하지 않는다. 24/30/60/120 FPS는 LTX 생성 뒤 SDK의 프레임 보간을 거치며 12 FPS는 직접 LTX 경로를 사용한다. 원본 생성 FPS 제한과 실제 보간 간격은 iiLocalDiffusion 모듈이 결정한다. 현재 LTX 원본 상한 정책은 명목 프레임레이트 25 FPS이며, 기본 간격 2에서 60 FPS는 간격 3, 120 FPS는 간격 5로 자동 증가한다. 앱은 최종 FPS와 프레임 수를 전달하며 출력 재생 시간을 변경하거나 자체 보간을 수행하지 않는다. 30초·120 FPS의 3600프레임도 기존 4097프레임 한도 내에서 허용한다.\n"
-    },
-    {
-      "id": "b000020",
-      "kind": "blank",
-      "start_line": 26,
-      "end_line": 26,
-      "raw": "\n"
-    },
-    {
       "id": "b000021",
       "kind": "heading",
-      "start_line": 27,
-      "end_line": 27,
+      "start_line": 25,
+      "end_line": 25,
       "raw": "## 결과, 취소와 저장\n",
       "level": 2,
       "title": "결과, 취소와 저장"
@@ -206,57 +207,57 @@
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 28,
-      "end_line": 28,
+      "start_line": 26,
+      "end_line": 26,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 29,
-      "end_line": 29,
+      "start_line": 27,
+      "end_line": 27,
       "raw": "완료 시 SDK 보고서의 complete 상태, verified_decode, H.264, 해상도, FPS, 프레임 수, 재생 시간, 파일 바이트 수와 SHA-256을 확인한다. 첫 출력 프레임도 실제 이미지로 읽을 수 있어야 한다. 모두 통과한 결과만 Society의 Generation History에 `<job>-0001.mp4`와 `<job>-poster.png`로 저장한다. 보고서와 작업 메타데이터는 기존 세션 메모리 정책을 유지하며 중간 프레임과 임시 보고서는 작업 종료 시 제거한다.\n"
     },
     {
       "id": "b000024",
+      "kind": "blank",
+      "start_line": 28,
+      "end_line": 28,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 29,
+      "end_line": 29,
+      "raw": "결과 화면은 Qt Multimedia를 사용하는 앱 플레이어로 Play/Pause/Replay와 Save video를 제공한다. 다수 결과는 기존 갤러리의 포스터로 표시하여 전부 선택할 수 있다. Home의 저장된 생성 기록에서도 포스터 카드를 비디오로 구분하고 대응 MP4를 결과 플레이어로 다시 연다. 비디오를 이미지 캔버스 입력이나 이미지 전용 Photos 저장으로 오인하지 않는다. Save video는 검증된 원본 MP4 바이트를 파일 선택기로 복사한다. 취소는 워커 프로세스 그룹과 codec 자식까지 중단한다.\n"
+    },
+    {
+      "id": "b000026",
       "kind": "blank",
       "start_line": 30,
       "end_line": 30,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000027",
       "kind": "paragraph",
       "start_line": 31,
       "end_line": 31,
-      "raw": "결과 화면은 Qt Multimedia를 사용하는 앱 플레이어로 Play/Pause/Replay와 Save video를 제공한다. 다수 결과는 기존 갤러리의 포스터로 표시하여 전부 선택할 수 있다. Home의 저장된 생성 기록에서도 포스터 카드를 비디오로 구분하고 대응 MP4를 결과 플레이어로 다시 연다. 비디오를 이미지 캔버스 입력이나 이미지 전용 Photos 저장으로 오인하지 않는다. Save video는 검증된 원본 MP4 바이트를 파일 선택기로 복사한다. 취소는 워커 프로세스 그룹과 codec 자식까지 중단한다.\n"
+      "raw": "SDK의 `IILD_VIDEO_PROGRESS` 이벤트를 로딩, 프롬프트 인코딩, 시간축 샘플링, 디코딩, 보간, MP4 인코딩 상태로 표시한다. 진행 중인 단계나 검증된 샘플링 단계 변화는 기존 무진행 감시 시간을 갱신하며 단순 heartbeat는 진행으로 취급하지 않는다.\n"
     },
     {
-      "id": "b000026",
+      "id": "b000028",
       "kind": "blank",
       "start_line": 32,
       "end_line": 32,
       "raw": "\n"
     },
     {
-      "id": "b000027",
-      "kind": "paragraph",
-      "start_line": 33,
-      "end_line": 33,
-      "raw": "SDK의 `IILD_VIDEO_PROGRESS` 이벤트를 로딩, 프롬프트 인코딩, 시간축 샘플링, 디코딩, 보간, MP4 인코딩 상태로 표시한다. 진행 중인 단계나 검증된 샘플링 단계 변화는 기존 무진행 감시 시간을 갱신하며 단순 heartbeat는 진행으로 취급하지 않는다.\n"
-    },
-    {
-      "id": "b000028",
-      "kind": "blank",
-      "start_line": 34,
-      "end_line": 34,
-      "raw": "\n"
-    },
-    {
       "id": "b000029",
       "kind": "heading",
-      "start_line": 35,
-      "end_line": 35,
+      "start_line": 33,
+      "end_line": 33,
       "raw": "## 검증\n",
       "level": 2,
       "title": "검증"
@@ -264,29 +265,29 @@
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 36,
-      "end_line": 36,
+      "start_line": 34,
+      "end_line": 34,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 37,
-      "end_line": 37,
+      "start_line": 35,
+      "end_line": 35,
       "raw": "`DreamscapesGenerationTests videoQueuePreservesInputsAndPublishesAllResults videoRejectsBadOutputAndCancelsWorker`는 macOS 네이티브 이미지 설정과 비디오 워커의 공존, 복수 결과, 입력 복사, 모델 구분, 잘못된 보고서/크기/해시 거부와 취소를 확인한다. `Dreamscapes.Video`는 기존 Home 바로가기 → Video 설정 → 결과 화면 → 실제 MP4 플레이어 및 원본 내보내기를 확인한다. iiLocalDiffusion의 `VideoRuntimeTests`는 검증된 샘플링 진행 이벤트를 확인한다.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 38,
-      "end_line": 38,
+      "start_line": 36,
+      "end_line": 36,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 39,
-      "end_line": 39,
+      "start_line": 37,
+      "end_line": 37,
       "raw": "검증용 작은 무작위 LTX 모델은 실제 시간축 추론과 MP4 출력을 확인하는 실행 증거이며 학습된 모델의 품질을 증명하지 않는다. 사용자 Society에 학습된 호환 LTX 모델이 없으면 UI가 모델 추가를 안내한다.\n"
     }
   ],
@@ -321,7 +322,7 @@
       "level": 2,
       "title": "결과, 취소와 저장",
       "anchor": "결과-취소와-저장",
-      "start_line": 27
+      "start_line": 25
     },
     {
       "block_id": "b000029",
@@ -329,7 +330,7 @@
       "level": 2,
       "title": "검증",
       "anchor": "검증",
-      "start_line": 35
+      "start_line": 33
     }
   ],
   "indexes": {
@@ -343,28 +344,28 @@
       },
       {
         "block_id": "b000019",
-        "line": 25,
+        "line": 23,
         "text": "모든 크기는 정확한 화면비를 유지하며 LTX의 32px 격자를 충족한다. 이미지 생성의 기존 크기는 변경하지 않는다. 24/30/60/120 FPS는 LTX 생성 뒤 SDK의 프레임 보간을 거치며 12 FPS는 직접 LTX 경로를 사용한다. 원본 생성 FPS 제한과 실제 보간 간격은 iiLocalDiffusion 모듈이 결정한다. 현재 LTX 원본 상한 정책은 명목 프레임레이트 25 FPS이며, 기본 간격 2에서 60 FPS는 간격 3, 120 FPS는 간격 5로 자동 증가한다. 앱은 최종 FPS와 프레임 수를 전달하며 출력 재생 시간을 변경하거나 자체 보간을 수행하지 않는다. 30초·120 FPS의 3600프레임도 기존 4097프레임 한도 내에서 허용한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
-        "line": 31,
+        "line": 29,
         "text": "결과 화면은 Qt Multimedia를 사용하는 앱 플레이어로 Play/Pause/Replay와 Save video를 제공한다. 다수 결과는 기존 갤러리의 포스터로 표시하여 전부 선택할 수 있다. Home의 저장된 생성 기록에서도 포스터 카드를 비디오로 구분하고 대응 MP4를 결과 플레이어로 다시 연다. 비디오를 이미지 캔버스 입력이나 이미지 전용 Photos 저장으로 오인하지 않는다. Save video는 검증된 원본 MP4 바이트를 파일 선택기로 복사한다. 취소는 워커 프로세스 그룹과 codec 자식까지 중단한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000027",
-        "line": 33,
+        "line": 31,
         "text": "SDK의 `IILD_VIDEO_PROGRESS` 이벤트를 로딩, 프롬프트 인코딩, 시간축 샘플링, 디코딩, 보간, MP4 인코딩 상태로 표시한다. 진행 중인 단계나 검증된 샘플링 단계 변화는 기존 무진행 감시 시간을 갱신하며 단순 heartbeat는 진행으로 취급하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 39,
+        "line": 37,
         "text": "검증용 작은 무작위 LTX 모델은 실제 시간축 추론과 MP4 출력을 확인하는 실행 증거이며 학습된 모델의 품질을 증명하지 않는다. 사용자 Society에 학습된 호환 LTX 모델이 없으면 UI가 모델 추가를 안내한다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -372,37 +373,7 @@
     ],
     "commands": [],
     "links": [],
-    "tables": [
-      {
-        "block_id": "b000017",
-        "columns": [
-          "화면비",
-          "최종 크기"
-        ],
-        "rows": [
-          [
-            "1:1",
-            "512 × 512"
-          ],
-          [
-            "4:3",
-            "640 × 480"
-          ],
-          [
-            "3:4",
-            "480 × 640"
-          ],
-          [
-            "16:9",
-            "1024 × 576"
-          ],
-          [
-            "9:16",
-            "576 × 1024"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

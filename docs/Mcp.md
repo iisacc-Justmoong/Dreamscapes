@@ -2,18 +2,16 @@
 
 데스크톱 POSIX 빌드는 iiMultimodalAgent 0.1 계열을 통해 현재 Dreamscapes의 GenerationController를 MCP로 제어한다. 추론 런타임은 iiLocalLLM 0.56 계열이다. `Dreamscapes.Mcp` 통합 검사로 설치된 SDK와 실제 앱의 연결을 검증한다. `127.0.0.1`의 인증된 HTTP 서버이며 같은 기기의 로컬 모델과 저장소를 사용한다. Society가 동기화를 담당한다.
 
-| 도구 | 동작 |
-|---|---|
-| `status` | 저장소·선택 모델·큐·추론 상태·최신 결과 주소 |
-| `models(offset=0, limit=20)` | 로컬 모델 ID·이름·형식, 최대 100개씩 조회 |
-| `vaes(offset=0, limit=20)` / `select_vae(id)` | Society의 명시적 VAE 목록 조회 및 선택 |
-| `jobs(offset=0, limit=20)` | 실제 작업 ID·상태·오류·결과를 최신 작업부터 조회 |
-| `failure_analysis(id)` | 원문 오류, 상세 설명, 근거, 에이전트 상태 및 보고서 경로 조회 |
-| `select_model(id)` | 현재 목록에 존재하는 모델을 선택한다 |
-| `refresh_models` | 로컬 모델 목록을 갱신한다. 생성 중에는 기존 컨트롤러 규칙에 따라 변경하지 않는다 |
-| `generate(prompt, aspect_ratio="1:1", count=1)` | 현재 선택 모델로 생성 큐에 넣고 `first_job_id`, `job_ids`, `accepted`를 반환한다 |
-| `cancel(id)` | 해당 인스턴스가 소유한 대기/실행 작업의 취소를 요청한다 |
-| `iiLocalLLM.agent.permissions.get` | SDK가 제공하는 읽기 전용 도구로 현재 호스트 권한 정책을 조회한다 |
+- 도구: `status`; 동작: 저장소·선택 모델·큐·추론 상태·최신 결과 주소
+- 도구: `models(offset=0, limit=20)`; 동작: 로컬 모델 ID·이름·형식, 최대 100개씩 조회
+- 도구: `vaes(offset=0, limit=20)` / `select_vae(id)`; 동작: Society의 명시적 VAE 목록 조회 및 선택
+- 도구: `jobs(offset=0, limit=20)`; 동작: 실제 작업 ID·상태·오류·결과를 최신 작업부터 조회
+- 도구: `failure_analysis(id)`; 동작: 원문 오류, 상세 설명, 근거, 에이전트 상태 및 보고서 경로 조회
+- 도구: `select_model(id)`; 동작: 현재 목록에 존재하는 모델을 선택한다
+- 도구: `refresh_models`; 동작: 로컬 모델 목록을 갱신한다. 생성 중에는 기존 컨트롤러 규칙에 따라 변경하지 않는다
+- 도구: `generate(prompt, aspect_ratio="1:1", count=1)`; 동작: 현재 선택 모델로 생성 큐에 넣고 `first_job_id`, `job_ids`, `accepted`를 반환한다
+- 도구: `cancel(id)`; 동작: 해당 인스턴스가 소유한 대기/실행 작업의 취소를 요청한다
+- 도구: `iiLocalLLM.agent.permissions.get`; 동작: SDK가 제공하는 읽기 전용 도구로 현재 호스트 권한 정책을 조회한다
 
 통합 검사는 앱 제어 도구, AskUserQuestion과 SDK 권한 조회 도구의 이름, 읽기 전용 표시, 실제 정책 조회 응답을 확인한다.
 

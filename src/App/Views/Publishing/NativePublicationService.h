@@ -17,7 +17,8 @@ struct PublicationRequest final {
 struct PublicationOutcome final {
     std::string id,postId,message;
     std::size_t completed=0;
-    bool published=false,needsReconciliation=false;
+    // Canceled results remain distinct from failures requiring attention.
+    bool published=false,needsReconciliation=false,canceled=false;
 };
 
 // Account grants stay in this native session and never enter view properties.

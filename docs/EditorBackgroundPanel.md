@@ -26,12 +26,10 @@ The alpha rail displays transparency against the panel surface, and the hue rail
 follows the reference's downward hue order. Picker markers remain inside the
 field at channel limits. Other shared pickers retain their checkerboard preview.
 
-| State and Figma frame | Native controls |
-| --- | --- |
-| Color `777:82599` | Nine-mode combo above the picker; hue/brightness/wheel or channel ramps; Hex/Alpha and simultaneous RGB/HSB/Lab/CMYK inputs; opacity and bleed preference; swatches, recent colors, editable multi-stop gradient, geometry/interpolation/angle, six presets, Apply and Save preset |
-| Remove `777:82729` | Input/model/foreground/quality choices; run/cancel; real before/after/split preview and mask overlay; threshold, edge radius, smoothing, feather, shift, detail/color refinement; brush/mask handoff; editable-mask output and original preservation |
-| Mask `777:82857` | Icon toolbars for selection and mask actions, single-row numeric controls, dynamic named mask collection, compact pressure/new-mask/overlay switches and apply/reset; see [mask behavior](EditorBackgroundMask.md) |
-| Replace `777:82980` | Generative/image/file source icons, prompt/model/count/strength, file drops and chooser/clipboard/recent files, fit/scale/angle/offset, blend/opacity/subject matching, preservation and output action icons |
+- State and Figma frame: Color `777:82599`; Native controls: Nine-mode combo above the picker; hue/brightness/wheel or channel ramps; Hex/Alpha and simultaneous RGB/HSB/Lab/CMYK inputs; opacity and bleed preference; swatches, recent colors, editable multi-stop gradient, geometry/interpolation/angle, six presets, Apply and Save preset
+- State and Figma frame: Remove `777:82729`; Native controls: Input/model/foreground/quality choices; run/cancel; real before/after/split preview and mask overlay; threshold, edge radius, smoothing, feather, shift, detail/color refinement; brush/mask handoff; editable-mask output and original preservation
+- State and Figma frame: Mask `777:82857`; Native controls: Icon toolbars for selection and mask actions, single-row numeric controls, dynamic named mask collection, compact pressure/new-mask/overlay switches and apply/reset; see [mask behavior](EditorBackgroundMask.md)
+- State and Figma frame: Replace `777:82980`; Native controls: Generative/image/file source icons, prompt/model/count/strength, file drops and chooser/clipboard/recent files, fit/scale/angle/offset, blend/opacity/subject matching, preservation and output action icons
 
 Color edits are drafts until Apply. Solid and sorted multi-stop linear/radial
 fills produce a real background layer in one undoable transaction. The fill

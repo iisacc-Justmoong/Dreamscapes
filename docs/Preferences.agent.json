@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/Preferences.md",
-    "sha256": "1fbc0be56fe1b66a7b6c8a0fa4666cbc87eb16f57fd414ddaa61d533b86f7e30",
-    "bytes": 12784,
-    "line_count": 79,
+    "sha256": "2ece372ce146a4e056de94cf3bbe23ad853c3e7303522a242e73b65957915ab4",
+    "bytes": 13299,
+    "line_count": 75,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -140,123 +140,132 @@
     },
     {
       "id": "b000017",
-      "kind": "table",
       "start_line": 17,
-      "end_line": 31,
-      "raw": "| 메뉴 | Figma 컴포넌트 / LVRS iconName |\n| --- | --- |\n| General | `settings` |\n| Appearence | `stroke` |\n| Storage | `sqlFile` |\n| Image | `imageToImage` |\n| Video | `render-preview` |\n| Audio | `audioClassification` |\n| Agents | `reinforcementLearning` |\n| Share | `cwmShare` |\n| Intergration | `persistenceRelationship` |\n| Publish | `export` |\n| About | `statusinfo` |\n| Accessibility | `accessMethod` |\n| Keyboard Shortcut | `keyboard` |\n",
-      "columns": [
-        "메뉴",
-        "Figma 컴포넌트 / LVRS iconName"
-      ],
-      "rows": [
-        [
-          "General",
-          "`settings`"
-        ],
-        [
-          "Appearence",
-          "`stroke`"
-        ],
-        [
-          "Storage",
-          "`sqlFile`"
-        ],
-        [
-          "Image",
-          "`imageToImage`"
-        ],
-        [
-          "Video",
-          "`render-preview`"
-        ],
-        [
-          "Audio",
-          "`audioClassification`"
-        ],
-        [
-          "Agents",
-          "`reinforcementLearning`"
-        ],
-        [
-          "Share",
-          "`cwmShare`"
-        ],
-        [
-          "Intergration",
-          "`persistenceRelationship`"
-        ],
-        [
-          "Publish",
-          "`export`"
-        ],
-        [
-          "About",
-          "`statusinfo`"
-        ],
-        [
-          "Accessibility",
-          "`accessMethod`"
-        ],
-        [
-          "Keyboard Shortcut",
-          "`keyboard`"
-        ]
+      "end_line": 29,
+      "raw": "- 메뉴: General; Figma 컴포넌트 / LVRS iconName: `settings`\n- 메뉴: Appearence; Figma 컴포넌트 / LVRS iconName: `stroke`\n- 메뉴: Storage; Figma 컴포넌트 / LVRS iconName: `sqlFile`\n- 메뉴: Image; Figma 컴포넌트 / LVRS iconName: `imageToImage`\n- 메뉴: Video; Figma 컴포넌트 / LVRS iconName: `render-preview`\n- 메뉴: Audio; Figma 컴포넌트 / LVRS iconName: `audioClassification`\n- 메뉴: Agents; Figma 컴포넌트 / LVRS iconName: `reinforcementLearning`\n- 메뉴: Share; Figma 컴포넌트 / LVRS iconName: `cwmShare`\n- 메뉴: Intergration; Figma 컴포넌트 / LVRS iconName: `persistenceRelationship`\n- 메뉴: Publish; Figma 컴포넌트 / LVRS iconName: `export`\n- 메뉴: About; Figma 컴포넌트 / LVRS iconName: `statusinfo`\n- 메뉴: Accessibility; Figma 컴포넌트 / LVRS iconName: `accessMethod`\n- 메뉴: Keyboard Shortcut; Figma 컴포넌트 / LVRS iconName: `keyboard`\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "메뉴: General; Figma 컴포넌트 / LVRS iconName: `settings`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Appearence; Figma 컴포넌트 / LVRS iconName: `stroke`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Storage; Figma 컴포넌트 / LVRS iconName: `sqlFile`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Image; Figma 컴포넌트 / LVRS iconName: `imageToImage`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Video; Figma 컴포넌트 / LVRS iconName: `render-preview`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Audio; Figma 컴포넌트 / LVRS iconName: `audioClassification`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Agents; Figma 컴포넌트 / LVRS iconName: `reinforcementLearning`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Share; Figma 컴포넌트 / LVRS iconName: `cwmShare`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Intergration; Figma 컴포넌트 / LVRS iconName: `persistenceRelationship`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Publish; Figma 컴포넌트 / LVRS iconName: `export`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: About; Figma 컴포넌트 / LVRS iconName: `statusinfo`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Accessibility; Figma 컴포넌트 / LVRS iconName: `accessMethod`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "메뉴: Keyboard Shortcut; Figma 컴포넌트 / LVRS iconName: `keyboard`",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000018",
+      "kind": "blank",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "Account 사진은 `GenerationController.account`가 제공하는 iiAccountManager의 `Account.avatarUrl`에 바인딩한다. 생성 컨트롤러가 소유한 하나의 SDK `AccountSession`을 Society 클라이언트와 환경설정이 공유하므로 사진용 계정 세션을 별도로 만들지 않는다. 세션 복원은 기존 SDK의 보안 저장소 계약을 사용한다. SDK가 사진 값을 변경하면 열린 창에서도 갱신하며, 사진 값이 없거나 계정이 해제되면 LVRS `user` 아이콘으로 복귀한다. 계정 객체는 읽기 전용 프로필 스냅샷이며 인증 정보는 뷰에 노출하지 않는다. 이름과 User ID 텍스트는 이번 아이콘 변경 범위에서 디자인 샘플을 유지한다.\n"
+    },
+    {
+      "id": "b000020",
       "kind": "blank",
       "start_line": 32,
       "end_line": 32,
       "raw": "\n"
     },
     {
-      "id": "b000019",
+      "id": "b000021",
       "kind": "paragraph",
       "start_line": 33,
       "end_line": 33,
-      "raw": "Account 사진은 `GenerationController.account`가 제공하는 iiAccountManager의 `Account.avatarUrl`에 바인딩한다. 생성 컨트롤러가 소유한 하나의 SDK `AccountSession`을 Society 클라이언트와 환경설정이 공유하므로 사진용 계정 세션을 별도로 만들지 않는다. 세션 복원은 기존 SDK의 보안 저장소 계약을 사용한다. SDK가 사진 값을 변경하면 열린 창에서도 갱신하며, 사진 값이 없거나 계정이 해제되면 LVRS `user` 아이콘으로 복귀한다. 계정 객체는 읽기 전용 프로필 스냅샷이며 인증 정보는 뷰에 노출하지 않는다. 이름과 User ID 텍스트는 이번 아이콘 변경 범위에서 디자인 샘플을 유지한다.\n"
+      "raw": "메뉴 그룹은 다음 순서이다. 표시명 `Appearence`와 `Intergration`은 Figma의 원문을 그대로 유지하며 내부 카테고리 ID는 `Appearance`, `Integration`이다.\n"
     },
     {
-      "id": "b000020",
+      "id": "b000022",
       "kind": "blank",
       "start_line": 34,
       "end_line": 34,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000023",
       "kind": "paragraph",
       "start_line": 35,
       "end_line": 35,
-      "raw": "메뉴 그룹은 다음 순서이다. 표시명 `Appearence`와 `Intergration`은 Figma의 원문을 그대로 유지하며 내부 카테고리 ID는 `Appearance`, `Integration`이다.\n"
+      "raw": "사이드바와 상세 패널은 LVRS 창 드래그 영역 및 네이티브 창 버튼 아래에 배치하여 상단 프로필과 macOS 창 버튼이 겹치지 않도록 한다. 내부 10px 패딩과 그룹 간격은 유지한다.\n"
     },
     {
-      "id": "b000022",
+      "id": "b000024",
       "kind": "blank",
       "start_line": 36,
       "end_line": 36,
       "raw": "\n"
     },
     {
-      "id": "b000023",
-      "kind": "paragraph",
-      "start_line": 37,
-      "end_line": 37,
-      "raw": "사이드바와 상세 패널은 LVRS 창 드래그 영역 및 네이티브 창 버튼 아래에 배치하여 상단 프로필과 macOS 창 버튼이 겹치지 않도록 한다. 내부 10px 패딩과 그룹 간격은 유지한다.\n"
-    },
-    {
-      "id": "b000024",
-      "kind": "blank",
-      "start_line": 38,
-      "end_line": 38,
-      "raw": "\n"
-    },
-    {
       "id": "b000025",
       "kind": "list",
-      "start_line": 39,
-      "end_line": 42,
+      "start_line": 37,
+      "end_line": 40,
       "raw": "1. General, Appearence, Storage\n2. Image, Video, Audio, Agents\n3. Share, Intergration, Publish\n4. About, Accessibility, Keyboard Shortcut\n",
       "items": [
         {
@@ -284,87 +293,89 @@
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 43,
-      "end_line": 43,
+      "start_line": 41,
+      "end_line": 41,
       "raw": "\n"
     },
     {
       "id": "b000027",
-      "kind": "table",
-      "start_line": 44,
-      "end_line": 51,
-      "raw": "| 항목 | 내용 |\n| --- | --- |\n| Account | Society에서 iisacc 계정을 관리하는 안내와 Open Society 버튼 |\n| Storage | 기존 Society 드라이브 위치 확인, 폴더 선택과 Apply |\n| Image | Default image generation model 드롭다운, Default prompt, Default negative prompt |\n| Video | Default video generation model 드롭다운, Default prompt, Default negative prompt |\n| Audio, Agents | 해당 유형의 Default prompt, Default negative prompt |\n| 기타 항목 | 선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다. |\n",
-      "columns": [
-        "항목",
-        "내용"
-      ],
-      "rows": [
-        [
-          "Account",
-          "Society에서 iisacc 계정을 관리하는 안내와 Open Society 버튼"
-        ],
-        [
-          "Storage",
-          "기존 Society 드라이브 위치 확인, 폴더 선택과 Apply"
-        ],
-        [
-          "Image",
-          "Default image generation model 드롭다운, Default prompt, Default negative prompt"
-        ],
-        [
-          "Video",
-          "Default video generation model 드롭다운, Default prompt, Default negative prompt"
-        ],
-        [
-          "Audio, Agents",
-          "해당 유형의 Default prompt, Default negative prompt"
-        ],
-        [
-          "기타 항목",
-          "선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다."
-        ]
+      "start_line": 42,
+      "end_line": 47,
+      "raw": "- 항목: Account; 내용: Society에서 iisacc 계정을 관리하는 안내와 Open Society 버튼\n- 항목: Storage; 내용: 기존 Society 드라이브 위치 확인, 폴더 선택과 Apply\n- 항목: Image; 내용: Default image generation model 드롭다운, Default prompt, Default negative prompt\n- 항목: Video; 내용: Default video generation model 드롭다운, Default prompt, Default negative prompt\n- 항목: Audio, Agents; 내용: 해당 유형의 Default prompt, Default negative prompt\n- 항목: 기타 항목; 내용: 선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다.\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "항목: Account; 내용: Society에서 iisacc 계정을 관리하는 안내와 Open Society 버튼",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: Storage; 내용: 기존 Society 드라이브 위치 확인, 폴더 선택과 Apply",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: Image; 내용: Default image generation model 드롭다운, Default prompt, Default negative prompt",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: Video; 내용: Default video generation model 드롭다운, Default prompt, Default negative prompt",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: Audio, Agents; 내용: 해당 유형의 Default prompt, Default negative prompt",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "항목: 기타 항목; 내용: 선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다.",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000028",
+      "kind": "blank",
+      "start_line": 48,
+      "end_line": 48,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "Image와 Video의 드롭다운은 `LV.ComboBox`와 스크롤 가능한 `LV.ContextMenu`로 구성한다. 마우스 클릭 또는 포커스 상태에서 Space/Enter/아래 방향키로 열고, 방향키와 Home/End로 이동하고 Enter로 선택한다. 모델 이름을 표시하되 ID를 저장하므로 같은 표시 이름을 가진 모델도 구분한다. 이미지 목록은 기존 이미지 생성 모델 목록을, 비디오 목록은 기존 LTX 비디오 모델 목록을 사용한다. VAE는 기본 생성 모델 선택에 포함하지 않는다.\n"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "paragraph",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "Image, Video, Audio, Agents에는 기본 프롬프트와 기본 네거티브 프롬프트를 이 순서로 세로 배치한다. 두 입력란은 QuickGenerate의 공통 `PromptField`를 재사용한다. LVRS의 22px 한 줄 높이·패딩을 유지하며, 폭을 채우면 단어 또는 긴 문자열을 다음 줄로 감싸고 내용 높이만큼 확장한다. 텍스트 삭제 시 한 줄 높이로 복귀한다. 키보드 입력·붙여넣기는 즉시 저장하며, 편집 커서는 LVRS 목록의 화면 안으로 스크롤된다. 각 입력란은 32,000자까지 받는다.\n"
+    },
+    {
+      "id": "b000032",
       "kind": "blank",
       "start_line": 52,
       "end_line": 52,
       "raw": "\n"
     },
     {
-      "id": "b000029",
-      "kind": "paragraph",
-      "start_line": 53,
-      "end_line": 53,
-      "raw": "Image와 Video의 드롭다운은 `LV.ComboBox`와 스크롤 가능한 `LV.ContextMenu`로 구성한다. 마우스 클릭 또는 포커스 상태에서 Space/Enter/아래 방향키로 열고, 방향키와 Home/End로 이동하고 Enter로 선택한다. 모델 이름을 표시하되 ID를 저장하므로 같은 표시 이름을 가진 모델도 구분한다. 이미지 목록은 기존 이미지 생성 모델 목록을, 비디오 목록은 기존 LTX 비디오 모델 목록을 사용한다. VAE는 기본 생성 모델 선택에 포함하지 않는다.\n"
-    },
-    {
-      "id": "b000030",
-      "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
-      "raw": "\n"
-    },
-    {
-      "id": "b000031",
-      "kind": "paragraph",
-      "start_line": 55,
-      "end_line": 55,
-      "raw": "Image, Video, Audio, Agents에는 기본 프롬프트와 기본 네거티브 프롬프트를 이 순서로 세로 배치한다. 두 입력란은 QuickGenerate의 공통 `PromptField`를 재사용한다. LVRS의 22px 한 줄 높이·패딩을 유지하며, 폭을 채우면 단어 또는 긴 문자열을 다음 줄로 감싸고 내용 높이만큼 확장한다. 텍스트 삭제 시 한 줄 높이로 복귀한다. 키보드 입력·붙여넣기는 즉시 저장하며, 편집 커서는 LVRS 목록의 화면 안으로 스크롤된다. 각 입력란은 32,000자까지 받는다.\n"
-    },
-    {
-      "id": "b000032",
-      "kind": "blank",
-      "start_line": 56,
-      "end_line": 56,
-      "raw": "\n"
-    },
-    {
       "id": "b000033",
       "kind": "heading",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 53,
+      "end_line": 53,
       "raw": "## 저장과 적용\n",
       "level": 2,
       "title": "저장과 적용"
@@ -372,85 +383,85 @@
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 58,
-      "end_line": 58,
+      "start_line": 54,
+      "end_line": 54,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 55,
+      "end_line": 55,
       "raw": "각 선택은 즉시 저장하며 현재 생성 모델도 갱신한다. 저장이 실패하면 기본값과 현재 선택을 그대로 유지하고 현재 Image 또는 Video 패널에 오류를 표시한다. 기본값은 OS별 앱 설정 위치의 `generation-models.conf`에 UTF-8 모델 ID로 저장한다. 파일 읽기·쓰기는 Qt에 의존하지 않는 C++23 `ModelPreferences`가 수행하며, 임시 파일 쓰기 후 rename으로 이전 설정을 대체한다. `GenerationRuntime::modelPreferencesFile`로 테스트용 경로를 주입한다. 빈 경로는 메모리에서만 설정을 유지한다.\n"
     },
     {
       "id": "b000036",
+      "kind": "blank",
+      "start_line": 56,
+      "end_line": 56,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 57,
+      "end_line": 57,
+      "raw": "프롬프트도 같은 파일에 유형별로 독립 저장한다. 새 설정의 네 유형 모두 프롬프트와 네거티브 프롬프트는 빈 문자열이다. 비디오에 예시 네거티브 프롬프트를 자동으로 채우지 않는다. 버전 2 형식은 두 모델 ID와 Image·Video·Audio·Agents 순서의 프롬프트/네거티브 프롬프트 쌍을 보관하며, 따옴표·역슬래시·개행·UTF-8 텍스트를 유지한다. 기존 `Dreamscapes generation models 1` 파일은 읽을 수 있으며, 설정을 변경할 때 모델 ID를 보존한 채 버전 2로 저장한다. 기존에 저장된 사용자의 프롬프트는 유지한다. 파일 크기는 1MiB로 제한한다. 저장 실패 시 파일과 메모리 기본값은 이전 값을 유지하고 현재 생성 설정 패널에 오류를 표시한다.\n"
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 58,
+      "end_line": 58,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "QuickGenerate는 비어 있거나 이전 기본값 그대로인 프롬프트에 현재 Image/Video 기본값을 적용한다. 사용자가 작성한 프롬프트는 설정 변경이나 유형 전환으로 덮어쓰지 않는다. Image·Video 작업 공간은 새 초안과 Reset에 두 기본값을 적용하며, 기존 초안과 저장된 프리셋은 유지한다. QuickGenerate의 기본 네거티브 프롬프트는 제출 시 작업에 복사하여 로컬 네이티브/프로세스 생성에 전달한다. 명시적 고급/비디오 초안의 빈 네거티브 프롬프트도 그대로 사용한다. 이미 제출한 작업은 이후 설정 변경에 영향을 받지 않는다. Audio·Agents는 설정 저장까지 제공하며, 이 변경으로 해당 생성 실행 화면이나 백엔드를 추가하지 않는다. Society 호스트의 네거티브 프롬프트 적용은 별도 호스트 기능 범위이다.\n"
+    },
+    {
+      "id": "b000040",
       "kind": "blank",
       "start_line": 60,
       "end_line": 60,
       "raw": "\n"
     },
     {
-      "id": "b000037",
+      "id": "b000041",
       "kind": "paragraph",
       "start_line": 61,
       "end_line": 61,
-      "raw": "프롬프트도 같은 파일에 유형별로 독립 저장한다. 새 설정의 네 유형 모두 프롬프트와 네거티브 프롬프트는 빈 문자열이다. 비디오에 예시 네거티브 프롬프트를 자동으로 채우지 않는다. 버전 2 형식은 두 모델 ID와 Image·Video·Audio·Agents 순서의 프롬프트/네거티브 프롬프트 쌍을 보관하며, 따옴표·역슬래시·개행·UTF-8 텍스트를 유지한다. 기존 `Dreamscapes generation models 1` 파일은 읽을 수 있으며, 설정을 변경할 때 모델 ID를 보존한 채 버전 2로 저장한다. 기존에 저장된 사용자의 프롬프트는 유지한다. 파일 크기는 1MiB로 제한한다. 저장 실패 시 파일과 메모리 기본값은 이전 값을 유지하고 현재 생성 설정 패널에 오류를 표시한다.\n"
+      "raw": "앱 시작 또는 Society 드라이브 연결 시 저장된 기본 모델을 우선한다. `Automatic`은 해당 유형의 첫 모델을 사용한다. 저장된 모델이 목록에서 사라지면 ID를 보존한 상태로 사용 가능한 첫 모델을 사용하며, 드롭다운에는 `Unavailable: <model ID>`를 표시한다. 모델이 다시 나타나면 기본값을 복원한다. 해당 유형의 모델이 없으면 선택을 비우고 드롭다운을 비활성화한다. 저장된 누락 모델이 있으면 Automatic으로 초기화할 수 있다.\n"
     },
     {
-      "id": "b000038",
+      "id": "b000042",
       "kind": "blank",
       "start_line": 62,
       "end_line": 62,
       "raw": "\n"
     },
     {
-      "id": "b000039",
+      "id": "b000043",
       "kind": "paragraph",
       "start_line": 63,
       "end_line": 63,
-      "raw": "QuickGenerate는 비어 있거나 이전 기본값 그대로인 프롬프트에 현재 Image/Video 기본값을 적용한다. 사용자가 작성한 프롬프트는 설정 변경이나 유형 전환으로 덮어쓰지 않는다. Image·Video 작업 공간은 새 초안과 Reset에 두 기본값을 적용하며, 기존 초안과 저장된 프리셋은 유지한다. QuickGenerate의 기본 네거티브 프롬프트는 제출 시 작업에 복사하여 로컬 네이티브/프로세스 생성에 전달한다. 명시적 고급/비디오 초안의 빈 네거티브 프롬프트도 그대로 사용한다. 이미 제출한 작업은 이후 설정 변경에 영향을 받지 않는다. Audio·Agents는 설정 저장까지 제공하며, 이 변경으로 해당 생성 실행 화면이나 백엔드를 추가하지 않는다. Society 호스트의 네거티브 프롬프트 적용은 별도 호스트 기능 범위이다.\n"
+      "raw": "Home 또는 고급 생성 화면에서 지정한 모델은 현재 세션의 선택이다. 이 선택은 기본값 파일을 바꾸지 않고 모델 목록 새로고침으로 덮어쓰지 않는다. 고급 생성의 명시적 모델 지정도 유지한다. 환경설정에서 기본값을 바꾸면 현재 세션에도 새 기본값을 적용한다. 이미 제출된 작업은 제출 시점의 모델 참조를 유지하므로 실행 중이거나 대기 중인 작업의 모델을 변경하지 않는다.\n"
     },
     {
-      "id": "b000040",
+      "id": "b000044",
       "kind": "blank",
       "start_line": 64,
       "end_line": 64,
       "raw": "\n"
     },
     {
-      "id": "b000041",
-      "kind": "paragraph",
-      "start_line": 65,
-      "end_line": 65,
-      "raw": "앱 시작 또는 Society 드라이브 연결 시 저장된 기본 모델을 우선한다. `Automatic`은 해당 유형의 첫 모델을 사용한다. 저장된 모델이 목록에서 사라지면 ID를 보존한 상태로 사용 가능한 첫 모델을 사용하며, 드롭다운에는 `Unavailable: <model ID>`를 표시한다. 모델이 다시 나타나면 기본값을 복원한다. 해당 유형의 모델이 없으면 선택을 비우고 드롭다운을 비활성화한다. 저장된 누락 모델이 있으면 Automatic으로 초기화할 수 있다.\n"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 66,
-      "end_line": 66,
-      "raw": "\n"
-    },
-    {
-      "id": "b000043",
-      "kind": "paragraph",
-      "start_line": 67,
-      "end_line": 67,
-      "raw": "Home 또는 고급 생성 화면에서 지정한 모델은 현재 세션의 선택이다. 이 선택은 기본값 파일을 바꾸지 않고 모델 목록 새로고침으로 덮어쓰지 않는다. 고급 생성의 명시적 모델 지정도 유지한다. 환경설정에서 기본값을 바꾸면 현재 세션에도 새 기본값을 적용한다. 이미 제출된 작업은 제출 시점의 모델 참조를 유지하므로 실행 중이거나 대기 중인 작업의 모델을 변경하지 않는다.\n"
-    },
-    {
-      "id": "b000044",
-      "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
-      "raw": "\n"
-    },
-    {
       "id": "b000045",
       "kind": "heading",
-      "start_line": 69,
-      "end_line": 69,
+      "start_line": 65,
+      "end_line": 65,
       "raw": "## 검증\n",
       "level": 2,
       "title": "검증"
@@ -458,15 +469,15 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 66,
+      "end_line": 66,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "list",
-      "start_line": 71,
-      "end_line": 77,
+      "start_line": 67,
+      "end_line": 73,
       "raw": "- `Dreamscapes.Preferences`: Account 최상단 배치, 13개 메뉴의 순서·크기·그룹 간격·LVRS 아이콘 이름과 SVG 디코딩, 모든 항목 전환, 작은 창에서 키보드 포커스 스크롤, 이미지·비디오 패널 분리, 키보드 드롭다운 선택과 실제 생성 컨트롤러 적용, 창 재사용을 검사한다.\n- `preferencesPromptsWrapAndPersist`: 네 생성 유형의 두 입력란, 720/560px 창 폭에서 한글·영문 줄바꿈, 자동 확장/축소, 세로 배치, 편집 커서 스크롤, 붙여넣기·삭제의 즉시 저장과 새 컨트롤러 복원을 검사한다. `generationPromptDefaultsSeedNewDrafts`는 QuickGenerate와 Image/Video 새 초안·Reset의 기본값 적용 및 작성한 초안 보존을 검사한다. `DREAMSCAPES_PROMPT_PREFERENCES_SCREENSHOT`으로 실제 설정 창의 PNG를 저장한다.\n- `preferencesAccountAvatarFollowsSdk`: 실제 SDK Account 객체의 Main → Preferences 연결, 루프백 HTTP로 제공한 WebP 사진 표시·교체, 계정 해제 후 `user` 복귀와 18px 슬롯을 검사한다. 실제 사용자 로그인·원격 프로필 변경은 수행하지 않는다. GUI 테스트는 보안 저장소의 실제 세션 복원을 비활성화한다.\n- `preferencesLvrsViewsAndFolderPicker`: 외부 UI 구성 요소 재도입을 금지하는 소스 계약, LVRS 폴더 목록 탐색, 공백·특수 문자가 포함된 폴더 URL, Up, Escape 취소, 폴더 선택·Apply를 검사한다. 모델 메뉴는 32개 모델로 End 선택과 스크롤을 확인한다.\n- `DreamscapesGuiTests mainCreatesOneSharedWindow`: Edit 메뉴 소속, 환경설정 단축키, Storage의 기존 드라이브 설정과 창 닫기 동작을 네이티브 창에서 검사한다.\n- `Dreamscapes.Generation`: 기본 모델 저장·재생성 후 복원, 세션 선택 보존, 누락 모델의 대체·복원, Automatic 초기화, 잘못된 유형 거부, 저장 실패와 손상된 설정 처리, 기존 대기 작업 보존을 검사한다.\n- `defaultPromptsPersistAndReadLegacyModels`, `defaultPromptSaveFailureAndQueuedSnapshot`: 네 유형의 긴 UTF-8·따옴표·역슬래시·개행 복원, 모델 설정 버전 1 호환, 빈 문자열 저장, 잘못된 유형/과도한 길이 거부, 저장 실패 시 원본 보존, 제출 시 네거티브 프롬프트 스냅샷을 검사한다.\n",
       "items": [
         {
@@ -509,15 +520,15 @@
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 78,
-      "end_line": 78,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 79,
-      "end_line": 79,
+      "start_line": 75,
+      "end_line": 75,
       "raw": "`DREAMSCAPES_SIDEBAR_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_IMAGE_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_GENERATE_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_FOLDER_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_AVATAR_PREFERENCES_SCREENSHOT`과 `DREAMSCAPES_PREFERENCES_SCREENSHOT`을 설정하면 해당 GUI 테스트가 검증 화면을 PNG로 저장한다. 설정과 모델 전달 검증은 실제 모델의 생성 품질을 의미하지 않는다.\n"
     }
   ],
@@ -544,7 +555,7 @@
       "level": 2,
       "title": "저장과 적용",
       "anchor": "저장과-적용",
-      "start_line": 57
+      "start_line": 53
     },
     {
       "block_id": "b000045",
@@ -552,7 +563,7 @@
       "level": 2,
       "title": "검증",
       "anchor": "검증",
-      "start_line": 69
+      "start_line": 65
     }
   ],
   "indexes": {
@@ -587,56 +598,56 @@
       },
       {
         "block_id": "b000019",
-        "line": 33,
+        "line": 31,
         "text": "Account 사진은 `GenerationController.account`가 제공하는 iiAccountManager의 `Account.avatarUrl`에 바인딩한다. 생성 컨트롤러가 소유한 하나의 SDK `AccountSession`을 Society 클라이언트와 환경설정이 공유하므로 사진용 계정 세션을 별도로 만들지 않는다. 세션 복원은 기존 SDK의 보안 저장소 계약을 사용한다. SDK가 사진 값을 변경하면 열린 창에서도 갱신하며, 사진 값이 없거나 계정이 해제되면 LVRS `user` 아이콘으로 복귀한다. 계정 객체는 읽기 전용 프로필 스냅샷이며 인증 정보는 뷰에 노출하지 않는다. 이름과 User ID 텍스트는 이번 아이콘 변경 범위에서 디자인 샘플을 유지한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000027",
-        "line": 51,
-        "text": "| 기타 항목 | 선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다. |",
+        "line": 47,
+        "text": "- 항목: 기타 항목; 내용: 선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다.",
         "basis": "lexical_match",
-        "context": "table"
+        "context": "list"
       },
       {
         "block_id": "b000029",
-        "line": 53,
+        "line": 49,
         "text": "Image와 Video의 드롭다운은 `LV.ComboBox`와 스크롤 가능한 `LV.ContextMenu`로 구성한다. 마우스 클릭 또는 포커스 상태에서 Space/Enter/아래 방향키로 열고, 방향키와 Home/End로 이동하고 Enter로 선택한다. 모델 이름을 표시하되 ID를 저장하므로 같은 표시 이름을 가진 모델도 구분한다. 이미지 목록은 기존 이미지 생성 모델 목록을, 비디오 목록은 기존 LTX 비디오 모델 목록을 사용한다. VAE는 기본 생성 모델 선택에 포함하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000039",
-        "line": 63,
+        "line": 59,
         "text": "QuickGenerate는 비어 있거나 이전 기본값 그대로인 프롬프트에 현재 Image/Video 기본값을 적용한다. 사용자가 작성한 프롬프트는 설정 변경이나 유형 전환으로 덮어쓰지 않는다. Image·Video 작업 공간은 새 초안과 Reset에 두 기본값을 적용하며, 기존 초안과 저장된 프리셋은 유지한다. QuickGenerate의 기본 네거티브 프롬프트는 제출 시 작업에 복사하여 로컬 네이티브/프로세스 생성에 전달한다. 명시적 고급/비디오 초안의 빈 네거티브 프롬프트도 그대로 사용한다. 이미 제출한 작업은 이후 설정 변경에 영향을 받지 않는다. Audio·Agents는 설정 저장까지 제공하며, 이 변경으로 해당 생성 실행 화면이나 백엔드를 추가하지 않는다. Society 호스트의 네거티브 프롬프트 적용은 별도 호스트 기능 범위이다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000043",
-        "line": 67,
+        "line": 63,
         "text": "Home 또는 고급 생성 화면에서 지정한 모델은 현재 세션의 선택이다. 이 선택은 기본값 파일을 바꾸지 않고 모델 목록 새로고침으로 덮어쓰지 않는다. 고급 생성의 명시적 모델 지정도 유지한다. 환경설정에서 기본값을 바꾸면 현재 세션에도 새 기본값을 적용한다. 이미 제출된 작업은 제출 시점의 모델 참조를 유지하므로 실행 중이거나 대기 중인 작업의 모델을 변경하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000047",
-        "line": 73,
+        "line": 69,
         "text": "- `preferencesAccountAvatarFollowsSdk`: 실제 SDK Account 객체의 Main → Preferences 연결, 루프백 HTTP로 제공한 WebP 사진 표시·교체, 계정 해제 후 `user` 복귀와 18px 슬롯을 검사한다. 실제 사용자 로그인·원격 프로필 변경은 수행하지 않는다. GUI 테스트는 보안 저장소의 실제 세션 복원을 비활성화한다.",
         "basis": "lexical_match",
         "context": "list"
       },
       {
         "block_id": "b000047",
-        "line": 74,
+        "line": 70,
         "text": "- `preferencesLvrsViewsAndFolderPicker`: 외부 UI 구성 요소 재도입을 금지하는 소스 계약, LVRS 폴더 목록 탐색, 공백·특수 문자가 포함된 폴더 URL, Up, Escape 취소, 폴더 선택·Apply를 검사한다. 모델 메뉴는 32개 모델로 End 선택과 스크롤을 확인한다.",
         "basis": "lexical_match",
         "context": "list"
       },
       {
         "block_id": "b000049",
-        "line": 79,
+        "line": 75,
         "text": "`DREAMSCAPES_SIDEBAR_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_IMAGE_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_GENERATE_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_FOLDER_PREFERENCES_SCREENSHOT`, `DREAMSCAPES_AVATAR_PREFERENCES_SCREENSHOT`과 `DREAMSCAPES_PREFERENCES_SCREENSHOT`을 설정하면 해당 GUI 테스트가 검증 화면을 PNG로 저장한다. 설정과 모델 전달 검증은 실제 모델의 생성 품질을 의미하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -666,102 +677,7 @@
         "line": 13
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000017",
-        "columns": [
-          "메뉴",
-          "Figma 컴포넌트 / LVRS iconName"
-        ],
-        "rows": [
-          [
-            "General",
-            "`settings`"
-          ],
-          [
-            "Appearence",
-            "`stroke`"
-          ],
-          [
-            "Storage",
-            "`sqlFile`"
-          ],
-          [
-            "Image",
-            "`imageToImage`"
-          ],
-          [
-            "Video",
-            "`render-preview`"
-          ],
-          [
-            "Audio",
-            "`audioClassification`"
-          ],
-          [
-            "Agents",
-            "`reinforcementLearning`"
-          ],
-          [
-            "Share",
-            "`cwmShare`"
-          ],
-          [
-            "Intergration",
-            "`persistenceRelationship`"
-          ],
-          [
-            "Publish",
-            "`export`"
-          ],
-          [
-            "About",
-            "`statusinfo`"
-          ],
-          [
-            "Accessibility",
-            "`accessMethod`"
-          ],
-          [
-            "Keyboard Shortcut",
-            "`keyboard`"
-          ]
-        ]
-      },
-      {
-        "block_id": "b000027",
-        "columns": [
-          "항목",
-          "내용"
-        ],
-        "rows": [
-          [
-            "Account",
-            "Society에서 iisacc 계정을 관리하는 안내와 Open Society 버튼"
-          ],
-          [
-            "Storage",
-            "기존 Society 드라이브 위치 확인, 폴더 선택과 Apply"
-          ],
-          [
-            "Image",
-            "Default image generation model 드롭다운, Default prompt, Default negative prompt"
-          ],
-          [
-            "Video",
-            "Default video generation model 드롭다운, Default prompt, Default negative prompt"
-          ],
-          [
-            "Audio, Agents",
-            "해당 유형의 Default prompt, Default negative prompt"
-          ],
-          [
-            "기타 항목",
-            "선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다."
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

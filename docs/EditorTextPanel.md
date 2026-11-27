@@ -2,12 +2,10 @@
 
 The editor's Text tool uses the four current Dreamscapes Figma views:
 
-| View | Figma node | Reference frame |
-| --- | --- | --- |
-| Content | `627:95323` | 432 × 653 |
-| Typography | `631:15674` | 432 × 718 |
-| Layout | `631:15675` | 432 × 949 |
-| Appearance | `631:15676` | 432 × 1636 |
+- View: Content; Figma node: `627:95323`; Reference frame: 432 × 653
+- View: Typography; Figma node: `631:15674`; Reference frame: 432 × 718
+- View: Layout; Figma node: `631:15675`; Reference frame: 432 × 949
+- View: Appearance; Figma node: `631:15676`; Reference frame: 432 × 1636
 
 `EditorTextPanel.qml` provides the same LVRS-based component on the desktop dock
 and the mobile sheet. The surrounding dock owns the 16 px padding, 1 px border,

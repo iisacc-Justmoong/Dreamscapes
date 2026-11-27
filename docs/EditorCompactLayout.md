@@ -11,13 +11,11 @@
 소유권을 지정한다. 기본값은 모두 true이므로 독립 패널의 기존 계약을 유지한다.
 색상은 LVRS `Theme.canvas`, 폭은 한 논리 픽셀, 패널 반경은 0이다.
 
-| 경계 | 한 번만 그리는 주체 |
-|---|---|
-| 에디터 작업 영역 외곽 | `panelFrame_editor-body` |
-| 캔버스·타임라인 열과 세로 툴바 사이 | `panelFrame_editor-canvas`의 우측 |
-| 툴바와 우측 Inspector 사이 | `panelFrame_tools`의 우측 |
-| 캔버스와 타임라인 사이 | `panelFrame_editor-timeline`의 상단 |
-| 여러 페이지의 목록과 캔버스 사이 | `panelFrame_pages`의 상단 |
+- 경계: 에디터 작업 영역 외곽; 한 번만 그리는 주체: `panelFrame_editor-body`
+- 경계: 캔버스·타임라인 열과 세로 툴바 사이; 한 번만 그리는 주체: `panelFrame_editor-canvas`의 우측
+- 경계: 툴바와 우측 Inspector 사이; 한 번만 그리는 주체: `panelFrame_tools`의 우측
+- 경계: 캔버스와 타임라인 사이; 한 번만 그리는 주체: `panelFrame_editor-timeline`의 상단
+- 경계: 여러 페이지의 목록과 캔버스 사이; 한 번만 그리는 주체: `panelFrame_pages`의 상단
 
 보기 옵션 바, 공통 사이드바와 Home에는 에디터 외곽선을 씌우지 않는다.
 보기 옵션 아래의 전체 작업 영역을 기준으로 도구 모음과 Inspector가 정렬된다.

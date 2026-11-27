@@ -40,6 +40,8 @@ class AudioPanelModel final : public std::enable_shared_from_this<AudioPanelMode
     [[nodiscard]] ii::core::Result<void> editTimelineClip(std::string track,std::string clip,
         ii::gui::EditorTimelineGesture,std::int64_t first,std::int64_t end);
     void reportError(std::string);
+    // Forward explicit failures to the window without changing panel state ownership.
+    void setErrorHandler(std::function<void(const std::string&)> handler) { errorHandler_=std::move(handler); }
     [[nodiscard]] std::string selectedTrackId() const {return selected_;}
     void close();
     ii::core::Observable<std::vector<std::string>> trackNames{std::vector<std::string>{"Select track"}};
@@ -75,6 +77,7 @@ class AudioPanelModel final : public std::enable_shared_from_this<AudioPanelMode
     std::vector<std::string> trackIds_;
     std::vector<std::string> clipIds_;
     PickHandler pick_;
+    std::function<void(const std::string&)> errorHandler_;
     std::string selected_,selectedClip_,jobSelection_;
     std::optional<iiSharedCanvas::AudioClip> baselineClip_;
     bool trimDirty_=false,trimConflict_=false;

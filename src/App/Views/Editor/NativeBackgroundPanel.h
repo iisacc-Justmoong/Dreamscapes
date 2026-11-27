@@ -9,6 +9,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace dreamscapes::editor {
@@ -42,6 +43,8 @@ class BackgroundPanelModel final : public std::enable_shared_from_this<Backgroun
     [[nodiscard]] ii::core::Result<void> selectImageFit(int);
     [[nodiscard]] ii::core::Result<void> applyImage();
     void reportError(std::string);
+    // Forward explicit failures to the window without changing panel state ownership.
+    void setErrorHandler(std::function<void(const std::string&)> handler) { errorHandler_=std::move(handler); }
     [[nodiscard]] ii::core::Result<void> selectMode(int);
     [[nodiscard]] ii::core::Result<void> selectFill(int);
     [[nodiscard]] ii::core::Result<void> selectStop(int);
@@ -108,6 +111,7 @@ class BackgroundPanelModel final : public std::enable_shared_from_this<Backgroun
     iiColorManager::Rgba submittedColor_;
     std::function<void()> showMask_;
     std::function<ii::core::Result<void>()> pickImage_;
+    std::function<void(const std::string&)> errorHandler_;
     std::filesystem::path imagePath_;
     bool submittedImage_=false;
     std::uint64_t requestedSurface_=0;

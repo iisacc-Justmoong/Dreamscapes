@@ -1,5 +1,32 @@
+set(DREAMSCAPES_APP_ICON_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/resources/Appicon/generated"
+    CACHE PATH "Directory containing Dreamscapes' generated platform app icons")
+
+# Attach the chosen macOS or Windows icon to the current native executable.
+# This path does not depend on Qt and is shared by regular and beta builds.
+function(dreamscapes_add_native_app_icons target)
+    set(icons "${DREAMSCAPES_APP_ICON_DIRECTORY}")
+    if(NOT EXISTS "${icons}/manifest.json")
+        message(FATAL_ERROR "Dreamscapes icons are missing. Run tools/generate_app_icons.py with the selected source and output.")
+    endif()
+    if(APPLE AND NOT IOS)
+        set(icon "${icons}/macos/Dreamscapes.icns")
+        target_sources(${target} PRIVATE "${icon}")
+        set_source_files_properties("${icon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+        set_target_properties(${target} PROPERTIES MACOSX_BUNDLE_ICON_FILE Dreamscapes.icns)
+        set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${icon}")
+    elseif(WIN32)
+        enable_language(RC)
+        set(DREAMSCAPES_WINDOWS_ICON "${icons}/windows/Dreamscapes.ico")
+        set(resource "${CMAKE_CURRENT_BINARY_DIR}/Dreamscapes-icon.rc")
+        configure_file("${CMAKE_CURRENT_SOURCE_DIR}/src/platform/windows/Dreamscapes.rc.in"
+            "${resource}" @ONLY)
+        target_sources(${target} PRIVATE "${resource}")
+        set_property(SOURCE "${resource}" APPEND PROPERTY OBJECT_DEPENDS "${DREAMSCAPES_WINDOWS_ICON}")
+    endif()
+endfunction()
+
 function(dreamscapes_add_app_icons target)
-    set(icons "${CMAKE_CURRENT_SOURCE_DIR}/resources/Appicon/generated")
+    set(icons "${DREAMSCAPES_APP_ICON_DIRECTORY}")
     if(NOT EXISTS "${icons}/manifest.json")
         message(FATAL_ERROR "Dreamscapes icons are missing. Run tools/generate_app_icons.py with Pillow.")
     endif()

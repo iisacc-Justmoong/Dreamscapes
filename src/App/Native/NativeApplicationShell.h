@@ -7,6 +7,7 @@
 #include "NativeLaunchLicense.h"
 #include "NativeLicenseBridge.h"
 #include "NativeTitleBar.h"
+#include "NativeErrorNotification.h"
 #include "App/Views/Result/NativeGenerationReviewBridge.h"
 #include "App/Views/Failure/NativeFailureDetails.h"
 #include "App/Views/Home/NativeHomeComposerFactory.h"
@@ -26,6 +27,7 @@
 #include <iiSDKCore>
 #include <cstdint>
 #include <memory>
+#include <map>
 #include <optional>
 #include <string>
 
@@ -57,6 +59,8 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     [[nodiscard]] ii::core::Result<void> connectGenerationQueue(ii::runtime::EventLoop &,
         generation::Queue::Submit,generation::QueueRunner,bool image,bool video);
     void disconnectGenerationQueue();
+    // Preserve the generation status while enqueueing each explicit failure.
+    void reportGenerationError(bool video,std::string message);
     [[nodiscard]] ii::core::Result<void> connectPublication(ii::runtime::EventLoop &,CanvasFileModel::Submit,
         std::map<std::string,iiSocialIntegration::Account,std::less<>> accounts={},
         std::shared_ptr<iiSocialIntegration::Transport> transport={});
@@ -77,6 +81,8 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     void setLicenseGateChangeHandler(std::function<ii::core::Result<void>()> value) {licenseGateChange_=std::move(value);}
     std::shared_ptr<home::HomeSidebarModel> sidebar() const {return sidebar_;}
     std::shared_ptr<home::HomeWorkspaceModel> workspace() const {return workspace_;}
+    // Expose the window-scoped notification presentation model.
+    std::shared_ptr<NativeErrorNotification> notifications() const {return notifications_;}
     std::shared_ptr<home::HomeComposerModel> composer() const {return composer_;}
     std::shared_ptr<generation::GenerationWorkspaceModel> generation(bool video) const {return video?videoGeneration_:imageGeneration_;}
     std::shared_ptr<review::Session> reviewSession() const {return reviewSession_;}
@@ -135,6 +141,8 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<review::Session> reviewSession_,historySession_;
     std::shared_ptr<generation::Queue> generationQueue_;
     ii::core::ObservableSubscription generationOutputObserver_;
+    ii::core::ObservableSubscription generationJobsObserver_;
+    std::map<std::string,ii::core::ObservableSubscription,std::less<>> generationErrorObservers_;
     std::shared_ptr<review::QueueModel> reviewQueue_;
     std::shared_ptr<home::HomeQueueModel> homeQueue_;
     std::shared_ptr<review::GenerationReviewBridge> generationReview_;
@@ -171,6 +179,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<publishing::WorkspaceModel> publishingWorkspace_;
     std::shared_ptr<publishing::PublicationMediaModel> publicationMedia_;
     std::shared_ptr<publishing::PublicationService> publicationService_;
+    ii::core::ObservableSubscription publicationErrorObserver_;
     ii::core::ObservableSubscription publishSaveObserver_,publishSaveMessageObserver_;
     std::shared_ptr<storage::WorkspaceModel> storageWorkspace_;
     std::shared_ptr<SocietyStorageModel> societyStorage_;
@@ -194,6 +203,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<canvas::WorkspaceModel> canvasWorkspace_;
     std::shared_ptr<home::HomeComposerPanelModel> composerPanel_;
     std::shared_ptr<home::HomeWorkspaceModel> workspace_;
+    std::shared_ptr<NativeErrorNotification> notifications_ = std::make_shared<NativeErrorNotification>();
     std::shared_ptr<home::HomeComposerWorkspaceBinding> composerHeight_;
     std::function<ii::core::Result<void>()> viewChange_;
     std::function<ii::core::Result<void>()> licenseGateChange_;

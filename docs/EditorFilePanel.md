@@ -2,11 +2,9 @@
 
 실제 에디터의 File 툴은 다음 세 Figma 상태를 그대로 대응한다. 공통 도구의 편집용 입력과 작업 버튼은 이 패널에서 생성하지 않는다.
 
-| 상태 | Figma | 고유 바인딩 | 구성 |
-| --- | --- | ---: | --- |
-| Information | [1000:72907](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1000-72907) | 108 | 파일, 생성 파라미터, 샘플링, 모델, LoRA, 원본 메타데이터, 편집 이력, 저작자, 기기, 링크 |
-| Contents | [1000:72178](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1000-72178) | 94 | 캔버스, 생성 설정, 아트보드, 레이어, 자산, 타임라인, sparse bitmap, 비디오, 오디오 |
-| Storage | [1000:71361](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1000-71361) | 26 | 가용성, 동기화, 저장 리비전, 파일 연결·위치·버전, 미리보기, 오류 |
+- 상태: Information; Figma: [1000:72907](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1000-72907); 고유 바인딩: 108; 구성: 파일, 생성 파라미터, 샘플링, 모델, LoRA, 원본 메타데이터, 편집 이력, 저작자, 기기, 링크
+- 상태: Contents; Figma: [1000:72178](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1000-72178); 고유 바인딩: 94; 구성: 캔버스, 생성 설정, 아트보드, 레이어, 자산, 타임라인, sparse bitmap, 비디오, 오디오
+- 상태: Storage; Figma: [1000:71361](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1000-71361); 고유 바인딩: 26; 구성: 가용성, 동기화, 저장 리비전, 파일 연결·위치·버전, 미리보기, 오류
 
 `EditorFileDefinitions.js`는 Figma의 228개 고유 키와 레이블만 포함한다. 예시 파일·계정·경로·파라미터 값은 포함하지 않는다. `EditorCanvas::fileInformation`은 iiSharedCanvas의 const Document, 생성 메타데이터, iiFileProvider의 영구 저작자 스냅샷과 FileSystem의 Alias에서 문자열 값만 산출한다. `EditorProject::fileInformation`은 실제 modified, canvasCount, currentIndex와 프로젝트 오류를 반영한다. 생성 기록의 PNG 형식과 기존 IISC 편집 저장 경로는 그대로 유지한다.
 

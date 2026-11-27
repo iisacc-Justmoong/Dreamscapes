@@ -63,6 +63,30 @@ int main() {
         using namespace dreamscapes::native;
         using namespace ii::gui;
         {
+            ii::runtime::EventLoop loop;
+            auto shell=NativeApplicationShell::create(queueReadySvg);
+            good(shell->connectPublication(loop,[](ii::runtime::Task) {return true;},{}));
+            using Outcome=dreamscapes::publishing::PublicationOutcome;
+            auto service=shell->publicationService();
+            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
+                std::vector<Outcome>{{.id="ok",.message="Published",.published=true},
+                                     {.id="cancel",.message="Cancelled",.canceled=true}}));
+            check(shell->notifications()->empty(),"published or canceled result generated an error notification");
+            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
+                std::vector<Outcome>{{.id="x",.message="Provider unavailable"}}));
+            check(shell->notifications()->current()=="x: Provider unavailable",
+                  "publication failure did not reach the notification");
+            shell->notifications()->dismiss();
+            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
+                std::vector<Outcome>{{.id="x",.message="Outcome unknown",.needsReconciliation=true,.canceled=true}}));
+            check(shell->notifications()->current().find("Check the provider")!=std::string::npos,
+                  "uncertain cancellation omitted provider verification");
+            shell->disconnectPublication();shell->notifications()->dismiss();
+            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
+                std::vector<Outcome>{{.id="old",.message="Retired service"}}));
+            check(shell->notifications()->empty(),"retired publication service reported an error");
+        }
+        {
             int dragCalls=0, accountCalls=0;
             auto title=NativeTitleBarModel::create(true,
                 [&]() -> ii::core::Result<void> {++dragCalls;return {};},
@@ -198,6 +222,15 @@ int main() {
             check(iiFileProvider::native::File::read(saved)==iiFileProvider::native::File::read(path) &&
                   shell->pageStatus.get()=="Result saved" && !shell->documentSession()->hasDocument.get(),
                   "review save did not preserve the clicked original and its status");
+            check(menu->open(review->keyAt(0)) && menu->invoke(dreamscapes::review::ReviewContextAction::saveFile),
+                  "review original retry is not connected");
+            saveCompletion(ii::gui::FileDialogSelection{.paths={saved.string()}});
+            check(jobs.size()==1,"review retry did not reach the worker");
+            auto retry=std::move(jobs.front());jobs.clear();retry();(void)events.poll();
+            check(!shell->notifications()->empty() &&
+                  shell->notifications()->current()==shell->reviewFileSave()->status.get(),
+                  "review save failure did not reach the notification");
+            shell->notifications()->dismiss();
             review->selectAt(0);review->selectAt(1,false,true);
             (void)take(tree->drawing_snapshot({1200,800}));
             Widget edit;bool found=false;
@@ -411,6 +444,25 @@ int main() {
             for (const auto &node : draw()) if (node.text==text) return true;
             return false;
         };
+        // The shell retains every reported occurrence while navigation and
+        // the original Home error state remain independent of dismissal.
+        auto notificationHost=take(state->find("applicationErrorNotifications"));
+        auto notification=take(notificationHost.content_item("errorNotification"));
+        good(shell->workspace()->setError("First notification failure"));
+        good(shell->workspace()->setError("Second notification failure"));
+        (void)draw();
+        auto notificationState=take(notification.snapshot());
+        check(notificationState.opened && notificationState.visible && notificationState.bounds.x > 1000 && notificationState.bounds.y < 40 &&
+              shell->notifications()->message.get()=="First notification failure",
+              "the first error was not displayed at the upper right");
+        good(take(notification.popup_content("dismissErrorNotification")).activate());
+        check(shell->notifications()->message.get()=="Second notification failure" &&
+              shell->workspace()->error.get()=="Second notification failure",
+              "dismissing the first error did not advance without clearing the source");
+        shell->notifications()->dismiss();
+        check(shell->notifications()->empty() && !take(notification.snapshot()).opened,
+              "the last dismissal did not close the notification");
+        good(shell->workspace()->setError(""));
         check(hasText("Recent files"),"native Home did not mount");
         auto sidebarRow = [&](std::string_view title) {
             for (const auto &node : take(state->snapshots())) {

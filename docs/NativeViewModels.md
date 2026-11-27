@@ -4,14 +4,12 @@ Dreamscapes의 화면 상태 계산과 명령 조합은 C++23 뷰모델이 소�
 
 ## 모듈 구조
 
-| 계층 | 소스/타깃 | 책임 |
-|---|---|---|
-| 순수 네이티브 모델 | `src/App/ViewModels/Native`, `DreamscapesViewModelsNative` | iiSDKCore Value, 타입이 명시된 QueryPort, 초안·선택·타임라인·상태 투영. Qt 링크 없음 |
-| 화면 바인딩 | `ViewData`, `VideoTimelineModel`, `GenerationProjection`, `SnapshotListModel` | QVariant 변환, 속성별 변경 통지, QAbstractItemModel 알림 |
-| 표시 조회 | `Native/ViewProjection`, `ViewProjectionModel` | 메뉴·모델·선택·목록 범위·알림·비디오 행 배치의 네이티브 조회와 원본 항목 복원 |
-| 비디오 재생 시계 | `Native/TimelinePlayback`, `TimelinePlaybackModel` | 단조 시각 기준 프레임·반복·종료·스냅 계산, GUI 타이머의 깨우기 연결 |
-| 앱 명령 연결 | `WorkspaceSession`, Generation 및 Editor/Home의 `*Model` | 네이티브 모델의 결과를 기존 생성·문서·스토리지 인터페이스로 전달 |
-| 뷰 | `src/App/**/*.qml` | 화면 계층과 표시, 입력 이벤트를 위 모델로 전달 |
+- 계층: 순수 네이티브 모델; 소스/타깃: `src/App/ViewModels/Native`, `DreamscapesViewModelsNative`; 책임: iiSDKCore Value, 타입이 명시된 QueryPort, 초안·선택·타임라인·상태 투영. Qt 링크 없음
+- 계층: 화면 바인딩; 소스/타깃: `ViewData`, `VideoTimelineModel`, `GenerationProjection`, `SnapshotListModel`; 책임: QVariant 변환, 속성별 변경 통지, QAbstractItemModel 알림
+- 계층: 표시 조회; 소스/타깃: `Native/ViewProjection`, `ViewProjectionModel`; 책임: 메뉴·모델·선택·목록 범위·알림·비디오 행 배치의 네이티브 조회와 원본 항목 복원
+- 계층: 비디오 재생 시계; 소스/타깃: `Native/TimelinePlayback`, `TimelinePlaybackModel`; 책임: 단조 시각 기준 프레임·반복·종료·스냅 계산, GUI 타이머의 깨우기 연결
+- 계층: 앱 명령 연결; 소스/타깃: `WorkspaceSession`, Generation 및 Editor/Home의 `*Model`; 책임: 네이티브 모델의 결과를 기존 생성·문서·스토리지 인터페이스로 전달
+- 계층: 뷰; 소스/타깃: `src/App/**/*.qml`; 책임: 화면 계층과 표시, 입력 이벤트를 위 모델로 전달
 
 하위 네이티브 모델은 GenerationController, EditorCanvas, QObject 또는 QML을 참조하지 않는다. 단위 변환과 기존 프리셋 공급자가 필요한 CanvasDraft는 함수 인터페이스를 주입받는다. 그래픽 초안도 ToolRead/ToolWrite 계약에만 의존한다. 파라미터 조회는 필요한 입력 스냅샷만 읽으며, 조회마다 다른 패널의 표시 투영을 다시 만들지 않는다. QObject 연결부는 Qt GUI가 남아 있는 동안의 경계이며, 전체 앱의 Qt 독립이 완료되었다는 의미가 아니다.
 

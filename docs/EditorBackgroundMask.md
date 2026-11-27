@@ -46,23 +46,21 @@ uses the same icon component. No temporary Figma asset URL is used at runtime.
 
 ## Editing contract
 
-| Control | Native behavior |
-| --- | --- |
-| Target | Select an artwork layer from the active artboard; selection follows the actual editor layer |
-| Brush / Eraser | Stream mouse, touch and tablet input through iiPaintEngine `MaskPaintSession`; erasing subtracts coverage from the selected mask |
-| Size / Hardness / Flow / Brush opacity / Pen pressure | Pixel diameter, edge softness, per-dab flow, per-stroke coverage ceiling, pressure on size and opacity |
-| Lasso / Polygon | Closed painted coverage; polygon points remain visible until Close path; Escape, Clear or tool change cancels unfinished input |
-| Rectangle / Ellipse / Gradient | Drag native canvas coordinates; gradient is black-to-white along the drag vector |
-| Color range | Click a visible original layer color; iiGraphicAdjust range selection with editable Fuzziness |
-| Add / Subtract / Intersect / Replace | Union maximum, product with complement, product, or replacement; the same soft-edge arithmetic is used within an operand and across the stack |
-| Select subject / Select sky | Use matching semantic taxonomy/region data in the active artboard; disabled with an explanation when that data is absent |
-| Select all / Invert selection / Clear | Full coverage, inverse of the active selection, or clearing transient selection/path input |
-| New mask for each completed selection | Append independent operands; switch off to combine successive gestures into the current operand; a first stroke fills an empty operand |
-| Masks | Stable identities and dynamic count; select, rename, duplicate, delete, toggle visibility and bypass the whole stack through More |
-| Density / Feather / Invert | Nondestructive properties, independently stored per operand; Density zero restores hidden source pixels |
-| Overlay color / opacity / visibility | Selected-area preview only; uses the shared color picker and cannot modify exported pixels |
-| Apply mask | Enable the native mask stack; this does not flatten or destroy the artwork |
-| Reset | Reset current operand properties; header Reset also restores brush/overlay settings; mask pixels and other operands survive |
+- Control: Target; Native behavior: Select an artwork layer from the active artboard; selection follows the actual editor layer
+- Control: Brush / Eraser; Native behavior: Stream mouse, touch and tablet input through iiPaintEngine `MaskPaintSession`; erasing subtracts coverage from the selected mask
+- Control: Size / Hardness / Flow / Brush opacity / Pen pressure; Native behavior: Pixel diameter, edge softness, per-dab flow, per-stroke coverage ceiling, pressure on size and opacity
+- Control: Lasso / Polygon; Native behavior: Closed painted coverage; polygon points remain visible until Close path; Escape, Clear or tool change cancels unfinished input
+- Control: Rectangle / Ellipse / Gradient; Native behavior: Drag native canvas coordinates; gradient is black-to-white along the drag vector
+- Control: Color range; Native behavior: Click a visible original layer color; iiGraphicAdjust range selection with editable Fuzziness
+- Control: Add / Subtract / Intersect / Replace; Native behavior: Union maximum, product with complement, product, or replacement; the same soft-edge arithmetic is used within an operand and across the stack
+- Control: Select subject / Select sky; Native behavior: Use matching semantic taxonomy/region data in the active artboard; disabled with an explanation when that data is absent
+- Control: Select all / Invert selection / Clear; Native behavior: Full coverage, inverse of the active selection, or clearing transient selection/path input
+- Control: New mask for each completed selection; Native behavior: Append independent operands; switch off to combine successive gestures into the current operand; a first stroke fills an empty operand
+- Control: Masks; Native behavior: Stable identities and dynamic count; select, rename, duplicate, delete, toggle visibility and bypass the whole stack through More
+- Control: Density / Feather / Invert; Native behavior: Nondestructive properties, independently stored per operand; Density zero restores hidden source pixels
+- Control: Overlay color / opacity / visibility; Native behavior: Selected-area preview only; uses the shared color picker and cannot modify exported pixels
+- Control: Apply mask; Native behavior: Enable the native mask stack; this does not flatten or destroy the artwork
+- Control: Reset; Native behavior: Reset current operand properties; header Reset also restores brush/overlay settings; mask pixels and other operands survive
 
 Size accepts 1–4096 px. Its quick slider covers 1–100 px; the numeric field retains
 the full engine range. Feather accepts 0–128 px, with a 0–10 px quick slider.

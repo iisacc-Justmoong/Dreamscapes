@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/EditorViewOptions.md",
-    "sha256": "2173cb1d3d68b866d474eff46eec27b9dcb4bd759792afc7d1d202394f1dc723",
-    "bytes": 10965,
-    "line_count": 112,
+    "sha256": "b5d2eb2eab6addc932314657e24420ffa4cf85d0d432328526aa54a67f8fe3be",
+    "bytes": 11080,
+    "line_count": 110,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -270,85 +270,88 @@
     },
     {
       "id": "b000035",
-      "kind": "table",
       "start_line": 52,
-      "end_line": 60,
-      "raw": "| Type | Geometry controls |\n|---|---|\n| Rectangular | X/Y spacing, subdivisions, major interval, rotation |\n| Isometric | Step, axis angle, subdivisions, rotation |\n| Polar | Radial step, spokes, start/sweep angle, ring count |\n| Perspective | One/two-point projection, horizon, density, vanishing points, depth interval |\n| Pixel | Pixel step, zoom reveal threshold, pixel edge/centre snapping |\n| Baseline | Increment, offset, major interval |\n| Layout | Columns/rows, X/Y gutters, X/Y margins |\n",
-      "columns": [
-        "Type",
-        "Geometry controls"
-      ],
-      "rows": [
-        [
-          "Rectangular",
-          "X/Y spacing, subdivisions, major interval, rotation"
-        ],
-        [
-          "Isometric",
-          "Step, axis angle, subdivisions, rotation"
-        ],
-        [
-          "Polar",
-          "Radial step, spokes, start/sweep angle, ring count"
-        ],
-        [
-          "Perspective",
-          "One/two-point projection, horizon, density, vanishing points, depth interval"
-        ],
-        [
-          "Pixel",
-          "Pixel step, zoom reveal threshold, pixel edge/centre snapping"
-        ],
-        [
-          "Baseline",
-          "Increment, offset, major interval"
-        ],
-        [
-          "Layout",
-          "Columns/rows, X/Y gutters, X/Y margins"
-        ]
+      "end_line": 58,
+      "raw": "- Type: Rectangular; Geometry controls: X/Y spacing, subdivisions, major interval, rotation\n- Type: Isometric; Geometry controls: Step, axis angle, subdivisions, rotation\n- Type: Polar; Geometry controls: Radial step, spokes, start/sweep angle, ring count\n- Type: Perspective; Geometry controls: One/two-point projection, horizon, density, vanishing points, depth interval\n- Type: Pixel; Geometry controls: Pixel step, zoom reveal threshold, pixel edge/centre snapping\n- Type: Baseline; Geometry controls: Increment, offset, major interval\n- Type: Layout; Geometry controls: Columns/rows, X/Y gutters, X/Y margins\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Type: Rectangular; Geometry controls: X/Y spacing, subdivisions, major interval, rotation",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Type: Isometric; Geometry controls: Step, axis angle, subdivisions, rotation",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Type: Polar; Geometry controls: Radial step, spokes, start/sweep angle, ring count",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Type: Perspective; Geometry controls: One/two-point projection, horizon, density, vanishing points, depth interval",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Type: Pixel; Geometry controls: Pixel step, zoom reveal threshold, pixel edge/centre snapping",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Type: Baseline; Geometry controls: Increment, offset, major interval",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Type: Layout; Geometry controls: Columns/rows, X/Y gutters, X/Y margins",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000036",
+      "kind": "blank",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "Units are px, mm, pt or percent; physical units use the actual canvas PPI. Reference is Canvas, Selection or Artboard. Origin offsets are document/reference units; polar origin defaults to the reference centre. Lines/dots, colour, opacity, major lines, origin axes, adaptive display and intersection snapping affect real display or snap geometry. Pixel-grid visibility respects the reveal threshold. Snap geometry remains exact while adaptive display can omit dense minor lines. A missing Selection reference produces no selection-relative grid/guides.\n"
+    },
+    {
+      "id": "b000038",
       "kind": "blank",
       "start_line": 61,
       "end_line": 61,
       "raw": "\n"
     },
     {
-      "id": "b000037",
-      "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 62,
-      "raw": "Units are px, mm, pt or percent; physical units use the actual canvas PPI. Reference is Canvas, Selection or Artboard. Origin offsets are document/reference units; polar origin defaults to the reference centre. Lines/dots, colour, opacity, major lines, origin axes, adaptive display and intersection snapping affect real display or snap geometry. Pixel-grid visibility respects the reveal threshold. Snap geometry remains exact while adaptive display can omit dense minor lines. A missing Selection reference produces no selection-relative grid/guides.\n"
-    },
-    {
-      "id": "b000038",
-      "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
-      "raw": "\n"
-    },
-    {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 67,
+      "start_line": 62,
+      "end_line": 65,
       "raw": "Dots represent actual grid intersections, including perspective rays/depth\nrows and polar rings/spokes. Baseline dots use a regular horizontal sampling\nof the baseline rows. Adaptive polar display skips configured rings without\nchanging the outer radius. Origin axes remain lines in either grid style.\n"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
+      "start_line": 66,
+      "end_line": 66,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "heading",
-      "start_line": 69,
-      "end_line": 69,
+      "start_line": 67,
+      "end_line": 67,
       "raw": "## Guides\n",
       "level": 2,
       "title": "Guides"
@@ -356,71 +359,71 @@
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "Single guides support horizontal/vertical/angled placement. Layout guides use rows, columns, gutters and margins. Video safe areas have separate action/title insets; print safe areas use physical bleed, safe-margin and crop-inset values. Composition supports thirds, golden ratio and angled diagonals. All artboards generates guides from actual artboard bounds; Clear existing on create replaces the session guide set.\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 70,
+      "end_line": 70,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 73,
-      "end_line": 79,
+      "start_line": 71,
+      "end_line": 77,
       "raw": "Every guide mode exposes Canvas/Selection/Artboard reference. The footer trash\nbutton clears all session guides without editing document layers. Guide labels\nuse stable guide numbers, the configured colour/opacity and stacking position,\nand remain visible when a line begins outside the viewport.\nLabel positions reserve the ruler strips. Colour alpha combines with the\nopacity setting; fully transparent guides neither capture pointer input nor\nqualify as visible-only snap targets.\n"
     },
     {
       "id": "b000046",
+      "kind": "blank",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "Drag a visible, unlocked guide on the canvas to move it perpendicular to its direction; Delete/Backspace removes the selected guide. Locked guides cannot move or be deleted. Solid/dashed lines, colour, opacity, labels, above/below artwork, smart guides and snapping are independent settings. Guide generation is capped at 4,096 lines.\n"
+    },
+    {
+      "id": "b000048",
       "kind": "blank",
       "start_line": 80,
       "end_line": 80,
       "raw": "\n"
     },
     {
-      "id": "b000047",
-      "kind": "paragraph",
-      "start_line": 81,
-      "end_line": 81,
-      "raw": "Drag a visible, unlocked guide on the canvas to move it perpendicular to its direction; Delete/Backspace removes the selected guide. Locked guides cannot move or be deleted. Solid/dashed lines, colour, opacity, labels, above/below artwork, smart guides and snapping are independent settings. Guide generation is capped at 4,096 lines.\n"
-    },
-    {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 82,
-      "end_line": 82,
-      "raw": "\n"
-    },
-    {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 83,
-      "end_line": 85,
+      "start_line": 81,
+      "end_line": 83,
       "raw": "Guide hit testing uses a separate transparent input layer, so visible guides\nremain draggable when drawn below artwork. Modal view settings still block\ncanvas/guide editing until closed.\n"
     },
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 84,
+      "end_line": 84,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "heading",
-      "start_line": 87,
-      "end_line": 87,
+      "start_line": 85,
+      "end_line": 85,
       "raw": "## Rendering and verification\n",
       "level": 2,
       "title": "Rendering and verification"
@@ -428,57 +431,57 @@
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 88,
-      "end_line": 88,
+      "start_line": 86,
+      "end_line": 86,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 89,
-      "end_line": 89,
+      "start_line": 87,
+      "end_line": 87,
       "raw": "Live grid, guide, outline and snap overlays use bounded QSG line/point batches on hardware backends. The software backend uses the same geometry through a painted fallback. Overlay input passes through except when an unlocked guide is hit. No viewport-sized image is regenerated on the hardware snap path. Previews use the same geometry at an illustrative zoom. RGB channel inspection uses a bundled shader compiled at build time; Qt ShaderTools is a build tool and is not linked into the application runtime. Pixel preview selects nearest-neighbour rendering. Rulers use viewport coordinates and the same zoom/pan mapping.\n"
     },
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 90,
-      "end_line": 90,
+      "start_line": 88,
+      "end_line": 88,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 91,
-      "end_line": 96,
+      "start_line": 89,
+      "end_line": 94,
       "raw": "Outline mode follows actual vector curves and transformed raster/video extents\nat the current frame, excluding hidden layers. Channel inspection renders Red,\nGreen, Blue and Alpha as grayscale values and restores the RGB composite.\nSoftware rendering converts the SDK's resident viewport tiles; it does not\nre-render the complete document. Alpha inspection is clipped to the canvas,\npreserving the surrounding workspace. Both rulers show major and minor ticks.\n"
     },
     {
       "id": "b000056",
+      "kind": "blank",
+      "start_line": 95,
+      "end_line": 95,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 96,
+      "end_line": 96,
+      "raw": "Static icons are the original exported Figma SVGs under `resources/editor/view-options`, at their original 16 px slots. Screenshots remain verification artifacts under `build/view-options-verification`.\n"
+    },
+    {
+      "id": "b000058",
       "kind": "blank",
       "start_line": 97,
       "end_line": 97,
       "raw": "\n"
     },
     {
-      "id": "b000057",
-      "kind": "paragraph",
-      "start_line": 98,
-      "end_line": 98,
-      "raw": "Static icons are the original exported Figma SVGs under `resources/editor/view-options`, at their original 16 px slots. Screenshots remain verification artifacts under `build/view-options-verification`.\n"
-    },
-    {
-      "id": "b000058",
-      "kind": "blank",
-      "start_line": 99,
-      "end_line": 99,
-      "raw": "\n"
-    },
-    {
       "id": "b000059",
       "kind": "fenced_code",
-      "start_line": 100,
-      "end_line": 103,
+      "start_line": 98,
+      "end_line": 101,
       "raw": "```sh\ncmake --build build --target Dreamscapes DreamscapesGuiTests DreamscapesViewOptionsTests DreamscapesAlignmentGeometryTests DreamscapesElementTransformTests DreamscapesCanvasFeedbackTests --parallel 4\nctest --test-dir build -R '^Dreamscapes\\.(ViewOptions|ViewOptionsHost|AlignmentGeometry|ElementTransform|CanvasFeedback)$' --output-on-failure\n```\n",
       "language": "sh",
       "code": "cmake --build build --target Dreamscapes DreamscapesGuiTests DreamscapesViewOptionsTests DreamscapesAlignmentGeometryTests DreamscapesElementTransformTests DreamscapesCanvasFeedbackTests --parallel 4\nctest --test-dir build -R '^Dreamscapes\\.(ViewOptions|ViewOptionsHost|AlignmentGeometry|ElementTransform|CanvasFeedback)$' --output-on-failure\n",
@@ -487,29 +490,29 @@
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 104,
-      "end_line": 104,
+      "start_line": 102,
+      "end_line": 102,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 105,
-      "end_line": 105,
+      "start_line": 103,
+      "end_line": 103,
       "raw": "`Dreamscapes.ViewOptions` tests accepted/rejected values, presets, real guide geometry and locking, native pointer dragging/deletion, rotation/scale increments, spacing, real grid snapping, one-step Undo, all 18 setting states at 384/304 px, preview rendering and mouse/keyboard edits through the view bar. Existing free-transform tests explicitly disable alignment when checking unconstrained geometry. Native Cocoa/Metal captures, canonical-bundle signing, installation and running-process adoption are verified separately.\n"
     },
     {
       "id": "b000062",
       "kind": "blank",
-      "start_line": 106,
-      "end_line": 106,
+      "start_line": 104,
+      "end_line": 104,
       "raw": "\n"
     },
     {
       "id": "b000063",
       "kind": "paragraph",
-      "start_line": 107,
-      "end_line": 112,
+      "start_line": 105,
+      "end_line": 110,
       "raw": "The detail-input tests operate each visible numeric, colour, toggle, choice and\nmenu control through native pointer/keyboard events in all 18 modes. Their\nper-mode committed-key records are saved under `build/view-options-details`.\nThe host tests compare actual rendered pixels for all five channels and\nexercise Composite, Outlines, Transparency, Pixel preview, Constrain and all\nfour top-bar presets. Both software and Cocoa/Metal rendering are checked.\n"
     }
   ],
@@ -552,7 +555,7 @@
       "level": 2,
       "title": "Guides",
       "anchor": "guides",
-      "start_line": 69
+      "start_line": 67
     },
     {
       "block_id": "b000051",
@@ -560,7 +563,7 @@
       "level": 2,
       "title": "Rendering and verification",
       "anchor": "rendering-and-verification",
-      "start_line": 87
+      "start_line": 85
     }
   ],
   "indexes": {
@@ -624,45 +627,7 @@
         "line": 12
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000035",
-        "columns": [
-          "Type",
-          "Geometry controls"
-        ],
-        "rows": [
-          [
-            "Rectangular",
-            "X/Y spacing, subdivisions, major interval, rotation"
-          ],
-          [
-            "Isometric",
-            "Step, axis angle, subdivisions, rotation"
-          ],
-          [
-            "Polar",
-            "Radial step, spokes, start/sweep angle, ring count"
-          ],
-          [
-            "Perspective",
-            "One/two-point projection, horizon, density, vanishing points, depth interval"
-          ],
-          [
-            "Pixel",
-            "Pixel step, zoom reveal threshold, pixel edge/centre snapping"
-          ],
-          [
-            "Baseline",
-            "Increment, offset, major interval"
-          ],
-          [
-            "Layout",
-            "Columns/rows, X/Y gutters, X/Y margins"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

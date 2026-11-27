@@ -76,10 +76,22 @@ ii::core::Result<void> NativeApplicationShell::connectPublication(ii::runtime::E
         for (auto &[id,account]:accounts) if (auto configured=service->configure(id,std::move(account));!configured)
             return configured;
         disconnectPublication();publicationService_=std::move(service);
+        const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
+        publicationErrorObserver_=publicationService_->outcomes.observe([weak](const auto &outcomes,std::uint64_t) {
+            const auto shell=weak.lock();if (!shell || !outcomes) return;
+            for (const auto &item:*outcomes) {
+                if (item.published || (item.canceled && !item.needsReconciliation)) continue;
+                auto message=item.message.empty()?std::string("Publication failed"):item.message;
+                if (!item.id.empty()) message=item.id+": "+message;
+                if (item.needsReconciliation) message+=" · Check the provider before retrying";
+                shell->notifications_->report(std::move(message));
+            }
+        });
         publishingWorkspace_->setPublicationService(publicationService_);return {};
     } catch (...) {return ii::core::fail(ii::core::ErrorCode::failed,"Cannot initialize publishing service",std::current_exception());}
 }
 void NativeApplicationShell::disconnectPublication() {
+    publicationErrorObserver_={};
     publishingWorkspace_->setPublicationService({});
     if (publicationService_) publicationService_->close();
     publicationService_.reset();
@@ -167,6 +179,9 @@ void NativeApplicationShell::start() {
         {.openFile=[weak] {
             if (auto shell=weak.lock()) if (auto result=shell->requestCanvasOpen(); !result) (void)shell->workspace_->setError(result.error().message);
         },.newCanvas=[weak] {if (auto shell=weak.lock()) (void)shell->navigate("canvas");}});
+    workspace_->setErrorHandler([weak](const std::string &message) {
+        if (auto shell=weak.lock()) shell->notifications_->report(message);
+    });
     composerHeight_=HomeComposerWorkspaceBinding::create(composerPanel_,workspace_);
     (void)workspace_->setStatus("Services unavailable");
 }
@@ -376,6 +391,19 @@ ii::core::Result<void> NativeApplicationShell::connectGenerationQueue(ii::runtim
             if (auto shell=weak.lock();shell && shell->societyHistory_)
                 (void)shell->societyHistory_->refresh(shell->historyVisible_?0:20);
         });
+        generationJobsObserver_=generationQueue_->jobs.observe([weak](const auto &jobs,std::uint64_t) {
+            auto shell=weak.lock();
+            if (!shell) return;
+            for (const auto &job:jobs) {
+                if (!job || shell->generationErrorObservers_.contains(job->id)) continue;
+                const std::weak_ptr<generation::QueueJob> jobOwner=job;
+                shell->generationErrorObservers_.emplace(job->id,job->state.observe([weak,jobOwner](auto state,std::uint64_t) {
+                    if (state!=generation::QueueState::Failed) return;
+                    if (auto owner=weak.lock()) if (auto failed=jobOwner.lock())
+                        owner->notifications_->report(failed->error.get().empty()?"Generation failed":failed->error.get());
+                }));
+            }
+        });
         reviewQueue_->setFailureHandler([weak](const std::string &id) {if (auto shell=weak.lock()) shell->showGenerationFailure(id);});
         const auto handler=[weak](bool video,vm::Value values) -> ii::core::Result<void> {
             if (auto shell=weak.lock()) return shell->submitGeneration(video,std::move(values));
@@ -400,6 +428,8 @@ ii::core::Result<void> NativeApplicationShell::connectGenerationQueue(ii::runtim
 }
 void NativeApplicationShell::disconnectGenerationQueue() {
     generationOutputObserver_={};
+    generationJobsObserver_={};
+    generationErrorObservers_.clear();
     imageGenerationAvailable_=false;videoGenerationAvailable_=false;
     if (localDraft_) localDraft_->setSubmitHandler({},false,false);
     if (imageGeneration_) imageGeneration_->setSubmitHandler({});
@@ -412,6 +442,11 @@ void NativeApplicationShell::disconnectGenerationQueue() {
     if (generationQueue_) generationQueue_->close();
     generationQueue_.reset();
     if (homeQueue_) (void)homeQueue_->setSnapshot({vm::Value(vm::Array{}),"Generation unavailable",{},"Automatic"});
+}
+void NativeApplicationShell::reportGenerationError(bool video,std::string message) {
+    if (message.empty()) return;
+    if (auto model=generation(video)) (void)model->serviceStatus.set(message);
+    notifications_->report(std::move(message));
 }
 void NativeApplicationShell::showGenerationFailure(const std::string &id) {
     if (!generationQueue_ || !generationFailure_) return;
@@ -455,6 +490,12 @@ ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime:
         auto histogram=editor::HistogramModel::create(loop,executor);
         auto background=editor::BackgroundPanelModel::create(documentSession_,loop,executor,backgroundCatalog);
         auto audio=editor::AudioPanelModel::create(documentSession_,loop,executor);
+        const std::weak_ptr<NativeApplicationShell> errorOwner=shared_from_this();
+        const auto reportPanelError=[errorOwner](const std::string& message) {
+            if (auto shell=errorOwner.lock()) shell->notifications_->report(message);
+        };
+        background->setErrorHandler(reportPanelError);
+        audio->setErrorHandler(reportPanelError);
         auto light=editor::LightPanelModel::create(documentSession_,loop,executor,toolCatalog);
         auto brush=editor::BrushToolModel::create(documentSession_,loop,executor);
         const auto brushSpec=editor::brushPanelSpec();
@@ -548,6 +589,9 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
         auto reviewSave=ReviewFileSave::create(loop,std::move(submit));
         reviewSave->setPicker(canvasFilePicker_);
         const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
+        reviewSave->setErrorHandler([weak](const std::string &message) {
+            if (auto shell=weak.lock()) shell->notifications_->report(message);
+        });
         model->setOpenedHandler([weak] {
             if (auto shell=weak.lock()) if (auto result=shell->navigate("editor"); !result)
                 if (shell->canvasFiles_) shell->canvasFiles_->reportError(result.error().message);
@@ -949,22 +993,30 @@ ii::core::Result<void> NativeApplicationShell::chooseVideoReference(std::string_
     try {result=picker(std::move(options),[weak,expected,revision,field](ii::core::Result<ii::gui::FileDialogSelection> selected) {
         auto shell=weak.lock();if (!shell) return;shell->videoDialogPending_=false;
         auto model=expected.lock();if (!model || shell->videoGeneration_!=model) return;
-        if (!selected) {(void)model->serviceStatus.set(selected.error().message);return;}
+        if (!selected) {
+            if (selected.error().code!=ii::core::ErrorCode::cancelled)
+                shell->reportGenerationError(true,selected.error().message);
+            return;
+        }
         if (selected->canceled) return;
         if (model->referenceRevision()!=revision) {
-            (void)model->serviceStatus.set("Video image conditions changed while the file picker was open");return;
+            shell->reportGenerationError(true,"Video image conditions changed while the file picker was open");return;
         }
         if (selected->paths.size()!=1 || selected->paths.front().empty()) {
-            (void)model->serviceStatus.set("Choose one image file");return;
+            shell->reportGenerationError(true,"Choose one image file");return;
         }
         const auto &path=selected->paths.front();const auto native=ii::core::path_from_utf8(path);
         if (!native || path.find('\0')!=path.npos || !native->is_absolute() || *native!=native->lexically_normal()) {
-            (void)model->serviceStatus.set("Choose an image with an absolute UTF-8 path");return;
+            shell->reportGenerationError(true,"Choose an image with an absolute UTF-8 path");return;
         }
-        if (auto changed=model->edit(field,path);!changed) (void)model->serviceStatus.set(changed.error().message);
+        if (auto changed=model->edit(field,path);!changed) shell->reportGenerationError(true,changed.error().message);
         else (void)model->serviceStatus.set(shell->videoGenerationAvailable_?std::string{}:"Generation service unavailable");
     });} catch (...) {result=ii::core::fail(ii::core::ErrorCode::failed,"Cannot open the video image picker",std::current_exception());}
-    if (!result) videoDialogPending_=false;
+    if (!result) {
+        const bool pending=std::exchange(videoDialogPending_,false);
+        if (pending && result.error().code!=ii::core::ErrorCode::cancelled)
+            reportGenerationError(true,result.error().message);
+    }
     return result;
 }
 void NativeApplicationShell::setReviewImageResolver(std::shared_ptr<const lvui::native::ImageResolver<ii::gui::RasterImage>> value) {
@@ -1073,6 +1125,8 @@ ii::core::Result<void> NativeApplicationShell::setViewport(ii::gui::Size size) {
         size.width>8192 || size.height>8192)
         return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Invalid native application viewport");
     if (root_.is_null()) return ii::core::fail(ii::core::ErrorCode::closed,"Native application view is not mounted");
-    return root_.set_extent(size);
+    auto resized=root_.set_extent(size);
+    if (resized) notifications_->resize(size.width);
+    return resized;
 }
 }

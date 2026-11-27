@@ -295,7 +295,8 @@ int main() {
               imageOptions.mode==ii::gui::FileDialogMode::open && !imageOptions.multiple,
               "video reference did not open a native image picker");
         auto canceledChoice=std::move(imageCompletion);canceledChoice(ii::gui::FileDialogSelection{true,{}});
-        check(vm::text(vm::get(videoView->parameters(),"firstFrame")).empty(),"canceling the picker changed the draft");
+        check(vm::text(vm::get(videoView->parameters(),"firstFrame")).empty() && shell->notifications()->empty(),
+              "canceling the picker changed the draft or reported an error");
         check(bool(videoView->chooseReference("firstFrame")),"the video picker could not be reopened");
         auto chosen=std::move(imageCompletion);chosen(ii::gui::FileDialogSelection{false,{firstFrame.string()}});
         check(vm::text(vm::get(videoView->parameters(),"firstFrame"))==firstFrame.string(),
@@ -306,8 +307,10 @@ int main() {
         check(bool(videoView->clearReference("firstFrame")),"the frame condition could not be cleared");
         auto staleChoice=std::move(imageCompletion);staleChoice(ii::gui::FileDialogSelection{false,{lastFrame.string()}});
         check(vm::text(vm::get(videoView->parameters(),"firstFrame")).empty() &&
-              videoView->serviceStatus.get().find("changed")!=std::string::npos,
+              videoView->serviceStatus.get().find("changed")!=std::string::npos &&
+              shell->notifications()->current()==videoView->serviceStatus.get(),
               "a stale picker selection overwrote a changed frame condition");
+        shell->notifications()->dismiss();
         check(bool(videoView->chooseReference("firstFrame")),"the frame picker did not recover after a stale result");
         auto finalChoice=std::move(imageCompletion);finalChoice(ii::gui::FileDialogSelection{false,{firstFrame.string()}});
         check(bool(shell->setGenerationModelCatalog({{"Checkpoint/LTX","LTX",false,true,source}})),"video view catalogue failed");

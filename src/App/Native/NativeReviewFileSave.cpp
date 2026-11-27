@@ -91,6 +91,10 @@ void ReviewFileSave::setPicker(Picker value) {
     picker_=std::move(value);
     if (dialogPending_) {dialogPending_=false;current_=0;finish({});}
 }
+void ReviewFileSave::setErrorHandler(std::function<void(const std::string &)> handler) {
+    if (owner_!=std::this_thread::get_id() || !active_) return;
+    errorHandler_=std::move(handler);
+}
 bool ReviewFileSave::canSave(const vm::Value &entry) const {
     if (owner_!=std::this_thread::get_id() || !active_ || !picker_ || busy.get()) return false;
     if (vm::has(entry,"societyReference") && !vm::boolean(vm::get(vm::get(entry,"societyReference"),"resident"))) return false;
@@ -124,13 +128,13 @@ ii::core::Result<void> ReviewFileSave::save(const vm::Value &entry) {
 void ReviewFileSave::picked(std::uint64_t id,Request request,ii::core::Result<ii::gui::FileDialogSelection> selected) {
     if (owner_!=std::this_thread::get_id() || !active_ || current_!=id || !dialogPending_) return;
     dialogPending_=false;
-    if (!selected) {finish(selected.error().message);return;}
+    if (!selected) {finish(selected.error().message,selected.error().code!=ErrorCode::cancelled);return;}
     if (selected->canceled) {finish({});return;}
-    if (selected->paths.size()!=1) {finish("Choose one destination file");return;}
+    if (selected->paths.size()!=1) {finish("Choose one destination file",true);return;}
     auto destination=pathFrom(selected->paths.front());
     if (destination.extension().empty()) destination+=request.source.extension();
     if (!validPath(destination) || extension(destination)!=extension(request.source)) {
-        finish("The destination must use the original file extension");return;
+        finish("The destination must use the original file extension",true);return;
     }
     auto bridge=bridge_;canceled_=std::make_shared<std::atomic_bool>(false);auto canceled=canceled_;
     (void)status.set("Saving result…");
@@ -141,25 +145,28 @@ void ReviewFileSave::picked(std::uint64_t id,Request request,ii::core::Result<ii
         {std::lock_guard lock(bridge->mutex);if (bridge->closed) return;bridge->completion.emplace(Bridge::Completion{id,std::move(result)});}
         (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
     });} catch (...) {accepted=false;}
-    if (!accepted && active_ && current_==id) finish("Review save worker is unavailable");
+    if (!accepted && active_ && current_==id) finish("Review save worker is unavailable",true);
 }
 void ReviewFileSave::deliver() {
     if (!active_) return;
     std::optional<Bridge::Completion> completion;
     {std::lock_guard lock(bridge_->mutex);completion=std::move(bridge_->completion);bridge_->completion.reset();}
     if (!completion || completion->id!=current_) return;
-    finish(completion->result?"Result saved":completion->result.error().message);
+    finish(completion->result?"Result saved":completion->result.error().message,
+           !completion->result && completion->result.error().code!=ErrorCode::cancelled);
 }
-void ReviewFileSave::finish(std::string message) {
+void ReviewFileSave::finish(std::string message,bool failed) {
     if (!active_) return;
     current_=0;dialogPending_=false;canceled_.reset();
+    const auto failure=failed?message:std::string{};
     (void)status.set(std::move(message));
     if (active_) (void)busy.set(false);
+    if (active_ && !failure.empty() && errorHandler_) errorHandler_(failure);
 }
 void ReviewFileSave::close() {
     if (owner_!=std::this_thread::get_id()) throw std::logic_error("Review save requires its owner thread");
     if (!active_) return;
-    active_=false;current_=0;dialogPending_=false;picker_={};submit_={};
+    active_=false;current_=0;dialogPending_=false;picker_={};submit_={};errorHandler_={};
     if (canceled_) canceled_->store(true);
     if (bridge_) {
         std::lock_guard lock(bridge_->mutex);bridge_->closed=true;bridge_->completion.reset();

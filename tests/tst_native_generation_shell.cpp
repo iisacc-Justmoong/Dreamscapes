@@ -12,6 +12,13 @@ int main() {
         using namespace dreamscapes;
         ii::runtime::EventLoop loop;std::vector<std::function<void()>> tasks;
         auto app=native::NativeApplicationShell::create(native::queueReadySvg);
+        app->reportGenerationError(false,"Generator unavailable");
+        app->reportGenerationError(false,"Generator unavailable");
+        check(app->generation(false)->serviceStatus.get()=="Generator unavailable" &&
+              app->notifications()->current()=="Generator unavailable","generation service failure was not reported");
+        app->notifications()->dismiss();
+        check(!app->notifications()->empty(),"repeated generation failure was lost");
+        app->notifications()->dismiss();
         const vm::Value firstSource(vm::Object{{"stamp",vm::Value("first")}}),secondSource(vm::Object{{"stamp",vm::Value("second")}});
         good(app->setGenerationModelCatalog({{"image-a","Image A",true,false,firstSource},{"video-a","Video A",false,true}}));
         check(!app->generation(false)->canGenerate.get(),"generation was enabled without a provider");
@@ -53,6 +60,9 @@ int main() {
         task=std::move(tasks.front());tasks.clear();task();(void)loop.poll();
         check(app->reviewQueue()->failed.get()==1 && app->reviewQueue()->items.get().back()->canInspectFailure.get(),
               "a failed job did not expose its evidence");
+        check(app->notifications()->current()=="Engine failure evidence",
+              "a failed generation did not enter the window notification queue");
+        app->notifications()->dismiss();
         app->reviewQueue()->items.get().back()->inspectFailure();
         check(app->generationFailure()->open.get() &&
               app->generationFailure()->reportText().find("Engine failure evidence")!=std::string::npos &&
@@ -72,6 +82,7 @@ int main() {
         good(app->generation(false)->submit());
         task=std::move(tasks.front());tasks.clear();task();(void)loop.poll();
         const auto canceledRow=app->reviewQueue()->items.get().back();
+        check(app->notifications()->empty(),"a canceled generation was misreported as an error notification");
         check(app->reviewQueue()->canceled.get()==1 && canceledRow->canInspectFailure.get() &&
               canceledRow->detailsLabel.get()=="Details","canceled work hid its recovery details or was marked failed");
         canceledRow->inspectFailure();

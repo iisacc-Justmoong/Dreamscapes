@@ -86,7 +86,7 @@ ii::core::Result<void> HomeWorkspaceModel::setStatus(std::string value) {
 }
 ii::core::Result<void> HomeWorkspaceModel::setError(std::string value) {
     if (auto valid = writable(); !valid) return valid;
-    try { const bool present = !value.empty(); (void)error.set(std::move(value)); (void)hasError.set(present); return {}; }
+    try { const bool present = !value.empty(); (void)error.set(value); (void)hasError.set(present); if (present && errorHandler_) errorHandler_(value); return {}; }
     catch (...) { return ii::core::fail(ii::core::ErrorCode::failed, "Cannot update Home error", std::current_exception()); }
 }
 ii::core::Result<void> HomeWorkspaceModel::invoke(const std::function<void()> &action) {
@@ -100,6 +100,6 @@ ii::core::Result<void> HomeWorkspaceModel::newCanvas() { return invoke(actions_.
 void HomeWorkspaceModel::close() {
     if (owner_ != std::this_thread::get_id()) throw std::logic_error("Home workspace requires its owner thread");
     if (updating_) throw std::logic_error("Home workspace update is in progress");
-    active_ = false; actions_ = {}; (void)canOpenFile.set(false); (void)canNewCanvas.set(false);
+    active_ = false; actions_ = {}; errorHandler_ = {}; (void)canOpenFile.set(false); (void)canNewCanvas.set(false);
 }
 } // namespace dreamscapes::home

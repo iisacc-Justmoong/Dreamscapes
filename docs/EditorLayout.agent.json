@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/EditorLayout.md",
-    "sha256": "626e7b4bc05bd6bdbb09c587571d2fb0808677f814e02bdf04173e4adb6293d9",
-    "bytes": 14774,
-    "line_count": 253,
+    "sha256": "ad4eab006ad481f45061836b42b8a9c7d5ef3c1fd3d8c5aa72e2ae22e467d0e6",
+    "bytes": 14991,
+    "line_count": 251,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -258,129 +258,143 @@
     },
     {
       "id": "b000033",
-      "kind": "table",
       "start_line": 81,
-      "end_line": 100,
-      "raw": "| Tool | LVRS icon |\n| --- | --- |\n| Elements | `rectangle` |\n| Text | `text` |\n| Camera/Photo | `panel-camera-live` |\n| File | `document-properties` |\n| Background | `background` |\n| Audio track | `audio-track` |\n| Canvas | `canvas-size` |\n| Generative | `spark` |\n| Layers | `panel-layers-stack` |\n| Select | `direct-select` |\n| Color | `color` |\n| Effects | `effect-stack` |\n| Retouch | `panel-retouch-heal` |\n| Fill | `fill` |\n| Brush | `brush` |\n| Adjust | `auto-tone` |\n| Masking | `layer-mask` |\n| Eraser | `eraser` |\n",
-      "columns": [
-        "Tool",
-        "LVRS icon"
-      ],
-      "rows": [
-        [
-          "Elements",
-          "`rectangle`"
-        ],
-        [
-          "Text",
-          "`text`"
-        ],
-        [
-          "Camera/Photo",
-          "`panel-camera-live`"
-        ],
-        [
-          "File",
-          "`document-properties`"
-        ],
-        [
-          "Background",
-          "`background`"
-        ],
-        [
-          "Audio track",
-          "`audio-track`"
-        ],
-        [
-          "Canvas",
-          "`canvas-size`"
-        ],
-        [
-          "Generative",
-          "`spark`"
-        ],
-        [
-          "Layers",
-          "`panel-layers-stack`"
-        ],
-        [
-          "Select",
-          "`direct-select`"
-        ],
-        [
-          "Color",
-          "`color`"
-        ],
-        [
-          "Effects",
-          "`effect-stack`"
-        ],
-        [
-          "Retouch",
-          "`panel-retouch-heal`"
-        ],
-        [
-          "Fill",
-          "`fill`"
-        ],
-        [
-          "Brush",
-          "`brush`"
-        ],
-        [
-          "Adjust",
-          "`auto-tone`"
-        ],
-        [
-          "Masking",
-          "`layer-mask`"
-        ],
-        [
-          "Eraser",
-          "`eraser`"
-        ]
+      "end_line": 98,
+      "raw": "- Tool: Elements; LVRS icon: `rectangle`\n- Tool: Text; LVRS icon: `text`\n- Tool: Camera/Photo; LVRS icon: `panel-camera-live`\n- Tool: File; LVRS icon: `document-properties`\n- Tool: Background; LVRS icon: `background`\n- Tool: Audio track; LVRS icon: `audio-track`\n- Tool: Canvas; LVRS icon: `canvas-size`\n- Tool: Generative; LVRS icon: `spark`\n- Tool: Layers; LVRS icon: `panel-layers-stack`\n- Tool: Select; LVRS icon: `direct-select`\n- Tool: Color; LVRS icon: `color`\n- Tool: Effects; LVRS icon: `effect-stack`\n- Tool: Retouch; LVRS icon: `panel-retouch-heal`\n- Tool: Fill; LVRS icon: `fill`\n- Tool: Brush; LVRS icon: `brush`\n- Tool: Adjust; LVRS icon: `auto-tone`\n- Tool: Masking; LVRS icon: `layer-mask`\n- Tool: Eraser; LVRS icon: `eraser`\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Tool: Elements; LVRS icon: `rectangle`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Text; LVRS icon: `text`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Camera/Photo; LVRS icon: `panel-camera-live`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: File; LVRS icon: `document-properties`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Background; LVRS icon: `background`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Audio track; LVRS icon: `audio-track`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Canvas; LVRS icon: `canvas-size`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Generative; LVRS icon: `spark`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Layers; LVRS icon: `panel-layers-stack`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Select; LVRS icon: `direct-select`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Color; LVRS icon: `color`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Effects; LVRS icon: `effect-stack`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Retouch; LVRS icon: `panel-retouch-heal`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Fill; LVRS icon: `fill`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Brush; LVRS icon: `brush`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Adjust; LVRS icon: `auto-tone`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Masking; LVRS icon: `layer-mask`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "Tool: Eraser; LVRS icon: `eraser`",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 101,
-      "end_line": 101,
+      "start_line": 99,
+      "end_line": 99,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 102,
-      "end_line": 111,
+      "start_line": 100,
+      "end_line": 109,
       "raw": "The Figma desktop and mobile rails use those same shared components. Retired\nproduct-specific toolbar SVGs and palette manifests are removed; earlier design\nsnapshots remain available in version history.\nThe older Figma Full 19 reference also contains an Asset item, while the\napplication keeps Camera/Photo followed directly by File.\nMobile labels use LVRS caption size and line height with the shared medium\nweight. Both the Figma rails and application reference these roles, rather than\nmaintaining a 9-pixel product-specific text size. Other editor chrome takes\nits typography sizes, weights and font names from LVRS as well; editable\ndocument typography remains document data.\n"
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 112,
-      "end_line": 112,
+      "start_line": 110,
+      "end_line": 110,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 113,
-      "end_line": 116,
+      "start_line": 111,
+      "end_line": 114,
       "raw": "`Dreamscapes.EditorLayout` and the mobile toolbar GUI regression\ncheck shared icon loading, caption metrics and fit, geometry, selection,\nkeyboard and scroll behavior.\nThe visual checks do not imply installed-app or physical-device verification.\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 117,
-      "end_line": 117,
+      "start_line": 115,
+      "end_line": 115,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "heading",
-      "start_line": 118,
-      "end_line": 118,
+      "start_line": 116,
+      "end_line": 116,
       "raw": "## Canvas work area\n",
       "level": 2,
       "title": "Canvas work area"
@@ -388,71 +402,71 @@
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 119,
-      "end_line": 119,
+      "start_line": 117,
+      "end_line": 117,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 120,
-      "end_line": 139,
+      "start_line": 118,
+      "end_line": 137,
       "raw": "The left sidebar uses the same layout as Home, Image and Video: 181 pixels wide,\nor 48 below 700 logical pixels, with 8 pixels of padding on every side. Its\n24-pixel menu rows, dividers, icon slots and label positions do not change when\nentering or leaving Editor. The shared sidebar has no Editor-specific geometry\nor Files icon override. The opaque editor backdrop is a child of the canvas\nsurface and exactly fills that viewport. The viewport clips document rendering,\ncheckerboards and overlays, including when zoomed or panned. The sidebar, view\nbar, tool rail, inspector, page strip and timeline expose the shared\nApplicationWindow material. The inspector has a 12-pixel content\ninset and a zero-width outer border. The mobile tool strip and\nprimary tool sheet also have transparent surfaces. Buttons, input fields,\nselection/hover/pressed states, dividers, document previews and transient menus\nretain their existing paints.\nThe main window keeps the same content top inset between these views, including\nfullscreen. Editor remains lazy-loaded and navigation preserves Home drafts.\nHiding the editor also retains the desktop view-bar height, so navigation does\nnot resize the hidden canvas or refit its retained zoom and pan.\nWhen the shared sidebar, 52-pixel toolbar and 280-pixel minimum panel leave\nless than 320 pixels for the canvas, the canvas uses the remaining width;\nentering Editor does not collapse navigation ahead of the shared breakpoint.\n"
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 140,
-      "end_line": 140,
+      "start_line": 138,
+      "end_line": 138,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 141,
-      "end_line": 149,
+      "start_line": 139,
+      "end_line": 147,
       "raw": "`Dreamscapes.EditorSidebar` compares the actual window/frame bounds, sidebar,\nall ten menu rows, both dividers, icons and labels across Home -> Editor -> Image\n-> Video -> Home at 1374, 900, 899, 800, 700, 699 and 640 pixels. It also checks\nthe compact boundary in both directions, a 480-pixel window height, transparent\nsidebar padding and the fullscreen content inset. At 1374 pixels it compares\nempty view-bar, rail, inspector and timeline margins with an actual capture of\nthe ApplicationWindow background, while checking that the opaque backdrop\nmatches only the clipped canvas viewport. Native Cocoa verification\nuses ordinary windows so the test does not change the user's macOS Spaces.\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 150,
-      "end_line": 150,
+      "start_line": 148,
+      "end_line": 148,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 151,
-      "end_line": 155,
+      "start_line": 149,
+      "end_line": 153,
       "raw": "The right\ntool panel starts at 304 pixels with a 12-pixel content inset, producing\n280 pixels of content. Titles stay upper-left and parameter groups align\nright. Existing drag resizing, responsive wrapping, tool drafts and native\ntool actions follow [EditorPanelResizing.md](EditorPanelResizing.md).\n"
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 156,
-      "end_line": 156,
+      "start_line": 154,
+      "end_line": 154,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 157,
-      "end_line": 168,
+      "start_line": 155,
+      "end_line": 166,
       "raw": "The native iiSharedCanvas surface fills the remaining work area to the left of\nthe toolbar and above the bottom timeline, below the desktop view-options bar.\nThe timeline uses the same horizontal extent as the canvas. Closing the panel\nmoves the rail to the right window edge; reopening or resizing the panel moves\nthe rail with its left edge. The panel's maximum width reserves the 52-pixel\nrail as well as the existing 320-pixel canvas minimum where space permits.\nFitting a document centers both axes in that surface, unlike the\nreference's bottom-aligned sample rectangle. Window resizing, panel resizing\nand panel collapse/reopen refit the current document using the SDK's existing\nviewport transform. Document dimensions and image content are dynamic.\nMultiple-canvas navigation reserves its own space when needed; neither the\ntoolbar, timeline nor tool panel overlaps the canvas surface.\n"
     },
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 169,
-      "end_line": 169,
+      "start_line": 167,
+      "end_line": 167,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "heading",
-      "start_line": 170,
-      "end_line": 170,
+      "start_line": 168,
+      "end_line": 168,
       "raw": "## Bottom timeline\n",
       "level": 2,
       "title": "Bottom timeline"
@@ -460,127 +474,127 @@
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 171,
-      "end_line": 171,
+      "start_line": 169,
+      "end_line": 169,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 172,
-      "end_line": 176,
+      "start_line": 170,
+      "end_line": 174,
       "raw": "The editor implements Figma `1065:90081` with **Layers**, Keyframes and Curves.\n`EditorTimeline.qml` uses `EditorTimelineModel`, a projection of the current\n`EditorCanvas` document. The Video workspace continues to use its own generation\nrecipe; an editor timeline edit updates native IISC data and its existing undo\nhistory, synchronization and save path.\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 177,
-      "end_line": 177,
+      "start_line": 175,
+      "end_line": 175,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 178,
-      "end_line": 184,
+      "start_line": 176,
+      "end_line": 182,
       "raw": "Visual rows follow the active canvas layer stack, topmost first. Audio rows\nfollow the native audio tracks. Opening an empty document creates no rows;\nopening a document with layers immediately displays those actual layers. No\nexample shots, content rows, waveforms, captions or keys are inserted. Native\nIISC currently has no caption-track schema, so there is no synthetic Caption\nrow. **Layer +** explicitly adds a static/dynamic bitmap/vector layer, imports\nan image layer, or creates an empty native audio track.\n"
     },
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 185,
-      "end_line": 185,
+      "start_line": 183,
+      "end_line": 183,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 186,
-      "end_line": 193,
+      "start_line": 184,
+      "end_line": 191,
       "raw": "Each layer occupies its own In/Out range. Ranges may overlap and do not form a\nconcatenated shot sequence. IISC uses inclusive `lastFrame`; the UI displays\nexclusive Out and `Duration = Out - In`. A layer without an explicit range spans\nthe document's frame extent. Static layers hold their native source over this\nrange. Dynamic bitmap/vector layers resolve each frame through the native\nsource keys, including held content between sparse keys. Video layers use their\nnative playback settings. The thumbnail follows the playhead; source assets,\nopacity/motion keys and actual audio samples drive the other previews.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 194,
-      "end_line": 194,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 195,
-      "end_line": 204,
+      "start_line": 193,
+      "end_line": 202,
       "raw": "The Figma header, eight editing icons, 184-pixel desktop gutter, 40-pixel visual\nrows, 48-pixel audio rows, compact precision fields and status footer use LVRS.\nSelected controls retain their fixed Default tone and show the pressed state.\nThe gutter reduces to 144 or 88 pixels below 1100 or 600 pixels. The transport,\ntools, precision fields and footer each retain one row. Each row clips controls\nthat extend beyond its available width, without wrapping or shrinking them.\nThe dock reserves at most 48% of the\nediting height with a 160-pixel minimum; vertical scrolling reaches all rows\nand controls. Only the lanes scroll horizontally when zoomed. Fit resets zoom\nand both scroll positions. Mobile retains the same dock above its toolbar.\n"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 205,
-      "end_line": 205,
+      "start_line": 203,
+      "end_line": 203,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 206,
-      "end_line": 212,
+      "start_line": 204,
+      "end_line": 210,
       "raw": "Seeking updates `EditorCanvas.frame`, and native frame changes update the\nplayhead. Playback uses elapsed time and native timeline audio; seeking,\nhiding, disabling or switching canvases stops playback. The ruler uses the\nactual frame count and rational FPS. Layer selection, range edits, movement,\nsplitting, duplication, visibility, track names/order, frame-source replacement\nand audio edits use the document's transaction history. Locks reuse canvas\nlayer locks; selection, tools, filters, zoom and edit linking are view state.\n"
     },
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 213,
-      "end_line": 213,
+      "start_line": 211,
+      "end_line": 211,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 214,
-      "end_line": 219,
+      "start_line": 212,
+      "end_line": 217,
       "raw": "See [EditorLayerTimeline.md](EditorLayerTimeline.md) for native timing, editing\nand verification details. `Dreamscapes.EditorLayerTimeline` covers actual native\nstatic/dynamic data, every-frame previews, persisted working files, undo/redo,\ntrack management and four responsive widths. `Dreamscapes.EditorTimeline`\ncovers the mounted editor at six desktop/mobile sizes, its real Layer menu,\ncanvas selection, precision controls, keyboard playback and fixed button tones.\n"
     },
     {
       "id": "b000062",
       "kind": "blank",
-      "start_line": 220,
-      "end_line": 220,
+      "start_line": 218,
+      "end_line": 218,
       "raw": "\n"
     },
     {
       "id": "b000063",
       "kind": "paragraph",
-      "start_line": 221,
-      "end_line": 227,
+      "start_line": 219,
+      "end_line": 225,
       "raw": "Desktop document commands no longer consume a second toolbar row. Open,\nSave, Save As, Undo and Redo retain their standard shortcuts. A native LVRS\ncanvas context menu exposes Open, Save, Save As, Undo, Redo, Layers, Fit and\nPaint Color through the same existing document dialogs and operations.\nRight-click opens it; left-button editing and middle-button panning remain\nwith iiSharedCanvas. Multi-canvas Previous/Next buttons remain available.\nMobile retains its 84-pixel bottom toolbar, captions and document buttons.\n"
     },
     {
       "id": "b000064",
       "kind": "blank",
-      "start_line": 228,
-      "end_line": 228,
+      "start_line": 226,
+      "end_line": 226,
       "raw": "\n"
     },
     {
       "id": "b000065",
       "kind": "paragraph",
-      "start_line": 229,
-      "end_line": 243,
+      "start_line": 227,
+      "end_line": 241,
       "raw": "`desktopEditorLayoutCentersCanvas` checks the reference geometry, all 18\nicon slots, tool selection, transparent rail corners, selected-tab borders,\ncentered native transforms across portrait,\nlandscape and square documents, three window sizes, three panel widths and\npanel collapse/reopen. `desktopEditorToolbarScrollsAndNavigates` verifies four\ndesktop sizes, wheel scrolling, Up/Down and Home/End navigation, visibility of\nthe last tool, the 320-pixel canvas reservation, and the rail's position across\npanel collapse/reopen. The layout test also uses the real context-menu Fit command after\npanning and the mobile layout switch. Existing native editor tests use\ntool names instead of fixed toolbar indices, standard shortcuts and real\ncontext-menu commands to verify painting,\nerasing, history, color picking, layers and document persistence. Historical\n422-pixel tool fixtures retain the original 398-pixel control area with the\nnew 12-pixel inset; the current window\nlayout checks the 304-pixel default.\n"
     },
     {
       "id": "b000066",
       "kind": "blank",
-      "start_line": 244,
-      "end_line": 244,
+      "start_line": 242,
+      "end_line": 242,
       "raw": "\n"
     },
     {
       "id": "b000067",
       "kind": "fenced_code",
-      "start_line": 245,
-      "end_line": 248,
+      "start_line": 243,
+      "end_line": 246,
       "raw": "```sh\ncmake --build build --target Dreamscapes DreamscapesGuiTests Dreamscapes_qmllint --parallel 4\nctest --test-dir build -R '^Dreamscapes\\.(EditorLayout|EditorTimeline|EditorPanelResize|EditorToolPanels|EditorCanvasGui|MultiCanvasGui|EditorElements)$' --output-on-failure\n```\n",
       "language": "sh",
       "code": "cmake --build build --target Dreamscapes DreamscapesGuiTests Dreamscapes_qmllint --parallel 4\nctest --test-dir build -R '^Dreamscapes\\.(EditorLayout|EditorTimeline|EditorPanelResize|EditorToolPanels|EditorCanvasGui|MultiCanvasGui|EditorElements)$' --output-on-failure\n",
@@ -589,15 +603,15 @@
     {
       "id": "b000068",
       "kind": "blank",
-      "start_line": 249,
-      "end_line": 249,
+      "start_line": 247,
+      "end_line": 247,
       "raw": "\n"
     },
     {
       "id": "b000069",
       "kind": "paragraph",
-      "start_line": 250,
-      "end_line": 253,
+      "start_line": 248,
+      "end_line": 251,
       "raw": "Build logs, asset hashes, native layout captures and bundle verification are\nstored under `build/vertical-editor-toolbar-20261016/` for the vertical layout.\nInstalled macOS verification is recorded separately from software-rendered\nGUI tests.\n"
     }
   ],
@@ -648,7 +662,7 @@
       "level": 2,
       "title": "Canvas work area",
       "anchor": "canvas-work-area",
-      "start_line": 118
+      "start_line": 116
     },
     {
       "block_id": "b000049",
@@ -656,28 +670,28 @@
       "level": 2,
       "title": "Bottom timeline",
       "anchor": "bottom-timeline",
-      "start_line": 170
+      "start_line": 168
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000037",
-        "line": 116,
+        "line": 114,
         "text": "The visual checks do not imply installed-app or physical-device verification.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000041",
-        "line": 122,
+        "line": 120,
         "text": "24-pixel menu rows, dividers, icon slots and label positions do not change when",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000055",
-        "line": 186,
+        "line": 184,
         "text": "Each layer occupies its own In/Out range. Ranges may overlap and do not form a",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -752,99 +766,17 @@
         "label": "EditorPanelResizing.md",
         "target": "EditorPanelResizing.md",
         "kind": "relative",
-        "line": 155
+        "line": 153
       },
       {
         "block_id": "b000061",
         "label": "EditorLayerTimeline.md",
         "target": "EditorLayerTimeline.md",
         "kind": "relative",
-        "line": 214
+        "line": 212
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000033",
-        "columns": [
-          "Tool",
-          "LVRS icon"
-        ],
-        "rows": [
-          [
-            "Elements",
-            "`rectangle`"
-          ],
-          [
-            "Text",
-            "`text`"
-          ],
-          [
-            "Camera/Photo",
-            "`panel-camera-live`"
-          ],
-          [
-            "File",
-            "`document-properties`"
-          ],
-          [
-            "Background",
-            "`background`"
-          ],
-          [
-            "Audio track",
-            "`audio-track`"
-          ],
-          [
-            "Canvas",
-            "`canvas-size`"
-          ],
-          [
-            "Generative",
-            "`spark`"
-          ],
-          [
-            "Layers",
-            "`panel-layers-stack`"
-          ],
-          [
-            "Select",
-            "`direct-select`"
-          ],
-          [
-            "Color",
-            "`color`"
-          ],
-          [
-            "Effects",
-            "`effect-stack`"
-          ],
-          [
-            "Retouch",
-            "`panel-retouch-heal`"
-          ],
-          [
-            "Fill",
-            "`fill`"
-          ],
-          [
-            "Brush",
-            "`brush`"
-          ],
-          [
-            "Adjust",
-            "`auto-tone`"
-          ],
-          [
-            "Masking",
-            "`layer-mask`"
-          ],
-          [
-            "Eraser",
-            "`eraser`"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

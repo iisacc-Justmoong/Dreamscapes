@@ -196,7 +196,7 @@ int main(int argc,char **argv) {
                     auto owner=weakResources.lock();
                     if (!owner || !owner->shell) return;
                     auto &shell=owner->shell;
-                    if (!result) {(void)shell->generation(false)->serviceStatus.set(result.error().message);return;}
+                    if (!result) {shell->reportGenerationError(false,result.error().message);return;}
                     SocietyGenerationOptions generationOptions{{},explicitSocietyRoot,std::move(result->stagingRoot),std::move(read)};
                     auto transport=dreamscapes::generation::processWorkerTransport(std::move(result->command));
                     auto imageRunner=dreamscapes::generation::makeWorkerGenerationRunner(societyGenerationServices(generationOptions,transport));
@@ -211,9 +211,9 @@ int main(int argc,char **argv) {
                         if (auto active=weakResources.lock()) return active->runtime->post(RuntimeLane::generation,std::move(task));
                         return false;
                     },std::move(runner),true,true);
-                    if (!connected) (void)shell->generation(false)->serviceStatus.set(connected.error().message);
+                    if (!connected) shell->reportGenerationError(false,connected.error().message);
                 });
-            if (!discovery) (void)shell->generation(false)->serviceStatus.set(discovery.error().message);
+            if (!discovery) shell->reportGenerationError(false,discovery.error().message);
         }
         shell->setCanvasFilePicker([windowLink](ii::gui::FileDialogOptions options,ii::gui::FileDialogCompletion completion) {
             if (auto window=windowLink->lock()) return window->chooseFile(std::move(options),std::move(completion));

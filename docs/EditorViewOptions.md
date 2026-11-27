@@ -49,15 +49,13 @@ that do not divide 100. A zero Release value disables target retention.
 
 ## Grid
 
-| Type | Geometry controls |
-|---|---|
-| Rectangular | X/Y spacing, subdivisions, major interval, rotation |
-| Isometric | Step, axis angle, subdivisions, rotation |
-| Polar | Radial step, spokes, start/sweep angle, ring count |
-| Perspective | One/two-point projection, horizon, density, vanishing points, depth interval |
-| Pixel | Pixel step, zoom reveal threshold, pixel edge/centre snapping |
-| Baseline | Increment, offset, major interval |
-| Layout | Columns/rows, X/Y gutters, X/Y margins |
+- Type: Rectangular; Geometry controls: X/Y spacing, subdivisions, major interval, rotation
+- Type: Isometric; Geometry controls: Step, axis angle, subdivisions, rotation
+- Type: Polar; Geometry controls: Radial step, spokes, start/sweep angle, ring count
+- Type: Perspective; Geometry controls: One/two-point projection, horizon, density, vanishing points, depth interval
+- Type: Pixel; Geometry controls: Pixel step, zoom reveal threshold, pixel edge/centre snapping
+- Type: Baseline; Geometry controls: Increment, offset, major interval
+- Type: Layout; Geometry controls: Columns/rows, X/Y gutters, X/Y margins
 
 Units are px, mm, pt or percent; physical units use the actual canvas PPI. Reference is Canvas, Selection or Artboard. Origin offsets are document/reference units; polar origin defaults to the reference centre. Lines/dots, colour, opacity, major lines, origin axes, adaptive display and intersection snapping affect real display or snap geometry. Pixel-grid visibility respects the reveal threshold. Snap geometry remains exact while adaptive display can omit dense minor lines. A missing Selection reference produces no selection-relative grid/guides.
 

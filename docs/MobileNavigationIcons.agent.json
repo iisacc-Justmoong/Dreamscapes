@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/MobileNavigationIcons.md",
-    "sha256": "52aed19887eeeb82a85f483eed66996199f9bc3a684491f8dec9dd55a45c61ac",
-    "bytes": 3362,
-    "line_count": 34,
+    "sha256": "c82a745c32e7fd3548413d6c2517add639a6299ae5ec43797c87592cb541918b",
+    "bytes": 3523,
+    "line_count": 32,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -68,102 +68,97 @@
     },
     {
       "id": "b000007",
-      "kind": "table",
       "start_line": 7,
-      "end_line": 14,
-      "raw": "| 슬롯 | LVRS 아이콘 | 아트웍 크기 |\n| --- | --- | --- |\n| 홈 | `home` | 24 × 24 |\n| 도구 | `collection-asset` | 24 × 24 |\n| Storage | `sqlFile` | 24 × 24 |\n| 알림 | `toolwindownotifications` | 24 × 24 |\n| 계정 | `role` | 24 × 24 |\n| 검색 | `generalsearch` | 24 × 24 |\n",
-      "columns": [
-        "슬롯",
-        "LVRS 아이콘",
-        "아트웍 크기"
-      ],
-      "rows": [
-        [
-          "홈",
-          "`home`",
-          "24 × 24"
-        ],
-        [
-          "도구",
-          "`collection-asset`",
-          "24 × 24"
-        ],
-        [
-          "Storage",
-          "`sqlFile`",
-          "24 × 24"
-        ],
-        [
-          "알림",
-          "`toolwindownotifications`",
-          "24 × 24"
-        ],
-        [
-          "계정",
-          "`role`",
-          "24 × 24"
-        ],
-        [
-          "검색",
-          "`generalsearch`",
-          "24 × 24"
-        ]
+      "end_line": 12,
+      "raw": "- 슬롯: 홈; LVRS 아이콘: `home`; 아트웍 크기: 24 × 24\n- 슬롯: 도구; LVRS 아이콘: `collection-asset`; 아트웍 크기: 24 × 24\n- 슬롯: Storage; LVRS 아이콘: `sqlFile`; 아트웍 크기: 24 × 24\n- 슬롯: 알림; LVRS 아이콘: `toolwindownotifications`; 아트웍 크기: 24 × 24\n- 슬롯: 계정; LVRS 아이콘: `role`; 아트웍 크기: 24 × 24\n- 슬롯: 검색; LVRS 아이콘: `generalsearch`; 아트웍 크기: 24 × 24\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "슬롯: 홈; LVRS 아이콘: `home`; 아트웍 크기: 24 × 24",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "슬롯: 도구; LVRS 아이콘: `collection-asset`; 아트웍 크기: 24 × 24",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "슬롯: Storage; LVRS 아이콘: `sqlFile`; 아트웍 크기: 24 × 24",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "슬롯: 알림; LVRS 아이콘: `toolwindownotifications`; 아트웍 크기: 24 × 24",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "슬롯: 계정; LVRS 아이콘: `role`; 아트웍 크기: 24 × 24",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "슬롯: 검색; LVRS 아이콘: `generalsearch`; 아트웍 크기: 24 × 24",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000008",
+      "kind": "blank",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "`LV.MobileNavigationBar`가 소유하는 기본·선택·비활성화 전경색을 사용하며, 선택된 악센트 아이콘은 LVRS의 한 단계 어두운 역할을 따른다. 각 아이콘은 같은 24px 슬롯에서 LVRS 도형 비율을 유지한다. `autoSelect: false`와 기존 목적지 신호 계약은 유지한다.\n"
+    },
+    {
+      "id": "b000010",
       "kind": "blank",
       "start_line": 15,
       "end_line": 15,
       "raw": "\n"
     },
     {
-      "id": "b000009",
+      "id": "b000011",
       "kind": "paragraph",
       "start_line": 16,
       "end_line": 16,
-      "raw": "`LV.MobileNavigationBar`가 소유하는 기본·선택·비활성화 전경색을 사용하며, 선택된 악센트 아이콘은 LVRS의 한 단계 어두운 역할을 따른다. 각 아이콘은 같은 24px 슬롯에서 LVRS 도형 비율을 유지한다. `autoSelect: false`와 기존 목적지 신호 계약은 유지한다.\n"
+      "raw": "`DreamscapesGuiTests mobileHomeUsesFigmaSectionsLimitsAndLvrsNavigation`은 다섯 탭과 검색의 LVRS 리소스, 로딩, 크기 및 공통 상태 색상을 확인한다. `tests/test_mobile_navigation_assets.py`는 제품별 SVG나 자체 색상 보존 옵션이 재도입되지 않는지 검사한다. 이 호스트 테스트는 물리적 iOS·Android 기기 실행을 대신하지 않는다.\n"
     },
     {
-      "id": "b000010",
+      "id": "b000012",
       "kind": "blank",
       "start_line": 17,
       "end_line": 17,
       "raw": "\n"
     },
     {
-      "id": "b000011",
-      "kind": "paragraph",
+      "id": "b000013",
+      "kind": "html",
       "start_line": 18,
       "end_line": 18,
-      "raw": "`DreamscapesGuiTests mobileHomeUsesFigmaSectionsLimitsAndLvrsNavigation`은 다섯 탭과 검색의 LVRS 리소스, 로딩, 크기 및 공통 상태 색상을 확인한다. `tests/test_mobile_navigation_assets.py`는 제품별 SVG나 자체 색상 보존 옵션이 재도입되지 않는지 검사한다. 이 호스트 테스트는 물리적 iOS·Android 기기 실행을 대신하지 않는다.\n"
+      "raw": "<a id=\"verification--2026-09-28\"></a>\n"
     },
     {
-      "id": "b000012",
+      "id": "b000014",
       "kind": "blank",
       "start_line": 19,
       "end_line": 19,
       "raw": "\n"
     },
     {
-      "id": "b000013",
-      "kind": "html",
-      "start_line": 20,
-      "end_line": 20,
-      "raw": "<a id=\"verification--2026-09-28\"></a>\n"
-    },
-    {
-      "id": "b000014",
-      "kind": "blank",
-      "start_line": 21,
-      "end_line": 21,
-      "raw": "\n"
-    },
-    {
       "id": "b000015",
       "kind": "heading",
-      "start_line": 22,
-      "end_line": 22,
+      "start_line": 20,
+      "end_line": 20,
       "raw": "## 과거 확인 — 2026-09-28\n",
       "level": 2,
       "title": "과거 확인 — 2026-09-28"
@@ -171,29 +166,29 @@
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 23,
-      "end_line": 23,
+      "start_line": 21,
+      "end_line": 21,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 24,
-      "end_line": 24,
+      "start_line": 22,
+      "end_line": 22,
       "raw": "다음은 당시 제품별 SVG를 사용했던 과거 검증 기록이며, 위의 현재 리소스 계약이나 이번 변경의 기기 검증을 뜻하지 않는다.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 25,
-      "end_line": 25,
+      "start_line": 23,
+      "end_line": 23,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "list",
-      "start_line": 26,
-      "end_line": 32,
+      "start_line": 24,
+      "end_line": 30,
       "raw": "- LVRS 모바일 내비게이션 테스트: 7는 통과했으며, 0는 실패했습니다; 선택적 갤러리 캡처 테스트는 건너뛰었습니다. macOS와 iOS LVRS 라이브러리가 모두 재구축되어 설치되었습니다.\n- 정확한 SVG 자산 계약: 내보낸 6개 전체가 통과했다.\n- Dreamscapes GUI 회귀 를 다시 구축: 3 통과, 0 실패, 0 건너뛰기, 5 탭 이미지 로딩/차원 주장을 포함하여 별도의 검색 소스.\n- Dreamscapes macOS 빌드와 번들 서명이 완료된 후 정규 `build/bin/Dreamscapes.app` 출력을 iOS로 전환합니다.\n- iOS 종속성 설치가 이 작업에서 소스를 변경하지 않고 iiSocietyContainer 0.14.1 및 iiSocietyHelper 0.7.2로 새로 고침되었습니다.\n- iOS 릴리스 빌드가 런타임 프로브가 비활성화된 상태로 성공했습니다. 짝지어진 iPhone 15 Pro Max 에 대한 완전한 `tests/verify_ios_bundle.py` 검사가 통과했습니다.\n- 기존 `com.iisacc.dreamscapes` 설치를 제거하지 않고 업데이트했으며, 성공적으로 실행하고 물리 장치 스크린샷을 확인했습니다. 모든 6 툴바 아이콘은 내보낸 형태, 색상 및 비율을 유지합니다.\n",
       "items": [
         {
@@ -236,15 +231,15 @@
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 33,
-      "end_line": 33,
+      "start_line": 31,
+      "end_line": 31,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 34,
-      "end_line": 34,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "`build/` 하단의 로컬 증거: `mobile-toolbar-gui-test.log`, `mobile-toolbar-ios-build.log`, `mobile-toolbar-ios-verification.json`, `mobile-toolbar-install.json`, `mobile-toolbar-after-launch.json`, 및 `mobile-toolbar-after-app.png` 입니다. `mobile-toolbar-before-app.png` 는 실제 업데이트 전 장치 스크린샷이며, `mobile-toolbar-host.png` 는 오직 호스트 렌더링입니다. 이 확인은 도구 모음 및 앱 설치/시작을 포함하며, 이미지 생성 또는 저장 동기화 전체 테스트를 포함하지 않습니다.\n"
     }
   ],
@@ -263,21 +258,21 @@
       "level": 2,
       "title": "과거 확인 — 2026-09-28",
       "anchor": "과거-확인--2026-09-28",
-      "start_line": 22
+      "start_line": 20
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000011",
-        "line": 18,
+        "line": 16,
         "text": "`DreamscapesGuiTests mobileHomeUsesFigmaSectionsLimitsAndLvrsNavigation`은 다섯 탭과 검색의 LVRS 리소스, 로딩, 크기 및 공통 상태 색상을 확인한다. `tests/test_mobile_navigation_assets.py`는 제품별 SVG나 자체 색상 보존 옵션이 재도입되지 않는지 검사한다. 이 호스트 테스트는 물리적 iOS·Android 기기 실행을 대신하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000017",
-        "line": 24,
+        "line": 22,
         "text": "다음은 당시 제품별 SVG를 사용했던 과거 검증 기록이며, 위의 현재 리소스 계약이나 이번 변경의 기기 검증을 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -285,48 +280,7 @@
     ],
     "commands": [],
     "links": [],
-    "tables": [
-      {
-        "block_id": "b000007",
-        "columns": [
-          "슬롯",
-          "LVRS 아이콘",
-          "아트웍 크기"
-        ],
-        "rows": [
-          [
-            "홈",
-            "`home`",
-            "24 × 24"
-          ],
-          [
-            "도구",
-            "`collection-asset`",
-            "24 × 24"
-          ],
-          [
-            "Storage",
-            "`sqlFile`",
-            "24 × 24"
-          ],
-          [
-            "알림",
-            "`toolwindownotifications`",
-            "24 × 24"
-          ],
-          [
-            "계정",
-            "`role`",
-            "24 × 24"
-          ],
-          [
-            "검색",
-            "`generalsearch`",
-            "24 × 24"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

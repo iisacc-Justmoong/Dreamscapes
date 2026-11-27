@@ -317,10 +317,8 @@ The same 8,000-frame, 24-fps audio fixture returns 32,000,000 signed 16-bit
 samples before and after the change. Separate process runs with Qt's offscreen
 platform and software rendering recorded these `/usr/bin/time -l` values:
 
-| Measurement | Before | After |
-| --- | ---: | ---: |
-| Maximum resident set | 440,696,832 bytes (420.3 MiB) | 185,024,512 bytes (176.5 MiB) |
-| Peak physical footprint | 378,209,408 bytes | 122,586,024 bytes |
+- Measurement: Maximum resident set; Before: 440,696,832 bytes (420.3 MiB); After: 185,024,512 bytes (176.5 MiB)
+- Measurement: Peak physical footprint; Before: 378,209,408 bytes; After: 122,586,024 bytes
 
 Maximum resident memory falls by 58.0%. The sample-parity regression separately
 checks overlapping mono/stereo clips, a fractional frame rate, resampling, gain,

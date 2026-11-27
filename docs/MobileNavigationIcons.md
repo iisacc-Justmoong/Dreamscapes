@@ -4,14 +4,12 @@
 
 모바일 내비게이션은 Dreamscapes Figma `103:1211`의 화면 구성과 LVRS의 공통 아이콘 및 상태 색상을 사용합니다. 아이콘은 제품 전용 SVG 사본이 아니라 LVRS 리소스 이름으로 조회합니다.
 
-| 슬롯 | LVRS 아이콘 | 아트웍 크기 |
-| --- | --- | --- |
-| 홈 | `home` | 24 × 24 |
-| 도구 | `collection-asset` | 24 × 24 |
-| Storage | `sqlFile` | 24 × 24 |
-| 알림 | `toolwindownotifications` | 24 × 24 |
-| 계정 | `role` | 24 × 24 |
-| 검색 | `generalsearch` | 24 × 24 |
+- 슬롯: 홈; LVRS 아이콘: `home`; 아트웍 크기: 24 × 24
+- 슬롯: 도구; LVRS 아이콘: `collection-asset`; 아트웍 크기: 24 × 24
+- 슬롯: Storage; LVRS 아이콘: `sqlFile`; 아트웍 크기: 24 × 24
+- 슬롯: 알림; LVRS 아이콘: `toolwindownotifications`; 아트웍 크기: 24 × 24
+- 슬롯: 계정; LVRS 아이콘: `role`; 아트웍 크기: 24 × 24
+- 슬롯: 검색; LVRS 아이콘: `generalsearch`; 아트웍 크기: 24 × 24
 
 `LV.MobileNavigationBar`가 소유하는 기본·선택·비활성화 전경색을 사용하며, 선택된 악센트 아이콘은 LVRS의 한 단계 어두운 역할을 따른다. 각 아이콘은 같은 24px 슬롯에서 LVRS 도형 비율을 유지한다. `autoSelect: false`와 기존 목적지 신호 계약은 유지한다.
 

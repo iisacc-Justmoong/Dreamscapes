@@ -4,16 +4,14 @@
 
 ## 지원 계산과 입력
 
-| 계산 | 입력 | 반환 설정 |
-| --- | --- | --- |
-| `samplePointColor` | 정규화 RGBA 표본 | 포인트 컬러 11개 값 |
-| `sampledWhiteBalance` | RGBA 표본과 기준 화이트 밸런스 | 온도·틴트·기준 온도·기준 틴트 |
-| `whiteBalancePreset` | 프리셋 열거값 | 화이트 밸런스 4개 값 |
-| `autoDevelopLight` | 선택 레이어 원본 픽셀 | 노출·대비·하이라이트·그림자·화이트·블랙 |
-| `autoWhiteBalance` | 원본 픽셀과 기준 화이트 밸런스 | 화이트 밸런스 4개 값 |
-| `autoBlackAndWhiteMix` | 원본 픽셀 | 흑백 사용 여부와 8개 밴드 |
-| `autoLensScale` | 원본 이미지와 렌즈 보정 옵션 | 스케일 |
-| `estimateChromaticAberration` | 원본 픽셀 | 적색·청색 정렬값과 자동 보정 사용 여부 |
+- 계산: `samplePointColor`; 입력: 정규화 RGBA 표본; 반환 설정: 포인트 컬러 11개 값
+- 계산: `sampledWhiteBalance`; 입력: RGBA 표본과 기준 화이트 밸런스; 반환 설정: 온도·틴트·기준 온도·기준 틴트
+- 계산: `whiteBalancePreset`; 입력: 프리셋 열거값; 반환 설정: 화이트 밸런스 4개 값
+- 계산: `autoDevelopLight`; 입력: 선택 레이어 원본 픽셀; 반환 설정: 노출·대비·하이라이트·그림자·화이트·블랙
+- 계산: `autoWhiteBalance`; 입력: 원본 픽셀과 기준 화이트 밸런스; 반환 설정: 화이트 밸런스 4개 값
+- 계산: `autoBlackAndWhiteMix`; 입력: 원본 픽셀; 반환 설정: 흑백 사용 여부와 8개 밴드
+- 계산: `autoLensScale`; 입력: 원본 이미지와 렌즈 보정 옵션; 반환 설정: 스케일
+- 계산: `estimateChromaticAberration`; 입력: 원본 픽셀; 반환 설정: 적색·청색 정렬값과 자동 보정 사용 여부
 
 첫 세 계산은 이미지·문서 스냅샷을 캡처하지 않는다. 나머지 분석의 입력 준비와 SDK 계산은 작업 스레드에서 수행한다. 반환값을 구한 뒤 전체 보정 이미지를 다시 만들거나 결과·원본 PNG를 인코딩하지 않는다. 실제 이미지 미리보기와 픽셀 적용 API는 기존 이미지 결과 계약을 유지한다.
 

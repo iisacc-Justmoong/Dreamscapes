@@ -49,6 +49,8 @@ int main() {
         auto first=std::move(completion);first(ii::gui::FileDialogSelection{false,{path.string()}});drain();
         check(shell->documentSession()->document()->audioTracks.front().clips.empty() &&
               panel->status.get().find("changed")!=std::string::npos,"a stale native picker selection imported audio");
+        check(shell->notifications()->current()==panel->status.get(),"audio file errors did not reach the notification queue");
+        shell->notifications()->dismiss();
         good(panel->chooseFile());auto second=std::move(completion);second(ii::gui::FileDialogSelection{false,{path.string()}});drain();
         check(shell->documentSession()->document()->audioTracks.front().clips.size()==1,
               "native picker selection did not import into the real editor document");
@@ -78,6 +80,8 @@ int main() {
         auto stale=std::move(completion);stale(ii::gui::FileDialogSelection{false,{imagePath.string()}});drain();
         check(!background->canApplyImage.get() && background->status.get().find("changed")!=std::string::npos,
               "stale background file selection was accepted");
+        check(shell->notifications()->current()==background->status.get(),"background file errors did not reach the notification queue");
+        shell->notifications()->dismiss();
         good(background->chooseImage());auto chosen=std::move(completion);chosen(ii::gui::FileDialogSelection{false,{imagePath.string()}});
         check(background->canApplyImage.get(),"selected background image was not accepted");
         good(background->applyImage());drain();

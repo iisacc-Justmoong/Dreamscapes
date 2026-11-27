@@ -120,6 +120,11 @@ int main() {
         good(workspace->publish());tasks.front()();tasks.clear();(void)loop.poll();
         check(transport->requests==7 && connected->outcomes.get()->size()==2,
               "invalid later target did not prevent the entire batch from contacting providers");
+        const auto &firstFailure=connected->outcomes.get()->front();
+        check(!shell->notifications()->empty() && !firstFailure.published &&
+              shell->notifications()->current().find(firstFailure.id+": ")==0 &&
+              shell->notifications()->current().find("fixture-token")==std::string::npos,
+              "failed provider outcome did not reach the notification safely");
 #ifdef DREAMSCAPES_PUBLICATION_WIDGET_TEST
         state->close();
 #endif

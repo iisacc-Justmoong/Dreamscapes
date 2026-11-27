@@ -14,21 +14,19 @@
 
 아이콘은 각 Figma 행의 `Icon` 인스턴스 스왑 값과 원본 컴포넌트 이름을 읽어 설치된 LVRS 아이콘셋의 동일 이름에 대응한다. 별도의 SVG 복제나 공통 사각형 자산을 사용하지 않는다.
 
-| 메뉴 | Figma 컴포넌트 / LVRS iconName |
-| --- | --- |
-| General | `settings` |
-| Appearence | `stroke` |
-| Storage | `sqlFile` |
-| Image | `imageToImage` |
-| Video | `render-preview` |
-| Audio | `audioClassification` |
-| Agents | `reinforcementLearning` |
-| Share | `cwmShare` |
-| Intergration | `persistenceRelationship` |
-| Publish | `export` |
-| About | `statusinfo` |
-| Accessibility | `accessMethod` |
-| Keyboard Shortcut | `keyboard` |
+- 메뉴: General; Figma 컴포넌트 / LVRS iconName: `settings`
+- 메뉴: Appearence; Figma 컴포넌트 / LVRS iconName: `stroke`
+- 메뉴: Storage; Figma 컴포넌트 / LVRS iconName: `sqlFile`
+- 메뉴: Image; Figma 컴포넌트 / LVRS iconName: `imageToImage`
+- 메뉴: Video; Figma 컴포넌트 / LVRS iconName: `render-preview`
+- 메뉴: Audio; Figma 컴포넌트 / LVRS iconName: `audioClassification`
+- 메뉴: Agents; Figma 컴포넌트 / LVRS iconName: `reinforcementLearning`
+- 메뉴: Share; Figma 컴포넌트 / LVRS iconName: `cwmShare`
+- 메뉴: Intergration; Figma 컴포넌트 / LVRS iconName: `persistenceRelationship`
+- 메뉴: Publish; Figma 컴포넌트 / LVRS iconName: `export`
+- 메뉴: About; Figma 컴포넌트 / LVRS iconName: `statusinfo`
+- 메뉴: Accessibility; Figma 컴포넌트 / LVRS iconName: `accessMethod`
+- 메뉴: Keyboard Shortcut; Figma 컴포넌트 / LVRS iconName: `keyboard`
 
 Account 사진은 `GenerationController.account`가 제공하는 iiAccountManager의 `Account.avatarUrl`에 바인딩한다. 생성 컨트롤러가 소유한 하나의 SDK `AccountSession`을 Society 클라이언트와 환경설정이 공유하므로 사진용 계정 세션을 별도로 만들지 않는다. 세션 복원은 기존 SDK의 보안 저장소 계약을 사용한다. SDK가 사진 값을 변경하면 열린 창에서도 갱신하며, 사진 값이 없거나 계정이 해제되면 LVRS `user` 아이콘으로 복귀한다. 계정 객체는 읽기 전용 프로필 스냅샷이며 인증 정보는 뷰에 노출하지 않는다. 이름과 User ID 텍스트는 이번 아이콘 변경 범위에서 디자인 샘플을 유지한다.
 
@@ -41,14 +39,12 @@ Account 사진은 `GenerationController.account`가 제공하는 iiAccountManage
 3. Share, Intergration, Publish
 4. About, Accessibility, Keyboard Shortcut
 
-| 항목 | 내용 |
-| --- | --- |
-| Account | Society에서 iisacc 계정을 관리하는 안내와 Open Society 버튼 |
-| Storage | 기존 Society 드라이브 위치 확인, 폴더 선택과 Apply |
-| Image | Default image generation model 드롭다운, Default prompt, Default negative prompt |
-| Video | Default video generation model 드롭다운, Default prompt, Default negative prompt |
-| Audio, Agents | 해당 유형의 Default prompt, Default negative prompt |
-| 기타 항목 | 선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다. |
+- 항목: Account; 내용: Society에서 iisacc 계정을 관리하는 안내와 Open Society 버튼
+- 항목: Storage; 내용: 기존 Society 드라이브 위치 확인, 폴더 선택과 Apply
+- 항목: Image; 내용: Default image generation model 드롭다운, Default prompt, Default negative prompt
+- 항목: Video; 내용: Default video generation model 드롭다운, Default prompt, Default negative prompt
+- 항목: Audio, Agents; 내용: 해당 유형의 Default prompt, Default negative prompt
+- 항목: 기타 항목; 내용: 선택 상태와 해당 카테고리 제목 표시. 추가 설정 기능은 이 사이드바 변경 범위에 포함하지 않는다.
 
 Image와 Video의 드롭다운은 `LV.ComboBox`와 스크롤 가능한 `LV.ContextMenu`로 구성한다. 마우스 클릭 또는 포커스 상태에서 Space/Enter/아래 방향키로 열고, 방향키와 Home/End로 이동하고 Enter로 선택한다. 모델 이름을 표시하되 ID를 저장하므로 같은 표시 이름을 가진 모델도 구분한다. 이미지 목록은 기존 이미지 생성 모델 목록을, 비디오 목록은 기존 LTX 비디오 모델 목록을 사용한다. VAE는 기본 생성 모델 선택에 포함하지 않는다.
 

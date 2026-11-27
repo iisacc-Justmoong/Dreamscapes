@@ -91,16 +91,14 @@ Helper's start/foreground/background mutual observation events are also recorded
 
 Use the following native SDK packages with `find_package(... CONFIG REQUIRED)` and specify `Dreamscapes` app's `PRIVATE` link dependencies. The default exploration hint is each `$HOME/.local/SDK/<package name>`, and other installation locations can be specified as `CMAKE_PREFIX_PATH` or `<package name>_DIR`.
 
-|Package|CMake link target|
-| --- | --- |
-| iiCSMIDI | `iiCSMIDI::iiCSMIDI` |
-| iiLicenseManager | `iiLicenseManager::iiLicenseManager` |
-| iiLocalDiffusion | `iiLocalDiffusion::iiLocalDiffusion` |
-| iiPaintEngine | `iiPaintEngine::iiPaintEngine` |
-| iiSocietyHelper | `iiSocietyHelper::iiSocietyHelper` |
-| iiSocietyContainer | `iiSocietyContainer::iiSocietyContainer` |
-| iiUpdateManager | `iiUpdateManager::iiUpdateManager` |
-| LVRS | `LVRS::LVRS` |
+- Package: iiCSMIDI; CMake link target: `iiCSMIDI::iiCSMIDI`
+- Package: iiLicenseManager; CMake link target: `iiLicenseManager::iiLicenseManager`
+- Package: iiLocalDiffusion; CMake link target: `iiLocalDiffusion::iiLocalDiffusion`
+- Package: iiPaintEngine; CMake link target: `iiPaintEngine::iiPaintEngine`
+- Package: iiSocietyHelper; CMake link target: `iiSocietyHelper::iiSocietyHelper`
+- Package: iiSocietyContainer; CMake link target: `iiSocietyContainer::iiSocietyContainer`
+- Package: iiUpdateManager; CMake link target: `iiUpdateManager::iiUpdateManager`
+- Package: LVRS; CMake link target: `LVRS::LVRS`
 
 The retained Qt editor CMake declarations request iiSharedCanvas Quick **0.35.39** or a later 0.35 patch and `iiGraphicAdjust 0.6.2 EXACT`
 (`iiGraphicAdjust::iiGraphicAdjust`). The Color, Adjust, Mask and Effects panels

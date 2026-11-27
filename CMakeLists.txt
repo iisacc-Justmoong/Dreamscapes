@@ -25,6 +25,9 @@ if(DREAMSCAPES_NATIVE_FOUNDATION_ONLY OR DREAMSCAPES_NATIVE_VIEW_APP)
         include(cmake/NativeViewApp.cmake)
     endif()
     if(BUILD_TESTING)
+        find_package(Python3 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME Dreamscapes.BetaAppIcons
+            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_beta_app_icons.py")
         add_executable(DreamscapesNativeViewModelTests tests/tst_nativeviewmodels.cpp)
         target_link_libraries(DreamscapesNativeViewModelTests PRIVATE DreamscapesViewModelsNative)
         target_compile_definitions(DreamscapesNativeViewModelTests PRIVATE DREAMSCAPES_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
@@ -725,6 +728,8 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     endif()
     add_test(NAME Dreamscapes.AppIcons
         COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_app_icons.py")
+    add_test(NAME Dreamscapes.BetaAppIcons
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_beta_app_icons.py")
     add_test(NAME Dreamscapes.MobileNavigationAssets
         COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mobile_navigation_assets.py")
     # Only the integration harness acts as Society peers; the app has no Sync transport.

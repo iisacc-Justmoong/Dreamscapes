@@ -78,26 +78,24 @@ tab states. The user-facing tool key remains separate from its icon name, so
 icons can change without changing commands or document data. Desktop Up/Down
 and mobile Left/Right navigation, Home/End, focus and scrolling are preserved.
 
-| Tool | LVRS icon |
-| --- | --- |
-| Elements | `rectangle` |
-| Text | `text` |
-| Camera/Photo | `panel-camera-live` |
-| File | `document-properties` |
-| Background | `background` |
-| Audio track | `audio-track` |
-| Canvas | `canvas-size` |
-| Generative | `spark` |
-| Layers | `panel-layers-stack` |
-| Select | `direct-select` |
-| Color | `color` |
-| Effects | `effect-stack` |
-| Retouch | `panel-retouch-heal` |
-| Fill | `fill` |
-| Brush | `brush` |
-| Adjust | `auto-tone` |
-| Masking | `layer-mask` |
-| Eraser | `eraser` |
+- Tool: Elements; LVRS icon: `rectangle`
+- Tool: Text; LVRS icon: `text`
+- Tool: Camera/Photo; LVRS icon: `panel-camera-live`
+- Tool: File; LVRS icon: `document-properties`
+- Tool: Background; LVRS icon: `background`
+- Tool: Audio track; LVRS icon: `audio-track`
+- Tool: Canvas; LVRS icon: `canvas-size`
+- Tool: Generative; LVRS icon: `spark`
+- Tool: Layers; LVRS icon: `panel-layers-stack`
+- Tool: Select; LVRS icon: `direct-select`
+- Tool: Color; LVRS icon: `color`
+- Tool: Effects; LVRS icon: `effect-stack`
+- Tool: Retouch; LVRS icon: `panel-retouch-heal`
+- Tool: Fill; LVRS icon: `fill`
+- Tool: Brush; LVRS icon: `brush`
+- Tool: Adjust; LVRS icon: `auto-tone`
+- Tool: Masking; LVRS icon: `layer-mask`
+- Tool: Eraser; LVRS icon: `eraser`
 
 The Figma desktop and mobile rails use those same shared components. Retired
 product-specific toolbar SVGs and palette manifests are removed; earlier design

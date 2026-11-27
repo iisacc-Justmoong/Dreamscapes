@@ -1,5 +1,6 @@
 #include "NativeApplicationShellView.h"
 #include "NativeApplicationShell.generated.h"
+#include "NativeErrorNotification.generated.h"
 #include "NativeLicenseGateView.h"
 #include "NativeTitleBarView.h"
 #include "App/Views/Home/NativeHomeWorkspaceView.h"
@@ -19,6 +20,23 @@ ii::core::Result<void> buildNativeApplicationShell(ii::gui::WidgetBuilder &build
     if (auto flex=host->set_flex(1); !flex) return flex;
     auto gateHost=builder.content_host(*root,"applicationLicenseGate");
     if (!gateHost) return std::unexpected(gateHost.error());
+    auto notificationHost=builder.content_host(*root,"applicationErrorNotifications");
+    if (!notificationHost) return std::unexpected(notificationHost.error());
+    // Only the popup's controls consume input; an empty overlay must not
+    // intercept the title bar or the workspace beneath it.
+    if (auto passthrough=notificationHost->set_content_input_passthrough(true); !passthrough) return passthrough;
+    if (auto collapsed=notificationHost->set_collapse_when_empty(true); !collapsed) return collapsed;
+    auto notification=model->notifications();
+    auto notificationMounted=notificationHost->set_content([host=*notificationHost,notification](ii::gui::WidgetBuilder &content) {
+        auto factories=lvui::native::BackendFactories{}.with<NativeErrorNotificationBackend>([notification] {
+            return NativeErrorNotificationBackend(notification);
+        });
+        if (auto built=lvui_generated::NativeErrorNotification::build(content,{},[](auto &) {},nullptr,factories); !built) return built;
+        return content.on_publish([host,weak=std::weak_ptr(notification)] {
+            if (auto value=weak.lock()) if (auto popup=host.content_item("errorNotification")) value->attach(*popup);
+        });
+    });
+    if (!notificationMounted) return notificationMounted;
     model->setRoot(*root);
     const std::weak_ptr<NativeApplicationShell> weak=model;
     auto mount=[host=*host,weak]() -> ii::core::Result<void> {

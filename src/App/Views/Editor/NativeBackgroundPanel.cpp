@@ -153,7 +153,11 @@ ii::core::Result<void> BackgroundPanelModel::selectImageFit(int value) {
         return ii::core::fail(ErrorCode::invalid_argument,"Unknown background image fit");
     (void)imageFit.set(value);return {};
 }
-void BackgroundPanelModel::reportError(std::string value) {if (writable()) (void)status.set(std::move(value));}
+void BackgroundPanelModel::reportError(std::string value) {
+    if (!writable()) return;
+    (void)status.set(value);
+    if (!value.empty() && errorHandler_) errorHandler_(value);
+}
 void BackgroundPanelModel::setVisible(bool value) {
     if (!writable() || visible_==value) return;
     visible_=value;updateAvailability();requestSurface();
@@ -422,7 +426,7 @@ ii::core::Result<void> BackgroundPanelModel::apply() {
             (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
         });
     } catch (...) {
-        fillCancellation_.reset();(void)busy.set(false);updateAvailability();(void)status.set("Background worker is unavailable");
+        fillCancellation_.reset();(void)busy.set(false);updateAvailability();reportError("Background worker is unavailable");
         return ii::core::fail(ErrorCode::failed,status.get(),std::current_exception());
     }
     return {};
@@ -481,7 +485,7 @@ ii::core::Result<void> BackgroundPanelModel::applyImage() {
             (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
         });
     } catch (...) {
-        fillCancellation_.reset();(void)busy.set(false);updateAvailability();(void)status.set("Background worker is unavailable");
+        fillCancellation_.reset();(void)busy.set(false);updateAvailability();reportError("Background worker is unavailable");
         return ii::core::fail(ErrorCode::failed,status.get(),std::current_exception());
     }
     return {};
@@ -496,14 +500,16 @@ void BackgroundPanelModel::deliver() {
         surfaceInFlight_=false;
         if (visible_ && hasPlane.get() && !replaceMode.get() && surfaceResult->version==requestedSurface_) {
             (void)planeImage.set(std::move(surfaceResult->plane));(void)railImage.set(std::move(surfaceResult->rail));
-            if (!surfaceResult->error.empty()) (void)status.set(std::move(surfaceResult->error));
+            if (!surfaceResult->error.empty()) reportError(std::move(surfaceResult->error));
         } else scheduleSurface();
     }
     if (fillResult) {
         fillCancellation_.reset();
         if (*fillResult) {
             auto committed=document_->commitBackgroundFill(std::move(**fillResult));
-            (void)status.set(committed?"Background applied":committed.error().message);
+            if (committed) (void)status.set("Background applied");
+            else if (committed.error().code==ErrorCode::cancelled) (void)status.set(committed.error().message);
+            else reportError(committed.error().message);
             if (committed && !submittedImage_) {
                 const auto text=colorText(submittedColor_);
                 std::erase_if(recent_,[&](const auto color){return colorText(color)==text;});
@@ -513,14 +519,15 @@ void BackgroundPanelModel::deliver() {
                 for (const auto color:recent_) names.push_back(colorText(color));
                 (void)recentNames.set(std::move(names));
             }
-        } else (void)status.set(fillResult->error().message);
+        } else if (fillResult->error().code==ErrorCode::cancelled) (void)status.set(fillResult->error().message);
+        else reportError(fillResult->error().message);
         (void)busy.set(false);updateAvailability();
     }
 }
 void BackgroundPanelModel::close() {
     if (owner_!=std::this_thread::get_id()) throw std::logic_error("Background panel requires its owner thread");
     if (!active_) return;
-    active_=false;visible_=false;++requestedSurface_;documentObserver_={};revisionObserver_={};showMask_={};pickImage_={};
+    active_=false;visible_=false;++requestedSurface_;documentObserver_={};revisionObserver_={};showMask_={};pickImage_={};errorHandler_={};
     if (fillCancellation_) fillCancellation_->store(true,std::memory_order_relaxed);
     fillCancellation_.reset();
     if (bridge_) {std::lock_guard lock(bridge_->mutex);bridge_->closed=true;bridge_->surface.reset();bridge_->fill.reset();}

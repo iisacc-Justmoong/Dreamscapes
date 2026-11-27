@@ -10,11 +10,11 @@
   },
   "source": {
     "path": "docs/NativeViewCutover.md",
-    "sha256": "3e8310a7e97431142c2eb22d2688b54762a388ffd93c2e81f2825b67da148135",
-    "bytes": 2705,
-    "line_count": 41,
+    "sha256": "21ca305be1ead94de858b52e30adadc8a88dd60360076dad649c40fa4586954a",
+    "bytes": 3331,
+    "line_count": 48,
     "encoding": "utf-8",
-    "language": "en"
+    "language": "ko"
   },
   "document": {
     "title": "LVUI view cutover",
@@ -56,35 +56,35 @@
       "id": "b000005",
       "kind": "paragraph",
       "start_line": 20,
-      "end_line": 29,
-      "raw": "`resources/migration/view-manifest.json` records each removed QML view, its\ncontent hash, and its LVUI replacement. No QML files remain in the source tree.\nThe replacement views use LVUI components and tokens and compile for iiGUI. The\nnative entry point must not instantiate a QML engine or link a Qt Quick view.\nLegacy backend source is retained separately; it is not evidence that the new\nnative application can execute the prior product workflows. Setting\n`DREAMSCAPES_NATIVE_VIEW_APP=OFF` without the foundation-only option is rejected:\nthe old Qt Quick view target cannot be built from the retired view sources.\nThe macOS build re-signs its generated bundle ad hoc after linking, so a\nsignature left by an older build cannot describe the new native executable.\n"
+      "end_line": 36,
+      "raw": "`resources/migration/view-manifest.json` records each removed QML view, its\ncontent hash, and its LVUI replacement. No QML files remain in the source tree.\nThe replacement views use LVUI components and tokens and compile for iiGUI. The\nnative entry point must not instantiate a QML engine or link a Qt Quick view.\nLegacy backend source is retained separately; it is not evidence that the new\nnative application can execute the prior product workflows. Setting\n`DREAMSCAPES_NATIVE_VIEW_APP=OFF` without the foundation-only option is rejected:\nthe old Qt Quick view target cannot be built from the retired view sources.\nThe macOS build re-signs its generated bundle ad hoc after linking, so a\nsignature left by an older build cannot describe the new native executable.\nLVUI를 공유 라이브러리로 링크할 때는 빌드가 선택한 컴파일러와 네이티브\n라이브러리를 서명 전에 앱 번들에 복사한다. `Dreamscapes.NativeLvuiPackage`\n시험은 Mach-O UUID와 실행 파일의 라이브러리 검색 경로를 비교하여 이전 번들에\n남은 파일이 선택한 LVUI를 대신하지 않는지 확인한다. 이는 패키징 검증이며\n실제 화면이나 상호작용 검증은 아니다.\nmacOS 서명에는 앱 설정과 같은 Society App Group 권한을 포함하며, 같은 시험에서\n서명된 권한과 번들 설정이 일치하는지도 검사한다.\n"
     },
     {
       "id": "b000006",
-      "kind": "blank",
-      "start_line": 30,
-      "end_line": 30,
-      "raw": "\n"
-    },
-    {
-      "id": "b000007",
-      "kind": "paragraph",
-      "start_line": 31,
-      "end_line": 36,
-      "raw": "The app's `--help` and `--list-views` commands expose the view inventory to\nagents without opening a window; `--view image` or `--view video` selects the\ninitial native view. Any replacement path returned by `--list-views` can also\nbe supplied to `--view`. `src/App/Native/dreamscapes_views.py` provides\nthe same source inventory to Python; neither interface performs generation or\naccesses a user's files. The native Home shows unavailable services as such.\n"
-    },
-    {
-      "id": "b000008",
       "kind": "blank",
       "start_line": 37,
       "end_line": 37,
       "raw": "\n"
     },
     {
-      "id": "b000009",
+      "id": "b000007",
       "kind": "paragraph",
       "start_line": 38,
-      "end_line": 41,
+      "end_line": 43,
+      "raw": "The app's `--help` and `--list-views` commands expose the view inventory to\nagents without opening a window; `--view image` or `--view video` selects the\ninitial native view. Any replacement path returned by `--list-views` can also\nbe supplied to `--view`. `src/App/Native/dreamscapes_views.py` provides\nthe same source inventory to Python; neither interface performs generation or\naccesses a user's files. The native Home shows unavailable services as such.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 44,
+      "end_line": 44,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 45,
+      "end_line": 48,
       "raw": "The build and windowless tests check the source tree and native bundle for QML, the replacement\ninventory and the compiled widget tree. An actual launch, visual parity,\ndevice behavior and previously available product functions are separate\nclaims and are not established by these tests.\n"
     }
   ],

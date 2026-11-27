@@ -33,14 +33,12 @@ Figma 원문의 parameter와 host SDK binding 이름이 다른 경우 `sdkParame
 
 행 모델은 다음과 같다.
 
-| type | 역할 | 주요 속성 |
-| --- | --- | --- |
-| `field` | slider, number, text, toggle의 값 편집 | `control`, `parameter`, `initial`, `min`, `max`, `step`, `unit` |
-| `choices` | enum 선택과 채널/collection member 탐색 | `options`, `selectedIndex`, `initial`, `uiOnly` |
-| `section` | title, caption, nested options | `label`, `rows`, `height`, `style` |
-| `gallery` | 카테고리와 필터 선택 | `options[].label`, `target`, `icon` |
-| `action` | Preview/Apply와 실제 입력 편집 | `options`, `parameter`, `editor`, collection defaults |
-| `curve` | tone curve preview | `points`, `icon`, `height`; SDK parameter 없음 |
+- type: `field`; 역할: slider, number, text, toggle의 값 편집; 주요 속성: `control`, `parameter`, `initial`, `min`, `max`, `step`, `unit`
+- type: `choices`; 역할: enum 선택과 채널/collection member 탐색; 주요 속성: `options`, `selectedIndex`, `initial`, `uiOnly`
+- type: `section`; 역할: title, caption, nested options; 주요 속성: `label`, `rows`, `height`, `style`
+- type: `gallery`; 역할: 카테고리와 필터 선택; 주요 속성: `options[].label`, `target`, `icon`
+- type: `action`; 역할: Preview/Apply와 실제 입력 편집; 주요 속성: `options`, `parameter`, `editor`, collection defaults
+- type: `curve`; 역할: tone curve preview; 주요 속성: `points`, `icon`, `height`; SDK parameter 없음
 
 View ID, 활성 채널/탭, collection member 선택, UI 진행 상태는 문서 parameters와 분리한다. `uiOnly` selector는 SDK 옵션을 만들지 않는다. `sourceArgument`는 host가 실제 ImageView, sample 등을 제공해야 하는 입력이며 문자열을 SDK 입력으로 간주하지 않는다. `optional: true, initial: null`은 설정되지 않은 옵션을 뜻한다. 숫자 0으로 변환하여 문서에 커밋해서는 안 된다.
 

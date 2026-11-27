@@ -1,4 +1,5 @@
 # The migration inventory is the single source of the compiled LVUI view list.
+include(cmake/AppIcons.cmake)
 option(DREAMSCAPES_ENABLE_LICENSE_VERIFICATION "Verify the Society license at application launch" OFF)
 # The account SDK is built against OpenSSL 3. Avoid loading a second major
 # version into the same process; toolchains may provide static or shared libs.
@@ -95,6 +96,8 @@ file(GENERATE OUTPUT "${_native_registry}" CONTENT "#include \"App/Native/Native
 
 lvui_generate(NAME NativeApplicationShell SOURCE src/App/Native/NativeApplicationShell.lvui FRAMEWORK iiGUI
     INCLUDES App/Native/NativeApplicationShellView.h OUTPUT_VARIABLE _native_shell)
+lvui_generate(NAME NativeErrorNotification SOURCE src/App/Native/NativeErrorNotification.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeErrorNotification.h OUTPUT_VARIABLE _native_error_notification)
 lvui_generate(NAME NativeTitleBar SOURCE src/App/Native/NativeTitleBar.lvui FRAMEWORK iiGUI
     INCLUDES App/Native/NativeTitleBarView.h OUTPUT_VARIABLE _native_title_bar)
 lvui_generate(NAME NativeGenerationWorkspace SOURCE src/App/Views/Generation/NativeGenerationWorkspace.lvui FRAMEWORK iiGUI
@@ -227,7 +230,7 @@ add_library(DreamscapesNativeViewApp STATIC
     src/App/Native/NativeApplicationShellView.h src/App/Native/NativeApplicationShellView.cpp
     src/App/Native/NativeTitleBar.h src/App/Native/NativeTitleBar.cpp
     src/App/Native/NativeTitleBarView.h src/App/Native/NativeTitleBarView.cpp
-    "${_native_registry}" "${_native_shell}" "${_native_title_bar}" "${_native_generation_workspace}" "${_native_generation_review_workspace}" "${_native_editor_workspace}" "${_native_canvas_panel}" "${_native_background_panel}" "${_native_audio_panel}" "${_native_light_panel}" "${_native_brush_panel}" "${_native_society_license_gate}" "${_native_publish_workspace}" "${_native_storage_workspace}" "${_native_preferences_workspace}" "${_native_canvas_workspace}" ${_native_view_headers})
+    "${_native_registry}" "${_native_shell}" "${_native_error_notification}" "${_native_title_bar}" "${_native_generation_workspace}" "${_native_generation_review_workspace}" "${_native_editor_workspace}" "${_native_canvas_panel}" "${_native_background_panel}" "${_native_audio_panel}" "${_native_light_panel}" "${_native_brush_panel}" "${_native_society_license_gate}" "${_native_publish_workspace}" "${_native_storage_workspace}" "${_native_preferences_workspace}" "${_native_canvas_workspace}" ${_native_view_headers})
 set_target_properties(DreamscapesNativeViewApp PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 set_property(SOURCE src/App/Native/NativeLaunchLicense.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     DREAMSCAPES_ENABLE_LICENSE_VERIFICATION=$<BOOL:${DREAMSCAPES_ENABLE_LICENSE_VERIFICATION}>)
@@ -248,11 +251,14 @@ add_executable(Dreamscapes MACOSX_BUNDLE src/App/Native/NativeMain.cpp)
 set_target_properties(Dreamscapes PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF
     MACOSX_BUNDLE_GUI_IDENTIFIER "com.iisacc.dreamscapes" MACOSX_BUNDLE_BUNDLE_NAME "Dreamscapes"
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}" MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
+dreamscapes_add_native_app_icons(Dreamscapes)
 if(APPLE AND NOT IOS)
-    set(_native_app_icon "${CMAKE_CURRENT_SOURCE_DIR}/resources/Appicon/generated/macos/Dreamscapes.icns")
-    target_sources(Dreamscapes PRIVATE "${_native_app_icon}")
-    set_source_files_properties("${_native_app_icon}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-    set_target_properties(Dreamscapes PROPERTIES MACOSX_BUNDLE_ICON_FILE Dreamscapes.icns
+    set(SOCIETY_MAC_APP_GROUP "group.com.iisacc.society" CACHE STRING "Same signed App Group as Society on macOS")
+    set(_dreamscapes_mac_entitlements "${CMAKE_CURRENT_BINARY_DIR}/Dreamscapes-Mac.entitlements")
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/App.entitlements.in"
+        "${_dreamscapes_mac_entitlements}" @ONLY)
+    set_property(TARGET Dreamscapes APPEND PROPERTY LINK_DEPENDS "${_dreamscapes_mac_entitlements}")
+    set_target_properties(Dreamscapes PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/cmake/NativeInfo.plist.in")
     if(iiGUI_NATIVE_RESOURCES)
         target_sources(Dreamscapes PRIVATE ${iiGUI_NATIVE_RESOURCES})
@@ -320,14 +326,40 @@ if(TARGET DreamscapesNativeFileImages)
 endif()
 if(APPLE AND NOT IOS)
     find_program(DREAMSCAPES_CODESIGN_EXECUTABLE codesign REQUIRED)
+    # The application resolves bundled dylibs before the SDK search paths.
+    # Refresh the two LVUI libraries selected by this build before signing,
+    # so a previous bundle cannot silently keep an older implementation.
+    set(_dreamscapes_shared_lvui_libraries "")
+    foreach(_dreamscapes_lvui_target IN ITEMS LVUI::LVUI LVUI::Native)
+        get_target_property(_dreamscapes_lvui_type ${_dreamscapes_lvui_target} TYPE)
+        if(_dreamscapes_lvui_type STREQUAL "SHARED_LIBRARY")
+            list(APPEND _dreamscapes_shared_lvui_libraries "$<TARGET_FILE:${_dreamscapes_lvui_target}>")
+            add_custom_command(TARGET Dreamscapes POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks"
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_dreamscapes_lvui_target}>"
+                    "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks/$<TARGET_SONAME_FILE_NAME:${_dreamscapes_lvui_target}>"
+                VERBATIM)
+        endif()
+    endforeach()
     # The shared build directory can contain a prior bundle signature. Replace
     # it after linking so it matches the new native executable and resources.
     add_custom_command(TARGET Dreamscapes POST_BUILD
-        COMMAND "${DREAMSCAPES_CODESIGN_EXECUTABLE}" --force --sign - "$<TARGET_BUNDLE_DIR:Dreamscapes>"
+        COMMAND "${DREAMSCAPES_CODESIGN_EXECUTABLE}" --force --sign -
+            --entitlements "${_dreamscapes_mac_entitlements}" "$<TARGET_BUNDLE_DIR:Dreamscapes>"
         VERBATIM)
+    if(BUILD_TESTING AND _dreamscapes_shared_lvui_libraries)
+        find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+        add_test(NAME Dreamscapes.NativeLvuiPackage
+            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_lvui_packaging.py"
+                "$<TARGET_BUNDLE_DIR:Dreamscapes>" ${_dreamscapes_shared_lvui_libraries})
+    endif()
 endif()
 
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
+    add_executable(DreamscapesErrorNotificationQueueTests tests/tst_error_notification_queue.cpp)
+    target_compile_features(DreamscapesErrorNotificationQueueTests PRIVATE cxx_std_23)
+    target_include_directories(DreamscapesErrorNotificationQueueTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    add_test(NAME Dreamscapes.ErrorNotificationQueue COMMAND DreamscapesErrorNotificationQueueTests)
     if(UNIX AND TARGET DreamscapesNativeResidentCommand)
         find_package(Threads REQUIRED)
         add_executable(DreamscapesNativeResidentCommandTests tests/tst_native_resident_command.cpp)

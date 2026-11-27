@@ -33,6 +33,8 @@ class HomeWorkspaceModel final : public std::enable_shared_from_this<HomeWorkspa
     [[nodiscard]] ii::core::Result<void> setComposerHeight(double height);
     [[nodiscard]] ii::core::Result<void> setStatus(std::string);
     [[nodiscard]] ii::core::Result<void> setError(std::string);
+    // Notify the shell of each reported occurrence, including repeated text.
+    void setErrorHandler(std::function<void(const std::string&)> handler) { errorHandler_ = std::move(handler); }
     [[nodiscard]] ii::core::Result<void> openFile();
     [[nodiscard]] ii::core::Result<void> newCanvas();
     void close();
@@ -53,6 +55,7 @@ class HomeWorkspaceModel final : public std::enable_shared_from_this<HomeWorkspa
     const std::thread::id owner_ = std::this_thread::get_id();
     std::shared_ptr<HomeSidebarModel> sidebar_;
     HomeWorkspaceActions actions_;
+    std::function<void(const std::string&)> errorHandler_;
     double gap_ = 0, expandedInset_ = 0;
     std::optional<double> pendingComposerHeight_;
     bool active_ = true, updating_ = false;

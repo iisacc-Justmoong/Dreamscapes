@@ -28,6 +28,8 @@ int main() {
         const auto original=entry(source);
         ii::runtime::EventLoop loop; std::vector<ii::runtime::Task> jobs;
         auto model=ReviewFileSave::create(loop,[&](ii::runtime::Task job) {jobs.push_back(std::move(job));return true;});
+        std::vector<std::string> errors;
+        model->setErrorHandler([&](const std::string &message) {errors.push_back(message);});
         ii::gui::FileDialogOptions options; ii::gui::FileDialogCompletion complete;
         model->setPicker([&](auto value,auto callback) {options=std::move(value);complete=std::move(callback);return ii::core::Result<void>{};});
         auto run=[&] {check(jobs.size()==1,"expected one worker job");auto job=std::move(jobs.front());jobs.clear();job();(void)loop.poll();};
@@ -44,12 +46,13 @@ int main() {
         run();
         check(!model->busy.get() && model->status.get()=="Result saved" &&
               iiFileProvider::native::File::read(destination)=="original-png-bytes" &&
-              iiFileProvider::native::File::read(source)=="original-png-bytes", "the original was not copied safely");
+              iiFileProvider::native::File::read(source)=="original-png-bytes" && errors.empty(), "the original was not copied safely");
 
         iiFileProvider::native::File::write(destination,"untouched-existing");
         good(model->save(original)); complete(ii::gui::FileDialogSelection{.paths={destination.string()}});run();
         check(!model->status.get().empty() && model->status.get()!="Result saved" &&
-              iiFileProvider::native::File::read(destination)=="untouched-existing", "existing output was overwritten");
+              iiFileProvider::native::File::read(destination)=="untouched-existing" && errors.size()==1 &&
+              errors.back()==model->status.get(), "existing output was overwritten or the failure was not reported");
         good(model->save(original));complete(ii::gui::FileDialogSelection{.paths={source.string()}});run();
         check(model->status.get()!="Result saved" && iiFileProvider::native::File::read(source)=="original-png-bytes",
               "saving over the source changed the original");
@@ -59,8 +62,9 @@ int main() {
               "the original extension was not supplied to a destination without one");
         good(model->save(original)); complete(ii::gui::FileDialogSelection{.paths={(temp.path()/"wrong.jpg").string()}});
         check(jobs.empty() && !model->busy.get() && !fs::exists(temp.path()/"wrong.jpg"),"copy changed the file format");
+        const auto errorCount=errors.size();
         good(model->save(original)); complete(ii::gui::FileDialogSelection{.canceled=true});
-        check(jobs.empty() && !model->busy.get(),"canceling the picker performed a save");
+        check(jobs.empty() && !model->busy.get() && errors.size()==errorCount,"canceling the picker performed a save or reported an error");
 
         iiFileProvider::native::File::write(source,"replacement-with-different-size");
         const auto staleDestination=temp.path()/"stale.png";

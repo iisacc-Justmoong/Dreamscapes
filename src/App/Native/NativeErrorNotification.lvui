@@ -1,0 +1,14 @@
+import vm NativeErrorNotificationBackend
+
+Popover(id: "errorNotification", width: vm.width,
+        focus: false, closeOnEscape: false, closeOnPressOutside: false,
+        motionEnabled: false, accessibilityName: "Error notification") {
+    HStack(spacing: Metric.space8, alignment: .center) {
+        VStack(spacing: Metric.space4, alignment: .stretch, flex: 1) {
+            Label(text: "Error", style: .body)
+            Label(text: vm.message, style: .caption)
+        }
+        IconButton(id: "dismissErrorNotification", iconName: "generalclose", tone: .borderless,
+                   accessibilityName: "Dismiss notification", onClick: vm.dismiss)
+    }
+}
