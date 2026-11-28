@@ -28,7 +28,7 @@
       "document_id": "urn:iisacc:document:047887459d0d4d3b49222e75488254321571556918c4f0489c848d9d649831d3",
       "source": "README.md",
       "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "32cbd7ac564754edc39da7f32fc38a7cf32eb11582b2ad655cad06bb6d53e1b4",
+      "source_sha256": "766691a3b23d666fe1543913ebaf7c0590414abacdea77265e2938710606a16a",
       "role": "overview"
     },
     {
@@ -329,7 +329,7 @@
       "document_id": "urn:iisacc:document:9e787114a7624d4a90bc18508190babf5320ee57146265592185151963b48012",
       "source": "docs/HomeEditorRoutes.md",
       "agent_json": "docs/HomeEditorRoutes.agent.json",
-      "source_sha256": "bd7de077c443e91ea9b5d40258d3f82b3b4d6f7007ef86e4dc90751d9d99d7bb",
+      "source_sha256": "f7e0e4c89483642d9acaa9bcfeb420d8e7b225cd1e3c224c0ff40e0fcdbbbca2",
       "role": "guide"
     },
     {
@@ -350,7 +350,7 @@
       "document_id": "urn:iisacc:document:5ded3472c3547c1f8a81e58d5554702d676f26bef3ae34f85bd94f256d787327",
       "source": "docs/InteractionAudit.md",
       "agent_json": "docs/InteractionAudit.agent.json",
-      "source_sha256": "3c3b1628af6ea34c0c9a1b823d01a0f8c55ba17efe548e1a627c081c463e7d77",
+      "source_sha256": "f8f04249b152d0f9cbb985975508cd778ffa45697257fe154f579209102fd5fd",
       "role": "evidence"
     },
     {
@@ -462,7 +462,7 @@
       "document_id": "urn:iisacc:document:563329f20a16d6a4fcd92df2eba44c9a4bfdee3ce290426fb9744badd3e06d4f",
       "source": "docs/NativeHomeQueue.md",
       "agent_json": "docs/NativeHomeQueue.agent.json",
-      "source_sha256": "ae33af99291cc757be1237131103c09f0ab95c60eb20d396376b8b2a00e71469",
+      "source_sha256": "db4b167b92fb47c7858a8d47137adff582779b722887f23e4dcfccc336d86719",
       "role": "guide"
     },
     {
@@ -539,14 +539,14 @@
       "document_id": "urn:iisacc:document:11f978458fd7fa15fd808de8c52fee2c11dfc78f14f22e16cd81ed0173cbb5b2",
       "source": "docs/NativeReviewSession.md",
       "agent_json": "docs/NativeReviewSession.agent.json",
-      "source_sha256": "d5315c80d836860691e964afda9c543f96a411a42806c3e99db9f4bea104fe72",
+      "source_sha256": "c976cf351c58306f63c9011ff4a0f1a81fbab0284c6e29fa5ca5edf1aba6cc94",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:4e718be37447ea411a589e787fa7176178293b26949a613ca979d74b10953c28",
       "source": "docs/NativeViewCutover.md",
       "agent_json": "docs/NativeViewCutover.agent.json",
-      "source_sha256": "21ca305be1ead94de858b52e30adadc8a88dd60360076dad649c40fa4586954a",
+      "source_sha256": "ec4b16312a1414d044050518bcaf77343d1e55840c6a6073ba9c6061f240ec26",
       "role": "guide"
     },
     {
@@ -581,7 +581,7 @@
       "document_id": "urn:iisacc:document:a79e68d2e594ee98f578e34e1f66f5d2ce381731773dc31ffb5ff468637ce521",
       "source": "docs/Performance.md",
       "agent_json": "docs/Performance.agent.json",
-      "source_sha256": "595d6767e53d137025546bb3f9687caee4e77a69759ad5db570183d3b7e863f5",
+      "source_sha256": "dd9d004b0952cf181b1cfc0805df9f072dc47d33a768d3a472bb35e8c592b751",
       "role": "guide"
     },
     {
@@ -623,7 +623,7 @@
       "document_id": "urn:iisacc:document:bbe3062404b7755df0e467b7402420bf49c07aea88e58eb32218cd4165f6f32c",
       "source": "docs/PublishingWorkspace.md",
       "agent_json": "docs/PublishingWorkspace.agent.json",
-      "source_sha256": "83c7879c5a99cabe247785112760b78b80a3a8c9817011336c25ec23adbaf76e",
+      "source_sha256": "373e0911c4290bdc9bec312fa854eae2c73e230b432490a7743f23154a6f2d68",
       "role": "guide"
     },
     {
@@ -645,6 +645,13 @@
       "source": "docs/Refactoring.md",
       "agent_json": "docs/Refactoring.agent.json",
       "source_sha256": "a48e2b6166c66b7b30bf514c2cce44e9aa38d6549cbe29f3d104460c81bcb290",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:1d83beeaff2c89d2396f63f30912f6ff8a247a2b3b6ebb5c30bbfc3d4cc1c657",
+      "source": "docs/RemakeViews.md",
+      "agent_json": "docs/RemakeViews.agent.json",
+      "source_sha256": "aed5da389f36b3cd4acaa1a785aa3e228211e6eba8e99045b28f9687be9510df",
       "role": "guide"
     },
     {

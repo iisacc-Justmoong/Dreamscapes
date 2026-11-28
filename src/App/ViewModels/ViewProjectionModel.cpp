@@ -4,8 +4,8 @@
 namespace dreamscapes {
 namespace {
 QVariant unboxVariant(QVariant value) {
-    // QML can pass QStringList and QVariantList elements as nested QVariant
-    // values. Preserve the underlying object or URL instead of serializing it.
+    // QStringList and QVariantList elements can be nested QVariant values.
+    // Preserve the underlying object or URL instead of serializing it.
     while (value.metaType().id() == QMetaType::QVariant)
         value = value.value<QVariant>();
     return value;

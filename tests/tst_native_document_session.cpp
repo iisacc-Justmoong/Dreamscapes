@@ -25,6 +25,28 @@ int main() {
         check(validate(document).ok(),"fixture document is invalid");
         const auto original=encodeIisc(document);
         check(original.ok(),"fixture document could not be encoded");
+        {
+            auto history=DocumentSession::create();good(history->attach(document,"History.iisc"));
+            good(history->selectLayer("layer"));good(history->setLayerOpacity("layer",0.5));
+            check(history->canUndo.get() && !history->canRedo.get(),"a completed edit did not enter history");
+            good(history->undo());
+            check(layerProperties(history->document()->layers[0]).opacity==1.0 && !history->dirty.get() &&
+                  history->canRedo.get() && history->selectedLayer.get()=="layer",
+                  "undo did not restore the document, saved state and selection");
+            good(history->redo());
+            check(layerProperties(history->document()->layers[0]).opacity==0.5 && history->dirty.get(),
+                  "redo did not reapply the edit");
+            const auto captured=history->snapshot();
+            const auto result=history->acknowledgeSave(history->documentGeneration.get(),history->revision.get(),*captured,*captured);
+            check(result && *result && !history->dirty.get(),"history fixture could not be marked saved");
+            good(history->undo());check(history->dirty.get(),"undo across a save did not mark the document dirty");
+            good(history->redo());check(!history->dirty.get(),"redo to the saved state remained dirty");
+            good(history->undo());good(history->setLayerVisible("layer",false));
+            check(!history->canRedo.get() && !history->redo(),"a new edit retained a stale redo branch");
+            good(history->attach(document,"Other.iisc"));
+            check(!history->canUndo.get() && !history->canRedo.get() && !history->undo(),
+                  "opening another document retained the previous history");
+        }
         good(session->attach(document,"Example.iisc"));
         check(session->hasDocument.get() && session->title.get()=="Example.iisc" && session->frameCount.get()==48 &&
               session->layers.get().size()==1 && session->layers.get()[0]->name.get()=="Paint",

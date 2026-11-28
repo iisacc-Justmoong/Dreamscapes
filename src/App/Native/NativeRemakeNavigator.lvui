@@ -1,0 +1,47 @@
+import nav NativeRemakeNavigatorNavigationScope
+import vm NativeRemakeNavigatorBackend
+EventListener(id: "remakeNavigatorSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+    VStack(id: "remakeNavigator", width: vm.width, height: vm.height, padding: Metric.space16,
+           spacing: Metric.space8, alignment: .stretch, backgroundColor: Color.subSurface) {
+        Label(text: "Document", style: .caption, color: Color.text.description)
+        HStack(alignment: .center, spacing: Metric.space8) {
+            Label(text: "Artboards", style: .body, flex: 1)
+            Label(id: "remakeArtboardCount", text: vm.count, style: .caption, color: Color.text.description)
+        }
+        ZStack(height: 0, flex: 1, alignment: .stretch) {
+            for (item in vm.rows, key: item.token, id: "remakeArtboards", itemHeight: Metric.size48,
+                 spacing: 0, overscan: 1, navigation: nav, selectionMode: .single) {
+                VStack(id: "remakeArtboardRow", height: Metric.size48, leftPadding: Metric.space8,
+                       rightPadding: Metric.space8, spacing: Metric.space2, alignment: .stretch,
+                       backgroundColor: item.selected ? Color.blue.selected : Color.transparent,
+                       cornerRadius: Metric.radius6) {
+                    Label(id: "remakeArtboardName", text: item.name, style: .body, selectable: false, elideRight: true)
+                    Label(id: "remakeArtboardSize", text: item.dimensions, style: .caption,
+                          color: Color.text.description, selectable: false, elideRight: true)
+                }
+            }
+            if (!vm.hasRows) {
+                Label(id: "remakeNoArtboards", text: "No artboards open.", style: .caption, color: Color.text.description)
+            }
+        }
+        VStack(spacing: Metric.space4, alignment: .stretch, visible: vm.hasRows) {
+                HStack(spacing: Metric.space4, alignment: .center) {
+                    InputField(id: "remakeArtboardNameInput", text: vm.draftName,
+                               accessibilityName: "Artboard name", onEdited: vm.editName, flex: 1)
+                    LabelButton(id: "remakeRenameArtboard", text: "Rename", tone: .default,
+                                enabled: vm.canRename, onClick: vm.renameArtboard)
+                }
+                HStack(spacing: Metric.space4, alignment: .center) {
+                    LabelButton(id: "remakeMoveArtboardUp", text: "Move up", tone: .default,
+                                enabled: vm.canMoveUp, onClick: vm.moveUp)
+                    LabelButton(id: "remakeMoveArtboardDown", text: "Move down", tone: .default,
+                                enabled: vm.canMoveDown, onClick: vm.moveDown)
+                }
+        }
+        LabelButton(id: "remakeAddArtboard", text: "+ Artboard", tone: .default, enabled: vm.canAdd, onClick: vm.addArtboard)
+        LabelButton(id: "remakeArtboardProperties", text: "Properties", tone: .default,
+                    enabled: vm.canProperties, onClick: vm.properties)
+        if (vm.status != "") { Label(id: "remakeNavigatorStatus", text: vm.status, style: .caption) }
+        Label(text: "Local generation", style: .body)
+    }
+}

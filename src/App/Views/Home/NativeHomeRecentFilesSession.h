@@ -16,7 +16,7 @@
 
 namespace dreamscapes::home {
 // Temporary transport for the existing storage/controller types. The LVUI
-// view and its model do not depend on a QML engine or QQuick widget.
+// view and its model are independent of the platform presentation host.
 class NativeHomeRecentFilesSession final : public QObject {
   public:
     struct Callbacks final {

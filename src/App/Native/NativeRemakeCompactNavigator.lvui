@@ -1,0 +1,25 @@
+import vm NativeRemakeNavigatorBackend
+EventListener(id: "remakeCompactNavigatorSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+    HStack(id: "remakeCompactNavigator", width: vm.width, height: vm.height,
+           leftPadding: Metric.space12, rightPadding: Metric.space12, spacing: Metric.space8,
+           alignment: .center, backgroundColor: Color.subSurface) {
+        ScrollView(id: "remakeCompactArtboardScroll", width: vm.width - Metric.size48 - Metric.size48 - Metric.space24 - Metric.space16,
+                   height: vm.height, horizontal: true) {
+            HStack(spacing: Metric.space8, alignment: .center) {
+                for (item in vm.rows, key: item.token, id: "remakeCompactArtboards", horizontal: true, spacing: Metric.space8) {
+                    if (item.selected) {
+                        LabelButton(id: "remakeCompactArtboard", text: item.name, tone: .primary,
+                                    onClick: { vm.selectArtboard(item.token) })
+                    } else {
+                        LabelButton(id: "remakeCompactArtboard", text: item.name, tone: .default,
+                                    onClick: { vm.selectArtboard(item.token) })
+                    }
+                }
+            }
+        }
+        LabelButton(id: "remakeCompactAddArtboard", text: "+", tone: .default,
+                    enabled: vm.canAdd, onClick: vm.addArtboard)
+        LabelButton(id: "remakeCompactProperties", text: "Info", tone: .default,
+                    enabled: vm.canProperties, onClick: vm.properties)
+    }
+}

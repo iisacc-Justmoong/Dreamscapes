@@ -2,11 +2,11 @@
 #include "AlignmentGeometry.h"
 #include <QObject>
 #include <QVariantMap>
-#include <QtQml/qqmlregistration.h>
+
 
 class EditorViewOptions : public QObject {
     Q_OBJECT
-    QML_ANONYMOUS
+
     Q_PROPERTY(QVariantMap snap READ snap NOTIFY changed)
     Q_PROPERTY(QVariantMap grid READ grid NOTIFY changed)
     Q_PROPERTY(QVariantMap guides READ guides NOTIFY changed)

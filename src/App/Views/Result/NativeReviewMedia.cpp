@@ -10,6 +10,15 @@ namespace dreamscapes::review {
 namespace {
 bool valid(std::string_view value) { return value.find('\0')==value.npos && ii::core::valid_utf8(value); }
 }
+ReviewMediaStrings defaultReviewMediaStrings() {
+    const auto time=[](std::int64_t value) {
+        const auto seconds=std::max<std::int64_t>(0,value)/1000;
+        return std::to_string(seconds/60)+":"+(seconds%60<10?"0":"")+std::to_string(seconds%60);
+    };
+    return {"No result selected","Play","Pause","Replay",
+        [time](std::int64_t position,std::int64_t duration){return time(position)+" / "+time(duration);},
+        "Loading video…","Preview unavailable","Press Play to preview"};
+}
 ReviewMediaModel::ReviewMediaModel(ReviewMediaStrings value) : strings(std::move(value)) {
     if (!strings.time) throw std::invalid_argument("Review media requires a time formatter");
     (void)playLabel.set(strings.play); (void)timeText.set(strings.time(0,0));
@@ -131,6 +140,8 @@ ii::core::Result<void> ReviewMediaModel::toggle() {
     if (auto result=writable(); !result) return result;
     if (!controlsVisible.get() || !playback_) return ii::core::fail(ii::core::ErrorCode::unsupported,"Review playback is unavailable");
     const auto keepAlive=shared_from_this(); auto playback=playback_; const auto generation=generation_;
+    if (state_!=ReviewPlaybackState::playing && !clearFailure(generation,playback))
+        return ii::core::fail(ii::core::ErrorCode::cancelled,"Review media changed during retry");
     auto result=state_==ReviewPlaybackState::playing?playback->pause():playback->play();
     if (!result && active_) acceptError(generation,result.error().message);
     return result;
@@ -139,9 +150,17 @@ ii::core::Result<void> ReviewMediaModel::replay() {
     if (auto result=writable(); !result) return result;
     if (!controlsVisible.get() || !playback_) return ii::core::fail(ii::core::ErrorCode::unsupported,"Review playback is unavailable");
     const auto keepAlive=shared_from_this(); auto playback=playback_; const auto generation=generation_;
+    if (!clearFailure(generation,playback))
+        return ii::core::fail(ii::core::ErrorCode::cancelled,"Review media changed during replay");
     auto result=playback->replay();
     if (!result && active_) acceptError(generation,result.error().message);
     return result;
+}
+bool ReviewMediaModel::clearFailure(std::uint64_t generation,const std::shared_ptr<ReviewPlaybackPort> &playback) {
+    const auto current=[&]{return active_ && generation_==generation && playback_==playback;};
+    if(!current())return false;
+    (void)error.set({});if(!current())return false;
+    (void)hasError.set(false);return current();
 }
 void ReviewMediaModel::setFailureHandler(std::function<void(std::string)> handler) {
     if (!writable()) throw std::logic_error("Review media is unavailable on this thread");

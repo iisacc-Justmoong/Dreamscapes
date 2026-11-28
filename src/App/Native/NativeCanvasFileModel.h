@@ -20,6 +20,17 @@ class CanvasFileModel final : public std::enable_shared_from_this<CanvasFileMode
     static std::shared_ptr<CanvasFileModel> create(std::shared_ptr<DocumentSession>,ii::runtime::EventLoop &,Submit);
     ~CanvasFileModel();
     [[nodiscard]] ii::core::Result<void> open(std::filesystem::path,Resolve resolve={});
+    // Open a reviewed generated video as a new unsaved editor document. The
+    // original file is read on the injected worker and is never modified.
+    [[nodiscard]] ii::core::Result<void> openGeneratedVideo(std::filesystem::path,Resolve resolve={});
+    // Decode on the injected worker and apply only to the captured document
+    // and artboard on the owner thread; intervening document edits survive.
+    [[nodiscard]] ii::core::Result<void> applyArtboardImage(std::filesystem::path,std::uint64_t generation,
+        std::string artboard,Resolve resolve={});
+    // Capture the destination frame before dispatch; decoding never mutates
+    // the document and a replacement document invalidates the completion.
+    [[nodiscard]] ii::core::Result<void> applyArtboardVideo(std::filesystem::path,std::uint64_t generation,
+        std::string artboard,iiSharedCanvas::FrameIndex start,Resolve resolve={});
     [[nodiscard]] ii::core::Result<void> save();
     [[nodiscard]] ii::core::Result<void> saveAs(std::filesystem::path);
     void setOpenedHandler(std::function<void()>);

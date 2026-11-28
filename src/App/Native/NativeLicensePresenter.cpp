@@ -60,7 +60,7 @@ public:
             },
             [self](NativeOverlayCoordinator::Task task){
                 if(self)QTimer::singleShot(0,self,[task=std::move(task)]{task();});
-            },[]{}); // The isolated QML gate remains available underneath.
+            },[]{});
         connect(window,&QWindow::visibleChanged,this,[self](bool){if(self)self->refreshWanted();});
         connect(window,&QObject::destroyed,this,[self]{if(self)self->shutdown({});});
         connect(account,&QObject::destroyed,this,[self]{if(self)self->shutdown({});});

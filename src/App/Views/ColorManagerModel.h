@@ -2,7 +2,7 @@
 #include <iiColorManager>
 #include <QColor>
 #include <QPointer>
-#include <QQuickPaintedItem>
+#include <QObject>
 #include <QStringList>
 #include <QVariantMap>
 
@@ -53,54 +53,3 @@ private:
     int revision_=0;
     void changed(bool userEdit);
 };
-
-class ColorManagerSurface : public QQuickPaintedItem {
-    Q_OBJECT
-    Q_PROPERTY(ColorManagerModel* model READ model WRITE setModel NOTIFY modelChanged)
-    Q_PROPERTY(int field READ field WRITE setField NOTIFY fieldChanged)
-    Q_PROPERTY(int channel READ channel WRITE setChannel NOTIFY channelChanged)
-    Q_PROPERTY(bool interactive READ interactive WRITE setInteractive NOTIFY interactiveChanged)
-    Q_PROPERTY(bool showMarker READ showMarker WRITE setShowMarker NOTIFY showMarkerChanged)
-    Q_PROPERTY(bool checkerboard READ checkerboard WRITE setCheckerboard NOTIFY checkerboardChanged)
-    Q_PROPERTY(QColor markerDark MEMBER markerDark_ NOTIFY paletteChanged)
-    Q_PROPERTY(QColor markerLight MEMBER markerLight_ NOTIFY paletteChanged)
-    Q_PROPERTY(QColor checkerDark MEMBER checkerDark_ NOTIFY paletteChanged)
-    Q_PROPERTY(QColor checkerLight MEMBER checkerLight_ NOTIFY paletteChanged)
-public:
-    enum Field { HueCube, BrightnessCube, ColorWheel, HueRail, BrightnessRail, Spectrum, ChannelRamp };
-    Q_ENUM(Field)
-    explicit ColorManagerSurface(QQuickItem* parent=nullptr);
-    ColorManagerModel* model() const { return model_; }
-    int field() const { return field_; }
-    int channel() const { return channel_; }
-    bool interactive() const { return interactive_; }
-    bool showMarker() const { return showMarker_; }
-    bool checkerboard() const { return checkerboard_; }
-    void setModel(ColorManagerModel*);
-    void setField(int);
-    void setChannel(int);
-    void setInteractive(bool);
-    void setShowMarker(bool);
-    void setCheckerboard(bool);
-    void paint(QPainter*) override;
-signals:
-    void modelChanged();
-    void fieldChanged();
-    void channelChanged();
-    void interactiveChanged();
-    void showMarkerChanged();
-    void checkerboardChanged();
-    void paletteChanged();
-protected:
-    void mousePressEvent(QMouseEvent*) override;
-    void mouseMoveEvent(QMouseEvent*) override;
-    void mouseReleaseEvent(QMouseEvent*) override;
-    void keyPressEvent(QKeyEvent*) override;
-private:
-    QPointer<ColorManagerModel> model_;
-    QColor markerDark_, markerLight_, checkerDark_, checkerLight_;
-    int field_=HueCube,channel_=int(iiColorManager::Channel::Red);
-    bool interactive_=true,showMarker_=true,checkerboard_=true,pressed_=false;
-    void select(const QPointF&);
-};
-void registerColorManagerTypes();

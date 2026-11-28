@@ -2,14 +2,14 @@
 
 #include <QObject>
 #include <QUrl>
-#include <QtQml/qqmlregistration.h>
+
 #include <functional>
 #include <memory>
 
 class PhotoLibraryExporter : public QObject
 {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(bool supported READ supported CONSTANT)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 public:

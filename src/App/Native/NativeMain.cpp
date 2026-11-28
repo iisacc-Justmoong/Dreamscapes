@@ -3,6 +3,7 @@
 #include "NativeApplicationRuntime.h"
 #include "NativeApplicationLifecycle.h"
 #include "NativeApplicationCommand.h"
+#include "NativeHelloWorld.h"
 #include "NativeSocietyLicense.h"
 #include "NativeAssets.h"
 #include "NativeGenerationRuntime.h"
@@ -80,16 +81,23 @@ int main(int argc,char **argv) {
     }
 #endif
     std::string initialView;
+    bool helloWorld=false;
     if (auto command=applicationCommand(arguments)) {
-        if (!command->initialView) {
+        helloWorld=command->helloWorld;
+        if (!command->initialView && !helloWorld) {
             (command->code ? std::cerr : std::cout) << command->text;
             return command->code;
         }
-        initialView=std::move(*command->initialView);
+        if (command->initialView) initialView=std::move(*command->initialView);
     }
     std::vector<std::string> coreArguments;
     for (int i=0;i<argc;++i) coreArguments.emplace_back(argv[i]);
     ii::runtime::Application application(std::move(coreArguments),{.workers={.workers=4,.capacity=64}});
+    if (helloWorld) {
+        auto result=runHelloWorld(application);
+        if (!result) {std::cerr << "Dreamscapes: " << describeApplicationError(result.error()) << '\n'; return 1;}
+        return *result;
+    }
     auto resources=std::make_shared<ApplicationResources>();
     const std::weak_ptr<ApplicationResources> weakResources=resources;
     resources->runtime=NativeApplicationRuntime::create(application,[weakResources] {
@@ -222,7 +230,7 @@ int main(int argc,char **argv) {
         if (!initialView.empty())
             if (auto changed=shell->navigate(initialView); !changed) return std::unexpected(changed.error());
         return NativeApplicationWindow::Content{
-            .build=[shell](ii::gui::WidgetBuilder &builder){return buildNativeApplicationShell(builder,{},shell);},
+            .build=[shell](ii::gui::WidgetBuilder &builder){return buildNativeRemakeApplicationShell(builder,{},shell);},
             .resources=resources,
             .resize=[shell](ii::gui::Size size){return shell->setViewport(size);}};
     });

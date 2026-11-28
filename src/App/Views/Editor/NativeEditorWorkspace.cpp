@@ -6,6 +6,8 @@
 #include <utility>
 
 namespace dreamscapes::editor {
+void WorkspaceModel::undo() {if (auto result=document_->undo();!result) (void)document_->historyStatus.set(result.error().message);}
+void WorkspaceModel::redo() {if (auto result=document_->redo();!result) (void)document_->historyStatus.set(result.error().message);}
 WorkspaceModel::WorkspaceModel(std::shared_ptr<native::DocumentSession> document) : document_(std::move(document)) {
     if (!document_) throw std::invalid_argument("Editor requires a document session");
 }
@@ -95,6 +97,7 @@ void WorkspaceModel::showReplacePanel() {
 }
 void WorkspaceModel::showAudioPanel() {if (audioPanel.get()) selectPanel("audio");}
 void WorkspaceModel::showLightPanel() {if (lightPanel.get()) selectPanel("light");}
+void WorkspaceModel::showEffectsPanel() {if (effectsPanel.get()) selectPanel("effects");}
 void WorkspaceModel::showBrushPanel() {if (brushPanel.get()) selectPanel("brush");}
 void WorkspaceModel::setBrushPanel(std::shared_ptr<BrushToolModel> panel) {
     brushPreviewObserver_={};
@@ -128,6 +131,23 @@ void WorkspaceModel::setLightPanel(std::shared_ptr<LightPanelModel> panel) {
         });
         panel->setViewport(previewWidth.get(),previewHeight.get());
         panel->setVisible(visible_ && activePanel.get()=="light");
+    }
+    synchronizeDisplayedFrame();
+}
+void WorkspaceModel::setEffectsPanel(std::shared_ptr<EffectsInspectorModel> panel) {
+    effectsPreviewObserver_={};
+    if (auto previous=effectsPanel.get()) previous->setVisible(false);
+    (void)effectsPanel.set(panel);(void)effectsAvailable.set(bool(panel));
+    if (!panel && activePanel.get()=="effects") selectPanel("layers");
+    else if (panel) {
+        const std::weak_ptr<WorkspaceModel> weak=shared_from_this();
+        const std::weak_ptr<EffectsInspectorModel> expected=panel;
+        effectsPreviewObserver_=panel->previewImage.observe([weak,expected](const auto &,std::uint64_t) {
+            auto self=weak.lock();auto effects=expected.lock();
+            if (self && effects && self->effectsPanel.get()==effects) self->synchronizeDisplayedFrame();
+        });
+        panel->setViewport(previewWidth.get(),previewHeight.get());
+        panel->setVisible(visible_ && activePanel.get()=="effects");
     }
     synchronizeDisplayedFrame();
 }
@@ -165,6 +185,10 @@ void WorkspaceModel::createTimelineLayer(iiSharedCanvas::LayerKind kind) {
     (void)timelinePanel_->status.set(result?std::string{}:result.error().message);
 }
 void WorkspaceModel::createTimelineAudioTrack() {
+    if (const auto *document=document_->document();document && !document->artboards.empty()) {
+        (void)timelinePanel_->status.set("Audio tracks are document-wide and cannot be created for an artboard");
+        return;
+    }
     const auto result=document_->createAudioTrack();
     (void)timelinePanel_->status.set(result?std::string{}:result.error().message);
 }
@@ -194,6 +218,8 @@ void WorkspaceModel::selectPanel(std::string panel) {
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             (void)lightPanelActive.set(active=="light");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
+            (void)effectsPanelActive.set(active=="effects");
+            if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             (void)brushPanelActive.set(active=="brush");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             layerPanel_->setVisible(visible_ && active=="layers");
@@ -209,6 +235,7 @@ void WorkspaceModel::selectPanel(std::string panel) {
             if (auto color=backgroundPanel.get()) color->setVisible(visible_ && active=="background-color");
             if (auto audio=audioPanel.get()) audio->setVisible(visible_ && active=="audio");
             if (auto light=lightPanel.get()) light->setVisible(visible_ && active=="light");
+            if (auto effects=effectsPanel.get()) effects->setVisible(visible_ && active=="effects");
             if (auto brush=brushPanel.get()) brush->setVisible(visible_ && active=="brush");
             synchronizeDisplayedFrame();
             if (activePanel.get()!=active) panelPending_=true;
@@ -250,6 +277,8 @@ void WorkspaceModel::synchronizeDisplayedFrame() {
     auto image=framePresenter_?framePresenter_->image.get():nullptr;
     if (visible_ && lightPanelActive.get())
         if (auto light=lightPanel.get();light && light->previewImage.get()) image=light->previewImage.get();
+    if (visible_ && effectsPanelActive.get())
+        if (auto effects=effectsPanel.get();effects && effects->previewImage.get()) image=effects->previewImage.get();
     if (visible_ && brushPanelActive.get())
         if (auto brush=brushPanel.get();brush && brush->previewImage.get()) image=brush->previewImage.get();
     (void)renderedFrame.set(image);(void)hasFrame.set(bool(image));
@@ -280,6 +309,7 @@ void WorkspaceModel::setVisible(bool value) {
     if (auto color=backgroundPanel.get()) color->setVisible(value && activePanel.get()=="background-color");
     if (auto audio=audioPanel.get()) audio->setVisible(value && audioPanelActive.get());
     if (auto light=lightPanel.get()) light->setVisible(value && lightPanelActive.get());
+    if (auto effects=effectsPanel.get()) effects->setVisible(value && effectsPanelActive.get());
     if (auto brush=brushPanel.get()) brush->setVisible(value && brushPanelActive.get());
     synchronizeDisplayedFrame();
     if (!value && playback_) (void)playback_->pause();
@@ -302,6 +332,7 @@ void WorkspaceModel::canvasSizeChanged(double w,double h,double handleSize) {
     if (selectionTool_) selectionTool_->setViewport(w,h,handleSize);
     if (maskLasso_) maskLasso_->setViewport(w,h);
     if (auto light=lightPanel.get()) light->setViewport(w,h);
+    if (auto effects=effectsPanel.get()) effects->setViewport(w,h);
     if (auto brush=brushPanel.get()) brush->setViewport(w,h);
     if (framePresenter_) (void)framePresenter_->setViewport(w,h);
 }

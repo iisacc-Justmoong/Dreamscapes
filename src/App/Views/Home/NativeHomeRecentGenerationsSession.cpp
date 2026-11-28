@@ -1,7 +1,6 @@
 #include "NativeHomeRecentGenerationsSession.h"
 #include "CanvasPreviewAddress.h"
 #include "App/ViewModels/ViewData.h"
-#include <QJSValue>
 #include <QThread>
 #include <algorithm>
 #include <atomic>
@@ -11,9 +10,6 @@
 namespace dreamscapes::home {
 namespace {
 std::atomic_uint64_t nextSession{0};
-QVariant normalized(QVariant value) {
-    return value.metaType() == QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant() : value;
-}
 }
 NativeHomeRecentGenerationsSession::NativeHomeRecentGenerationsSession(HomeRecentGenerationsStrings strings, Callbacks callbacks,
                                                                        PreviewSource preview, QObject *parent)
@@ -61,7 +57,6 @@ ii::core::Result<void> NativeHomeRecentGenerationsSession::synchronize(QVariantL
     const QPointer<NativeHomeRecentGenerationsSession> guard(this);
     auto model = model_;
     try {
-        for (auto &file : files) file = normalized(std::move(file));
         const bool changed = files != files_;
         std::optional<vm::Value> snapshot;
         if (changed || !hasSnapshot_ || loading != loading_) {

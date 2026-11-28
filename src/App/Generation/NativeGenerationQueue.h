@@ -17,11 +17,19 @@
 namespace dreamscapes::generation {
 
 enum class QueueState { Queued, Running, Completed, Failed, Canceled };
+// A document generation identifies one attached document for the lifetime of
+// the window. The board ID remains immutable even when the user navigates.
+struct ArtboardTarget final {
+    std::uint64_t documentGeneration=0;
+    std::string artboardId;
+    bool operator==(const ArtboardTarget &) const = default;
+};
 struct QueueRequest final {
     std::string media,model;
     vm::Value parameters;
     std::string modelLabel;
     vm::Value modelSource; // immutable identity captured when the user submits
+    std::optional<ArtboardTarget> artboardTarget;
 };
 struct QueueProgress final {
     std::string stage;

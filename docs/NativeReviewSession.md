@@ -1,5 +1,8 @@
 # 생성 결과 검토의 네이티브 세션
 
+현재 상태(2026-11-27): 아래에 기술된 QML 호스트, Qt Quick 어댑터와 관련 시험은 과거 기록이다.
+현재 LVUI 네이티브 구현과 기능 제한은 [네이티브 뷰 전환](NativeViewCutover.md)을 따른다.
+
 ## 범위
 
 `src/App/Views/Result/NativeReviewSession`은 이미지와 비디오 생성 결과의 검토 상태를

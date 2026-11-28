@@ -1,6 +1,7 @@
 #pragma once
 #include "NativeMigratedView.h"
 #include "NativeCanvasFileModel.h"
+#include "NativeArtboardExportService.h"
 #include "NativeReviewFileSave.h"
 #include "NativeSocietyStorageModel.h"
 #include "NativeSocietyHistory.h"
@@ -31,7 +32,7 @@
 #include <optional>
 #include <string>
 
-namespace dreamscapes::review {class ReviewGalleryModel;}
+namespace dreamscapes::review {class ReviewGalleryModel;class ReviewPlaybackPort;class ReviewMediaModel;}
 namespace dreamscapes::native {
 class SharedImageResolver;
 // A native window's presentation state; product services are deliberately not
@@ -59,6 +60,12 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     [[nodiscard]] ii::core::Result<void> connectGenerationQueue(ii::runtime::EventLoop &,
         generation::Queue::Submit,generation::QueueRunner,bool image,bool video);
     void disconnectGenerationQueue();
+    // Capture the current board and document identity without navigating or
+    // mutating the document; the queue owns the resulting immutable request.
+    [[nodiscard]] ii::core::Result<generation::Queue::Job> submitArtboardGeneration(bool video,vm::Value parameters);
+    // Apply a reviewed output belonging to a captured artboard generation.
+    // The file worker and document identity checks are performed asynchronously.
+    [[nodiscard]] ii::core::Result<void> applyGenerationResult(const vm::Value &entry);
     // Preserve the generation status while enqueueing each explicit failure.
     void reportGenerationError(bool video,std::string message);
     [[nodiscard]] ii::core::Result<void> connectPublication(ii::runtime::EventLoop &,CanvasFileModel::Submit,
@@ -86,6 +93,9 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<home::HomeComposerModel> composer() const {return composer_;}
     std::shared_ptr<generation::GenerationWorkspaceModel> generation(bool video) const {return video?videoGeneration_:imageGeneration_;}
     std::shared_ptr<review::Session> reviewSession() const {return reviewSession_;}
+    // Creates one window-scoped preview using the explicitly connected file
+    // worker and event loop. Returns empty when video import is unavailable.
+    std::shared_ptr<review::ReviewPlaybackPort> createReviewPlayback() const;
     std::shared_ptr<generation::Queue> generationQueue() const {return generationQueue_;}
     std::shared_ptr<home::HomeQueueModel> homeQueue() const {return homeQueue_;}
     std::shared_ptr<review::QueueModel> reviewQueue() const {return reviewQueue_;}
@@ -97,8 +107,15 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<home::HomeSelectedFileModel> selectedFile() const {return selectedFile_;}
     std::shared_ptr<DocumentSession> documentSession() const {return documentSession_;}
     std::shared_ptr<CanvasFileModel> canvasFiles() const {return canvasFiles_;}
+    // The file worker and picker own export authority for this window.
+    std::shared_ptr<ArtboardExportService> artboardExport() const {return artboardExport_;}
     std::shared_ptr<ReviewFileSave> reviewFileSave() const {return reviewFileSave_;}
     std::shared_ptr<editor::WorkspaceModel> editorWorkspace() const {return editorWorkspace_;}
+    // Shortcuts belong to the visible editor, never to a review page or a
+    // blocking license gate. This reads only this shell's owner-thread state.
+    [[nodiscard]] bool editorActive() const noexcept {
+        return editorRoute_ && !(license_ && license_->gateVisible.get());
+    }
     std::shared_ptr<publishing::WorkspaceModel> publishingWorkspace() const {return publishingWorkspace_;}
     std::shared_ptr<publishing::PublicationService> publicationService() const {return publicationService_;}
     std::shared_ptr<storage::WorkspaceModel> storageWorkspace() const {return storageWorkspace_;}
@@ -123,7 +140,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     void reviewRecentHistory(const std::vector<std::string> &);
     void updateRecentFiles();
     void selectRecentFile(const std::string &);
-    void openRecentCanvas(const vm::Value &);
+    void openRecentCanvas(const vm::Value &,bool generatedVideo=false);
     void updateCanvasFileBindings();
     void updateAudioFileBindings();
     [[nodiscard]] ii::core::Result<void> chooseAudioFile();
@@ -132,6 +149,8 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     [[nodiscard]] ii::core::Result<void> chooseVideoReference(std::string_view);
     void showGenerationFailure(const std::string &);
     [[nodiscard]] ii::core::Result<void> submitGeneration(bool video,vm::Value parameters);
+    [[nodiscard]] ii::core::Result<generation::Queue::Job> enqueueGeneration(bool video,vm::Value parameters,
+        std::optional<generation::ArtboardTarget> target={});
     [[nodiscard]] ii::core::Result<void> chooseCanvasFile(bool save);
     std::string queueSvg_;
     std::shared_ptr<home::HomeSidebarModel> sidebar_;
@@ -149,6 +168,8 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<failure::FailureDetailsModel> generationFailure_;
     bool imageGenerationAvailable_=false,videoGenerationAvailable_=false;
     std::weak_ptr<review::ReviewGalleryModel> reviewGallery_;
+    std::weak_ptr<review::ReviewMediaModel> reviewMedia_;
+    std::function<std::shared_ptr<review::ReviewPlaybackPort>()> reviewPlaybackFactory_;
     std::shared_ptr<const lvui::native::ImageResolver<ii::gui::RasterImage>> reviewImages_;
     std::shared_ptr<SharedImageResolver> sharedImages_;
     std::shared_ptr<home::HomeRecentGenerationsModel> recentGenerations_;
@@ -160,10 +181,11 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::optional<std::string> pendingRecentSelection_;
     std::shared_ptr<DocumentSession> documentSession_;
     std::shared_ptr<CanvasFileModel> canvasFiles_;
+    std::shared_ptr<ArtboardExportService> artboardExport_;
     std::shared_ptr<ReviewFileSave> reviewFileSave_;
     CanvasFilePicker canvasFilePicker_;
     bool canvasDialogPending_=false,audioDialogPending_=false,backgroundDialogPending_=false,videoDialogPending_=false;
-    ii::core::ObservableSubscription canvasFileErrorObserver_;
+    ii::core::ObservableSubscription canvasFileErrorObserver_,canvasFileBusyObserver_;
     ii::core::ObservableSubscription reviewSaveStatusObserver_,reviewSaveBusyObserver_;
     std::shared_ptr<editor::WorkspaceModel> editorWorkspace_;
     std::shared_ptr<editor::FramePresenter> framePresenter_;
@@ -172,6 +194,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<editor::BackgroundPanelModel> backgroundPanel_;
     std::shared_ptr<editor::AudioPanelModel> audioPanel_;
     std::shared_ptr<editor::LightPanelModel> lightPanel_;
+    std::shared_ptr<editor::EffectsInspectorModel> effectsPanel_;
     std::shared_ptr<editor::BrushToolModel> brushPanel_;
     std::shared_ptr<editor::TimelinePlayback> playback_;
     std::shared_ptr<editor::TimelineAudio> timelineAudio_;

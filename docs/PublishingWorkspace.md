@@ -1,5 +1,8 @@
 # 게시물 편집 화면
 
+현재 상태(2026-11-27): 아래에 기술된 QML 호스트, Qt Quick 어댑터와 관련 시험은 과거 기록이다.
+현재 LVUI 네이티브 구현과 기능 제한은 [네이티브 뷰 전환](NativeViewCutover.md)을 따른다.
+
 기준 디자인은 [Figma 1264:19399](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1264-19399&m=dev)이다.
 에디터 상단 Publish는 앱 내부의 이 화면을 연다. Society 앱 실행이나 앱 간 통신을 사용하지 않는다.
 게시 화면의 입력과 단계 표시는 LVRS 컨트롤과 글꼴 역할을 사용한다.

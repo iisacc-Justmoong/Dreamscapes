@@ -57,9 +57,25 @@ std::optional<VectorGeometry> SelectionToolModel::geometry(std::string_view id) 
     const auto *doc=document_->document();const auto *layer=doc?findLayer(*doc,std::string(id)):nullptr;
     if (!layer) return {};
     const auto &p=layerProperties(*layer);const auto frame=document_->frame.get();
-    if (!p.visible || p.opacity<=0 || p.artboardId ||
+    if (!p.visible || p.opacity<=0 ||
         (p.frameRange && (frame<p.frameRange->firstFrame || frame>p.frameRange->lastFrame))) return {};
-    return vectorGeometry(doc,id);
+    auto result=vectorGeometry(doc,id);if (!result) return {};
+    if (p.artboardId) {
+        if (*p.artboardId!=document_->selectedArtboard.get()) return {};
+        const auto *board=findArtboard(*doc,*p.artboardId);
+        if (!board || !board->visible) return {};
+        result->transform.translationX+=board->region.origin.x;
+        result->transform.translationY+=board->region.origin.y;
+        const auto &b=result->box;
+        const std::array<Point,4> corners{world(result->transform,{b.left,b.top}),world(result->transform,{b.right,b.top}),
+            world(result->transform,{b.right,b.bottom}),world(result->transform,{b.left,b.bottom})};
+        const auto [left,right]=std::ranges::minmax(corners,{},&Point::x);
+        const auto [top,bottom]=std::ranges::minmax(corners,{},&Point::y);
+        const auto x=double(board->region.origin.x),y=double(board->region.origin.y);
+        if (right.x<=x || left.x>=x+board->region.extent.width ||
+            bottom.y<=y || top.y>=y+board->region.extent.height) return {};
+    }
+    return result;
 }
 SelectionOverlay SelectionToolModel::project(const VectorGeometry &g,const Mapping &m) const {
     const auto map=[&](Point p){p=world(g.transform,p);return Point{m.left+(p.x-m.region.origin.x)*m.width/m.region.extent.width,
@@ -99,7 +115,14 @@ ii::core::Result<bool> SelectionToolModel::input(const ii::gui::WidgetInput &eve
             selected.clear();const auto point=toWorld(position);const auto *doc=document_->document();
             if (!std::isfinite(point.x) || !std::isfinite(point.y)) return false;
             for (auto it=doc->layers.rbegin();it!=doc->layers.rend();++it) {
-                const auto &id=layerProperties(*it).id;auto candidate=geometry(id);if (!candidate) continue;
+                const auto &properties=layerProperties(*it);
+                if (properties.artboardId) {
+                    const auto *board=findArtboard(*doc,*properties.artboardId);
+                    if (!board || point.x<board->region.origin.x || point.y<board->region.origin.y ||
+                        point.x>=double(board->region.origin.x)+board->region.extent.width ||
+                        point.y>=double(board->region.origin.y)+board->region.extent.height) continue;
+                }
+                const auto &id=properties.id;auto candidate=geometry(id);if (!candidate) continue;
                 const auto p=local(candidate->transform,point);const auto &b=candidate->box;
                 if (p.x>=b.left && p.x<=b.right && p.y>=b.top && p.y<=b.bottom) {selected=id;g=std::move(candidate);break;}
             }
@@ -142,7 +165,11 @@ ii::core::Result<bool> SelectionToolModel::input(const ii::gui::WidgetInput &eve
     const auto complete=*gesture_;gesture_.reset();(void)dragging.set(false);
     if (visible_ && complete.generation==document_->documentGeneration.get() && complete.revision==document_->revision.get() &&
         complete.frame==document_->frame.get() && document_->hasCurrentLayerSelection() && document_->selectedLayer.get()==complete.id) {
-        if (auto result=document_->setLayerTransform(complete.id,complete.current);!result) (void)status.set(result.error().message);
+        auto transform=complete.current;
+        const auto *doc=document_->document();const auto *layer=doc?findLayer(*doc,complete.id):nullptr;
+        const auto *board=layer && layerProperties(*layer).artboardId?findArtboard(*doc,*layerProperties(*layer).artboardId):nullptr;
+        if (board) {transform.translationX-=board->region.origin.x;transform.translationY-=board->region.origin.y;}
+        if (auto result=document_->setLayerTransform(complete.id,transform);!result) (void)status.set(result.error().message);
     }
     synchronize();return true;
 }

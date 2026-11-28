@@ -15,7 +15,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <QVariantList>
-#include <QtQml/qqmlregistration.h>
+
 #if !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
 #include "GenerationProcess.h"
 #endif
@@ -77,7 +77,7 @@ struct ImageRouteInspection {
 class GenerationController : public QObject
 {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(QObject *account READ account CONSTANT)
     Q_PROPERTY(bool connected READ connected NOTIFY storageChanged)
     Q_PROPERTY(bool storageInitializing READ storageInitializing NOTIFY storageChanged)
@@ -167,7 +167,7 @@ public:
     Q_INVOKABLE QVariantList historyEntries(const QVariantList &files) const;
     Q_INVOKABLE QVariantList searchEntries(const QVariantList &files, const QVariantList &published, const QVariantList &history) const;
     Q_INVOKABLE QVariantMap storedImage(const QVariantMap &file) const;
-    // Materializes a local PNG when required by file/input consumers. Views use CanvasPreview.
+    // Materializes a local PNG when required by file and input consumers.
     Q_INVOKABLE QUrl imagePreview(const QUrl &source) const;
     Q_INVOKABLE QUrl imageDocument(const QUrl &source);
     QVariantList completedResults() const;

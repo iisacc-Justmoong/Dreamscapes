@@ -68,6 +68,18 @@ int main() {
     const auto rotatedFrame=renderFrame(*rotated->document(),0);
     check(bool(rotatedMask) && rotatedFrame.ok() && (rotatedFrame.pixels.pixels.at(30*100+30)>>24)==255 &&
           (rotatedFrame.pixels.pixels.at(10*100+10)>>24)==0,"lasso did not invert a rotated layer transform");
+    auto boardSession=native::DocumentSession::create();Document boardDoc;boardDoc.extent={100,50};
+    boardDoc.artboards={Artboard{"first","First",{{0,0},{50,40}},0,true},Artboard{"second","Second",{{60,0},{30,40}},0,true}};
+    boardDoc.assets.emplace_back(RasterAsset{"board-pixels",makeRasterLayer(30,40,0xffffffff)});
+    LayerProperties boardProperties;boardProperties.id="board-layer";boardProperties.name="Board layer";boardProperties.artboardId="second";
+    boardDoc.layers.emplace_back(StaticBitmapLayer{boardProperties,StaticSource{"board-pixels"}});
+    good(boardSession->attach(boardDoc,"Boards.iisc"));good(boardSession->selectArtboard("second"));good(boardSession->selectLayer("board-layer"));
+    auto boardPanel=editor::MaskPanelModel::create(boardSession);boardPanel->setVisible(true);
+    check(boardPanel->canLasso.get(),"A selected artboard layer did not enable its lasso");
+    const auto boardMask=boardSession->createLassoMask("board-layer",{{65,5},{75,5},{75,15},{65,15}});
+    const auto boardImage=renderArtboard(*boardSession->document(),0,"second");
+    check(bool(boardMask) && boardImage.ok() && (boardImage.pixels.pixels.at(10*30+10)>>24)==255 &&
+          (boardImage.pixels.pixels.at(1*30+1)>>24)==0,"Lasso did not convert world coordinates into the artboard layer");
     auto animated=*rotated->document();layerProperties(*findLayer(animated,"rotated")).motion.push_back({0,{}});
     good(rotated->attach(std::move(animated),"Animated.iisc"));good(rotated->selectLayer("rotated"));
     const auto beforeRejected=rotated->revision.get();

@@ -1,0 +1,66 @@
+import vm NativeRemakeStartBackend
+@Static let resizeRemakeStart: (Double, Double) -> Void = vm.sizeHandler(
+    Metric.size256 - Metric.space16 - Metric.space4, Metric.size280 + Metric.size48,
+    Metric.size500 + Metric.size140 + Metric.size2, Metric.size500 + Metric.size280)
+EventListener(id: "remakeStartSurface", width: 0, height: 0, flex: 1, onSizeChanged: resizeRemakeStart) {
+    VStack(id: "remakeStart", width: vm.width, height: vm.height, spacing: 0, alignment: .stretch,
+           backgroundColor: Color.window) {
+        HStack(id: "remakeDocumentBar", height: Metric.size48 + Metric.space4, spacing: Metric.space16,
+               leftPadding: Metric.space18, rightPadding: Metric.space18, alignment: .center) {
+            Label(text: "Dreamscapes", style: .body)
+            Label(text: "No .iisc document", style: .caption, color: Color.text.description)
+            Spacer()
+            LabelButton(id: "remakeHeaderOpen", text: "Open .iisc", tone: .default, onClick: vm.openDocument)
+        }
+        HStack(id: "remakeBody", height: 0, flex: 1, spacing: 0, alignment: .stretch) {
+            if (vm.showSidebars) {
+                VStack(id: "remakeNavigator", width: vm.navigatorWidth, padding: Metric.space16,
+                       spacing: Metric.space16, alignment: .stretch, backgroundColor: Color.subSurface) {
+                    Label(text: "Document", style: .caption, color: Color.text.description)
+                    Label(text: "Artboards", style: .body)
+                    Label(text: "No artboards open.", style: .caption, color: Color.text.description)
+                    Label(text: "Open or create a document.", style: .caption, color: Color.text.description)
+                    Spacer()
+                    Label(text: "Local generation", style: .body)
+                    Label(text: "Available when an artboard is open.", style: .caption, color: Color.text.description)
+                }
+            }
+            ZStack(id: "remakeViewport", width: 0, height: 0, flex: 1, alignment: .center,
+                   backgroundColor: Color.canvas) {
+                VStack(id: "remakeEntryCard", width: vm.cardWidth, height: Metric.size400 - Metric.space6,
+                       spacing: Metric.space16, padding: Metric.space24, alignment: .center,
+                       backgroundColor: Color.subSurface, cornerRadius: Metric.radius8) {
+                    Spacer()
+                    Image(id: "remakeEmptyCanvasIcon", source: "asset://dreamscapes/remake-empty-canvas.svg",
+                          width: Metric.space18, height: Metric.space18, fit: .Contain)
+                    Label(text: "Start with an artboard", style: .header2)
+                    Label(text: "Create a new .iisc or open an existing one.", style: .body)
+                    HStack(spacing: Metric.space32, alignment: .center) {
+                        LabelButton(id: "remakeNewDocument", text: "New .iisc", tone: .primary, onClick: vm.newDocument)
+                        LabelButton(id: "remakeOpenDocument", text: "Open .iisc", tone: .default, onClick: vm.openDocument)
+                    }
+                    Label(text: "Edit every artboard stored in a single .iisc.", style: .caption,
+                          color: Color.text.description)
+                    if (vm.status != "") { Label(id: "remakeStartError", text: vm.status, style: .caption) }
+                    Spacer()
+                }
+            }
+            if (vm.showSidebars) {
+                VStack(id: "remakeInspector", width: vm.inspectorWidth, padding: Metric.space18,
+                       spacing: Metric.space16, alignment: .stretch, backgroundColor: Color.subSurface) {
+                    Label(text: "Local generation", style: .body)
+                    Label(text: "Available when an artboard is open.", style: .caption, color: Color.text.description)
+                    Label(text: "Models on this device", style: .body)
+                    Label(text: "Model settings appear when an artboard is open.", style: .caption,
+                          color: Color.text.description)
+                }
+            }
+        }
+        HStack(id: "remakeStatusBar", height: Metric.size24 + Metric.space4,
+               leftPadding: Metric.space16, rightPadding: Metric.space16, alignment: .center) {
+            Label(text: "No .iisc document", style: .caption, color: Color.text.description)
+            Spacer()
+            Label(text: "Local workspace", style: .caption, color: Color.text.description)
+        }
+    }
+}

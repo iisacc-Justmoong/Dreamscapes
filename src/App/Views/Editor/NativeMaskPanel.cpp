@@ -71,7 +71,9 @@ void MaskPanelModel::synchronize() {
             const auto determinant=properties?properties->transform.m11*properties->transform.m22-
                 properties->transform.m12*properties->transform.m21:0;
             const bool lasso=properties && kind && (*kind==LayerKind::StaticBitmap || *kind==LayerKind::StaticVector) &&
-                properties->motion.empty() && !properties->artboardId && std::isfinite(determinant) && std::abs(determinant)>=1e-12;
+                properties->motion.empty() && (!properties->artboardId ||
+                    (doc && *properties->artboardId==document_->selectedArtboard.get() && findArtboard(*doc,*properties->artboardId))) &&
+                std::isfinite(determinant) && std::abs(determinant)>=1e-12;
             const auto name=layer?layerProperties(*layer).name:std::string{};
             auto chosen=(layer_==id && layerGeneration_==generation)?selectedMask.get():std::string{};
             const auto *stack=eligible?&layerProperties(*layer).appearance.maskStack:nullptr;

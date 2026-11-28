@@ -1,5 +1,8 @@
 # Runtime size and UI responsiveness
 
+현재 상태(2026-11-27): 아래에 기술된 QML 호스트, Qt Quick 어댑터와 관련 시험은 과거 기록이다.
+현재 LVUI 네이티브 구현과 기능 제한은 [네이티브 뷰 전환](NativeViewCutover.md)을 따른다.
+
 ## Initial Society storage and model inventory
 
 GenerationController constructs a deferred FileSystem, and the presence-only

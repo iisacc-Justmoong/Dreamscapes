@@ -31,7 +31,7 @@ class ReviewContextModel final : public std::enable_shared_from_this<ReviewConte
     ii::core::Observable<ReviewContextState> context;
     ii::core::Observable<std::uint64_t> stringsRevision{0};
     void setStrings(ReviewContextStrings);
-    void setEditHandler(Action,Eligibility={});
+    void setEditHandler(Action,Eligibility={},bool allowVideo=false);
     void setCompareHandler(Action);
     void setSaveFileHandler(Action,Eligibility={});
     void setSavePhotosHandler(Action);
@@ -51,6 +51,7 @@ class ReviewContextModel final : public std::enable_shared_from_this<ReviewConte
     std::shared_ptr<Session> session_;
     Action edit_,compare_,saveFile_,savePhotos_;
     Eligibility editEligible_,saveFileEligible_;
+    bool editAllowsVideo_=false;
     ReviewContextStrings strings_;
     std::uint64_t nextGeneration_=0;
     bool active_=true;

@@ -94,5 +94,31 @@ int main() {
     good(rotatedSession->attach(std::move(clipped),"Artboard.iisc"));good(rotatedSession->selectLayer(*rotatedId));
     rotatedTool->setFrame(*frame);rotatedTool->setVisible(true);
     check(!rotatedTool->overlay.get().active,"an artboard-clipped layer exposed an incorrect unrestricted transform");
+
+    // A shape within an offset artboard is hit-tested in document coordinates,
+    // while its persisted transform remains local to the selected artboard.
+    auto boardSession=native::DocumentSession::create();Document boardDoc;boardDoc.extent={100,100};
+    boardDoc.artboards={Artboard{"first","First",{{0,0},{50,50}}},Artboard{"second","Second",{{60,0},{30,50}}}};
+    good(boardSession->attach(boardDoc,"Boards.iisc"));good(boardSession->selectArtboard("second"));
+    VectorPath boardShape;boardShape.fill=SolidPaint{0xff123456};
+    boardShape.commands={MoveTo{{68,10}},LineTo{{80,10}},LineTo{{80,22}},LineTo{{68,22}},ClosePath{}};
+    const auto boardId=boardSession->insertVectorDrawing("Board shape",{boardShape});check(bool(boardId),"artboard shape fixture failed");
+    auto boardTool=editor::SelectionToolModel::create(boardSession);
+    auto boardFrame=ii::gui::rgba_image(100,100,std::vector<std::uint8_t>(100*100*4,255));check(bool(boardFrame),"artboard frame failed");
+    boardTool->setViewport(200,200,8);boardTool->setFrame(*boardFrame);boardTool->setVisible(true);
+    const auto boardOverlay=boardTool->overlay.get();
+    check(boardOverlay.active && near(boardOverlay.corners[0].x,136) && near(boardOverlay.corners[0].y,20),
+          "An artboard-owned shape did not expose handles in document coordinates");
+    auto sendBoard=[&](ii::gui::WidgetInputKind kind,double x,double y) {
+        ii::gui::WidgetInput event;event.kind=kind;event.local_position=ii::gui::WidgetPoint{x,y};
+        auto result=boardTool->input(event);if(!result)throw std::runtime_error(result.error().message);return *result;
+    };
+    const auto beforeBoard=layerProperties(*findLayer(*boardSession->document(),*boardId)).transform;
+    check(sendBoard(ii::gui::WidgetInputKind::pointer_down,148,32) &&
+          sendBoard(ii::gui::WidgetInputKind::pointer_move,156,40) &&
+          sendBoard(ii::gui::WidgetInputKind::pointer_up,156,40),"Artboard move gesture failed");
+    const auto afterBoard=layerProperties(*findLayer(*boardSession->document(),*boardId)).transform;
+    check(near(afterBoard.translationX,beforeBoard.translationX+4) && near(afterBoard.translationY,beforeBoard.translationY+4),
+          "Artboard move persisted world coordinates instead of local coordinates");
  } catch (const std::exception &error) {std::cerr<<error.what()<<'\n';return 1;}
 }

@@ -53,6 +53,10 @@ EventListener(id: "layerPanelSurface", width: 0, height: 0, flex: 1, onSizeChang
                 }
             }
             HStack(spacing: Metric.space4, alignment: .center) {
+                LabelButton(id: "editorMoveLayerUp", text: "Up", tone: .default,
+                            enabled: vm.canMoveUp, onClick: vm.moveUp)
+                LabelButton(id: "editorMoveLayerDown", text: "Down", tone: .default,
+                            enabled: vm.canMoveDown, onClick: vm.moveDown)
                 IconButton(id: "editorNewLayer", iconName: "new-layer", width: Metric.size22, height: Metric.size22,
                            tone: .default, enabled: vm.hasDocument, accessibilityName: "New layer", onClick: vm.openNewMenu)
                 IconButton(id: "editorDuplicateLayer", iconName: "duplicate-layer", width: Metric.size22, height: Metric.size22,

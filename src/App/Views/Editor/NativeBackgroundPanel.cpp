@@ -104,6 +104,10 @@ void BackgroundPanelModel::start() {
         if (self->fillCancellation_) self->fillCancellation_->store(true,std::memory_order_relaxed);
         self->updateAvailability();
     }});
+    artboardObserver_=document_->selectedArtboard.observe([weak](const auto &,std::uint64_t){if (auto self=weak.lock()) {
+        if (self->fillCancellation_) self->fillCancellation_->store(true,std::memory_order_relaxed);
+        self->updateAvailability();
+    }});
     resetDraft();updateAvailability();
 }
 BackgroundPanelModel::~BackgroundPanelModel() {if (active_ && owner_==std::this_thread::get_id()) try {close();} catch (...) {}}
@@ -176,11 +180,14 @@ void BackgroundPanelModel::sizeChanged(double w,double h,double inset,double rai
 }
 void BackgroundPanelModel::updateAvailability() {
     const auto *doc=document_->document();
-    const auto *layer=doc?iiSharedCanvas::findLayer(*doc,"canvas.background.layer"):nullptr;
-    const bool supported=doc && doc->canvasMode==iiSharedCanvas::CanvasMode::Finite && doc->artboards.empty() &&
+    const auto id=document_->selectedArtboard.get();
+    const auto *layer=doc?iiSharedCanvas::findLayer(*doc,backgroundLayerId(id)):nullptr;
+    const auto owner=id.empty()?std::optional<std::string>{}:std::optional<std::string>{id};
+    const bool supported=doc && doc->canvasMode==iiSharedCanvas::CanvasMode::Finite &&
+        (doc->artboards.empty()?id.empty():iiSharedCanvas::findArtboard(*doc,id)!=nullptr) &&
         (!layer || ((std::holds_alternative<iiSharedCanvas::StaticBitmapLayer>(*layer) ||
                      std::holds_alternative<iiSharedCanvas::StaticVectorLayer>(*layer)) &&
-                    !iiSharedCanvas::layerProperties(*layer).artboardId && iiSharedCanvas::layerProperties(*layer).motion.empty()));
+                    iiSharedCanvas::layerProperties(*layer).artboardId==owner && iiSharedCanvas::layerProperties(*layer).motion.empty()));
     (void)availability.set(!doc?"Open a canvas first":supported?std::string{}:
         "Background editing is unavailable for this canvas or layer");
     (void)canApply.set(active_ && visible_ && supported && !busy.get() && !hexPending_ && !replaceMode.get());
@@ -409,6 +416,7 @@ ii::core::Result<void> BackgroundPanelModel::apply() {
     if (auto valid=writable();!valid) return valid;
     if (!canApply.get()) return ii::core::fail(ErrorCode::unsupported,"The background draft is unavailable");
     auto source=document_->snapshot();const auto generation=document_->documentGeneration.get(),revision=document_->revision.get();
+    const auto artboardId=document_->selectedArtboard.get();
     const auto draft=draft_;submittedColor_=picker_.color();submittedImage_=false;auto bridge=bridge_;
     std::shared_ptr<std::atomic_bool> cancellation;
     try {cancellation=std::make_shared<std::atomic_bool>(false);}
@@ -420,8 +428,8 @@ ii::core::Result<void> BackgroundPanelModel::apply() {
         return ii::core::fail(ErrorCode::cancelled,"The canvas changed while preparing the background");
     }
     try {
-        executor_->post([source=std::move(source),generation,revision,draft,bridge,cancellation] {
-            auto result=prepareBackgroundFill(source,generation,revision,draft,[cancellation]{return cancellation->load(std::memory_order_relaxed);});
+        executor_->post([source=std::move(source),generation,revision,draft,bridge,cancellation,artboardId] {
+            auto result=prepareBackgroundFill(source,generation,revision,draft,[cancellation]{return cancellation->load(std::memory_order_relaxed);},artboardId);
             {std::lock_guard lock(bridge->mutex);if (bridge->closed) return;bridge->fill.emplace(std::move(result));}
             (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
         });
@@ -435,6 +443,7 @@ ii::core::Result<void> BackgroundPanelModel::applyImage() {
     if (auto valid=writable();!valid) return valid;
     if (!canApplyImage.get()) return ii::core::fail(ErrorCode::unsupported,"Select a background image first");
     auto source=document_->snapshot();const auto generation=document_->documentGeneration.get(),revision=document_->revision.get();
+    const auto artboardId=document_->selectedArtboard.get();
     const auto path=imagePath_;const auto fit=imageFit.get()==0?BackgroundImageFit::Cover:imageFit.get()==1?BackgroundImageFit::Contain:BackgroundImageFit::Stretch;
     auto bridge=bridge_;std::shared_ptr<std::atomic_bool> cancellation;
     try {cancellation=std::make_shared<std::atomic_bool>(false);}
@@ -445,7 +454,7 @@ ii::core::Result<void> BackgroundPanelModel::applyImage() {
         return ii::core::fail(ErrorCode::cancelled,"The canvas changed while preparing the background");
     }
     try {
-        executor_->post([source=std::move(source),generation,revision,path,fit,bridge,cancellation] {
+        executor_->post([source=std::move(source),generation,revision,path,fit,bridge,cancellation,artboardId] {
             ii::core::Result<PreparedBackgroundFill> result=ii::core::fail(ErrorCode::failed,"Cannot read the background image");
             try {
                 if (cancellation->load(std::memory_order_relaxed))
@@ -459,7 +468,7 @@ ii::core::Result<void> BackgroundPanelModel::applyImage() {
                         const auto *asset=iiSharedCanvas::findRasterAsset(imported->document,"image");
                         if (!asset) result=ii::core::fail(ErrorCode::failed,"Image decoder returned no pixels");
                         else result=prepareBackgroundImage(source,generation,revision,asset->pixels,fit,
-                                                           [cancellation]{return cancellation->load(std::memory_order_relaxed);});
+                                                           [cancellation]{return cancellation->load(std::memory_order_relaxed);},artboardId);
                     } else {
                         const auto extent=iiSharedCanvas::documentViewRegion(imported->document).extent;
                         const iiSharedCanvas::MediaLimits limits;
@@ -476,7 +485,7 @@ ii::core::Result<void> BackgroundPanelModel::applyImage() {
                             else if (iiFileProvider::ObjectSource::inspect(path)!=imported->version.identity)
                                 result=ii::core::fail(ErrorCode::busy,"Canvas source changed while it was being rendered");
                             else result=prepareBackgroundImage(source,generation,revision,rendered.pixels,fit,
-                                                               [cancellation]{return cancellation->load(std::memory_order_relaxed);});
+                                                               [cancellation]{return cancellation->load(std::memory_order_relaxed);},artboardId);
                         }
                     }
                 }
@@ -527,7 +536,7 @@ void BackgroundPanelModel::deliver() {
 void BackgroundPanelModel::close() {
     if (owner_!=std::this_thread::get_id()) throw std::logic_error("Background panel requires its owner thread");
     if (!active_) return;
-    active_=false;visible_=false;++requestedSurface_;documentObserver_={};revisionObserver_={};showMask_={};pickImage_={};errorHandler_={};
+    active_=false;visible_=false;++requestedSurface_;documentObserver_={};revisionObserver_={};artboardObserver_={};showMask_={};pickImage_={};errorHandler_={};
     if (fillCancellation_) fillCancellation_->store(true,std::memory_order_relaxed);
     fillCancellation_.reset();
     if (bridge_) {std::lock_guard lock(bridge_->mutex);bridge_->closed=true;bridge_->surface.reset();bridge_->fill.reset();}

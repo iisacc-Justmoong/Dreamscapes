@@ -1,0 +1,32 @@
+import vm NativeEffectsInspectorBackend
+@Static let resizeEffects: (Double, Double) -> Void = vm.sizeHandler(Metric.space18 + Metric.space18)
+EventListener(id: "remakeEffectsSurface", width: 0, height: 0, flex: 1, onSizeChanged: resizeEffects) {
+    VStack(id: "remakeEffectsInspector", width: vm.width, height: vm.height, padding: Metric.space18,
+           spacing: Metric.space12, alignment: .stretch, backgroundColor: Color.subSurface) {
+        Label(id: "remakeEffectsTitle", text: "Effects · Gaussian Blur", style: .body)
+        Label(id: "remakeEffectsTarget", text: vm.target, style: .caption, color: Color.text.description)
+        if (vm.contentWidth > Metric.space12 + Metric.space12) {
+            VStack(id: "remakeEffectsDocument", width: vm.contentWidth, padding: Metric.space12,
+                   spacing: Metric.space8, alignment: .stretch, backgroundColor: Color.surfacePanel) {
+                Label(id: "remakeEffectsDocumentTitle", text: vm.title, style: .body, elideRight: true)
+                Label(text: vm.boardName + " · Current document", style: .caption, color: Color.text.description, elideRight: true)
+            }
+        }
+        HStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .center) {
+            Label(text: "Radius (σ)", style: .caption, flex: 1)
+            InputField(id: "remakeEffectsRadius", text: vm.radiusText,
+                       width: Metric.size72 + Metric.size44 + Metric.size2, enabled: vm.hasBoard && vm.available && !vm.busy,
+                       accessibilityName: "Radius in pixels", onEdited: vm.editRadius, onSubmit: vm.submitRadius)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            LabelButton(id: "remakeEffectsPreview", text: "Preview", tone: .default,
+                        enabled: vm.hasBoard && vm.canPreview, onClick: vm.preview)
+            LabelButton(id: "remakeEffectsApply", text: "Apply", tone: .primary,
+                        enabled: vm.hasBoard && vm.canApply, onClick: vm.apply)
+        }
+        Label(text: "Original content is preserved until applied.", style: .caption, color: Color.text.description)
+        if (vm.availability != "") { Label(id: "remakeEffectsAvailability", text: vm.availability, style: .caption) }
+        if (vm.status != "") { Label(id: "remakeEffectsStatus", text: vm.status, style: .caption) }
+        Spacer()
+    }
+}

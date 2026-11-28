@@ -3,13 +3,13 @@
 #include <QObject>
 #include <QFutureWatcher>
 #include <QUrl>
-#include <QtQml/qqmlregistration.h>
+
 #include <functional>
 
 class ImageFileExporter : public QObject
 {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 public:
     using SaveOperation = std::function<QString(const QUrl &, const QUrl &, bool)>;

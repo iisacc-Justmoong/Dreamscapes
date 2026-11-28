@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "32cbd7ac564754edc39da7f32fc38a7cf32eb11582b2ad655cad06bb6d53e1b4",
-    "bytes": 129166,
+    "sha256": "766691a3b23d666fe1543913ebaf7c0590414abacdea77265e2938710606a16a",
+    "bytes": 129176,
     "line_count": 799,
     "encoding": "utf-8",
     "language": "ko"
@@ -87,7 +87,7 @@
       "kind": "paragraph",
       "start_line": 21,
       "end_line": 23,
-      "raw": "The sections below describe the previous application and retained backend\nsources. They do not describe connected functionality in the current native\nview build.\n"
+      "raw": "The sections below describe the previous application, including removed code\nand interfaces. They do not describe connected functionality in the current native\nview build.\n"
     },
     {
       "id": "b000010",
@@ -5895,7 +5895,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "manual lossless projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

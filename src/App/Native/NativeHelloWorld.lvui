@@ -1,0 +1,5 @@
+import vm NativeHelloWorldBackend
+ZStack(id: "helloContent", width: vm.viewportWidth, height: vm.viewportHeight,
+       alignment: .center, backgroundColor: Color.surfaceSolid) {
+    Label(id: "helloMessage", text: vm.message, style: .body, selectable: false)
+}

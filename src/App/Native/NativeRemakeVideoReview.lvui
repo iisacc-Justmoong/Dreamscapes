@@ -1,0 +1,51 @@
+import vm NativeRemakeVideoReviewBackend
+EventListener(id: "remakeVideoReviewSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+    VStack(id: "remakeVideoReviewPanel", width: vm.width, height: vm.height, padding: Metric.space18,
+           spacing: Metric.space12, alignment: .stretch, backgroundColor: Color.subSurface) {
+        Label(id: "remakeVideoReviewTitle", text: "Review video", style: .body)
+        Label(text: "Preview before adding to the timeline.", style: .caption, color: Color.text.description)
+        if (vm.width > Metric.space18 + Metric.space18 + Metric.space8 + Metric.space8) {
+            VStack(width: vm.width - Metric.space18 - Metric.space18, padding: Metric.space8,
+                   spacing: Metric.space4, alignment: .stretch, backgroundColor: Color.surfacePanel) {
+                Label(id: "remakeVideoReviewDocument", text: vm.title, style: .caption, elideRight: true)
+                Label(text: "Current document", style: .caption, color: Color.text.description)
+            }
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Target", style: .caption, color: Color.text.description, flex: 1)
+            Label(id: "remakeVideoReviewTarget", text: vm.target, style: .caption, elideRight: true)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Requested duration", style: .caption, color: Color.text.description, flex: 1)
+            Label(id: "remakeVideoReviewDuration", text: vm.duration, style: .caption)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Result", style: .caption, color: Color.text.description, flex: 1)
+            Label(id: "remakeVideoReviewCount", text: vm.result, style: .caption)
+        }
+        if (vm.multiple) {
+            ListItemSelector(id: "remakeVideoReviewResult", options: vm.resultNames, currentIndex: vm.resultIndex,
+                             accessibilityName: "Video result", onCurrentIndexChanged: vm.selectResult)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Placement", style: .caption, color: Color.text.description, flex: 1)
+            Label(text: "New video layer", style: .caption)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Existing layers", style: .caption, color: Color.text.description, flex: 1)
+            Label(text: "Preserved", style: .caption)
+        }
+        if (vm.hasMedia && vm.width > Metric.space18 + Metric.space18) {
+            NativeView(id: "remakeVideoPreview", source: vm.mediaView,
+                       width: vm.width - Metric.space18 - Metric.space18, height: Metric.size140)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            LabelButton(id: "remakeVideoReviewApply", text: "Add to timeline", tone: .primary,
+                        enabled: vm.canApply, onClick: vm.apply)
+            LabelButton(id: "remakeVideoReviewDiscard", text: "Discard", tone: .default, onClick: vm.discard)
+        }
+        if (vm.status != "") {Label(id: "remakeVideoReviewStatus", text: vm.status, style: .caption)}
+        Label(text: "Generation targets the submitted artboard.", style: .caption, color: Color.text.description)
+        Spacer()
+    }
+}

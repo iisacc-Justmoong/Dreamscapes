@@ -1,4 +1,5 @@
 #include "NativeTimelinePanel.h"
+#include "App/Native/NativeDocumentLayerProjection.h"
 #include <LVUI>
 #include <algorithm>
 #include <charconv>
@@ -40,7 +41,11 @@ void TimelinePanelModel::start() {
     frameObserver_=document_->frame.observe([weak](const auto &,std::uint64_t){if (auto self=weak.lock()) self->synchronize(false);});
     auto projection=[weak](const auto &,std::uint64_t){if (auto self=weak.lock()) self->synchronize(true);};
     revisionObserver_=document_->revision.observe(projection); generationObserver_=document_->documentGeneration.observe(projection);
-    selectionObserver_=document_->selectedLayer.observe(projection); synchronize(true);
+    selectionObserver_=document_->selectedLayer.observe(projection);
+    artboardObserver_=document_->selectedArtboard.observe([weak](const auto &,std::uint64_t){if (auto self=weak.lock()) {
+        self->gesture_.reset();self->synchronize(true);
+    }});
+    synchronize(true);
 }
 void TimelinePanelModel::setAudioClipEdit(AudioClipEdit edit) {
     if (owner_!=std::this_thread::get_id()) return;
@@ -79,20 +84,31 @@ ii::core::Result<ii::gui::EditorTimelineProjection> TimelinePanelModel::project(
     EditorTimelineProjection output;
     const auto *document=document_->document();
     if (!document || query.bottom<=query.top) return output;
-    const auto visualCount=document->layers.size();
-    const auto total=visualCount+document->audioTracks.size();
+    // IDs retain document indices for existing interaction contracts, while
+    // rows and viewport positions use only the active artboard's layers.
+    std::vector<std::size_t> visualIndices;visualIndices.reserve(document->layers.size());
+    const auto selectedBoard=document_->selectedArtboard.get();
+    for (std::size_t index=0;index<document->layers.size();++index) {
+        if (native::detail::layerInScope(*document,selectedBoard,document->layers[index]))
+            visualIndices.push_back(index);
+    }
+    const auto visualCount=visualIndices.size();
+    // Audio tracks in the present IISC model have document-wide ownership;
+    // exposing them here would falsely make them editable as board-local data.
+    const auto audioCount=document->artboards.empty()?document->audioTracks.size():0;
+    const auto total=visualCount+audioCount;
     const auto first=static_cast<std::size_t>(std::min<double>(total,std::floor(query.top/rowHeight_)));
     const auto end=static_cast<std::size_t>(std::min<double>(total,std::ceil(query.bottom/rowHeight_)));
     if (end-first>4096) return ii::core::fail(ErrorCode::out_of_range,"Too many visible timeline tracks");
     const auto selected=document_->selectedLayer.get();
     const auto frameCount=std::int64_t(document->timeline.frameCount);
     const auto frameFirst=std::min(query.frames.first,frameCount),frameEnd=std::min(query.frames.end,frameCount);
-    for (auto index=first;index<end;++index) {
-        if (index>=visualCount) {
-            const auto audioIndex=index-visualCount;
+    for (auto row=first;row<end;++row) {
+        if (row>=visualCount) {
+            const auto audioIndex=row-visualCount;
             const auto &audio=document->audioTracks[audioIndex];
             const auto track="audio/"+std::to_string(audioIndex);
-            output.tracks.push_back({track,displayName(audio.name,"Audio"),double(index)*rowHeight_,rowHeight_});
+            output.tracks.push_back({track,displayName(audio.name,"Audio"),double(row)*rowHeight_,rowHeight_});
             const auto firstClip=std::lower_bound(audio.clips.begin(),audio.clips.end(),frameFirst,
                 [](const auto &clip,std::int64_t frame) {return std::int64_t(clip.startFrame)+clip.durationFrames<=frame;});
             const bool preview=gesture_ && gesture_->audio && gesture_->index==audioIndex &&
@@ -117,9 +133,10 @@ ii::core::Result<ii::gui::EditorTimelineProjection> TimelinePanelModel::project(
                 return ii::core::fail(ErrorCode::out_of_range,"Too many visible timeline clips");
             continue;
         }
+        const auto index=visualIndices[row];
         const auto &layer=document->layers[index]; const auto &properties=iiSharedCanvas::layerProperties(layer);
         auto track="layer/"+std::to_string(index); auto label=displayName(properties.name);
-        output.tracks.push_back({track,label,double(index)*rowHeight_,rowHeight_});
+        output.tracks.push_back({track,label,double(row)*rowHeight_,rowHeight_});
         auto begin=properties.frameRange?std::int64_t(properties.frameRange->firstFrame):0;
         auto endFrame=properties.frameRange?std::int64_t(properties.frameRange->lastFrame)+1:frameCount;
         std::int64_t previewShift=0;
@@ -258,6 +275,8 @@ ii::core::Result<void> TimelinePanelModel::input(const ii::gui::EditorTimelineEv
         return {};
     }
     if (event.id.starts_with("audioClip/")) {
+        if (const auto *document=document_->document();document && !document->artboards.empty())
+            return ii::core::fail(ErrorCode::unsupported,"Audio tracks do not belong to an artboard");
         if (event.phase==EditorTimelinePhase::begin) {
             if (gesture_) return ii::core::fail(ErrorCode::busy,"A timeline edit is already in progress");
             if (!audioClipEdit_) return ii::core::fail(ErrorCode::unsupported,"Audio editing is unavailable");

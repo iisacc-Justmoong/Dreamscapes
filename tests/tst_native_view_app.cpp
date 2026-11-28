@@ -823,6 +823,18 @@ int main() {
         check(shell->documentSession()->document()->layers.size()==2 &&
               shell->documentSession()->selectedLayer.get()!="paint" && hasText("Paint copy"),
               "native layer duplicate action did not update the canvas and selection");
+        const auto selectedCopy=shell->documentSession()->selectedLayer.get();
+        Widget moveLayerUp,moveLayerDown;
+        for (const auto &node:draw()) {
+            if (node.id.ends_with("/editorMoveLayerUp")) moveLayerUp=take(state->find(node.id));
+            if (node.id.ends_with("/editorMoveLayerDown")) moveLayerDown=take(state->find(node.id));
+        }
+        good(moveLayerUp.activate());
+        check(iiSharedCanvas::layerProperties(shell->documentSession()->document()->layers.front()).id==selectedCopy,
+              "the layer-order control did not move the selected layer");
+        good(moveLayerDown.activate());
+        check(iiSharedCanvas::layerProperties(shell->documentSession()->document()->layers.back()).id==selectedCopy,
+              "the layer-order control did not restore the selected layer");
         Widget deleteLayer;
         for (const auto &node:draw()) if (node.id.ends_with("/editorDeleteLayer")) deleteLayer=take(state->find(node.id));
         good(deleteLayer.activate());
@@ -842,6 +854,39 @@ int main() {
         for (const auto &node:draw()) if (node.id.ends_with("/editorDeleteLayer")) deleteLayer=take(state->find(node.id));
         good(deleteLayer.activate());
         check(shell->documentSession()->document()->layers.size()==1,"new layer could not be removed");
+        Widget historyButton;
+        for (const auto &node:draw()) if (node.id.ends_with("/editorUndo")) historyButton=take(state->find(node.id));
+        good(historyButton.focus());
+        good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::character,.text="z",.meta=true}));
+        check(shell->documentSession()->document()->layers.size()==2,
+              "the native editor did not route Command-Z to document undo");
+        good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::character,.shift=true,.text="z",.meta=true}));
+        check(shell->documentSession()->document()->layers.size()==1,
+              "the native editor did not route Command-Shift-Z to document redo");
+        // Pointer work on a native panel can leave the root with no focused
+        // child. Document shortcuts must still work in the editor window.
+        good(state->input({.kind=WidgetInputKind::focus_lost}));
+        good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::character,.text="z",.meta=true}));
+        check(shell->documentSession()->document()->layers.size()==2,
+              "Command-Z was lost when no inner editor control held focus");
+        good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::character,.shift=true,.text="z",.meta=true}));
+        check(shell->documentSession()->document()->layers.size()==1,
+              "Command-Shift-Z was lost when no inner editor control held focus");
+        // The macOS host normalizes non-Latin input-source shortcuts to these
+        // semantic keys while preserving the translated character as text.
+        good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::undo,.text="ㅋ",.meta=true}));
+        check(shell->documentSession()->document()->layers.size()==2,
+              "a semantic undo from a non-Latin input source did not reach the document");
+        good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::redo,.shift=true,.text="ㅋ",.meta=true}));
+        check(shell->documentSession()->document()->layers.size()==1,
+              "a semantic redo from a non-Latin input source did not reach the document");
+        Widget opacityEditor;
+        for (const auto &node:draw()) if (node.id.ends_with("/layerOpacityInput")) opacityEditor=take(state->find(node.id));
+        good(opacityEditor.focus());
+        const auto textFocusRevision=shell->documentSession()->revision.get();
+        good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::character,.text="z",.meta=true}));
+        check(shell->documentSession()->revision.get()==textFocusRevision,
+              "document undo stole a shortcut from a focused text input");
         Widget play;
         for (const auto &node:draw()) if (node.id.ends_with("/editorPlay")) play=take(state->find(node.id));
         good(play.activate());

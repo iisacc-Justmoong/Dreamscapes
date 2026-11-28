@@ -101,7 +101,7 @@ class BackgroundPanelModel final : public std::enable_shared_from_this<Backgroun
     std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> executor_;
     std::shared_ptr<Bridge> bridge_;
     std::shared_ptr<std::atomic_bool> fillCancellation_;
-    ii::core::ObservableSubscription documentObserver_,revisionObserver_;
+    ii::core::ObservableSubscription documentObserver_,revisionObserver_,artboardObserver_;
     iiColorManager::Picker picker_;
     BackgroundFillSpec defaults_,draft_;
     iiColorManager::Mode defaultMode_=iiColorManager::Mode::HueCube;

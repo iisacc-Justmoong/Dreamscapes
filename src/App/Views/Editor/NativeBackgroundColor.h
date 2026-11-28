@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace dreamscapes::editor {
@@ -25,11 +27,15 @@ struct PreparedBackgroundFill final {
     std::shared_ptr<iiSharedCanvas::Document> candidate;
     std::uint64_t generation=0,revision=0;
     bool inserted=false;
+    std::string artboardId;
 };
+// Resolve the reserved background layer identity for the explicitly supplied
+// board; an empty ID retains the legacy finite-canvas identity.
+[[nodiscard]] std::string backgroundLayerId(std::string_view artboardId);
 [[nodiscard]] ii::core::Result<PreparedBackgroundFill> prepareBackgroundFill(
     std::shared_ptr<const iiSharedCanvas::Document>,std::uint64_t generation,std::uint64_t revision,
-    const BackgroundFillSpec &,std::function<bool()> cancelled={});
+    const BackgroundFillSpec &,std::function<bool()> cancelled={},std::string artboardId={});
 [[nodiscard]] ii::core::Result<PreparedBackgroundFill> prepareBackgroundImage(
     std::shared_ptr<const iiSharedCanvas::Document>,std::uint64_t generation,std::uint64_t revision,
-    const RasterLayer &,BackgroundImageFit,std::function<bool()> cancelled={});
+    const RasterLayer &,BackgroundImageFit,std::function<bool()> cancelled={},std::string artboardId={});
 }

@@ -101,5 +101,37 @@ int main() {
               layerProperties(*recolored).transform.translationX==0 &&
               findRasterAsset(*imageSnapshot,imageLayer->content.assetId),
               "color fill retained an image-fit transform or modified an immutable snapshot");
+
+        Document boards;boards.extent={12,6};
+        boards.artboards={Artboard{"a","A",{{0,0},{3,2}},0xff0000ff,true},
+                          Artboard{"b","B",{{6,0},{4,3}},0xffffffff,true}};
+        auto boardSession=native::DocumentSession::create();good(boardSession->attach(boards,"boards.iisc"));
+        good(boardSession->selectArtboard("b"));const auto boardBefore=boardSession->snapshot();
+        auto boardFill=editor::prepareBackgroundFill(boardBefore,boardSession->documentGeneration.get(),
+            boardSession->revision.get(),fill,{},"b");
+        check(bool(boardFill),"selected artboard background fill was rejected");
+        good(boardSession->commitBackgroundFill(std::move(*boardFill)));
+        const auto resultA=renderArtboard(*boardSession->document(),0,"a");
+        const auto resultB=renderArtboard(*boardSession->document(),0,"b");
+        check(resultA.ok() && resultB.ok() && resultA.pixels.pixels[0]==0xff0000ff &&
+              resultB.pixels.width==4 && resultB.pixels.height==3 && resultB.pixels.pixels[0]==0xff00ff00 &&
+              boardSession->layers.get().size()==1 &&
+              layerProperties(boardSession->document()->layers.front()).artboardId==std::optional<std::string>{"b"} &&
+              boardBefore->layers.empty(),"background fill changed another board or its immutable snapshot");
+        auto pending=editor::prepareBackgroundImage(boardSession->snapshot(),boardSession->documentGeneration.get(),
+            boardSession->revision.get(),originalImage,editor::BackgroundImageFit::Contain,{},"b");
+        check(bool(pending),"selected artboard image background was rejected");
+        good(boardSession->selectArtboard("a"));const auto switched=boardSession->snapshot();
+        check(!boardSession->commitBackgroundFill(std::move(*pending)) && boardSession->snapshot()==switched &&
+              boardSession->layers.get().empty(),"a prepared background was committed after switching artboards");
+        good(boardSession->selectArtboard("b"));
+        auto boardImage=editor::prepareBackgroundImage(boardSession->snapshot(),boardSession->documentGeneration.get(),
+            boardSession->revision.get(),originalImage,editor::BackgroundImageFit::Contain,{},"b");
+        check(bool(boardImage),"artboard background image preparation failed");good(boardSession->commitBackgroundFill(std::move(*boardImage)));
+        const auto imageA=renderArtboard(*boardSession->document(),0,"a");
+        const auto imageB=renderArtboard(*boardSession->document(),0,"b");
+        check(imageA.ok() && imageA.pixels.pixels[0]==0xff0000ff && imageB.ok() && imageB.pixels.width==4 &&
+              imageB.pixels.height==3 && boardSession->layers.get().size()==1,
+              "artboard image replacement changed another board or duplicated the background");
     } catch (const std::exception &error) {std::cerr<<error.what()<<'\n';return 1;}
 }

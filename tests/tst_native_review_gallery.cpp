@@ -33,6 +33,8 @@ void projectionAndActions() {
     session->focusAt(1);
     require(gallery->items.revision() == revision && gallery->items.get().front() == first,
             "Focus movement rebuilt the gallery items");
+    require(gallery->selectionSummary.get()=="1 focused · 0 selected" && gallery->items.get()[1]->focused.get(),
+            "A focused action target was not distinguished from an empty selection");
     session->selectAt(0);
     require(first->selected.get() && gallery->selectionSummary.get() == "1 selected" && !gallery->canEdit.get(),
             "Selection changed the wrong row or enabled an unavailable action");

@@ -43,7 +43,7 @@ class TimelinePanelModel final : public std::enable_shared_from_this<TimelinePan
     std::shared_ptr<native::DocumentSession> document_;
     double rowHeight_;
     std::uint64_t projectionRevision_=0;
-    ii::core::ObservableSubscription frameObserver_,revisionObserver_,generationObserver_,selectionObserver_;
+    ii::core::ObservableSubscription frameObserver_,revisionObserver_,generationObserver_,selectionObserver_,artboardObserver_;
     std::optional<Gesture> gesture_;
     AudioClipEdit audioClipEdit_;
     bool synchronizing_=false,pending_=false,pendingProjection_=false;

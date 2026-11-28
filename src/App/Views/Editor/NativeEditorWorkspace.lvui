@@ -10,6 +10,8 @@ EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: 
                 Label(id: "editorNoDocument", text: "No canvas open", style: .body, flex: 1)
             }
             if (vm.dirty) { Label(id: "editorUnsaved", text: "Unsaved", style: .caption) }
+            LabelButton(id: "editorUndo", text: "Undo", tone: .default, enabled: vm.canUndo, onClick: vm.undo)
+            LabelButton(id: "editorRedo", text: "Redo", tone: .default, enabled: vm.canRedo, onClick: vm.redo)
             LabelButton(id: "editorOpenFile", text: "Open", tone: .default, enabled: vm.canOpenFile, onClick: vm.openFile)
             LabelButton(id: "editorSaveFile", text: "Save", tone: .default, enabled: vm.canSaveFile, onClick: vm.saveFile)
             LabelButton(id: "editorSaveFileAs", text: "Save as", tone: .default, enabled: vm.canSaveFileAs, onClick: vm.saveFileAs)
@@ -17,6 +19,9 @@ EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: 
         }
         if (vm.fileMessage != "") {
             Label(id: "editorFileMessage", text: vm.fileMessage, style: .caption)
+        }
+        if (vm.historyStatus != "") {
+            Label(id: "editorHistoryStatus", text: vm.historyStatus, style: .caption)
         }
         HStack(id: "editorBody", height: 0, flex: 1, spacing: Metric.space4, alignment: .stretch) {
             VStack(id: "editorCanvasArea", width: vm.canvasWidth, spacing: Metric.space8,
@@ -91,6 +96,9 @@ EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: 
                 IconButton(id: "editorLightTool", iconName: "adjustment", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, enabled: vm.lightAvailable, checkable: false, checked: vm.lightPanelActive,
                            selectionStyle: .segmented, accessibilityName: "Light adjustment", onClick: vm.showLightPanel)
+                IconButton(id: "editorEffectsTool", iconName: "adjustment", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, enabled: vm.effectsAvailable, checkable: false, checked: vm.effectsPanelActive,
+                           selectionStyle: .segmented, accessibilityName: "Effects", onClick: vm.showEffectsPanel)
                 IconButton(id: "editorFileTool", iconName: "document-properties", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, checkable: false, checked: vm.filePanelActive, selectionStyle: .segmented,
                            accessibilityName: "File", onClick: vm.showFilePanel)

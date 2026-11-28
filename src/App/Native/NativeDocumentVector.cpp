@@ -1,4 +1,5 @@
 #include "NativeDocumentSession.h"
+#include "NativeDocumentLayerProjection.h"
 #include <Document/DocumentEditor.h>
 #include <Validation/Validation.h>
 #include <algorithm>
@@ -16,13 +17,13 @@ ii::core::Result<void> DocumentSession::setVectorSolidFill(std::string_view requ
     if (auto valid=writable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (rgb>0xffffffU) return ii::core::fail(ErrorCode::invalid_argument,"Fill color must be RGB");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     struct Guard {bool &flag;explicit Guard(bool &value):flag(value){flag=true;}~Guard(){flag=false;}} guard(editingStructure_);
     try {
         const std::string layerId(requested);
         const auto *layer=findLayer(*document_,layerId);
         const auto *vector=layer?std::get_if<StaticVectorLayer>(layer):nullptr;
-        if (!vector || !vector->properties.motion.empty())
+        if (!vector || !detail::layerInScope(*document_,selectedArtboard.get(),*layer) || !vector->properties.motion.empty())
             return ii::core::fail(ErrorCode::unsupported,"Select a static vector layer without motion");
         const auto assetId=vector->content.assetId;
         const auto *asset=findVectorAsset(*document_,assetId);
@@ -83,7 +84,7 @@ ii::core::Result<std::string> DocumentSession::insertVectorDrawing(std::string n
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (name.empty() || name.size()>256 || paths.empty() || paths.size()>128)
         return ii::core::fail(ErrorCode::invalid_argument,"Invalid vector drawing");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
     struct Guard {bool &flag;explicit Guard(bool &value):flag(value){flag=true;}~Guard(){flag=false;}} guard(editingStructure_);
@@ -138,6 +139,12 @@ ii::core::Result<std::string> DocumentSession::insertVectorDrawing(std::string n
         auto inserted=editor.insertVectorAsset(asset,{static_cast<std::int32_t>(width),static_cast<std::int32_t>(height)},std::move(paths));
         if (!inserted.ok()) return ii::core::fail(ErrorCode::invalid_argument,inserted.message);
         LayerProperties properties;properties.id=id;properties.name=name;
+        if (!candidate->artboards.empty()) {
+            const auto *board=findArtboard(*candidate,selectedArtboard.get());
+            if (!board) return ii::core::fail(ErrorCode::invalid_argument,"Select an artboard first");
+            properties.artboardId=board->id;
+            left-=board->region.origin.x;top-=board->region.origin.y;
+        }
         properties.transform.translationX=left;properties.transform.translationY=top;
         inserted=editor.insertStaticLayer(std::move(properties),LayerRepresentation::Vector,asset,position);
         if (!inserted.ok()) return ii::core::fail(ErrorCode::invalid_argument,inserted.message);
@@ -145,9 +152,7 @@ ii::core::Result<std::string> DocumentSession::insertVectorDrawing(std::string n
         if (!checked.ok()) return ii::core::fail(ErrorCode::invalid_argument,checked.issues.front().message);
         if (generation!=documentGeneration.get() || priorRevision!=revision.get())
             return ii::core::fail(ErrorCode::cancelled,"The canvas changed while preparing the drawing");
-        auto rows=layers.get();auto row=std::make_shared<DocumentLayerRow>();row->id=id;row->owner=shared_from_this();
-        (void)row->name.set(name);(void)row->visible.set(true);
-        rows.insert(rows.begin()+static_cast<std::ptrdiff_t>(position),std::move(row));
+        auto rows=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),layers.get());
         document_=std::move(candidate);(void)layers.set(std::move(rows));
         if (generation!=documentGeneration.get()) return ii::core::fail(ErrorCode::cancelled,"The active canvas changed");
         if (auto edited=changed(generation);!edited) return std::unexpected(edited.error());

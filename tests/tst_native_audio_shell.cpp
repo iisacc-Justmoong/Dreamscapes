@@ -64,7 +64,7 @@ int main() {
         check(background && !background->replaceMode.get() && editor->activePanel.get()=="background-color" &&
               shell->documentSession()->snapshot()==sharedDocument,
               "the direct background color route did not use the live document and panel model");
-        good(shell->navigate("src/App/Views/Editor/EditorBackgroundReplacePanel.qml"));drain();
+        good(shell->navigate("src/App/Views/Editor/EditorBackgroundReplacePanel.lvui"));drain();
         check(background->replaceMode.get() && editor->activePanel.get()=="background-color" &&
               shell->documentSession()->snapshot()==sharedDocument,
               "the direct background replace route did not use the live document and panel model");

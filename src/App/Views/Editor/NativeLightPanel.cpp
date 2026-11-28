@@ -65,9 +65,10 @@ double optionValue(const iiGraphicAdjust::DevelopLightOptions &values,std::strin
 }
 ii::core::Result<Preview> preparePreview(std::shared_ptr<const Document> source,std::uint64_t generation,
     std::uint64_t revision,std::string layer,FrameIndex frame,iiGraphicAdjust::DevelopLightOptions values,
-    double width,double height,const std::shared_ptr<std::atomic_bool> &cancelled) {
+    bool gaussian,double radius,double width,double height,const std::shared_ptr<std::atomic_bool> &cancelled) {
     const auto canceled=[cancelled]{return cancelled->load(std::memory_order_relaxed);};
-    auto prepared=prepareLightAdjustment(std::move(source),generation,revision,std::move(layer),frame,values,canceled);
+    auto prepared=gaussian?prepareGaussianBlur(std::move(source),generation,revision,std::move(layer),frame,radius,canceled):
+        prepareLightAdjustment(std::move(source),generation,revision,std::move(layer),frame,values,canceled);
     if (!prepared) return std::unexpected(prepared.error());
     if (canceled()) return ii::core::fail(ErrorCode::cancelled,"Light preview was cancelled");
     const auto region=documentViewRegion(*prepared->candidate);
@@ -103,9 +104,21 @@ struct LightPanelModel::Bridge final {
     ii::runtime::EventLoop::Sender sender;ii::runtime::TaskToken wake;bool closed=false;
 };
 LightPanelModel::LightPanelModel(std::shared_ptr<native::DocumentSession> document,ii::runtime::EventLoop::Sender sender,
-    std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> executor,std::string_view catalog)
+    std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> executor,std::string_view catalog,std::optional<GaussianControl> gaussian)
     :document_(std::move(document)),sender_(std::move(sender)),executor_(std::move(executor)) {
     if (!document_ || !executor_) throw std::invalid_argument("Light panel requires a document and worker");
+    if (gaussian) {
+        const auto &control=*gaussian;
+        if (control.label.empty() || !std::isfinite(control.minimum) || !std::isfinite(control.maximum) ||
+            !std::isfinite(control.step) || !std::isfinite(control.initial) || control.minimum<0 || control.maximum>1000 ||
+            control.minimum>=control.maximum || control.step<=0 || control.initial<control.minimum || control.initial>control.maximum)
+            throw std::invalid_argument("Invalid Gaussian blur control");
+        auto row=std::make_shared<LightField>();row->key="radius";row->label=control.label;
+        row->minimum=control.minimum;row->maximum=control.maximum;row->step=control.step;row->defaultValue=control.initial;
+        row->range=number(control.minimum)+" … "+number(control.maximum)+(control.unit.empty()?std::string{}:" "+control.unit);
+        (void)row->value.set(control.initial);(void)row->text.set(number(control.initial));
+        gaussian_=true;(void)fields.set({std::move(row)});return;
+    }
     const auto parsed=ii::json::parse(catalog);
     if (!parsed) throw std::invalid_argument("Invalid light control catalog");
     const auto &groups=vm::array(*parsed);
@@ -137,6 +150,11 @@ LightPanelModel::LightPanelModel(std::shared_ptr<native::DocumentSession> docume
 std::shared_ptr<LightPanelModel> LightPanelModel::create(std::shared_ptr<native::DocumentSession> document,
     ii::runtime::EventLoop &loop,std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> executor,std::string_view catalog) {
     auto model=std::shared_ptr<LightPanelModel>(new LightPanelModel(std::move(document),loop.sender(),std::move(executor),catalog));
+    model->start();return model;
+}
+std::shared_ptr<LightPanelModel> LightPanelModel::createGaussian(std::shared_ptr<native::DocumentSession> document,
+    ii::runtime::EventLoop &loop,std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> executor,GaussianControl control) {
+    auto model=std::shared_ptr<LightPanelModel>(new LightPanelModel(std::move(document),loop.sender(),std::move(executor),{},std::move(control)));
     model->start();return model;
 }
 void LightPanelModel::start() {
@@ -172,7 +190,7 @@ void LightPanelModel::updateAvailability() {
     (void)available.set(active_ && visible_ && supported);
     const bool pending=std::ranges::any_of(fields.get(),[](const auto &row){return row->pending_ || row->invalid.get();});
     const bool changed=std::ranges::any_of(fields.get(),[](const auto &row){return row->value.get()!=0;});
-    (void)canPreview.set(available.get() && !busy.get() && !pending && changed);
+    (void)canPreview.set(available.get() && !busy.get() && !pending && (gaussian_ || changed));
     (void)canApply.set(available.get() && !busy.get() && !pending && bool(prepared_) && bool(previewImage.get()));
 }
 void LightPanelModel::retirePrepared() {
@@ -186,8 +204,8 @@ void LightPanelModel::invalidate(bool resetValues) {
     const auto epoch=++epoch_;if (cancellation_) cancellation_->store(true,std::memory_order_relaxed);
     retirePrepared();(void)previewImage.set({});if (!active_ || epoch!=epoch_) return;
     if (resetValues) for (const auto &row:fields.get()) {
-        row->pending_=false;(void)row->value.set(0);if (!active_ || epoch!=epoch_) return;
-        (void)row->text.set("0");if (!active_ || epoch!=epoch_) return;
+        row->pending_=false;(void)row->value.set(row->defaultValue);if (!active_ || epoch!=epoch_) return;
+        (void)row->text.set(number(row->defaultValue));if (!active_ || epoch!=epoch_) return;
         (void)row->invalid.set(false);
         if (!active_ || epoch!=epoch_) return;
     }
@@ -262,6 +280,7 @@ void LightField::submitted() {if (auto model=owner.lock()) model->submitField(*t
 void LightPanelModel::reset() {if (writable()) invalidate(true);}
 ii::core::Result<void> LightPanelModel::requestAuto() {
     if (auto valid=writable();!valid) return valid;
+    if (gaussian_) return ii::core::fail(ErrorCode::unsupported,"Automatic light analysis is unavailable for Gaussian blur");
     if (!available.get() || busy.get() || inFlight_) return ii::core::fail(ErrorCode::unsupported,"Light analysis is unavailable");
     if (epoch_==std::numeric_limits<std::uint64_t>::max()) return ii::core::fail(ErrorCode::out_of_range,"Light request limit reached");
     const auto target=targetStamp(*document_);const auto before=epoch_;
@@ -305,6 +324,7 @@ ii::core::Result<void> LightPanelModel::requestPreview() {
     auto source=document_->snapshot();const auto generation=document_->documentGeneration.get(),revision=document_->revision.get();
     auto layer=document_->selectedLayer.get();const auto frame=static_cast<iiSharedCanvas::FrameIndex>(document_->frame.get());
     const auto values=options(fields.get());const auto width=viewportWidth_,height=viewportHeight_;
+    const bool gaussian=gaussian_;const double radius=gaussian?fields.get().front()->value.get():0;
     auto bridge=bridge_;std::shared_ptr<std::atomic_bool> cancellation;
     try {cancellation=std::make_shared<std::atomic_bool>(false);}
     catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot schedule the light preview",std::current_exception());}
@@ -316,10 +336,10 @@ ii::core::Result<void> LightPanelModel::requestPreview() {
         return ii::core::fail(ErrorCode::cancelled,"The canvas or layer changed");
     }
     try {
-        executor_->post([source=std::move(source),generation,revision,layer=std::move(layer),frame,values,width,height,bridge,cancellation,id] {
+        executor_->post([source=std::move(source),generation,revision,layer=std::move(layer),frame,values,gaussian,radius,width,height,bridge,cancellation,id] {
             ii::core::Result<WorkResult> result=ii::core::fail(ErrorCode::failed,"Cannot prepare the light preview");
             try {
-                auto preview=preparePreview(source,generation,revision,layer,frame,values,width,height,cancellation);
+                auto preview=preparePreview(source,generation,revision,layer,frame,values,gaussian,radius,width,height,cancellation);
                 if (preview) result=WorkResult{std::move(*preview)};
                 else result=std::unexpected(preview.error());
             }
@@ -386,7 +406,7 @@ ii::core::Result<void> LightPanelModel::apply() {
     auto value=std::move(*prepared_);prepared_.reset();
     auto result=document_->commitLightAdjustment(std::move(value));
     if (!result) {(void)status.set(result.error().message);updateAvailability();return result;}
-    if (active_) {invalidate(true);(void)status.set("Light adjustment applied");}
+    if (active_) {invalidate(true);(void)status.set(gaussian_?"Gaussian blur applied":"Light adjustment applied");}
     return {};
 }
 void LightPanelModel::close() {

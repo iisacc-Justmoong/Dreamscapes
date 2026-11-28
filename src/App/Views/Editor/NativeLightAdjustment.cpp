@@ -49,13 +49,11 @@ ii::core::Result<iiGraphicAdjust::DevelopLightOptions> analyzeLightAdjustment(st
         return *result;
     } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot analyze the selected bitmap",std::current_exception());}
 }
-ii::core::Result<PreparedLightAdjustment> prepareLightAdjustment(std::shared_ptr<const Document> source,
+namespace {
+ii::core::Result<PreparedLightAdjustment> prepareFilteredRaster(std::shared_ptr<const Document> source,
     std::uint64_t generation,std::uint64_t revision,std::string layerId,FrameIndex frame,
-    const iiGraphicAdjust::DevelopLightOptions &options,std::function<bool()> cancelled) {
-    if (!between(options.exposure,-5,5) || !between(options.contrast,-100,100) ||
-        !between(options.highlights,-100,100) || !between(options.shadows,-100,100) ||
-        !between(options.whites,-100,100) || !between(options.blacks,-100,100))
-        return ii::core::fail(ErrorCode::invalid_argument,"Light values are outside their supported ranges");
+    const std::function<iiGraphicAdjust::Result<iiGraphicAdjust::Image>(iiGraphicAdjust::ImageView)> &filter,
+    std::function<bool()> cancelled) {
     auto selected=selectedRaster(source,layerId,frame);
     if (!selected) return std::unexpected(selected.error());
     const auto *asset=*selected;
@@ -64,7 +62,7 @@ ii::core::Result<PreparedLightAdjustment> prepareLightAdjustment(std::shared_ptr
         auto input=iiGraphicAdjust::fromArgb32(asset->pixels.width,asset->pixels.height,asset->pixels.pixels);
         if (!input) return ii::core::fail(ErrorCode::failed,std::string(input.error().message));
         if (cancelled && cancelled()) return ii::core::fail(ErrorCode::cancelled,"Light adjustment was cancelled");
-        auto adjusted=iiGraphicAdjust::developLight(input->view(),options);
+        auto adjusted=filter(input->view());
         if (!adjusted) return ii::core::fail(ErrorCode::failed,std::string(adjusted.error().message));
         if (cancelled && cancelled()) return ii::core::fail(ErrorCode::cancelled,"Light adjustment was cancelled");
         auto output=iiGraphicAdjust::toArgb32(adjusted->view());
@@ -88,5 +86,23 @@ ii::core::Result<PreparedLightAdjustment> prepareLightAdjustment(std::shared_ptr
         if (cancelled && cancelled()) return ii::core::fail(ErrorCode::cancelled,"Light adjustment was cancelled");
         return PreparedLightAdjustment{std::move(source),std::move(candidate),generation,revision,std::move(layerId),frame};
     } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot prepare light adjustment",std::current_exception());}
+}
+}
+ii::core::Result<PreparedLightAdjustment> prepareLightAdjustment(std::shared_ptr<const Document> source,
+    std::uint64_t generation,std::uint64_t revision,std::string layerId,FrameIndex frame,
+    const iiGraphicAdjust::DevelopLightOptions &options,std::function<bool()> cancelled) {
+    if (!between(options.exposure,-5,5) || !between(options.contrast,-100,100) ||
+        !between(options.highlights,-100,100) || !between(options.shadows,-100,100) ||
+        !between(options.whites,-100,100) || !between(options.blacks,-100,100))
+        return ii::core::fail(ErrorCode::invalid_argument,"Light values are outside their supported ranges");
+    return prepareFilteredRaster(std::move(source),generation,revision,std::move(layerId),frame,
+        [options](auto image){return iiGraphicAdjust::developLight(image,options);},std::move(cancelled));
+}
+ii::core::Result<PreparedLightAdjustment> prepareGaussianBlur(std::shared_ptr<const Document> source,
+    std::uint64_t generation,std::uint64_t revision,std::string layerId,FrameIndex frame,double sigma,
+    std::function<bool()> cancelled) {
+    if (!between(sigma,0,1000)) return ii::core::fail(ErrorCode::invalid_argument,"Gaussian radius is outside its supported range");
+    return prepareFilteredRaster(std::move(source),generation,revision,std::move(layerId),frame,
+        [sigma](auto image){return iiGraphicAdjust::filterGaussianBlur(image,sigma);},std::move(cancelled));
 }
 }

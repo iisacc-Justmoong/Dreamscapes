@@ -18,8 +18,8 @@ commands and `--view image` to select an initial view. Its Python inventory is a
 
 ## Earlier Qt application documentation
 
-The sections below describe the previous application and retained backend
-sources. They do not describe connected functionality in the current native
+The sections below describe the previous application, including removed code
+and interfaces. They do not describe connected functionality in the current native
 view build.
 
 Dreamscapes uses Society for local account access and product licensing. Society

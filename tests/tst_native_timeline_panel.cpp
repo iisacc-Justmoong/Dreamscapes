@@ -298,5 +298,37 @@ int main() {
               switchedAudio->title.get()=="After audio.iisc" && !switchedAudio->dirty.get() &&
               switchedAudio->document()->audioTracks.empty(),
               "reentrant audio creation modified a replacement document or admitted a nested edit");
+
+        Document boards=audio;boards.extent={8,2};
+        boards.artboards={Artboard{"a","A",{{0,0},{2,2}}},Artboard{"b","B",{{4,0},{2,2}}}};
+        layerProperties(boards.layers[0]).artboardId="a";layerProperties(boards.layers[1]).artboardId="b";
+        boards.layers.emplace_back(StaticBitmapLayer{{"world","World"},StaticSource{"one"}});
+        good(session->attach(boards,"boards.iisc"));
+        const auto initialRevision=timeline->options.get().revision;
+        auto onA=take(timeline->project({.frames={0,24},.top=0,.bottom=200}));
+        check(onA.tracks.size()==1 && onA.tracks[0].label=="Still" && onA.tracks[0].id=="layer/0" &&
+              onA.tracks[0].top==0,"timeline exposed another artboard or a document-wide track");
+        good(timeline->input({.phase=EditorTimelinePhase::begin,.kind=EditorTimelineGesture::trim_end,
+                              .id="clip/0",.frame=9,.initial_frame=9}));
+        const auto beforeSwitch=session->snapshot();good(session->selectArtboard("b"));
+        check(!timeline->input({.phase=EditorTimelinePhase::end,.kind=EditorTimelineGesture::trim_end,
+                               .id="clip/0",.frame=6,.initial_frame=9}) && session->snapshot()==beforeSwitch,
+              "switching artboards committed a stale timeline edit");
+        auto onB=take(timeline->project({.frames={0,24},.top=0,.bottom=200}));
+        check(onB.tracks.size()==1 && onB.tracks[0].label=="Motion" && onB.tracks[0].id=="layer/1" &&
+              onB.tracks[0].top==0 && timeline->options.get().revision>initialRevision,
+              "timeline did not update its compact projection when the artboard changed");
+        check(!timeline->input({.phase=EditorTimelinePhase::begin,.kind=EditorTimelineGesture::move_clip,
+                               .id="clip/0",.frame=4,.initial_frame=4}) &&
+              !timeline->input({.phase=EditorTimelinePhase::begin,.kind=EditorTimelineGesture::move_clip,
+                               .id="audioClip/0/0",.frame=4,.initial_frame=4}) && session->snapshot()==beforeSwitch,
+              "a nonlocal timeline track accepted an edit");
+        good(timeline->input({.phase=EditorTimelinePhase::begin,.kind=EditorTimelineGesture::trim_end,
+                              .id="clip/1",.frame=20,.initial_frame=20}));
+        good(timeline->input({.phase=EditorTimelinePhase::end,.kind=EditorTimelineGesture::trim_end,
+                              .id="clip/1",.frame=17,.initial_frame=20}));
+        check(layerProperties(session->document()->layers[0]).frameRange==layerProperties(boards.layers[0]).frameRange &&
+              layerProperties(session->document()->layers[1]).frameRange==std::optional<LayerFrameRange>{{0,17}},
+              "a selected-artboard timeline edit changed the wrong layer");
     } catch (const std::exception &error) {std::cerr << error.what() << '\n'; return 1;}
 }

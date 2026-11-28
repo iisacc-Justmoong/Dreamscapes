@@ -5,7 +5,7 @@
 #include <QVariant>
 #include <memory>
 
-// The only Qt-specific layer here is value conversion and QML registration.
+// The Qt-specific layer converts values for the retained object interface.
 // All catalog queries and validation execute in the native iiSDK receiver.
 namespace dreamscapes {
 vm::Value nativeValue(const QVariant &);
@@ -132,5 +132,4 @@ class ViewData : public QObject {
     ViewDataDomain *tools_, *graphics_, *graphicState_, *file_, *elements_, *text_, *photo_, *compact_, *viewOptions_,
         *selection_, *storage_, *facts_;
 };
-void registerNativeViewModelTypes();
 } // namespace dreamscapes

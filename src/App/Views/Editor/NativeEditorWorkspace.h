@@ -10,6 +10,7 @@
 #include "NativeBackgroundPanel.h"
 #include "NativeAudioPanel.h"
 #include "NativeLightPanel.h"
+#include "NativeEffectsInspector.h"
 #include "NativeBrushTool.h"
 #include "NativeFilePanel.h"
 #include "NativeCanvasPanel.h"
@@ -34,6 +35,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     void setBackgroundPanel(std::shared_ptr<BackgroundPanelModel>);
     void setAudioPanel(std::shared_ptr<AudioPanelModel>);
     void setLightPanel(std::shared_ptr<LightPanelModel>);
+    void setEffectsPanel(std::shared_ptr<EffectsInspectorModel>);
     void setBrushPanel(std::shared_ptr<BrushToolModel>);
     void setPlayback(std::shared_ptr<TimelinePlayback>);
     void setVisible(bool);
@@ -42,6 +44,10 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     void openFile();
     void saveFile();
     void saveFileAs();
+    // History actions change only the injected document session; persistence
+    // remains an explicit file action controlled by the application.
+    void undo();
+    void redo();
     void sizeChanged(double width,double height,double maximumPanel,double toolbarWidth,double gaps);
     void showFilePanel();
     void showLayerPanel();
@@ -54,6 +60,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     void showReplacePanel();
     void showAudioPanel();
     void showLightPanel();
+    void showEffectsPanel();
     void showBrushPanel();
     void createTimelineLayer(iiSharedCanvas::LayerKind);
     void createTimelineAudioTrack();
@@ -82,6 +89,8 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     ii::core::Observable<std::shared_ptr<AudioPanelModel>> audioPanel;
     ii::core::Observable<bool> lightPanelActive{false},lightAvailable{false};
     ii::core::Observable<std::shared_ptr<LightPanelModel>> lightPanel;
+    ii::core::Observable<bool> effectsPanelActive{false},effectsAvailable{false};
+    ii::core::Observable<std::shared_ptr<EffectsInspectorModel>> effectsPanel;
     ii::core::Observable<bool> brushPanelActive{false},brushAvailable{false};
     ii::core::Observable<std::shared_ptr<BrushToolModel>> brushPanel;
     ii::core::Observable<std::string> activePanel{"layers"};
@@ -111,6 +120,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     ii::core::ObservableSubscription frameObserver_,countObserver_,documentObserver_;
     ii::core::ObservableSubscription imageObserver_,statusObserver_,frameCurrentObserver_;
     ii::core::ObservableSubscription lightPreviewObserver_;
+    ii::core::ObservableSubscription effectsPreviewObserver_;
     ii::core::ObservableSubscription audioStatusObserver_;
     ii::core::ObservableSubscription brushPreviewObserver_;
     ii::core::ObservableSubscription playbackObserver_;

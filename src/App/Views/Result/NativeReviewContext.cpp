@@ -72,15 +72,15 @@ void ReviewContextModel::refreshAvailability() {
     (void)context.set(std::move(value));
 }
 bool ReviewContextModel::canEdit(const std::vector<vm::Value> &targets) const {
-    if (!edit_ || !Session::validImages(targets)) return false;
+    if (!edit_ || targets.empty() || (!Session::validImages(targets) && !(editAllowsVideo_ && editEligible_))) return false;
     try {return !editEligible_ || editEligible_(targets);} catch (...) {return false;}
 }
 bool ReviewContextModel::canSaveFile(const vm::Value &current) const {
     if (!saveFile_) return false;
     try {return saveFileEligible_?saveFileEligible_({current}):hasSource(current);} catch (...) {return false;}
 }
-void ReviewContextModel::setEditHandler(Action value,Eligibility eligible) {
-    requireOwner();edit_=std::move(value);editEligible_=std::move(eligible);refreshAvailability();
+void ReviewContextModel::setEditHandler(Action value,Eligibility eligible,bool allowVideo) {
+    requireOwner();edit_=std::move(value);editEligible_=std::move(eligible);editAllowsVideo_=allowVideo;refreshAvailability();
 }
 void ReviewContextModel::setCompareHandler(Action value) {requireOwner(); compare_=std::move(value); refreshAvailability();}
 void ReviewContextModel::setSaveFileHandler(Action value,Eligibility eligible) {

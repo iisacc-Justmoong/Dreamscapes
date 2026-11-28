@@ -56,7 +56,7 @@ class ReviewGalleryModel final : public std::enable_shared_from_this<ReviewGalle
     ReviewGalleryModel &operator=(const ReviewGalleryModel &) = delete;
 
     ii::core::Observable<std::vector<Item>> items;
-    ii::core::Observable<std::string> resultSummary, selectionSummary;
+    ii::core::Observable<std::string> resultSummary, selectionSummary, editActionText{"Edit / apply selected"};
     ii::core::Observable<bool> canReview{false}, hasSelection{false};
     ii::core::Observable<bool> canEdit{false}, canCompare{false}, canExport{false};
 
@@ -82,7 +82,9 @@ class ReviewGalleryModel final : public std::enable_shared_from_this<ReviewGalle
         friend bool operator==(const ResolvedPreview &,const ResolvedPreview &)=default;
     };
     [[nodiscard]] ResolvedPreview previewForSource(std::string_view source,std::uint32_t width,std::uint32_t height) const;
-    void setEditHandler(Action,Eligibility={});
+    // Video results require an explicit eligibility policy from the owner;
+    // callers that do not opt in retain the image-only contract.
+    void setEditHandler(Action,Eligibility={},bool allowVideo=false);
     void setCompareHandler(Action);
     void setExportHandler(Action);
     void setDetailHandler(Action);
@@ -115,6 +117,7 @@ class ReviewGalleryModel final : public std::enable_shared_from_this<ReviewGalle
     ii::core::Observable<std::shared_ptr<const lvui::native::ImageResolver<ii::gui::RasterImage>>> imageResolver_;
     Action edit_, compare_, export_, detail_;
     Eligibility editEligible_;
+    bool editAllowsVideo_=false;
     bool active_ = true;
 };
 } // namespace dreamscapes::review
@@ -161,7 +164,7 @@ class NativeReviewGalleryBackend final {
     std::shared_ptr<Model> model;
     std::shared_ptr<dreamscapes::review::CompareModel> comparison;
     ii::core::Observable<std::vector<Model::Item>> &items;
-    ii::core::Observable<std::string> &resultSummary, &selectionSummary;
+    ii::core::Observable<std::string> &resultSummary, &selectionSummary, &editActionText;
     ii::core::Observable<bool> &canReview, &hasSelection, &canEdit, &canCompare, &canExport;
     ii::core::Observable<bool> &comparing,&galleryVisible;
     ii::core::Observable<std::vector<dreamscapes::review::CompareModel::Item>> &compareItems;

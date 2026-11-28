@@ -147,6 +147,20 @@ int main() {
               workspace->backgroundPanelActive.get(),"color to mask navigation lost the background toolbar state");
         workspace->setBackgroundPanel({});
         check(!workspace->maskPanel()->colorAvailable.get(),"a disconnected background provider remained enabled");
+        Document artboards;artboards.extent={12,4};
+        artboards.artboards={Artboard{"first","First",{{0,0},{4,4}}},Artboard{"second","Second",{{6,0},{4,4}}}};
+        good(document->attach(artboards,"boards.iisc"));model->showColor();model->setVisible(true);
+        while (!worker->tasks.empty()) {auto queued=std::move(worker->tasks.front());worker->tasks.erase(worker->tasks.begin());queued();(void)loop.poll();}
+        check(model->canApply.get(),"background controls were unavailable on an artboard");
+        good(model->apply());good(document->selectArtboard("second"));const auto switched=document->snapshot();
+        while (!worker->tasks.empty()) {auto queued=std::move(worker->tasks.front());worker->tasks.erase(worker->tasks.begin());queued();(void)loop.poll();}
+        check(document->snapshot()==switched && !model->busy.get() && model->canApply.get(),
+              "switching artboards did not cancel the pending background operation");
+        good(model->apply());
+        while (!worker->tasks.empty()) {auto queued=std::move(worker->tasks.front());worker->tasks.erase(worker->tasks.begin());queued();(void)loop.poll();}
+        check(findLayer(*document->document(),editor::backgroundLayerId("second")) &&
+              !findLayer(*document->document(),editor::backgroundLayerId("first")),
+              "background controls did not apply to the selected artboard");
         model->close();
     } catch (const std::exception &error) {std::cerr<<error.what()<<'\n';return 1;}
 }

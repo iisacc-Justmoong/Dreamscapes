@@ -230,7 +230,9 @@ ReviewGalleryModel::ResolvedPreview ReviewGalleryModel::previewForSource(std::st
 
 void ReviewGalleryModel::updateActions() {
     (void)resultSummary.set(std::to_string(session_->totalCount()) + " results");
-    (void)selectionSummary.set(std::to_string(session_->selectedCount()) + " selected");
+    const bool focusedTarget=session_->selectedCount()==0 && !session_->focusedKey().empty();
+    (void)selectionSummary.set(focusedTarget ? "1 focused · 0 selected" : std::to_string(session_->selectedCount()) + " selected");
+    (void)editActionText.set(focusedTarget ? "Edit / apply focused" : "Edit / apply selected");
     const auto action = session_->actionEntries();
     (void)canReview.set(!action.empty());
     (void)hasSelection.set(session_->selectedCount() != 0);
@@ -240,14 +242,14 @@ void ReviewGalleryModel::updateActions() {
 }
 
 bool ReviewGalleryModel::canEditEntries(const std::vector<vm::Value> &entries) const {
-    if (!edit_ || !Session::validImages(entries)) return false;
+    if (!edit_ || entries.empty() || (!Session::validImages(entries) && !(editAllowsVideo_ && editEligible_))) return false;
     try {return !editEligible_ || editEligible_(entries);} catch (...) {return false;}
 }
-void ReviewGalleryModel::setEditHandler(Action handler,Eligibility eligible) {
+void ReviewGalleryModel::setEditHandler(Action handler,Eligibility eligible,bool allowVideo) {
     requireOwner();
     const auto keepAlive=shared_from_this(); auto contextHandler=handler;auto contextEligibility=eligible;
-    edit_ = std::move(handler);editEligible_=std::move(eligible);
-    context_->setEditHandler(std::move(contextHandler),std::move(contextEligibility));
+    edit_ = std::move(handler);editEligible_=std::move(eligible);editAllowsVideo_=allowVideo;
+    context_->setEditHandler(std::move(contextHandler),std::move(contextEligibility),allowVideo);
     if (!active_) return;
     updateActions();
 }
@@ -344,7 +346,7 @@ NativeReviewGalleryBackend::NativeReviewGalleryBackend()
     : NativeReviewGalleryBackend(std::make_shared<dreamscapes::review::Session>()) {}
 NativeReviewGalleryBackend::NativeReviewGalleryBackend(std::shared_ptr<dreamscapes::review::Session> source)
     : session(std::move(source)), model(Model::create(session)), comparison(dreamscapes::review::CompareModel::create()), items(model->items),
-      resultSummary(model->resultSummary), selectionSummary(model->selectionSummary), canReview(model->canReview),
+      resultSummary(model->resultSummary), selectionSummary(model->selectionSummary), editActionText(model->editActionText), canReview(model->canReview),
       hasSelection(model->hasSelection), canEdit(model->canEdit), canCompare(model->canCompare),
       canExport(model->canExport),comparing(comparison->visible),galleryVisible(comparison->galleryVisible),
       compareItems(comparison->items),syncLabel(comparison->syncLabel),compareWidth(comparison->width),

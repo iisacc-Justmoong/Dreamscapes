@@ -18,6 +18,9 @@
 #include <iiGUI>
 
 namespace dreamscapes::editor {
+// Shared by an embedded editor and its application root. The handler does not
+// own the workspace, ignores text editing and consumes only history keys.
+[[nodiscard]] ii::gui::WidgetInputHandler historyShortcuts(std::weak_ptr<WorkspaceModel>);
 [[nodiscard]] ii::core::Result<void> buildWorkspace(ii::gui::WidgetBuilder &,ii::gui::Widget,std::shared_ptr<WorkspaceModel>);
 class PanelSource final : public std::enable_shared_from_this<PanelSource> {
   public:
@@ -25,8 +28,8 @@ class PanelSource final : public std::enable_shared_from_this<PanelSource> {
     ii::core::Observable<std::shared_ptr<ii::gui::NativeViewSource>> current;
     ii::core::Observable<std::shared_ptr<ii::gui::NativeViewSource>> brushSurface;
   private:
-    std::shared_ptr<ii::gui::NativeViewSource> file_,layer_,canvas_,elements_,text_,mask_,color_,audio_,light_,brush_;
-    ii::core::ObservableSubscription active_,colorModel_,audioModel_,lightModel_,brushModel_;
+    std::shared_ptr<ii::gui::NativeViewSource> file_,layer_,canvas_,elements_,text_,mask_,color_,audio_,light_,effects_,brush_;
+    ii::core::ObservableSubscription active_,colorModel_,audioModel_,lightModel_,effectsModel_,brushModel_;
 };
 }
 class NativeEditorWorkspaceBackend final {
@@ -35,6 +38,7 @@ class NativeEditorWorkspaceBackend final {
         : model(std::move(value)),document(model->document()),width(model->width),height(model->height),
           canvasWidth(model->canvasWidth),panelWidth(model->panelWidth),canPrevious(model->canPrevious),
           canNext(model->canNext),frameText(model->frameText),hasDocument(document->hasDocument),dirty(document->dirty),
+          canUndo(document->canUndo),canRedo(document->canRedo),historyStatus(document->historyStatus),
           title(document->title),dimensions(document->dimensions),layers(document->layers),
           previewWidth(model->previewWidth),previewHeight(model->previewHeight),hasFrame(model->hasFrame),
           renderStatus(model->renderStatus),renderedFrame(model->renderedFrame),canOpenFile(model->canOpenFile),
@@ -44,6 +48,7 @@ class NativeEditorWorkspaceBackend final {
           timelineStatus(model->timelinePanel()->status),filePanelActive(model->filePanelActive),layerPanelActive(model->layerPanelActive),
           canvasPanelActive(model->canvasPanelActive),elementsPanelActive(model->elementsPanelActive),textPanelActive(model->textPanelActive),maskPanelActive(model->maskPanelActive),backgroundPanelActive(model->backgroundPanelActive),
           audioPanelActive(model->audioPanelActive),audioAvailable(model->audioAvailable),lightPanelActive(model->lightPanelActive),lightAvailable(model->lightAvailable),
+          effectsPanelActive(model->effectsPanelActive),effectsAvailable(model->effectsAvailable),
           brushPanelActive(model->brushPanelActive),brushAvailable(model->brushAvailable),
           panelBinding(dreamscapes::editor::PanelSource::create(model)),panelView(panelBinding->current),
           brushView(panelBinding->brushSurface),
@@ -65,6 +70,8 @@ class NativeEditorWorkspaceBackend final {
     void openFile() {model->openFile();}
     void saveFile() {model->saveFile();}
     void saveFileAs() {model->saveFileAs();}
+    void undo() {model->undo();}
+    void redo() {model->redo();}
     void showFilePanel() {model->showFilePanel();}
     void showLayerPanel() {model->showLayerPanel();}
     void showCanvasPanel() {model->showCanvasPanel();}
@@ -74,6 +81,7 @@ class NativeEditorWorkspaceBackend final {
     void showMaskPanel() {model->showMaskPanel();}
     void showAudioPanel() {model->showAudioPanel();}
     void showLightPanel() {model->showLightPanel();}
+    void showEffectsPanel() {model->showEffectsPanel();}
     void showBrushPanel() {model->showBrushPanel();}
     void createStaticBitmap() {model->createTimelineLayer(iiSharedCanvas::LayerKind::StaticBitmap);}
     void createStaticVector() {model->createTimelineLayer(iiSharedCanvas::LayerKind::StaticVector);}
@@ -88,6 +96,8 @@ class NativeEditorWorkspaceBackend final {
     ii::core::Observable<bool> &canPrevious,&canNext;
     ii::core::Observable<std::string> &frameText;
     ii::core::Observable<bool> &hasDocument,&dirty;
+    ii::core::Observable<bool> &canUndo,&canRedo;
+    ii::core::Observable<std::string> &historyStatus;
     ii::core::Observable<std::string> &title,&dimensions;
     ii::core::Observable<std::vector<std::shared_ptr<dreamscapes::native::DocumentLayerRow>>> &layers;
     ii::core::Observable<double> &previewWidth,&previewHeight;
@@ -100,7 +110,7 @@ class NativeEditorWorkspaceBackend final {
     ii::core::Observable<std::string> &playText;
     ii::core::Observable<double> &timelineWidth,&timelineHeight;
     ii::core::Observable<std::string> &timelineStatus;
-    ii::core::Observable<bool> &filePanelActive,&layerPanelActive,&canvasPanelActive,&elementsPanelActive,&textPanelActive,&maskPanelActive,&backgroundPanelActive,&audioPanelActive,&audioAvailable,&lightPanelActive,&lightAvailable,&brushPanelActive,&brushAvailable;
+    ii::core::Observable<bool> &filePanelActive,&layerPanelActive,&canvasPanelActive,&elementsPanelActive,&textPanelActive,&maskPanelActive,&backgroundPanelActive,&audioPanelActive,&audioAvailable,&lightPanelActive,&lightAvailable,&effectsPanelActive,&effectsAvailable,&brushPanelActive,&brushAvailable;
     std::shared_ptr<dreamscapes::editor::PanelSource> panelBinding;
     ii::core::Observable<std::shared_ptr<ii::gui::NativeViewSource>> &panelView;
     ii::core::Observable<std::shared_ptr<ii::gui::NativeViewSource>> &brushView;

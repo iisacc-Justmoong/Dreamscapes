@@ -77,14 +77,6 @@ set_target_properties(DreamscapesReviewMediaNative PROPERTIES AUTOMOC OFF AUTOUI
 target_compile_features(DreamscapesReviewMediaNative PUBLIC cxx_std_23)
 target_include_directories(DreamscapesReviewMediaNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesReviewMediaNative PUBLIC LVUI::Native iiGUI::iiGUI)
-if(TARGET Qt6::Multimedia)
-    add_library(DreamscapesReviewQtPlayback STATIC
-        src/App/Views/Result/NativeReviewQtPlayback.h src/App/Views/Result/NativeReviewQtPlayback.cpp)
-    set_target_properties(DreamscapesReviewQtPlayback PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
-    target_compile_features(DreamscapesReviewQtPlayback PUBLIC cxx_std_23)
-    target_link_libraries(DreamscapesReviewQtPlayback PUBLIC DreamscapesReviewMediaNative Qt6::Multimedia Qt6::Concurrent)
-endif()
-
 option(DREAMSCAPES_NATIVE_REVIEW_IMAGES "Build the native result-preview provider" ON)
 if(DREAMSCAPES_NATIVE_REVIEW_IMAGES)
     find_package(LVUI 0.1 CONFIG REQUIRED COMPONENTS ImageIO HINTS "$ENV{HOME}/.local/SDK/LVUI")

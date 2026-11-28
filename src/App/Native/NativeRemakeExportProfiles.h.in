@@ -1,0 +1,7 @@
+#pragma once
+#include <string_view>
+namespace dreamscapes::native {
+// The source is the versioned Figma profile resource; CMake embeds the exact
+// bytes so a window does not need implicit filesystem access.
+inline constexpr std::string_view remakeExportProfilesJson=R"PROFILESJSON(@DREAMSCAPES_REMAKE_EXPORT_PROFILES_JSON@)PROFILESJSON";
+}

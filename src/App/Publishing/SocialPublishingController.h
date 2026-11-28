@@ -2,7 +2,7 @@
 
 #include <QObject>
 #include <QVariantList>
-#include <QtQml/qqmlregistration.h>
+
 #include <iiSocialIntegration>
 #include <memory>
 
@@ -11,7 +11,7 @@
 class SocialPublishingController : public QObject
 {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(QVariantList providers READ providers CONSTANT)
     Q_PROPERTY(QVariantList accounts READ accounts NOTIFY changed)
     Q_PROPERTY(QVariantList jobs READ jobs NOTIFY changed)

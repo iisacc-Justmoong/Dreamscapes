@@ -1,0 +1,55 @@
+import vm NativeRemakePropertiesBackend
+EventListener(id: "remakePropertiesSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+    VStack(id: "remakePropertiesPanel", width: vm.width, height: vm.height, padding: Metric.space18,
+           spacing: Metric.space8, alignment: .stretch, backgroundColor: Color.subSurface) {
+        Label(id: "remakePropertiesTitle", text: "Artboard properties", style: .body)
+        Label(text: "Name", style: .caption, color: Color.text.description)
+        InputField(id: "remakePropertiesName", text: vm.name, enabled: vm.hasBoard,
+                   accessibilityName: "Artboard name", onEdited: vm.editName)
+        Label(text: "Position in document", style: .body)
+        HStack(spacing: Metric.space8, alignment: .stretch) {
+            VStack(spacing: Metric.space2, alignment: .stretch, flex: 1) {
+                Label(text: "X", style: .caption, color: Color.text.description)
+                InputField(id: "remakePropertiesX", text: vm.x, enabled: vm.hasBoard,
+                           accessibilityName: "X position", onEdited: vm.editX)
+            }
+            VStack(spacing: Metric.space2, alignment: .stretch, flex: 1) {
+                Label(text: "Y", style: .caption, color: Color.text.description)
+                InputField(id: "remakePropertiesY", text: vm.y, enabled: vm.hasBoard,
+                           accessibilityName: "Y position", onEdited: vm.editY)
+            }
+        }
+        Label(text: "Size", style: .body)
+        HStack(spacing: Metric.space8, alignment: .stretch) {
+            VStack(spacing: Metric.space2, alignment: .stretch, flex: 1) {
+                Label(text: "Width", style: .caption, color: Color.text.description)
+                InputField(id: "remakePropertiesWidth", text: vm.widthText, enabled: vm.hasBoard,
+                           accessibilityName: "Artboard width", onEdited: vm.editWidth)
+            }
+            VStack(spacing: Metric.space2, alignment: .stretch, flex: 1) {
+                Label(text: "Height", style: .caption, color: Color.text.description)
+                InputField(id: "remakePropertiesHeight", text: vm.heightText, enabled: vm.hasBoard,
+                           accessibilityName: "Artboard height", onEdited: vm.editHeight)
+            }
+        }
+        Label(text: "Background (ARGB)", style: .caption, color: Color.text.description)
+        InputField(id: "remakePropertiesBackground", text: vm.background, enabled: vm.hasBoard,
+                   accessibilityName: "Background ARGB", onEdited: vm.editBackground)
+        CheckBox(id: "remakePropertiesVisible", text: "Visible", checked: vm.visible,
+                 enabled: vm.hasBoard, onToggled: vm.setVisible)
+        Label(text: "Document structure", style: .body)
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Artboard layers", style: .caption, flex: 1)
+            Label(id: "remakePropertiesLayerCount", text: vm.layerCount, style: .caption)
+        }
+        Label(text: "Timeline and assets are shared by the document.", style: .caption, color: Color.text.description)
+        if (vm.status != "") {Label(id: "remakePropertiesStatus", text: vm.status, style: .caption)}
+        HStack(spacing: Metric.space8, alignment: .center) {
+            LabelButton(id: "remakePropertiesApply", text: "Apply", tone: .primary,
+                        enabled: vm.canApply, onClick: vm.apply)
+            LabelButton(id: "remakePropertiesReset", text: "Reset", tone: .default, onClick: vm.reset)
+            LabelButton(id: "remakePropertiesClose", text: "Close", tone: .default, onClick: vm.close)
+        }
+        Spacer()
+    }
+}

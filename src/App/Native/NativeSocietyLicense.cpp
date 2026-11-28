@@ -1,5 +1,5 @@
 #include "NativeSocietyLicense.h"
-#include <iiAccountManager>
+#include <iiAccountManager/SocietySession.h>
 #include <exception>
 #include <mutex>
 #include <optional>

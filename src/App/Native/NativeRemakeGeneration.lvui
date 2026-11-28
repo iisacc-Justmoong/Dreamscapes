@@ -1,0 +1,49 @@
+import vm NativeRemakeGenerationBackend
+EventListener(id: "remakeGenerationSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+    VStack(id: "remakeGenerationPanel", width: vm.width, height: vm.height, padding: Metric.space18,
+           spacing: Metric.space8, alignment: .stretch, backgroundColor: Color.subSurface) {
+        Label(id: "remakeGenerationTitle", text: vm.heading, style: .body)
+        Label(text: "Target artboard", style: .caption, color: Color.text.description)
+        Label(id: "remakeGenerationTarget", text: vm.target, style: .caption, elideRight: true)
+        for (item in vm.fields, key: item.key, id: "remakeGenerationFields", itemHeight: Metric.size44,
+             measureHeight: true, height: 0, flex: 1, overscan: 1) {
+            VStack(spacing: Metric.space2, alignment: .stretch) {
+                if (item.showSection) {Label(text: item.section, style: .body)}
+                HStack(spacing: Metric.space8, alignment: .center) {
+                    Label(text: item.label, style: .caption, flex: 1)
+                    if (item.hasFile) {
+                        LabelButton(text: "Clear", tone: .default, accessibilityName: item.clearAccessibility,
+                                    onClick: item.clearFile)
+                    }
+                    if (item.isFile) {
+                        LabelButton(text: "Choose", tone: .default, enabled: item.canChooseFile,
+                                    accessibilityName: item.chooseAccessibility, onClick: item.chooseFile)
+                    }
+                    if (item.isToggle) {
+                        ToggleSwitch(checked: item.checked, enabled: item.enabled, onToggled: item.toggled)
+                    }
+                    if (item.isChoice) {
+                        ListItemSelector(options: item.options, currentIndex: item.index, enabled: item.enabled,
+                                         accessibilityName: item.label, onCurrentIndexChanged: item.selected)
+                    }
+                    if (item.isText) {
+                        InputField(text: item.text, enabled: item.enabled, accessibilityName: item.label, onEdited: item.edited)
+                    }
+                    if (item.isNumber) {
+                        InputField(text: item.text, enabled: item.enabled, accessibilityName: item.label, onEdited: item.edited)
+                    }
+                }
+                if (item.hasFile) {Label(text: item.fileName, style: .caption)}
+                if (item.invalid) {Label(text: item.error, style: .caption)}
+            }
+        }
+        Label(id: "remakeGenerationStatus", text: vm.status, style: .caption)
+        HStack(spacing: Metric.space8, alignment: .center) {
+            LabelButton(id: "remakeGenerationSubmit", text: "Generate locally", tone: .primary,
+                        enabled: vm.canGenerate, onClick: vm.submit)
+            LabelButton(id: "remakeGenerationReview", text: "Review", tone: .default,
+                        enabled: vm.canReview, onClick: vm.review)
+            LabelButton(id: "remakeGenerationClose", text: "Close", tone: .borderless, onClick: vm.close)
+        }
+    }
+}

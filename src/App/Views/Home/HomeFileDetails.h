@@ -1,7 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QVariantMap>
-#include <QtQml/qqmlregistration.h>
+
 #include <atomic>
 #include <memory>
 
@@ -9,7 +9,7 @@
 // document, refreshes the storage catalog, or starts a generation request.
 class HomeFileDetails : public QObject {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(QVariantMap file READ file WRITE setFile NOTIFY fileChanged)
     Q_PROPERTY(QVariantMap metadata READ metadata NOTIFY metadataChanged)
     Q_PROPERTY(bool loading READ loading NOTIFY metadataChanged)

@@ -10,6 +10,7 @@ class NativeLayerPanelBackend final {
   public:
     explicit NativeLayerPanelBackend(std::shared_ptr<dreamscapes::editor::LayerPanelModel> value)
         : model(std::move(value)),document(model->document()),hasDocument(document->hasDocument),hasSelection(model->hasSelection),canDuplicate(model->canDuplicate),
+          canMoveUp(model->canMoveUp),canMoveDown(model->canMoveDown),
           layerMode(model->layerMode),informationMode(model->informationMode),histogramMode(model->histogramMode),
           histogramHasPlot(model->histogramHasPlot),histogramBusy(model->histogramBusy),
           histogramRgb(model->histogramRgb),histogramRed(model->histogramRed),histogramGreen(model->histogramGreen),histogramBlue(model->histogramBlue),
@@ -24,6 +25,8 @@ class NativeLayerPanelBackend final {
     void moveOpacity(double value) {(void)model->moveOpacity(value);}
     void chooseBlend(std::string value) {(void)model->chooseBlend(value);}
     void duplicateSelected() {(void)model->duplicateSelected();}
+    void moveUp() {(void)model->moveSelected(-1);}
+    void moveDown() {(void)model->moveSelected(1);}
     void createStaticBitmap() {(void)model->createLayer(iiSharedCanvas::LayerKind::StaticBitmap);}
     void createStaticVector() {(void)model->createLayer(iiSharedCanvas::LayerKind::StaticVector);}
     void createDynamicBitmap() {(void)model->createLayer(iiSharedCanvas::LayerKind::DynamicBitmap);}
@@ -42,7 +45,7 @@ class NativeLayerPanelBackend final {
     void openNewMenu();
     std::shared_ptr<dreamscapes::editor::LayerPanelModel> model;
     std::shared_ptr<dreamscapes::native::DocumentSession> document;
-    ii::core::Observable<bool> &hasDocument,&hasSelection,&canDuplicate,&layerMode,&informationMode,&histogramMode;
+    ii::core::Observable<bool> &hasDocument,&hasSelection,&canDuplicate,&canMoveUp,&canMoveDown,&layerMode,&informationMode,&histogramMode;
     ii::core::Observable<bool> &histogramHasPlot,&histogramBusy,&histogramRgb,&histogramRed,&histogramGreen,&histogramBlue;
     ii::core::Observable<std::shared_ptr<const ii::gui::RasterImage>> &histogramPlot;
     ii::core::Observable<std::string> &histogramSummary,&histogramStatus;

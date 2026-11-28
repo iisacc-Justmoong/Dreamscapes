@@ -5,6 +5,10 @@
 namespace dreamscapes::native {
 [[nodiscard]] ii::core::Result<void> buildNativeApplicationShell(ii::gui::WidgetBuilder &,ii::gui::Widget,
     std::shared_ptr<NativeApplicationShell>);
+// Mounts the document-first remake entry while keeping the existing native
+// routes, notifications and license gate available during migration.
+[[nodiscard]] ii::core::Result<void> buildNativeRemakeApplicationShell(ii::gui::WidgetBuilder &,ii::gui::Widget,
+    std::shared_ptr<NativeApplicationShell>);
 }
 class NativeApplicationShellBackend final {
   public:

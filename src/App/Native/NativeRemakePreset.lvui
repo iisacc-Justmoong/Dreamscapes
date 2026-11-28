@@ -1,0 +1,71 @@
+import vm NativeRemakePresetBackend
+EventListener(id: "remakePresetSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+    VStack(id: "remakePreset", width: vm.width, height: vm.height, padding: Metric.space18,
+           spacing: Metric.space12, alignment: .stretch, backgroundColor: Color.subSurface) {
+        Label(id: "remakePresetTitle", text: "Add artboard", style: .body)
+        Label(text: "Choose a preset for this document.", style: .caption, color: Color.text.description)
+        InputField(id: "remakePresetSearch", text: vm.query, placeholder: "Search presets",
+                   accessibilityName: "Search artboard presets", onEdited: vm.search)
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Category", style: .caption, flex: 1)
+            LabelMenuButton(id: "remakeCategoryButton", text: vm.categoryName, tone: .default, onClick: vm.openCategories)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Preset", style: .caption, flex: 1)
+            LabelMenuButton(id: "remakePresetButton", text: vm.selectionName, tone: .default,
+                            enabled: vm.hasResults, onClick: vm.openPresets)
+        }
+        if (!vm.hasResults) {
+            Label(id: "remakePresetNoResults", text: "No presets match your search.", style: .caption,
+                  color: Color.text.description)
+        }
+        LabelButton(id: "remakePresetCustom", text: "Custom size", tone: .borderless, onClick: vm.custom)
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Width", style: .caption, flex: 1)
+            InputField(id: "remakePresetWidth", text: vm.widthText, accessibilityName: "Artboard width",
+                       width: Metric.size140, onEdited: vm.editWidth)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Height", style: .caption, flex: 1)
+            InputField(id: "remakePresetHeight", text: vm.heightText, accessibilityName: "Artboard height",
+                       width: Metric.size140, onEdited: vm.editHeight)
+        }
+        HStack(spacing: Metric.space4, alignment: .center) {
+            Label(text: "Units", style: .caption, flex: 1)
+            Label(text: vm.unit, style: .caption)
+            LabelButton(text: "px", tone: .borderless, onClick: vm.pixels)
+            LabelButton(text: "mm", tone: .borderless, onClick: vm.millimeters)
+            LabelButton(text: "in", tone: .borderless, onClick: vm.inches)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Resolution", style: .caption, flex: 1)
+            InputField(id: "remakePresetPpi", text: vm.ppiText, accessibilityName: "Artboard resolution",
+                       width: Metric.size140, onEdited: vm.editPpi)
+        }
+        HStack(spacing: Metric.space4, alignment: .center) {
+            Label(text: "Background", style: .caption, flex: 1)
+            Label(text: vm.background, style: .caption)
+            LabelButton(text: "White", tone: .borderless, onClick: vm.white)
+            LabelButton(text: "Transparent", tone: .borderless, onClick: vm.transparent)
+            LabelButton(text: "Black", tone: .borderless, onClick: vm.black)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            LabelButton(id: "remakePresetAdd", text: "Add artboard", tone: .primary,
+                        enabled: vm.canCreate, onClick: vm.create)
+            LabelButton(id: "remakePresetCancel", text: "Cancel", tone: .borderless, onClick: vm.cancel)
+        }
+        if (vm.status != "") { Label(id: "remakePresetStatus", text: vm.status, style: .caption) }
+        Label(text: "The new artboard belongs to this document.", style: .caption, color: Color.text.description)
+        Spacer()
+        Menu(id: "remakeCategoryMenu", targetId: "remakeCategoryButton", showIconSlot: false) {
+            for (item in vm.categories, key: item.id, id: "remakeCategoryRows") {
+                MenuItem(label: item.name, showIconSlot: false, hasChildItems: false, onClick: item.choose)
+            }
+        }
+        Menu(id: "remakePresetMenu", targetId: "remakePresetButton", showIconSlot: false) {
+            for (item in vm.presets, key: item.id, id: "remakePresetRows") {
+                MenuItem(label: item.name, showIconSlot: false, hasChildItems: false, onClick: item.choose)
+            }
+        }
+    }
+}

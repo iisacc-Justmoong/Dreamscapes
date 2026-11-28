@@ -17,7 +17,11 @@ std::string NativeReviewMediaBackend::previewMessage() const {
     if (model->hasError.get()) return model->error.get();
     if (model->showFrame.get()) return {};
     const auto source=model->previewSource.get();
-    if (source.empty()) return model->strings.noResult;
+    if (source.empty()) {
+        if (model->controlsVisible.get() && !model->strings.videoReady.empty())
+            return model->playing.get()?model->strings.loading:model->strings.videoReady;
+        return model->strings.noResult;
+    }
     if (!previewStatus_) return {};
     const auto width=std::uint32_t(std::clamp(std::ceil(model->viewportWidth.get()),1.0,8192.0));
     const auto height=std::uint32_t(std::clamp(std::ceil(model->previewHeight.get()),1.0,8192.0));

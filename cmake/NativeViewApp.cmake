@@ -1,6 +1,9 @@
 # The migration inventory is the single source of the compiled LVUI view list.
 include(cmake/AppIcons.cmake)
 option(DREAMSCAPES_ENABLE_LICENSE_VERIFICATION "Verify the Society license at application launch" OFF)
+option(DREAMSCAPES_VIDEO_EXPORT "Enable Qt-free MP4 artboard export using iiVisualCodec Video" ON)
+option(DREAMSCAPES_VIDEO_IMPORT "Enable generated video application using iiVisualCodec Video" ON)
+set(DREAMSCAPES_FFMPEG_PKGCONFIG_DIR "" CACHE PATH "pkg-config directory of the LGPL iiVisualCodec FFmpeg kit")
 # The account SDK is built against OpenSSL 3. Avoid loading a second major
 # version into the same process; toolchains may provide static or shared libs.
 find_package(OpenSSL 3.0...<4.0 REQUIRED COMPONENTS Crypto SSL)
@@ -13,7 +16,31 @@ find_package(iiDeviceMultimedia 0.2 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK
 find_package(iiFileProviderObjects CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiFileProvider")
 find_package(iiSocietyHelper CONFIG REQUIRED COMPONENTS Monitoring HINTS "$ENV{HOME}/.local/SDK/iiSocietyHelper")
 find_package(iiLocalDiffusion 0.6.2 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiLocalDiffusion")
-find_package(iiVisualCodec CONFIG REQUIRED COMPONENTS Image HINTS "$ENV{HOME}/.local/SDK/iiVisualCodec")
+if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
+    # Prefer the SDK's own verified codec kit when the standard Workspace
+    # source layout is available. Installed consumers can supply a different
+    # kit explicitly or through the normal pkg-config search path.
+    set(_dreamscapes_ffmpeg_pc "${DREAMSCAPES_FFMPEG_PKGCONFIG_DIR}")
+    if(NOT _dreamscapes_ffmpeg_pc AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dependencies/prefix/lib/pkgconfig/libavcodec.pc")
+        set(_dreamscapes_ffmpeg_pc "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dependencies/prefix/lib/pkgconfig")
+    endif()
+    if(_dreamscapes_ffmpeg_pc)
+        if(NOT EXISTS "${_dreamscapes_ffmpeg_pc}/libavcodec.pc")
+            message(FATAL_ERROR "DREAMSCAPES_FFMPEG_PKGCONFIG_DIR must contain the iiVisualCodec FFmpeg pkg-config files")
+        endif()
+        if(WIN32)
+            set(_dreamscapes_pc_separator ";")
+        else()
+            set(_dreamscapes_pc_separator ":")
+        endif()
+        set(ENV{PKG_CONFIG_PATH} "${_dreamscapes_ffmpeg_pc}${_dreamscapes_pc_separator}$ENV{PKG_CONFIG_PATH}")
+    endif()
+    find_package(iiVisualCodec 0.4.3 CONFIG REQUIRED COMPONENTS Image Video HINTS
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dreamscapes-video-stage"
+        "$ENV{HOME}/.local/SDK/iiVisualCodec")
+else()
+    find_package(iiVisualCodec CONFIG REQUIRED COMPONENTS Image HINTS "$ENV{HOME}/.local/SDK/iiVisualCodec")
+endif()
 find_package(iiColorManager 0.1.1 CONFIG REQUIRED COMPONENTS Values iiColorManager HINTS "$ENV{HOME}/.local/SDK/iiColorManager")
 find_package(iiGraphicAdjust 0.6.2 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiGraphicAdjust")
 find_package(iiMultimodalAgent 0.1 CONFIG REQUIRED COMPONENTS FailureDiagnostics HINTS "$ENV{HOME}/.local/SDK/iiMultimodalAgent")
@@ -54,7 +81,8 @@ set(_registry_descriptors "")
 foreach(_index RANGE 0 ${_view_last})
     string(JSON _view_name GET "${_view_manifest}" views ${_index} name)
     string(JSON _view_path GET "${_view_manifest}" views ${_index} replacement)
-    string(JSON _source_path GET "${_view_manifest}" views ${_index} source)
+    # The original source is historical provenance, not a runtime route.
+    set(_source_path "${_view_path}")
     if(_view_name STREQUAL "NativeLayerPanel")
         lvui_generate(NAME "${_view_name}" SOURCE "${_view_path}" FRAMEWORK iiGUI
             INCLUDES App/Views/Editor/NativeLayerPanelView.h OUTPUT_VARIABLE _view_header)
@@ -96,6 +124,26 @@ file(GENERATE OUTPUT "${_native_registry}" CONTENT "#include \"App/Native/Native
 
 lvui_generate(NAME NativeApplicationShell SOURCE src/App/Native/NativeApplicationShell.lvui FRAMEWORK iiGUI
     INCLUDES App/Native/NativeApplicationShellView.h OUTPUT_VARIABLE _native_shell)
+lvui_generate(NAME NativeHelloWorld SOURCE src/App/Native/NativeHelloWorld.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeHelloWorld.h OUTPUT_VARIABLE _native_hello_world)
+lvui_generate(NAME NativeRemakeStart SOURCE src/App/Native/NativeRemakeStart.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeStart.h OUTPUT_VARIABLE _native_remake_start)
+lvui_generate(NAME NativeRemakeNavigator SOURCE src/App/Native/NativeRemakeNavigator.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeNavigator.h OUTPUT_VARIABLE _native_remake_navigator)
+lvui_generate(NAME NativeRemakeCompactNavigator SOURCE src/App/Native/NativeRemakeCompactNavigator.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeNavigator.h OUTPUT_VARIABLE _native_remake_compact_navigator)
+lvui_generate(NAME NativeRemakeDocument SOURCE src/App/Native/NativeRemakeDocument.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeDocument.h OUTPUT_VARIABLE _native_remake_document)
+lvui_generate(NAME NativeRemakePreset SOURCE src/App/Native/NativeRemakePreset.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakePreset.h OUTPUT_VARIABLE _native_remake_preset)
+lvui_generate(NAME NativeRemakeExport SOURCE src/App/Native/NativeRemakeExport.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeExport.h OUTPUT_VARIABLE _native_remake_export)
+lvui_generate(NAME NativeRemakeGeneration SOURCE src/App/Native/NativeRemakeGeneration.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeGeneration.h OUTPUT_VARIABLE _native_remake_generation)
+lvui_generate(NAME NativeRemakeVideoReview SOURCE src/App/Native/NativeRemakeVideoReview.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeVideoReview.h OUTPUT_VARIABLE _native_remake_video_review)
+lvui_generate(NAME NativeRemakeProperties SOURCE src/App/Native/NativeRemakeProperties.lvui FRAMEWORK iiGUI
+    INCLUDES App/Native/NativeRemakeProperties.h OUTPUT_VARIABLE _native_remake_properties)
 lvui_generate(NAME NativeErrorNotification SOURCE src/App/Native/NativeErrorNotification.lvui FRAMEWORK iiGUI
     INCLUDES App/Native/NativeErrorNotification.h OUTPUT_VARIABLE _native_error_notification)
 lvui_generate(NAME NativeTitleBar SOURCE src/App/Native/NativeTitleBar.lvui FRAMEWORK iiGUI
@@ -114,6 +162,8 @@ lvui_generate(NAME NativeAudioPanel SOURCE src/App/Views/Editor/NativeAudioPanel
     INCLUDES App/Views/Editor/NativeAudioPanelView.h OUTPUT_VARIABLE _native_audio_panel)
 lvui_generate(NAME NativeLightPanel SOURCE src/App/Views/Editor/NativeLightPanel.lvui FRAMEWORK iiGUI
     INCLUDES App/Views/Editor/NativeLightPanelView.h OUTPUT_VARIABLE _native_light_panel)
+lvui_generate(NAME NativeEffectsInspector SOURCE src/App/Views/Editor/NativeEffectsInspector.lvui FRAMEWORK iiGUI
+    INCLUDES App/Views/Editor/NativeEffectsInspector.h OUTPUT_VARIABLE _native_effects_inspector)
 lvui_generate(NAME NativeBrushPanel SOURCE src/App/Views/Editor/NativeBrushPanel.lvui FRAMEWORK iiGUI
     INCLUDES App/Views/Editor/NativeBrushPanelView.h OUTPUT_VARIABLE _native_brush_panel)
 lvui_generate(NAME NativeSocietyLicenseGate SOURCE "${iiLicenseManagerPresentation_VIEWS_DIR}/SocietyLicenseGate.lvui" FRAMEWORK iiGUI
@@ -128,18 +178,28 @@ lvui_generate(NAME NativeCanvasWorkspace SOURCE src/App/Views/Home/NativeCanvasW
     INCLUDES App/Views/Home/NativeCanvasWorkspaceView.h OUTPUT_VARIABLE _native_canvas_workspace)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/preferences-categories.txt"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/empty-canvas.svg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/figma-inventory.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/export-profiles.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/effects-defaults.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/file.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/tools.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/background-defaults.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/canvas-presets.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/App/Views/Home/Data/canvas-presets.json")
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/Home/queue-ready.svg" DREAMSCAPES_QUEUE_READY_SVG)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/empty-canvas.svg" DREAMSCAPES_REMAKE_EMPTY_CANVAS_SVG)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/figma-inventory.json" DREAMSCAPES_REMAKE_INVENTORY_JSON)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/export-profiles.json" DREAMSCAPES_REMAKE_EXPORT_PROFILES_JSON)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/preferences-categories.txt" DREAMSCAPES_PREFERENCES_CATEGORIES)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/canvas-presets.json" DREAMSCAPES_CANVAS_CATALOG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/file.json" DREAMSCAPES_FILE_PANEL_CATALOG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/tools.json" DREAMSCAPES_TOOL_CATALOG)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/effects-defaults.json" DREAMSCAPES_REMAKE_EFFECTS_CATALOG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/background-defaults.json" DREAMSCAPES_BACKGROUND_CATALOG)
 configure_file(src/App/Native/NativeAssets.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeAssets.h" @ONLY)
+configure_file(src/App/Native/NativeRemakeInventory.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeRemakeInventory.h" @ONLY)
+configure_file(src/App/Native/NativeRemakeExportProfiles.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeRemakeExportProfiles.h" @ONLY)
 add_library(DreamscapesNativeViewApp STATIC
     src/App/Native/NativeMigratedView.h src/App/Native/NativeMigratedView.cpp
     src/App/Generation/NativeFailureDetailsBridge.h src/App/Generation/NativeFailureDetailsBridge.cpp
@@ -149,6 +209,7 @@ add_library(DreamscapesNativeViewApp STATIC
     src/App/Native/NativeLicenseBridge.h src/App/Native/NativeLicenseBridge.cpp
     src/App/Native/NativeLicenseGateView.h src/App/Native/NativeLicenseGateView.cpp
     src/App/Native/NativeDocumentSession.h src/App/Native/NativeDocumentSession.cpp
+    src/App/Native/NativeDocumentHistory.cpp
     src/App/Native/NativeDocumentMasks.cpp
     src/App/Native/NativeDocumentVector.cpp
     src/App/Native/NativeDocumentBackground.cpp
@@ -168,6 +229,18 @@ add_library(DreamscapesNativeViewApp STATIC
     src/App/Native/NativeSocietyHistory.h src/App/Native/NativeSocietyHistory.cpp
     src/App/Native/NativeSocietyModels.h src/App/Native/NativeSocietyModels.cpp
     src/App/Native/NativeApplicationCommand.h src/App/Native/NativeApplicationCommand.cpp
+    src/App/Native/NativeHelloWorld.h src/App/Native/NativeHelloWorld.cpp
+    src/App/Native/NativeRemakeStart.h src/App/Native/NativeRemakeStart.cpp
+    src/App/Native/NativeRemakeNavigator.h src/App/Native/NativeRemakeNavigator.cpp
+    src/App/Native/NativeRemakeDocument.h src/App/Native/NativeRemakeDocument.cpp
+    src/App/Native/NativeRemakeArtboardDraft.h src/App/Native/NativeRemakeArtboardDraft.cpp
+    src/App/Native/NativeArtboardExport.h src/App/Native/NativeArtboardExport.cpp
+    src/App/Native/NativeArtboardExportService.h src/App/Native/NativeArtboardExportService.cpp
+    src/App/Native/NativeRemakeExport.h src/App/Native/NativeRemakeExport.cpp
+    src/App/Native/NativeRemakeGeneration.h src/App/Native/NativeRemakeGeneration.cpp
+    src/App/Native/NativeRemakeVideoReview.h src/App/Native/NativeRemakeVideoReview.cpp
+    src/App/Native/NativeRemakeProperties.h src/App/Native/NativeRemakeProperties.cpp
+    src/App/Native/NativeRemakePreset.h src/App/Native/NativeRemakePreset.cpp
     src/App/Views/Home/NativeHomeLocalDraft.h src/App/Views/Home/NativeHomeLocalDraft.cpp
     src/App/Views/Home/NativeStorageWorkspace.h src/App/Views/Home/NativeStorageWorkspace.cpp
     src/App/Views/Home/NativeStorageWorkspaceView.h src/App/Views/Home/NativeStorageWorkspaceView.cpp
@@ -176,6 +249,7 @@ add_library(DreamscapesNativeViewApp STATIC
     src/App/Views/Generation/NativeGenerationWorkspace.h src/App/Views/Generation/NativeGenerationWorkspace.cpp
     src/App/Views/Generation/NativeGenerationWorkspaceView.h src/App/Views/Generation/NativeGenerationWorkspaceView.cpp
     src/App/Views/Result/NativeGenerationReviewWorkspace.h src/App/Views/Result/NativeGenerationReviewWorkspace.cpp
+    src/App/Views/Result/NativeReviewVideoPlayback.h src/App/Views/Result/NativeReviewVideoPlayback.cpp
     src/App/Views/Editor/NativeEditorWorkspace.h src/App/Views/Editor/NativeEditorWorkspace.cpp
     src/App/Views/Editor/NativeEditorFrame.h src/App/Views/Editor/NativeEditorFrame.cpp
     src/App/Views/Editor/NativeHistogram.h src/App/Views/Editor/NativeHistogram.cpp
@@ -200,6 +274,7 @@ add_library(DreamscapesNativeViewApp STATIC
     src/App/Views/Editor/NativeBrushPanelView.h src/App/Views/Editor/NativeBrushPanelView.cpp
     src/App/Views/Editor/NativeBrushSurface.h src/App/Views/Editor/NativeBrushSurface.cpp
     src/App/Views/Editor/NativeLightPanel.h src/App/Views/Editor/NativeLightPanel.cpp
+    src/App/Views/Editor/NativeEffectsInspector.h src/App/Views/Editor/NativeEffectsInspector.cpp
     src/App/Views/Editor/NativeLightPanelView.h src/App/Views/Editor/NativeLightPanelView.cpp
     src/App/Views/Editor/NativeAudioTrack.h src/App/Views/Editor/NativeAudioTrack.cpp
     src/App/Views/Editor/NativeAudioPanel.h src/App/Views/Editor/NativeAudioPanel.cpp
@@ -230,13 +305,13 @@ add_library(DreamscapesNativeViewApp STATIC
     src/App/Native/NativeApplicationShellView.h src/App/Native/NativeApplicationShellView.cpp
     src/App/Native/NativeTitleBar.h src/App/Native/NativeTitleBar.cpp
     src/App/Native/NativeTitleBarView.h src/App/Native/NativeTitleBarView.cpp
-    "${_native_registry}" "${_native_shell}" "${_native_error_notification}" "${_native_title_bar}" "${_native_generation_workspace}" "${_native_generation_review_workspace}" "${_native_editor_workspace}" "${_native_canvas_panel}" "${_native_background_panel}" "${_native_audio_panel}" "${_native_light_panel}" "${_native_brush_panel}" "${_native_society_license_gate}" "${_native_publish_workspace}" "${_native_storage_workspace}" "${_native_preferences_workspace}" "${_native_canvas_workspace}" ${_native_view_headers})
+    "${_native_registry}" "${_native_shell}" "${_native_hello_world}" "${_native_remake_start}" "${_native_remake_navigator}" "${_native_remake_compact_navigator}" "${_native_remake_document}" "${_native_remake_preset}" "${_native_remake_export}" "${_native_remake_generation}" "${_native_remake_video_review}" "${_native_remake_properties}" "${_native_error_notification}" "${_native_title_bar}" "${_native_generation_workspace}" "${_native_generation_review_workspace}" "${_native_editor_workspace}" "${_native_canvas_panel}" "${_native_background_panel}" "${_native_audio_panel}" "${_native_light_panel}" "${_native_effects_inspector}" "${_native_brush_panel}" "${_native_society_license_gate}" "${_native_publish_workspace}" "${_native_storage_workspace}" "${_native_preferences_workspace}" "${_native_canvas_workspace}" ${_native_view_headers})
 set_target_properties(DreamscapesNativeViewApp PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 set_property(SOURCE src/App/Native/NativeLaunchLicense.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     DREAMSCAPES_ENABLE_LICENSE_VERIFICATION=$<BOOL:${DREAMSCAPES_ENABLE_LICENSE_VERIFICATION}>)
 target_compile_features(DreamscapesNativeViewApp PUBLIC cxx_std_23)
 target_include_directories(DreamscapesNativeViewApp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${DREAMSCAPES_IILD_INCLUDE_DIR}")
-target_link_libraries(DreamscapesNativeViewApp PUBLIC DreamscapesNativeApplicationWindow DreamscapesHomeWorkspaceNative DreamscapesReviewGalleryNative DreamscapesReviewQueueNative DreamscapesReviewInspectorView DreamscapesFailureDetailsNative DreamscapesNativeGenerationReviewBridge DreamscapesViewModelsNative iiSharedCanvas::Native iiSocialIntegration::iiSocialIntegration iiFileProvider::Objects
+target_link_libraries(DreamscapesNativeViewApp PUBLIC DreamscapesNativeApplicationWindow DreamscapesHomeWorkspaceNative DreamscapesReviewGalleryNative DreamscapesReviewQueueNative DreamscapesReviewInspectorView DreamscapesReviewMediaNative DreamscapesFailureDetailsNative DreamscapesNativeGenerationReviewBridge DreamscapesViewModelsNative iiSharedCanvas::Native iiSocialIntegration::iiSocialIntegration iiFileProvider::Objects
     LVUI::LVUI LVUI::Native iiGUI::iiGUI iiSDKCore::Runtime iiSocietyHelper::Monitoring iiSocietyContainer::FileTree
     iiAccountManager::Native iiLicenseManager::Presentation iiColorManager::iiColorManager iiGraphicAdjust::iiGraphicAdjust iiDeviceMultimedia::iiDeviceMultimedia OpenSSL::Crypto)
 if(APPLE)
@@ -246,6 +321,13 @@ if(WIN32)
     target_link_libraries(DreamscapesNativeViewApp PRIVATE ole32)
 endif()
 target_link_libraries(DreamscapesNativeViewApp PRIVATE iiLocalDiffusion::ModelPackaging iiVisualCodec::Image ZLIB::ZLIB)
+set_property(SOURCE src/App/Native/NativeArtboardExport.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    DREAMSCAPES_VIDEO_EXPORT=$<BOOL:${DREAMSCAPES_VIDEO_EXPORT}>)
+set_property(SOURCE src/App/Native/NativeCanvasFiles.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    DREAMSCAPES_VIDEO_IMPORT=$<BOOL:${DREAMSCAPES_VIDEO_IMPORT}>)
+if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
+    target_link_libraries(DreamscapesNativeViewApp PRIVATE iiVisualCodec::Video)
+endif()
 
 add_executable(Dreamscapes MACOSX_BUNDLE src/App/Native/NativeMain.cpp)
 set_target_properties(Dreamscapes PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF
@@ -326,19 +408,37 @@ if(TARGET DreamscapesNativeFileImages)
 endif()
 if(APPLE AND NOT IOS)
     find_program(DREAMSCAPES_CODESIGN_EXECUTABLE codesign REQUIRED)
-    # The application resolves bundled dylibs before the SDK search paths.
-    # Refresh the two LVUI libraries selected by this build before signing,
-    # so a previous bundle cannot silently keep an older implementation.
-    set(_dreamscapes_shared_lvui_libraries "")
-    foreach(_dreamscapes_lvui_target IN ITEMS LVUI::LVUI LVUI::Native)
-        get_target_property(_dreamscapes_lvui_type ${_dreamscapes_lvui_target} TYPE)
-        if(_dreamscapes_lvui_type STREQUAL "SHARED_LIBRARY")
-            list(APPEND _dreamscapes_shared_lvui_libraries "$<TARGET_FILE:${_dreamscapes_lvui_target}>")
+    # The bundle is searched before SDK paths. Refresh each selected shared
+    # library before signing so a prior build cannot substitute an older ABI.
+    set(_dreamscapes_shared_bundle_libraries "")
+    foreach(_dreamscapes_bundle_target IN ITEMS LVUI::LVUI LVUI::Native iiAccountManager::Native)
+        get_target_property(_dreamscapes_bundle_type ${_dreamscapes_bundle_target} TYPE)
+        if(_dreamscapes_bundle_type STREQUAL "SHARED_LIBRARY")
+            list(APPEND _dreamscapes_shared_bundle_libraries "$<TARGET_FILE:${_dreamscapes_bundle_target}>")
             add_custom_command(TARGET Dreamscapes POST_BUILD
                 COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks"
-                COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_dreamscapes_lvui_target}>"
-                    "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks/$<TARGET_SONAME_FILE_NAME:${_dreamscapes_lvui_target}>"
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_dreamscapes_bundle_target}>"
+                    "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks/$<TARGET_SONAME_FILE_NAME:${_dreamscapes_bundle_target}>"
                 VERBATIM)
+        endif()
+    endforeach()
+    # These dependencies are also linked by the executable. A persistent
+    # development bundle can otherwise retain a previous SDK generation ahead
+    # of the CMake-selected package in its executable-relative search path.
+    set(_dreamscapes_runtime_bundle_pairs "")
+    foreach(_dreamscapes_bundle_target IN ITEMS iiSDKCore::iiSDKCore iiSDKCore::Observation
+            iiSharedCanvas::Native iiPaintEngine::iiPaintEngine)
+        if(TARGET ${_dreamscapes_bundle_target})
+            get_target_property(_dreamscapes_bundle_type ${_dreamscapes_bundle_target} TYPE)
+            if(_dreamscapes_bundle_type STREQUAL "SHARED_LIBRARY")
+                list(APPEND _dreamscapes_runtime_bundle_pairs "$<TARGET_FILE:${_dreamscapes_bundle_target}>"
+                    "$<TARGET_SONAME_FILE_NAME:${_dreamscapes_bundle_target}>")
+                add_custom_command(TARGET Dreamscapes POST_BUILD
+                    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks"
+                    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${_dreamscapes_bundle_target}>"
+                        "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks/$<TARGET_SONAME_FILE_NAME:${_dreamscapes_bundle_target}>"
+                    VERBATIM)
+            endif()
         endif()
     endforeach()
     # The shared build directory can contain a prior bundle signature. Replace
@@ -347,11 +447,16 @@ if(APPLE AND NOT IOS)
         COMMAND "${DREAMSCAPES_CODESIGN_EXECUTABLE}" --force --sign -
             --entitlements "${_dreamscapes_mac_entitlements}" "$<TARGET_BUNDLE_DIR:Dreamscapes>"
         VERBATIM)
-    if(BUILD_TESTING AND _dreamscapes_shared_lvui_libraries)
+    if(BUILD_TESTING AND _dreamscapes_shared_bundle_libraries)
         find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
         add_test(NAME Dreamscapes.NativeLvuiPackage
             COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_lvui_packaging.py"
-                "$<TARGET_BUNDLE_DIR:Dreamscapes>" ${_dreamscapes_shared_lvui_libraries})
+                "$<TARGET_BUNDLE_DIR:Dreamscapes>" ${_dreamscapes_shared_bundle_libraries})
+        if(_dreamscapes_runtime_bundle_pairs)
+            add_test(NAME Dreamscapes.NativeBundleRuntime
+                COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_bundle_runtime.py"
+                    "$<TARGET_BUNDLE_DIR:Dreamscapes>" ${_dreamscapes_runtime_bundle_pairs})
+        endif()
     endif()
 endif()
 
@@ -392,6 +497,35 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     add_test(NAME Dreamscapes.NativeViewAppBinary COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_app_binary.py" "$<TARGET_FILE:Dreamscapes>")
     if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
+        add_executable(DreamscapesNativeRemakeStartTests tests/tst_native_remake_start.cpp)
+        target_include_directories(DreamscapesNativeRemakeStartTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_link_libraries(DreamscapesNativeRemakeStartTests PRIVATE DreamscapesNativeViewApp)
+        add_test(NAME Dreamscapes.NativeRemakeStart COMMAND DreamscapesNativeRemakeStartTests
+            "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/empty-canvas.svg"
+            "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/Home/queue-ready.svg")
+        add_executable(DreamscapesNativeRemakeNavigatorTests tests/tst_native_remake_navigator.cpp)
+        target_include_directories(DreamscapesNativeRemakeNavigatorTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_link_libraries(DreamscapesNativeRemakeNavigatorTests PRIVATE DreamscapesNativeViewApp)
+        add_test(NAME Dreamscapes.NativeRemakeNavigator COMMAND DreamscapesNativeRemakeNavigatorTests)
+        add_executable(DreamscapesNativeRemakePresetTests tests/tst_native_remake_preset.cpp)
+        target_include_directories(DreamscapesNativeRemakePresetTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_link_libraries(DreamscapesNativeRemakePresetTests PRIVATE DreamscapesNativeViewApp)
+        add_test(NAME Dreamscapes.NativeRemakePreset COMMAND DreamscapesNativeRemakePresetTests
+            "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/canvas-presets.json")
+        add_executable(DreamscapesNativeRemakeExportTests tests/tst_native_remake_export.cpp)
+        target_include_directories(DreamscapesNativeRemakeExportTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_link_libraries(DreamscapesNativeRemakeExportTests PRIVATE DreamscapesNativeViewApp)
+        add_test(NAME Dreamscapes.NativeRemakeExport COMMAND DreamscapesNativeRemakeExportTests)
+        add_executable(DreamscapesNativeHelloWorldTests tests/tst_native_hello_world.cpp)
+        target_include_directories(DreamscapesNativeHelloWorldTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_link_libraries(DreamscapesNativeHelloWorldTests PRIVATE DreamscapesNativeViewApp)
+        add_test(NAME Dreamscapes.NativeHelloWorld COMMAND DreamscapesNativeHelloWorldTests)
+        if(NOT CMAKE_CROSSCOMPILING AND APPLE AND NOT IOS AND CMAKE_OBJCXX_COMPILER)
+            add_executable(DreamscapesNativeHelloWorldWindowTests tests/tst_native_hello_world_window.cpp)
+            target_link_libraries(DreamscapesNativeHelloWorldWindowTests PRIVATE DreamscapesNativeViewApp)
+            add_test(NAME Dreamscapes.NativeHelloWorldWindow COMMAND DreamscapesNativeHelloWorldWindowTests)
+            set_tests_properties(Dreamscapes.NativeHelloWorldWindow PROPERTIES TIMEOUT 30)
+        endif()
         add_executable(DreamscapesNativeBrushWidgetTests tests/tst_native_brush_widget.cpp)
         target_include_directories(DreamscapesNativeBrushWidgetTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
         target_link_libraries(DreamscapesNativeBrushWidgetTests PRIVATE DreamscapesNativeViewApp)
@@ -406,6 +540,8 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         target_link_libraries(DreamscapesNativeViewAppTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Image)
         add_test(NAME Dreamscapes.NativeViewApp COMMAND DreamscapesNativeViewAppTests)
     endif()
+    add_test(NAME Dreamscapes.RemakeFigmaInventory COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_remake_figma_inventory.py")
     add_executable(DreamscapesNativeHomeLocalDraftTests tests/tst_native_home_local_draft.cpp)
     target_link_libraries(DreamscapesNativeHomeLocalDraftTests PRIVATE DreamscapesNativeViewApp)
     add_test(NAME Dreamscapes.NativeHomeLocalDraft COMMAND DreamscapesNativeHomeLocalDraftTests)
@@ -417,13 +553,81 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     add_executable(DreamscapesNativeGenerationWorkspaceTests tests/tst_native_generation_workspace.cpp)
     target_link_libraries(DreamscapesNativeGenerationWorkspaceTests PRIVATE DreamscapesNativeViewApp)
     add_test(NAME Dreamscapes.NativeGenerationWorkspace COMMAND DreamscapesNativeGenerationWorkspaceTests)
+    add_executable(DreamscapesNativeRemakeGenerationTests tests/tst_native_remake_generation.cpp)
+    target_include_directories(DreamscapesNativeRemakeGenerationTests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
+        target_include_directories(DreamscapesNativeRemakeGenerationTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_compile_definitions(DreamscapesNativeRemakeGenerationTests PRIVATE DREAMSCAPES_HAVE_IIGUI_WIDGET_STATE=1)
+    endif()
+    target_link_libraries(DreamscapesNativeRemakeGenerationTests PRIVATE DreamscapesNativeViewApp)
+    add_test(NAME Dreamscapes.NativeRemakeGeneration COMMAND DreamscapesNativeRemakeGenerationTests)
     add_executable(DreamscapesNativeDocumentSessionTests tests/tst_native_document_session.cpp)
     target_link_libraries(DreamscapesNativeDocumentSessionTests PRIVATE DreamscapesNativeViewApp iiSharedCanvas::Native)
     add_test(NAME Dreamscapes.NativeDocumentSession COMMAND DreamscapesNativeDocumentSessionTests)
+    add_executable(DreamscapesRemakeArtboardSessionTests tests/tst_remake_artboard_session.cpp)
+    target_link_libraries(DreamscapesRemakeArtboardSessionTests PRIVATE DreamscapesNativeViewApp iiSharedCanvas::Native)
+    add_test(NAME Dreamscapes.RemakeArtboardSession COMMAND DreamscapesRemakeArtboardSessionTests)
+    add_executable(DreamscapesNativeRemakePropertiesTests tests/tst_native_remake_properties.cpp)
+    if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
+        target_include_directories(DreamscapesNativeRemakePropertiesTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_compile_definitions(DreamscapesNativeRemakePropertiesTests PRIVATE DREAMSCAPES_HAVE_IIGUI_WIDGET_STATE=1)
+    endif()
+    target_link_libraries(DreamscapesNativeRemakePropertiesTests PRIVATE DreamscapesNativeViewApp)
+    add_test(NAME Dreamscapes.NativeRemakeProperties COMMAND DreamscapesNativeRemakePropertiesTests)
+    add_executable(DreamscapesArtboardExportTests tests/tst_native_artboard_export.cpp)
+    target_link_libraries(DreamscapesArtboardExportTests PRIVATE DreamscapesNativeViewApp iiSharedCanvas::Native iiVisualCodec::Image)
+    add_test(NAME Dreamscapes.ArtboardExport COMMAND DreamscapesArtboardExportTests)
+    if(DREAMSCAPES_VIDEO_EXPORT)
+        add_executable(DreamscapesArtboardVideoExportTests tests/tst_native_artboard_video_export.cpp)
+        target_link_libraries(DreamscapesArtboardVideoExportTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)
+        add_test(NAME Dreamscapes.ArtboardVideoExport COMMAND DreamscapesArtboardVideoExportTests)
+    endif()
+    if(DREAMSCAPES_VIDEO_IMPORT AND DREAMSCAPES_VIDEO_EXPORT)
+        add_executable(DreamscapesReviewVideoPlaybackTests tests/tst_review_video_playback.cpp)
+        target_compile_definitions(DreamscapesReviewVideoPlaybackTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        target_link_libraries(DreamscapesReviewVideoPlaybackTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)
+        add_test(NAME Dreamscapes.ReviewVideoPlayback COMMAND DreamscapesReviewVideoPlaybackTests)
+        add_executable(DreamscapesDefaultGeneratedVideoTests tests/tst_default_generated_video.cpp)
+        target_compile_definitions(DreamscapesDefaultGeneratedVideoTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        target_link_libraries(DreamscapesDefaultGeneratedVideoTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)
+        add_test(NAME Dreamscapes.DefaultGeneratedVideo COMMAND DreamscapesDefaultGeneratedVideoTests)
+        add_executable(DreamscapesNativeGeneratedVideoTests tests/tst_native_generated_video.cpp)
+        target_include_directories(DreamscapesNativeGeneratedVideoTests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+        target_compile_definitions(DreamscapesNativeGeneratedVideoTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
+            target_include_directories(DreamscapesNativeGeneratedVideoTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+            target_compile_definitions(DreamscapesNativeGeneratedVideoTests PRIVATE DREAMSCAPES_HAVE_IIGUI_WIDGET_STATE=1)
+        endif()
+        target_link_libraries(DreamscapesNativeGeneratedVideoTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)
+        add_test(NAME Dreamscapes.NativeGeneratedVideo COMMAND DreamscapesNativeGeneratedVideoTests)
+        if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
+            add_executable(DreamscapesGenerationEditorFlowTests tests/tst_generation_editor_flow.cpp)
+            target_include_directories(DreamscapesGenerationEditorFlowTests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+            target_compile_definitions(DreamscapesGenerationEditorFlowTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+            target_link_libraries(DreamscapesGenerationEditorFlowTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)
+            add_test(NAME Dreamscapes.GenerationEditorFlow COMMAND DreamscapesGenerationEditorFlowTests)
+            add_executable(DreamscapesRemakeVideoReviewTests tests/tst_remake_video_review.cpp)
+            target_include_directories(DreamscapesRemakeVideoReviewTests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+            target_compile_definitions(DreamscapesRemakeVideoReviewTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+            target_link_libraries(DreamscapesRemakeVideoReviewTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)
+            add_test(NAME Dreamscapes.RemakeVideoReview COMMAND DreamscapesRemakeVideoReviewTests)
+        endif()
+    endif()
+    add_executable(DreamscapesArtboardExportServiceTests tests/tst_native_artboard_export_service.cpp)
+    target_link_libraries(DreamscapesArtboardExportServiceTests PRIVATE DreamscapesNativeViewApp iiSharedCanvas::Native iiVisualCodec::Image)
+    target_compile_definitions(DreamscapesArtboardExportServiceTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+        DREAMSCAPES_VIDEO_EXPORT=$<BOOL:${DREAMSCAPES_VIDEO_EXPORT}>)
+    add_test(NAME Dreamscapes.ArtboardExportService COMMAND DreamscapesArtboardExportServiceTests)
     add_executable(DreamscapesNativeCanvasFilesTests tests/tst_native_canvas_files.cpp)
     target_compile_definitions(DreamscapesNativeCanvasFilesTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     target_link_libraries(DreamscapesNativeCanvasFilesTests PRIVATE DreamscapesNativeViewApp)
     add_test(NAME Dreamscapes.NativeCanvasFiles COMMAND DreamscapesNativeCanvasFilesTests)
+    if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
+        add_executable(DreamscapesRemakeGaussianBlurTests tests/tst_remake_gaussian_blur.cpp)
+        target_include_directories(DreamscapesRemakeGaussianBlurTests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
+        target_link_libraries(DreamscapesRemakeGaussianBlurTests PRIVATE DreamscapesNativeViewApp)
+        add_test(NAME Dreamscapes.RemakeGaussianBlur COMMAND DreamscapesRemakeGaussianBlurTests)
+    endif()
     add_executable(DreamscapesNativeCanvasFileModelTests tests/tst_native_canvas_file_model.cpp)
     target_include_directories(DreamscapesNativeCanvasFileModelTests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
     target_compile_definitions(DreamscapesNativeCanvasFileModelTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
@@ -588,7 +792,10 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     add_test(NAME Dreamscapes.NativeSocietyGeneration COMMAND DreamscapesNativeSocietyGenerationTests)
     add_executable(DreamscapesNativeSocietyVideoGenerationTests tests/tst_native_society_video_generation.cpp)
     target_compile_definitions(DreamscapesNativeSocietyVideoGenerationTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
-    target_link_libraries(DreamscapesNativeSocietyVideoGenerationTests PRIVATE DreamscapesNativeViewApp OpenSSL::Crypto)
+    # The video fixture includes the SDK's packaging API directly; it must not
+    # depend on an ambient CPATH or the application's private dependencies.
+    target_link_libraries(DreamscapesNativeSocietyVideoGenerationTests PRIVATE
+        DreamscapesNativeViewApp iiLocalDiffusion::ModelPackaging OpenSSL::Crypto)
     add_test(NAME Dreamscapes.NativeSocietyVideoGeneration COMMAND DreamscapesNativeSocietyVideoGenerationTests)
     add_executable(DreamscapesNativeGenerationRuntimeTests tests/tst_native_generation_runtime.cpp)
     target_compile_definitions(DreamscapesNativeGenerationRuntimeTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")

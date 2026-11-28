@@ -29,7 +29,11 @@ struct ReviewMediaStrings final {
     std::string noResult,play,pause,replay;
     std::function<std::string(std::int64_t,std::int64_t)> time;
     std::string loading,unavailable;
+    std::string videoReady;
 };
+// Shared labels for the two generation-review presentations; the formatter
+// receives bounded millisecond positions and does not access a system clock.
+[[nodiscard]] ReviewMediaStrings defaultReviewMediaStrings();
 
 // Only presentation and transient playback state live here; the host owns the
 // decoder, audio output and original media, which are never modified by this view.
@@ -60,6 +64,9 @@ class ReviewMediaModel final : public std::enable_shared_from_this<ReviewMediaMo
     void acceptState(std::uint64_t,ReviewPlaybackState,std::int64_t,std::int64_t);
     void acceptFrame(std::uint64_t,std::shared_ptr<const ii::gui::RasterImage>);
     void acceptError(std::uint64_t,std::string);
+    // Clear a previous playback error only while the selected source and
+    // backend remain current through observable notifications.
+    bool clearFailure(std::uint64_t,const std::shared_ptr<ReviewPlaybackPort> &);
     void updateVisibility();
     void updateGeometry();
     const std::thread::id owner_=std::this_thread::get_id();

@@ -127,6 +127,10 @@ void LayerPanelModel::synchronize() {
             if (currentId_!=id || !layer || acceptedOpacity_!=percent) editing_=false;
             currentId_=layer?id:std::string{}; acceptedOpacity_=percent;
             (void)hasSelection.set(bool(layer)); (void)canDuplicate.set(duplicable);
+            const auto &projected=document_->layers.get();
+            const auto position=std::ranges::find_if(projected,[&](const auto &row){return row->id==currentId_;});
+            (void)canMoveUp.set(layer && position!=projected.end() && position!=projected.begin());
+            (void)canMoveDown.set(layer && position!=projected.end() && std::next(position)!=projected.end());
             (void)selectedName.set(std::move(name));
             (void)selectedLabel.set(std::move(label)); (void)opacity.set(percent); (void)blend.set(std::move(blendName));
             if (reset) (void)opacityText.set(layer?formatPercent(percent):std::string{});
@@ -257,6 +261,18 @@ ii::core::Result<void> LayerPanelModel::duplicateSelected() {
     auto result=document_->duplicateLayer(currentId_);
     if (!result) {(void)status.set(result.error().message);return std::unexpected(result.error());}
     (void)status.set({}); return {};
+}
+ii::core::Result<void> LayerPanelModel::moveSelected(int direction) {
+    if (auto valid=writable();!valid) return valid;
+    if ((direction!=-1 && direction!=1) || (direction<0?!canMoveUp.get():!canMoveDown.get()))
+        return ii::core::fail(ErrorCode::invalid_argument,"The selected layer cannot move in that direction");
+    const auto &rows=document_->layers.get();
+    const auto found=std::ranges::find_if(rows,[&](const auto &row){return row->id==currentId_;});
+    if (found==rows.end()) return ii::core::fail(ErrorCode::invalid_argument,"Selected layer is unavailable");
+    const auto destination=static_cast<std::size_t>(std::distance(rows.begin(),found)+direction);
+    auto result=document_->moveLayer(currentId_,destination);
+    if (!result) (void)status.set(result.error().message);else (void)status.set({});
+    return result;
 }
 ii::core::Result<void> LayerPanelModel::removeSelected() {
     if (auto valid=writable(); !valid) return valid;

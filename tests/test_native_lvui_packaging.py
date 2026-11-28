@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that a macOS native bundle contains the LVUI libraries it linked."""
+"""Check that a macOS native bundle contains the shared libraries it linked."""
 
 import argparse
 from pathlib import Path
@@ -18,7 +18,7 @@ def uuids(path: Path) -> set[tuple[str, str]]:
 
 
 def main() -> int:
-    """Compare each linked LVUI dylib with the copy loaded from the bundle."""
+    """Compare each selected dylib with the copy loaded from the bundle."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("app", type=Path)
     parser.add_argument("libraries", type=Path, nargs="+")

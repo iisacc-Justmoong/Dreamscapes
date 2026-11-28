@@ -147,6 +147,16 @@ int main() {
               colorSession->document()->assets.size()==assetCount && colorSession->document()==unsharedDocument &&
               colors->fillText.get()=="#ABCDEF80",
               "explicit alpha or repeated fill editing did not preserve a single unshared asset");
+        good(colorSession->undo());
+        selectedVector=std::get_if<StaticVectorLayer>(findLayer(*colorSession->document(),"selected"));
+        changedAsset=findVectorAsset(*colorSession->document(),selectedVector->content.assetId);
+        check(changedAsset->paths[0].fill->argb==0x80123456 && changedAsset->paths[1].fill->argb==0x40123456,
+              "undo did not restore the previous unshared fill and its per-path alpha");
+        good(colorSession->redo());
+        selectedVector=std::get_if<StaticVectorLayer>(findLayer(*colorSession->document(),"selected"));
+        changedAsset=findVectorAsset(*colorSession->document(),selectedVector->content.assetId);
+        check(changedAsset->paths[0].fill->argb==0x80abcdef && changedAsset->paths[1].fill->argb==0x80abcdef,
+              "redo did not restore the repeated fill edit");
         const auto colorFile=native::createCanvasFile(temporary.path()/"colors.iisc",*colorSession->document());
         const auto reopenedColor=native::openCanvasFile(temporary.path()/"colors.iisc");
         const auto *reopenedAsset=reopenedColor?findVectorAsset(reopenedColor->document,selectedVector->content.assetId):nullptr;

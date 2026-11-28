@@ -17,6 +17,7 @@ class LightPanelModel;
 struct LightField final {
     std::string key,label,range;
     double minimum=0,maximum=0,step=1;
+    double defaultValue=0;
     ii::core::Observable<double> value{0};
     ii::core::Observable<std::string> text{"0"};
     ii::core::Observable<bool> invalid{false};
@@ -29,10 +30,18 @@ struct LightField final {
     friend class LightPanelModel;
     bool pending_=false;
 };
+// Input bounds come from the existing effects catalog; the default and label
+// come from the Figma remake. The panel owns a copy for its full lifetime.
+struct GaussianControl final {
+    std::string label,unit;
+    double minimum=0,maximum=0,step=1,initial=0;
+};
 class LightPanelModel final : public std::enable_shared_from_this<LightPanelModel> {
   public:
     static std::shared_ptr<LightPanelModel> create(std::shared_ptr<native::DocumentSession>,ii::runtime::EventLoop &,
         std::shared_ptr<iiSharedCanvas::FrameRenderExecutor>,std::string_view catalog);
+    static std::shared_ptr<LightPanelModel> createGaussian(std::shared_ptr<native::DocumentSession>,ii::runtime::EventLoop &,
+        std::shared_ptr<iiSharedCanvas::FrameRenderExecutor>,GaussianControl);
     ~LightPanelModel();
     [[nodiscard]] std::shared_ptr<LightField> field(std::string_view) const;
     [[nodiscard]] ii::core::Result<void> requestAuto();
@@ -52,7 +61,7 @@ class LightPanelModel final : public std::enable_shared_from_this<LightPanelMode
     friend struct LightField;
     struct Bridge;
     LightPanelModel(std::shared_ptr<native::DocumentSession>,ii::runtime::EventLoop::Sender,
-        std::shared_ptr<iiSharedCanvas::FrameRenderExecutor>,std::string_view);
+        std::shared_ptr<iiSharedCanvas::FrameRenderExecutor>,std::string_view,std::optional<GaussianControl> = {});
     void start();
     [[nodiscard]] ii::core::Result<void> writable() const;
     [[nodiscard]] ii::core::Result<void> setField(LightField &,double);
@@ -74,5 +83,6 @@ class LightPanelModel final : public std::enable_shared_from_this<LightPanelMode
     std::uint64_t epoch_=0,inFlight_=0;
     double viewportWidth_=1,viewportHeight_=1;
     bool active_=true,visible_=false;
+    bool gaussian_=false;
 };
 }

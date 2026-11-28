@@ -112,6 +112,10 @@ void exercise() {
     click(1);
     check(gallery->session()->focusedKey() == gallery->items.get()[1]->key && gallery->session()->selectedCount() == 0,
           "A plain result click did not exclusively focus");
+    check(gallery->selectionSummary.get()=="1 focused · 0 selected" &&
+          gallery->editActionText.get()=="Edit / apply focused" &&
+          gallery->items.get()[1]->reviewLabel.get().find("Focused")!=std::string::npos,
+          "The mounted gallery did not identify the focused action target");
     check(detailed.empty(), "A single result click opened the detail view");
     const auto bounds = take(row(1).snapshot()).bounds;
     for (std::uint32_t count=1;count<=2;++count) {
@@ -124,6 +128,8 @@ void exercise() {
           "Double-click did not open the focused result without changing selection");
     click(3, true);
     check(gallery->session()->selectedCount() == 3, "Shift-click did not select the expected result range");
+    check(gallery->selectionSummary.get()=="3 selected" && gallery->editActionText.get()=="Edit / apply selected",
+          "The mounted gallery did not distinguish explicit multi-selection");
     const auto contextBounds=take(row(3).snapshot()).bounds;
     good(state->input({.kind=ii::gui::WidgetInputKind::context_request,.x=contextBounds.x+2,.y=contextBounds.y+2}));
     const auto selectedToken=gallery->items.get()[3]->token;

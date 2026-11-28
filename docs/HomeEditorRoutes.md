@@ -1,5 +1,8 @@
 # Home에서 Editor로 진입하는 흐름
 
+현재 상태(2026-11-27): 아래에 기술된 QML 호스트, Qt Quick 어댑터와 관련 시험은 과거 기록이다.
+현재 LVUI 네이티브 구현과 기능 제한은 [네이티브 뷰 전환](NativeViewCutover.md)을 따른다.
+
 Home의 파일 열기, 새 캔버스 생성, 최근 파일과 생성 이미지 선택은 `Main.qml`이 소유한 Editor 진입 경로를 사용한다. 데스크톱과 모바일은 같은 `CanvasEditor`와 네이티브 iiSharedCanvas 문서를 사용한다.
 
 Home의 All files와 Generation History / View all은 Dreamscapes 내부의 전체 파일·갤러리 화면을 연다. 같은 `iiSocietyContainer` 미러의 전체 Alias 목록을 읽으며, Society로 이동하지 않는다. 폴더 탐색, 검색, 정렬과 다중 이미지 편집을 지원한다. 이 화면에서 에디터를 열었다가 닫으면 탐색하던 위치를 유지한다. 상세한 범위와 검증은 [내부 저장소 탐색](StorageBrowser.md)에 정리한다.

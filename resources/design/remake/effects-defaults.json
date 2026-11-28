@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "gaussianBlur": {
+    "figmaNode": "1886:77063",
+    "label": "Radius (σ)",
+    "unit": "px",
+    "initial": 1
+  }
+}

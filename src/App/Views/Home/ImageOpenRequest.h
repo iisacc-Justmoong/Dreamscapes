@@ -5,14 +5,14 @@
 #include <QPointer>
 #include <QUrl>
 #include <QVariantList>
-#include <QtQml/qqmlregistration.h>
+
 #include <vector>
 
 // One accepted editor-open intent. Selection is metadata; only this explicit
 // command may hydrate originals. The SDK remains the file/transfer owner.
 class ImageOpenRequest : public QObject {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(iiSocietyContainer::Container *container READ container WRITE setContainer NOTIFY bindingsChanged)
     Q_PROPERTY(iiSocietyHelper::FileDownload *download READ download WRITE setDownload NOTIFY bindingsChanged)
     Q_PROPERTY(bool active READ active NOTIFY changed)

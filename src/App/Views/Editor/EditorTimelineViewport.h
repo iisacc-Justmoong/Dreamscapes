@@ -2,13 +2,13 @@
 #include <QObject>
 #include <QVariantList>
 #include <QVariantMap>
-#include <QtQml/qqmlregistration.h>
+
 #include <memory>
 
 // Presentation only: no document, file, storage or history owner is reachable.
 class EditorTimelineViewport : public QObject {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(int frameCount READ frameCount WRITE setFrameCount NOTIFY geometryChanged)
     Q_PROPERTY(double frameRate READ frameRate WRITE setFrameRate NOTIFY geometryChanged)
     Q_PROPERTY(double viewportWidth READ viewportWidth WRITE setViewportWidth NOTIFY geometryChanged)

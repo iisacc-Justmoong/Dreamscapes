@@ -1,4 +1,5 @@
 #include "NativeDocumentSession.h"
+#include "NativeDocumentLayerProjection.h"
 #include <Document/DocumentEditor.h>
 #include <Validation/Validation.h>
 #include <algorithm>
@@ -11,6 +12,23 @@
 
 namespace dreamscapes::native {
 using ii::core::ErrorCode;
+namespace {
+// Make a detached presentation snapshot so observers never borrow document storage.
+std::vector<DocumentArtboardRow> artboardRows(const iiSharedCanvas::Document &document,std::string_view selected) {
+    std::vector<DocumentArtboardRow> rows;
+    rows.reserve(document.artboards.size());
+    for (const auto &board:document.artboards) {
+        const auto size=board.region.extent;
+        rows.push_back({board.id,board.name,std::to_string(size.width)+" × "+std::to_string(size.height),board.id==selected});
+    }
+    return rows;
+}
+struct ArtboardSelectionGuard final {
+    explicit ArtboardSelectionGuard(bool &value) : active(value) {active=true;}
+    ~ArtboardSelectionGuard() {active=false;}
+    bool &active;
+};
+}
 
 std::shared_ptr<DocumentSession> DocumentSession::create() {
     return std::shared_ptr<DocumentSession>(new DocumentSession);
@@ -33,10 +51,17 @@ ii::core::Result<void> DocumentSession::detachForEdit(bool visual) {
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
     if (visual && visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Canvas visual revision is exhausted");
-    if (document_.use_count()!=1) {
-        try {document_=std::make_shared<iiSharedCanvas::Document>(*document_);}
-        catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot detach the document for editing",std::current_exception());}
-    }
+    try {
+        if (historyBase_==document_ && document_.use_count()==2) {
+            // The only other owner is our history baseline: preserve the
+            // active document's identity and retain a separate pre-edit copy.
+            historyBase_=std::make_shared<iiSharedCanvas::Document>(*document_);
+        } else if (document_.use_count()!=1) {
+            // External immutable snapshots retain the old document. The
+            // active session must detach before any edit can change them.
+            document_=std::make_shared<iiSharedCanvas::Document>(*document_);
+        }
+    } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot detach the document for editing",std::current_exception());}
     return {};
 }
 ii::core::Result<void> DocumentSession::attach(iiSharedCanvas::Document document,std::string name,bool isNew) {
@@ -47,19 +72,15 @@ ii::core::Result<void> DocumentSession::attach(iiSharedCanvas::Document document
         visualRevision.get()==std::numeric_limits<std::uint64_t>::max() ||
         documentGeneration.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document identity is exhausted");
-    std::vector<std::shared_ptr<DocumentLayerRow>> entries;
-    entries.reserve(document.layers.size());
-    for (const auto &layer : document.layers) {
-        const auto &properties=iiSharedCanvas::layerProperties(layer);
-        auto row=std::make_shared<DocumentLayerRow>(); row->id=properties.id; row->owner=shared_from_this();
-        (void)row->name.set(properties.name); (void)row->visible.set(properties.visible);
-        entries.push_back(std::move(row));
-    }
+    const std::string firstArtboard=document.artboards.empty()?std::string{}:document.artboards.front().id;
+    auto entries=detail::projectLayers(document,firstArtboard,shared_from_this());
     auto metadata=document.publicationMetadata;
+    auto boardRows=artboardRows(document,firstArtboard);
     const auto width=document.extent.width,height=document.extent.height;
     const auto frames=document.timeline.frameCount;
     try {document_=std::make_shared<iiSharedCanvas::Document>(std::move(document));}
     catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot attach canvas document",std::current_exception());}
+    resetHistory(isNew);
     selectedLayerGeneration_=0;
     (void)documentGeneration.set(documentGeneration.get()+1);
     (void)title.set(std::move(name)); (void)dimensions.set(std::to_string(width)+" × "+std::to_string(height)+" px");
@@ -67,14 +88,150 @@ ii::core::Result<void> DocumentSession::attach(iiSharedCanvas::Document document
     (void)publicationTitle.set(metadata?metadata->title:std::string{});
     (void)publicationDescription.set(metadata?metadata->description:std::string{});
     (void)layers.set(std::move(entries)); (void)dirty.set(isNew); (void)hasDocument.set(true);
+    (void)selectedArtboard.set(firstArtboard); (void)artboards.set(std::move(boardRows));
     (void)revision.set(revision.get()+1);
     (void)visualRevision.set(visualRevision.get()+1);
     return {};
+}
+ii::core::Result<void> DocumentSession::selectArtboard(std::string_view id) {
+    if (auto valid=writable(); !valid) return valid;
+    if (!document_ || id.empty() || !iiSharedCanvas::findArtboard(*document_,std::string(id)))
+        return ii::core::fail(ErrorCode::invalid_argument,"Artboard is unavailable");
+    if (selectingArtboard_ || editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (selectedArtboard.get()==id) return {};
+    ArtboardSelectionGuard guard(selectingArtboard_);
+    const auto generation=documentGeneration.get();
+    if (!selectedLayer.get().empty()) {
+        if (auto cleared=selectLayer({}); !cleared) return cleared;
+        if (documentGeneration.get()!=generation)
+            return ii::core::fail(ErrorCode::cancelled,"The active document changed during selection");
+    }
+    auto projected=detail::projectLayers(*document_,id,shared_from_this(),layers.get());
+    auto rows=artboardRows(*document_,id);
+    (void)layers.set(std::move(projected));
+    if (documentGeneration.get()!=generation)
+        return ii::core::fail(ErrorCode::cancelled,"The active document changed during selection");
+    (void)artboards.set(std::move(rows));
+    if (documentGeneration.get()!=generation)
+        return ii::core::fail(ErrorCode::cancelled,"The active document changed during selection");
+    (void)selectedArtboard.set(std::string(id));
+    return {};
+}
+ii::core::Result<void> DocumentSession::insertArtboard(iiSharedCanvas::Artboard board) {
+    if (auto valid=writable(); !valid) return valid;
+    if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_ || editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
+        return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
+    try {
+        ArtboardSelectionGuard guard(selectingArtboard_);
+        const auto generation=documentGeneration.get();
+        const auto selected=board.id;
+        auto candidate=std::make_shared<iiSharedCanvas::Document>(*document_);
+        iiSharedCanvas::DocumentEditor editor(*candidate);
+        const auto result=editor.insertArtboard(std::move(board));
+        if (!result.ok()) return ii::core::fail(ErrorCode::invalid_argument,result.message);
+        auto rows=artboardRows(*candidate,selected);
+        auto projected=detail::projectLayers(*candidate,selected,shared_from_this(),layers.get());
+        document_=std::move(candidate);
+        if (auto updated=changed(generation); !updated) return updated;
+        if (!selectedLayer.get().empty()) {
+            if (auto cleared=selectLayer({}); !cleared) return cleared;
+            if (documentGeneration.get()!=generation)
+                return ii::core::fail(ErrorCode::cancelled,"The active document changed during insertion");
+        }
+        (void)layers.set(std::move(projected));
+        if (documentGeneration.get()!=generation)
+            return ii::core::fail(ErrorCode::cancelled,"The active document changed during insertion");
+        (void)artboards.set(std::move(rows));
+        if (documentGeneration.get()!=generation)
+            return ii::core::fail(ErrorCode::cancelled,"The active document changed during insertion");
+        (void)selectedArtboard.set(selected);
+        return {};
+    } catch (...) {
+        return ii::core::fail(ErrorCode::failed,"Cannot insert an artboard",std::current_exception());
+    }
+}
+ii::core::Result<void> DocumentSession::renameArtboard(std::string_view id,std::string name) {
+    if (name.find_first_not_of(" \t\r\n")==std::string::npos || !ii::core::valid_utf8(name))
+        return ii::core::fail(ErrorCode::invalid_argument,"Artboard name is required and must be valid UTF-8");
+    return updateArtboard(id,std::move(name),{});
+}
+ii::core::Result<void> DocumentSession::moveArtboard(std::string_view id,std::size_t destination) {
+    return updateArtboard(id,{},destination);
+}
+ii::core::Result<void> DocumentSession::setArtboardProperties(std::string_view id,const ArtboardPropertiesPatch &patch) {
+    if (auto valid=writable();!valid)return valid;
+    if (!document_)return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_ || editingStructure_)return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    const std::string token(id);const auto *board=iiSharedCanvas::findArtboard(*document_,token);
+    if(!board)return ii::core::fail(ErrorCode::invalid_argument,"Artboard is unavailable");
+    if(patch.name && (patch.name->find_first_not_of(" \t\r\n")==std::string::npos || !ii::core::valid_utf8(*patch.name)))
+        return ii::core::fail(ErrorCode::invalid_argument,"Artboard name is required and must be valid UTF-8");
+    const bool name=patch.name && *patch.name!=board->name;
+    const bool region=patch.region && *patch.region!=board->region;
+    const bool background=patch.backgroundArgb && *patch.backgroundArgb!=board->backgroundArgb;
+    const bool visible=patch.visible && *patch.visible!=board->visible;
+    if(!name && !region && !background && !visible)return {};
+    const bool visual=region || background || visible;
+    if(revision.get()==std::numeric_limits<std::uint64_t>::max() ||
+       (visual && visualRevision.get()==std::numeric_limits<std::uint64_t>::max()))
+        return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
+    try {
+        ArtboardSelectionGuard guard(selectingArtboard_);const auto generation=documentGeneration.get();
+        auto candidate=std::make_shared<iiSharedCanvas::Document>(*document_);
+        iiSharedCanvas::DocumentEditor editor(*candidate);
+        if(name)if(auto result=editor.setArtboardName(token,*patch.name);!result.ok())
+            return ii::core::fail(ErrorCode::invalid_argument,result.message);
+        if(region)if(auto result=editor.setArtboardRegion(token,*patch.region);!result.ok())
+            return ii::core::fail(ErrorCode::invalid_argument,result.message);
+        if(background)if(auto result=editor.setArtboardBackground(token,*patch.backgroundArgb);!result.ok())
+            return ii::core::fail(ErrorCode::invalid_argument,result.message);
+        if(visible)if(auto result=editor.setArtboardVisible(token,*patch.visible);!result.ok())
+            return ii::core::fail(ErrorCode::invalid_argument,result.message);
+        const auto checked=iiSharedCanvas::validate(*candidate);
+        if(!checked.ok())return ii::core::fail(ErrorCode::invalid_argument,checked.issues.front().message);
+        auto rows=artboardRows(*candidate,selectedArtboard.get());document_=std::move(candidate);
+        if(auto updated=changed(generation,visual);!updated)return updated;
+        (void)artboards.set(std::move(rows));
+        if(generation!=documentGeneration.get())return ii::core::fail(ErrorCode::cancelled,"The active document changed during editing");
+        return {};
+    }catch(...){return ii::core::fail(ErrorCode::failed,"Cannot edit artboard properties",std::current_exception());}
+}
+// Clone and validate before publication. The selection guard also prevents
+// synchronous observers from changing another board while rows are rebuilt.
+ii::core::Result<void> DocumentSession::updateArtboard(std::string_view id,std::optional<std::string> name,
+                                                        std::optional<std::size_t> destination) {
+    if (auto valid=writable();!valid) return valid;
+    if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_ || editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    const std::string token(id);const auto *board=iiSharedCanvas::findArtboard(*document_,token);
+    if (!board || (destination && *destination>=document_->artboards.size()))
+        return ii::core::fail(ErrorCode::invalid_argument,"Artboard or destination is unavailable");
+    if ((name && board->name==*name) || (destination && std::size_t(board-document_->artboards.data())==*destination)) return {};
+    if (revision.get()==std::numeric_limits<std::uint64_t>::max() ||
+        (destination && visualRevision.get()==std::numeric_limits<std::uint64_t>::max()))
+        return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
+    try {
+        ArtboardSelectionGuard guard(selectingArtboard_);const auto generation=documentGeneration.get();
+        auto candidate=std::make_shared<iiSharedCanvas::Document>(*document_);
+        iiSharedCanvas::DocumentEditor editor(*candidate);
+        const auto edited=name?editor.setArtboardName(token,std::move(*name)):editor.moveArtboard(token,*destination);
+        if (!edited.ok()) return ii::core::fail(ErrorCode::invalid_argument,edited.message);
+        const auto checked=iiSharedCanvas::validate(*candidate);
+        if (!checked.ok()) return ii::core::fail(ErrorCode::invalid_argument,checked.issues.front().message);
+        auto rows=artboardRows(*candidate,selectedArtboard.get());document_=std::move(candidate);
+        if (auto updated=changed(generation,bool(destination));!updated) return updated;
+        (void)artboards.set(std::move(rows));
+        if (generation!=documentGeneration.get()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during editing");
+        return {};
+    } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot edit the artboard",std::current_exception());}
 }
 ii::core::Result<void> DocumentSession::selectLayer(std::string_view id) {
     if (auto valid=writable(); !valid) return valid;
     if (!document_ || (!id.empty() && std::ranges::none_of(layers.get(),[&](const auto &row){return row->id==id;})))
         return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
+    if (selectingArtboard_ && !id.empty()) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     const bool outer=!reconcilingSelection_;
     if (outer) reconcilingSelection_=true;
     try {
@@ -267,6 +424,8 @@ ii::core::Result<void> DocumentSession::resizeCanvasCentered(std::int32_t width,
 ii::core::Result<void> DocumentSession::changed(std::uint64_t generation,bool visual) {
     auto current=[&] {return documentGeneration.get()==generation;};
     if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during editing");
+    rememberEdit();
+    if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during editing");
     (void)dirty.set(true);
     if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during editing");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max())
@@ -277,12 +436,46 @@ ii::core::Result<void> DocumentSession::changed(std::uint64_t generation,bool vi
         if (visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
             return ii::core::fail(ErrorCode::out_of_range,"Canvas visual revision is exhausted");
         (void)visualRevision.set(visualRevision.get()+1);
+        // A visual observer may synchronously attach a different document.
+        // The caller must not publish rows from the retired snapshot afterward.
+        if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during editing");
     }
     return {};
+}
+// Rebuild detached presentation rows after history swaps the document. Keep
+// a selection only while it still belongs to the active artboard; no worker
+// borrows these rows or the history snapshot.
+ii::core::Result<void> DocumentSession::projectHistoryState() {
+    if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    const auto generation=documentGeneration.get();
+    const auto current=[&]{return generation==documentGeneration.get();};
+    auto board=selectedArtboard.get();
+    if (!document_->artboards.empty() && !iiSharedCanvas::findArtboard(*document_,board))
+        board=document_->artboards.front().id;
+    if (document_->artboards.empty()) board.clear();
+    auto selected=selectedLayer.get();
+    if (!selected.empty() && !detail::layerInScope(*document_,board,selected)) selected.clear();
+    auto projected=detail::projectLayers(*document_,board,shared_from_this());
+    for (const auto &row:projected) (void)row->selected.set(row->id==selected);
+    auto boards=artboardRows(*document_,board);
+    const auto width=document_->extent.width,height=document_->extent.height;
+    const auto count=document_->timeline.frameCount;
+    const auto metadata=document_->publicationMetadata;
+    selectedLayerGeneration_=selected.empty()?0:generation;
+    (void)selectedLayer.set(selected);if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during undo");
+    (void)selectedArtboard.set(board);if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during undo");
+    (void)artboards.set(std::move(boards));if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during undo");
+    (void)layers.set(std::move(projected));if (!current()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during undo");
+    (void)dimensions.set(std::to_string(width)+" × "+std::to_string(height)+" px");
+    (void)frameCount.set(count);(void)frame.set(std::clamp<std::int64_t>(frame.get(),0,std::max<std::int64_t>(0,count-1)));
+    (void)publicationTitle.set(metadata?metadata->title:std::string{});
+    (void)publicationDescription.set(metadata?metadata->description:std::string{});
+    return current()?ii::core::Result<void>{}:ii::core::fail(ErrorCode::cancelled,"The active document changed during undo");
 }
 ii::core::Result<void> DocumentSession::setLayerVisible(std::string_view id,bool value) {
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     auto row=std::ranges::find_if(layers.get(),[&](const auto &candidate){return candidate->id==id;});
     if (row==layers.get().end()) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
     if ((*row)->visible.get()==value) return {};
@@ -298,6 +491,9 @@ ii::core::Result<void> DocumentSession::setLayerVisible(std::string_view id,bool
 ii::core::Result<void> DocumentSession::setLayerOpacity(std::string_view id,double value) {
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
+    if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is outside the selected artboard");
     if (!std::isfinite(value) || value<0 || value>1)
         return ii::core::fail(ErrorCode::invalid_argument,"Opacity must be between 0 and 100 percent");
     const auto *layer=iiSharedCanvas::findLayer(*document_,std::string(id));
@@ -314,6 +510,9 @@ ii::core::Result<void> DocumentSession::setLayerOpacity(std::string_view id,doub
 ii::core::Result<void> DocumentSession::setLayerBlend(std::string_view id,RasterBlendMode value) {
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
+    if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is outside the selected artboard");
     if (value==RasterBlendMode::DestinationOut || static_cast<unsigned>(value)>static_cast<unsigned>(RasterBlendMode::Dissolve))
         return ii::core::fail(ErrorCode::invalid_argument,"Unsupported blend mode");
     const auto *layer=iiSharedCanvas::findLayer(*document_,std::string(id));
@@ -330,6 +529,9 @@ ii::core::Result<void> DocumentSession::setLayerBlend(std::string_view id,Raster
 ii::core::Result<void> DocumentSession::setLayerTransform(std::string_view id,const AffineTransform &value) {
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
+    if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is outside the selected artboard");
     if (!std::isfinite(value.m11) || !std::isfinite(value.m12) || !std::isfinite(value.m21) ||
         !std::isfinite(value.m22) || !std::isfinite(value.translationX) || !std::isfinite(value.translationY))
         return ii::core::fail(ErrorCode::invalid_argument,"Layer transform must be finite");
@@ -349,6 +551,9 @@ ii::core::Result<void> DocumentSession::setLayerTransform(std::string_view id,co
 ii::core::Result<void> DocumentSession::setLayerRange(std::string_view id,std::int64_t first,std::int64_t end) {
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
+    if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is outside the selected artboard");
     const auto count=std::int64_t(document_->timeline.frameCount);
     if (first<0 || end<=first || end>count) return ii::core::fail(ErrorCode::out_of_range,"Layer range is outside the timeline");
     const auto *layer=iiSharedCanvas::findLayer(*document_,std::string(id));
@@ -371,6 +576,9 @@ ii::core::Result<void> DocumentSession::moveLayerKey(std::string_view id,LayerKe
     using namespace iiSharedCanvas;
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
+    if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is outside the selected artboard");
     if (kind!=LayerKeyKind::source && kind!=LayerKeyKind::motion)
         return ii::core::fail(ErrorCode::invalid_argument,"Unknown keyframe type");
     const auto count=std::int64_t(document_->timeline.frameCount);
@@ -430,12 +638,12 @@ ii::core::Result<void> DocumentSession::moveLayerRange(std::string_view requeste
     using namespace iiSharedCanvas;
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     const auto count=std::int64_t(document_->timeline.frameCount);
     if (first<0 || end<=first || end>count) return ii::core::fail(ErrorCode::out_of_range,"Layer range is outside the timeline");
     const std::string id(requested);
     const auto *source=findLayer(*document_,id);
-    if (!source || !layerKind(*source)) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
+    if (!source || !detail::layerInScope(*document_,selectedArtboard.get(),*source) || !layerKind(*source)) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
     const auto &properties=layerProperties(*source);
     const auto oldFirst=properties.frameRange?std::int64_t(properties.frameRange->firstFrame):0;
     const auto oldEnd=properties.frameRange?std::int64_t(properties.frameRange->lastFrame)+1:count;
@@ -486,12 +694,7 @@ ii::core::Result<void> DocumentSession::moveLayerRange(std::string_view requeste
         const auto result=editor.setLayerFrameRange(id,range);
         if (!result.ok()) return ii::core::fail(ErrorCode::failed,result.message);
         document_=std::move(candidate);
-        (void)dirty.set(true);
-        if (documentGeneration.get()!=generation) return ii::core::fail(ErrorCode::cancelled,"The active document changed during the move");
-        (void)revision.set(revision.get()+1);
-        if (documentGeneration.get()!=generation) return ii::core::fail(ErrorCode::cancelled,"The active document changed during the move");
-        (void)visualRevision.set(visualRevision.get()+1);
-        return {};
+        return changed(generation);
     } catch (...) {
         return ii::core::fail(ErrorCode::failed,"Cannot move the selected layer",std::current_exception());
     }
@@ -512,10 +715,14 @@ ii::core::Result<std::string> DocumentSession::createLayer(iiSharedCanvas::Layer
     // infinite canvases. Bound the finite fallback to avoid allocating an
     // unbounded canvas-sized bitmap on the view thread.
     constexpr std::uint64_t finiteBitmapPixelBudget=16ULL*1024*1024;
+    const auto *board=document_->artboards.empty()?nullptr:findArtboard(*document_,selectedArtboard.get());
+    if (!document_->artboards.empty() && !board)
+        return ii::core::fail(ErrorCode::invalid_argument,"Select an artboard first");
+    const auto extent=board?board->region.extent:document_->extent;
     if (bitmap && document_->canvasMode==CanvasMode::Finite &&
-        std::uint64_t(document_->extent.width)*std::uint64_t(document_->extent.height)>finiteBitmapPixelBudget)
+        std::uint64_t(extent.width)*std::uint64_t(extent.height)>finiteBitmapPixelBudget)
         return ii::core::fail(ErrorCode::out_of_range,"The canvas is too large for an interactive empty bitmap layer");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() ||
         visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
@@ -543,21 +750,19 @@ ii::core::Result<std::string> DocumentSession::createLayer(iiSharedCanvas::Layer
         const auto *selected=findLayer(*candidate,priorSelection);
         const auto position=selected?static_cast<std::size_t>(selected-candidate->layers.data())+1:candidate->layers.size();
         DocumentEditor editor(*candidate);
-        const auto insertedAsset=!bitmap?editor.insertVectorAsset(asset,candidate->extent,{}):
+        const auto insertedAsset=!bitmap?editor.insertVectorAsset(asset,extent,{}):
             candidate->canvasMode==CanvasMode::Infinite?editor.insertChunkedRasterAsset(ChunkedRasterAsset{asset,{}}):
-            editor.insertRasterAsset(asset,makeRasterLayer(candidate->extent.width,candidate->extent.height,0));
+            editor.insertRasterAsset(asset,makeRasterLayer(extent.width,extent.height,0));
         if (!insertedAsset.ok()) return ii::core::fail(ErrorCode::failed,insertedAsset.message);
         LayerProperties properties;properties.id=id;properties.name=name;
+        if (board) properties.artboardId=selectedArtboard.get();
         const auto representation=bitmap?LayerRepresentation::Bitmap:LayerRepresentation::Vector;
         const auto insertedLayer=dynamic?editor.insertDynamicLayer(std::move(properties),representation,{{0,asset}},position):
                                           editor.insertStaticLayer(std::move(properties),representation,asset,position);
         if (!insertedLayer.ok()) return ii::core::fail(ErrorCode::failed,insertedLayer.message);
         const auto verified=validate(*candidate);
         if (!verified.ok()) return ii::core::fail(ErrorCode::invalid_argument,verified.issues.front().message);
-        auto rows=layers.get();
-        auto row=std::make_shared<DocumentLayerRow>();row->id=id;row->owner=shared_from_this();
-        (void)row->name.set(name);(void)row->visible.set(true);
-        rows.insert(rows.begin()+static_cast<std::ptrdiff_t>(position),std::move(row));
+        auto rows=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),layers.get());
         document_=std::move(candidate);
         (void)layers.set(std::move(rows));
         if (documentGeneration.get()!=generation)
@@ -574,6 +779,118 @@ ii::core::Result<std::string> DocumentSession::createLayer(iiSharedCanvas::Layer
     } catch (...) {
         return ii::core::fail(ErrorCode::failed,"Cannot create the layer",std::current_exception());
     }
+}
+ii::core::Result<std::string> DocumentSession::insertGeneratedImage(std::uint64_t generation,std::string_view artboard,
+    RasterLayer pixels,std::string name) {
+    using namespace iiSharedCanvas;
+    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (!document_ || documentGeneration.get()!=generation)
+        return ii::core::fail(ErrorCode::cancelled,"The generation target document is no longer open");
+    const auto *board=findArtboard(*document_,std::string(artboard));
+    if (!board || pixels.width!=board->region.extent.width || pixels.height!=board->region.extent.height)
+        return ii::core::fail(ErrorCode::invalid_argument,"The generated image no longer matches its target artboard");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another document edit is in progress");
+    if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
+        return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
+    struct Guard {bool &value;explicit Guard(bool &v):value(v){value=true;}~Guard(){value=false;}} guard(editingStructure_);
+    try {
+        auto candidate=std::make_shared<Document>(*document_);
+        auto unique=[&](std::string_view prefix,auto exists) {
+            for(std::uint64_t number=1;number<std::numeric_limits<std::uint64_t>::max();++number) {
+                auto value=std::string(prefix)+std::to_string(number);
+                if(!exists(value))return value;
+            }
+            throw std::overflow_error("Document identity is exhausted");
+        };
+        const auto layer=unique("layer.generated.",[&](const auto &id){return findLayer(*candidate,id) || findAudioTrack(*candidate,id);});
+        const auto asset=unique("asset.generated.",[&](const auto &id){return findAsset(*candidate,id) || findAudioAsset(*candidate,id);});
+        DocumentEditor editor(*candidate);
+        const auto inserted=editor.insertRasterAsset(asset,std::move(pixels));
+        if(!inserted.ok())return ii::core::fail(ErrorCode::invalid_argument,inserted.message);
+        LayerProperties properties;properties.id=layer;properties.name=name.empty()?"Generated image":std::move(name);
+        properties.artboardId=std::string(artboard);
+        const auto added=editor.insertStaticLayer(std::move(properties),LayerRepresentation::Bitmap,asset,candidate->layers.size());
+        if(!added.ok())return ii::core::fail(ErrorCode::invalid_argument,added.message);
+        const auto verified=validate(*candidate);
+        if(!verified.ok())return ii::core::fail(ErrorCode::invalid_argument,verified.issues.front().message);
+        auto rows=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),layers.get());
+        document_=std::move(candidate);(void)layers.set(std::move(rows));
+        if(documentGeneration.get()!=generation)return ii::core::fail(ErrorCode::cancelled,"The active document changed while applying the result");
+        if(auto edited=changed(generation);!edited)return std::unexpected(edited.error());
+        return layer;
+    } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot apply the generated image",std::current_exception());}
+}
+ii::core::Result<std::string> DocumentSession::insertGeneratedVideo(std::uint64_t generation,std::string_view artboard,
+    iiSharedCanvas::VideoAsset video,iiSharedCanvas::FrameIndex start,std::string name) {
+    using namespace iiSharedCanvas;
+    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (!document_ || documentGeneration.get()!=generation)
+        return ii::core::fail(ErrorCode::cancelled,"The generation target document is no longer open");
+    const auto *board=findArtboard(*document_,std::string(artboard));
+    if (!board || video.frames.empty() || !video.frameRate.numerator || !video.frameRate.denominator ||
+        !document_->timeline.frameRate.numerator || !document_->timeline.frameRate.denominator ||
+        start>=document_->timeline.frameCount || std::ranges::any_of(video.frames,[&](const auto &pixels) {
+            return pixels.width!=board->region.extent.width || pixels.height!=board->region.extent.height;
+        })) return ii::core::fail(ErrorCode::invalid_argument,"The generated video no longer matches its target artboard or timeline");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another document edit is in progress");
+    if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max() ||
+        video.frames.size()>std::numeric_limits<std::uint32_t>::max())
+        return ii::core::fail(ErrorCode::out_of_range,"Document revision or video duration is exhausted");
+    // Compare 96-bit rational products exactly without compiler-specific
+    // integers or rounding at frame boundaries.
+    const auto product=[](std::uint64_t value,std::uint32_t factor) {
+        const std::uint64_t low=(value&0xffffffffULL)*factor,high=(value>>32)*factor;
+        const std::uint64_t sum=low+(high<<32);
+        return std::pair{(high>>32)+(sum<low?1ULL:0ULL),sum};
+    };
+    const auto docRate=document_->timeline.frameRate;
+    const auto numerator=product(std::uint64_t(docRate.numerator)*video.frameRate.denominator,
+                                 static_cast<std::uint32_t>(video.frames.size()));
+    const auto denominator=std::uint64_t(docRate.denominator)*video.frameRate.numerator;
+    const auto limit=std::numeric_limits<FrameIndex>::max()-start;
+    if (!limit || product(denominator,limit)<numerator)
+        return ii::core::fail(ErrorCode::out_of_range,"Generated video exceeds the document timeline limit");
+    FrameIndex low=1,high=limit;
+    while (low<high) {
+        const auto middle=low+(high-low)/2;
+        if (product(denominator,middle)<numerator) low=middle+1; else high=middle;
+    }
+    const auto end=static_cast<FrameIndex>(start+low);
+    struct Guard {bool &value;explicit Guard(bool &v):value(v){value=true;}~Guard(){value=false;}} guard(editingStructure_);
+    try {
+        auto candidate=std::make_shared<Document>(*document_);
+        auto unique=[&](std::string_view prefix,auto exists) {
+            for (std::uint64_t number=1;number<std::numeric_limits<std::uint64_t>::max();++number) {
+                auto value=std::string(prefix)+std::to_string(number);
+                if (!exists(value)) return value;
+            }
+            throw std::overflow_error("Document identity is exhausted");
+        };
+        const auto layer=unique("layer.generated.",[&](const auto &id){return findLayer(*candidate,id) || findAudioTrack(*candidate,id);});
+        const auto asset=unique("asset.generated.",[&](const auto &id){return findAsset(*candidate,id) || findAudioAsset(*candidate,id);});
+        DocumentEditor editor(*candidate);
+        if (end>candidate->timeline.frameCount) {
+            const auto extended=editor.setFrameCount(end);
+            if (!extended.ok()) return ii::core::fail(ErrorCode::invalid_argument,extended.message);
+        }
+        video.id=asset;
+        const auto inserted=editor.insertVideoAsset(std::move(video));
+        if (!inserted.ok()) return ii::core::fail(ErrorCode::invalid_argument,inserted.message);
+        LayerProperties properties;properties.id=layer;properties.name=name.empty()?"Generated video":std::move(name);
+        properties.artboardId=std::string(artboard);properties.frameRange=LayerFrameRange{start,static_cast<FrameIndex>(end-1)};
+        const auto added=editor.insertLayer(VideoLayer{std::move(properties),StaticSource{asset},{}},candidate->layers.size());
+        if (!added.ok()) return ii::core::fail(ErrorCode::invalid_argument,added.message);
+        const auto verified=validate(*candidate);
+        if (!verified.ok()) return ii::core::fail(ErrorCode::invalid_argument,verified.issues.front().message);
+        auto rows=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),layers.get());
+        const auto count=candidate->timeline.frameCount;
+        document_=std::move(candidate);(void)layers.set(std::move(rows));
+        if (documentGeneration.get()!=generation) return ii::core::fail(ErrorCode::cancelled,"The active document changed while applying the result");
+        (void)frameCount.set(count);
+        if (documentGeneration.get()!=generation) return ii::core::fail(ErrorCode::cancelled,"The active document changed while applying the result");
+        if (auto edited=changed(generation);!edited) return std::unexpected(edited.error());
+        return layer;
+    } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot apply the generated video",std::current_exception());}
 }
 ii::core::Result<std::string> DocumentSession::createAudioTrack() {
     using namespace iiSharedCanvas;
@@ -621,14 +938,15 @@ ii::core::Result<std::string> DocumentSession::duplicateLayer(std::string_view r
     using namespace iiSharedCanvas;
     if (auto valid=writable(); !valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
     if (visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Canvas visual revision is exhausted");
     const std::string sourceId(requested);
     const auto *source=findLayer(*document_,sourceId);
-    if (!source) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
+    if (!source || !detail::layerInScope(*document_,selectedArtboard.get(),*source))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
     if (!layerKind(*source))
         return ii::core::fail(ErrorCode::invalid_argument,"Only bitmap and vector layers can be duplicated");
     struct Guard {bool &flag; explicit Guard(bool &value):flag(value){flag=true;} ~Guard(){flag=false;}} guard(editingStructure_);
@@ -681,26 +999,12 @@ ii::core::Result<std::string> DocumentSession::duplicateLayer(std::string_view r
             ?editor.insertKeyframedLayer(std::move(copy),std::move(keys),position+1)
             :editor.insertLayer(std::move(copy),position+1);
         if (!result.ok()) return ii::core::fail(ErrorCode::failed,result.message);
-        auto rows=layers.get();
-        auto row=std::make_shared<DocumentLayerRow>(); row->id=newId; row->owner=shared_from_this();
-        const auto &properties=layerProperties(candidate->layers[position+1]);
-        (void)row->name.set(properties.name); (void)row->visible.set(properties.visible);
-        rows.insert(rows.begin()+static_cast<std::ptrdiff_t>(position+1),std::move(row));
+        auto rows=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),layers.get());
         document_=std::move(candidate);
         (void)layers.set(std::move(rows));
         if (documentGeneration.get()!=generation)
             return ii::core::fail(ErrorCode::cancelled,"The active document changed during duplication");
-        (void)dirty.set(true);
-        if (documentGeneration.get()!=generation)
-            return ii::core::fail(ErrorCode::cancelled,"The active document changed during duplication");
-        if (revision.get()==std::numeric_limits<std::uint64_t>::max())
-            return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
-        (void)revision.set(revision.get()+1);
-        if (documentGeneration.get()!=generation)
-            return ii::core::fail(ErrorCode::cancelled,"The active document changed during duplication");
-        (void)visualRevision.set(visualRevision.get()+1);
-        if (documentGeneration.get()!=generation)
-            return ii::core::fail(ErrorCode::cancelled,"The active document changed during duplication");
+        if (auto updated=changed(generation);!updated) return std::unexpected(updated.error());
         if (priorSelection==sourceId && selectedLayer.get()==sourceId) {
             if (auto selected=selectLayer(newId); !selected) return std::unexpected(selected.error());
         }
@@ -709,29 +1013,56 @@ ii::core::Result<std::string> DocumentSession::duplicateLayer(std::string_view r
         return ii::core::fail(ErrorCode::failed,"Cannot duplicate the selected layer",std::current_exception());
     }
 }
+ii::core::Result<void> DocumentSession::moveLayer(std::string_view requested,std::size_t destination) {
+    using namespace iiSharedCanvas;
+    if (auto valid=writable();!valid) return valid;
+    if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
+    const auto rows=layers.get();const auto found=std::ranges::find_if(rows,[&](const auto &row){return row->id==requested;});
+    if (found==rows.end() || destination>=rows.size())
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer or destination is unavailable");
+    if (std::size_t(std::distance(rows.begin(),found))==destination) return {};
+    const auto *target=findLayer(*document_,rows[destination]->id);
+    if (!target || !detail::layerInScope(*document_,selectedArtboard.get(),requested))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is outside the selected artboard");
+    if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
+        return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
+    try {
+        ArtboardSelectionGuard guard(selectingArtboard_);const auto generation=documentGeneration.get();
+        const auto index=std::size_t(target-document_->layers.data());
+        auto candidate=std::make_shared<Document>(*document_);DocumentEditor editor(*candidate);
+        const auto edited=editor.moveLayer(std::string(requested),index);
+        if (!edited.ok()) return ii::core::fail(ErrorCode::invalid_argument,edited.message);
+        auto projected=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),rows);
+        document_=std::move(candidate);(void)layers.set(std::move(projected));
+        if (generation!=documentGeneration.get()) return ii::core::fail(ErrorCode::cancelled,"The active document changed during layer editing");
+        return changed(generation);
+    } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot reorder the layer",std::current_exception());}
+}
 ii::core::Result<void> DocumentSession::removeLayer(std::string_view requested) {
     using namespace iiSharedCanvas;
     if (auto valid=writable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() ||
         visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
     const std::string id(requested);
     const auto *existing=findLayer(*document_,id);
-    if (!existing) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
+    if (!existing || !detail::layerInScope(*document_,selectedArtboard.get(),*existing))
+        return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
     struct Guard {bool &flag; explicit Guard(bool &value):flag(value){flag=true;} ~Guard(){flag=false;}} guard(editingStructure_);
     try {
         const auto generation=documentGeneration.get();
-        const auto index=static_cast<std::size_t>(existing-document_->layers.data());
+        const auto &currentRows=layers.get();
+        const auto row=std::ranges::find_if(currentRows,[&](const auto &item){return item->id==id;});
+        if (row==currentRows.end()) return ii::core::fail(ErrorCode::failed,"Layer projection is out of date");
+        const auto index=static_cast<std::size_t>(row-currentRows.begin());
         auto candidate=std::make_shared<Document>(*document_);
         DocumentEditor editor(*candidate);
         const auto result=editor.removeLayer(id);
         if (!result.ok()) return ii::core::fail(ErrorCode::failed,result.message);
-        auto rows=layers.get();
-        if (index>=rows.size() || rows[index]->id!=id)
-            return ii::core::fail(ErrorCode::failed,"Layer projection is out of date");
-        rows.erase(rows.begin()+static_cast<std::ptrdiff_t>(index));
+        auto rows=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),currentRows);
         const auto fallback=rows.empty()?std::string{}:rows[std::min(index,rows.size()-1)]->id;
         document_=std::move(candidate);
         (void)layers.set(std::move(rows));
@@ -743,14 +1074,7 @@ ii::core::Result<void> DocumentSession::removeLayer(std::string_view requested) 
         }
         if (documentGeneration.get()!=generation)
             return ii::core::fail(ErrorCode::cancelled,"The active document changed during layer removal");
-        (void)dirty.set(true);
-        if (documentGeneration.get()!=generation)
-            return ii::core::fail(ErrorCode::cancelled,"The active document changed during layer removal");
-        (void)revision.set(revision.get()+1);
-        if (documentGeneration.get()!=generation)
-            return ii::core::fail(ErrorCode::cancelled,"The active document changed during layer removal");
-        (void)visualRevision.set(visualRevision.get()+1);
-        return {};
+        return changed(generation);
     } catch (...) {
         return ii::core::fail(ErrorCode::failed,"Cannot remove the selected layer",std::current_exception());
     }
@@ -817,6 +1141,7 @@ ii::core::Result<bool> DocumentSession::acknowledgeSave(std::uint64_t generation
             // The SDK may stamp authorship while committing. Preserve its
             // confirmed document without disturbing selection or playhead.
             document_=std::make_shared<iiSharedCanvas::Document>(std::move(confirmed));
+            acknowledgeHistorySave();
             const auto committedRevision=savedRevision+1;
             (void)revision.set(committedRevision);
             if (documentGeneration.get()!=generation)
@@ -829,10 +1154,17 @@ ii::core::Result<bool> DocumentSession::acknowledgeSave(std::uint64_t generation
         }
         // Retain subsequent user edits. Bring forward only the SDK's committed
         // authorship when the user has not independently changed that field.
+        // A captured snapshot can still be reached by undo after an in-flight
+        // save. Keep its state id so returning to it is correctly marked clean.
+        savedHistoryState_.reset();
+        for (const auto &state:undo_) if (state.document.get()==&captured) {
+            savedHistoryState_=state.id;break;
+        }
         if (iiSharedCanvas::authorshipDump(document_->authorship)==iiSharedCanvas::authorshipDump(captured.authorship) &&
             iiSharedCanvas::authorshipDump(document_->authorship)!=iiSharedCanvas::authorshipDump(confirmed.authorship)) {
             if (auto result=detachForEdit(false); !result) return std::unexpected(result.error());
             document_->authorship=std::move(confirmed.authorship);
+            historyBase_=document_;
             (void)revision.set(revision.get()+1);
         }
         return false;

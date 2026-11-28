@@ -27,6 +27,8 @@ class LayerPanelModel final : public std::enable_shared_from_this<LayerPanelMode
     [[nodiscard]] ii::core::Result<void> chooseBlend(std::string_view);
     [[nodiscard]] ii::core::Result<void> createLayer(iiSharedCanvas::LayerKind);
     [[nodiscard]] ii::core::Result<void> duplicateSelected();
+    // Moves the selected layer one row within the current board projection.
+    [[nodiscard]] ii::core::Result<void> moveSelected(int direction);
     [[nodiscard]] ii::core::Result<void> removeSelected();
     [[nodiscard]] ii::core::Result<void> showLayer();
     [[nodiscard]] ii::core::Result<void> showInformation();
@@ -36,7 +38,8 @@ class LayerPanelModel final : public std::enable_shared_from_this<LayerPanelMode
     void setVisible(bool);
     void sizeChanged(double,double,double horizontalInset);
     std::shared_ptr<native::DocumentSession> document() const {return document_;}
-    ii::core::Observable<bool> hasSelection{false},canDuplicate{false},layerMode{true},informationMode{false},histogramMode{false};
+    ii::core::Observable<bool> hasSelection{false},canDuplicate{false},canMoveUp{false},canMoveDown{false},
+        layerMode{true},informationMode{false},histogramMode{false};
     ii::core::Observable<bool> histogramHasPlot{false},histogramBusy{false},histogramRgb{true},histogramRed{false},histogramGreen{false},histogramBlue{false};
     ii::core::Observable<std::shared_ptr<const ii::gui::RasterImage>> histogramPlot;
     ii::core::Observable<std::string> histogramSummary,histogramStatus;

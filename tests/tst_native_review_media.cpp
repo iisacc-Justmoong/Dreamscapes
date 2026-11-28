@@ -45,6 +45,7 @@ void exercise() {
     check(!model->toggle() && failure=="play failed" && model->hasError.get(),"synchronous play failure was not surfaced");
     player->failPlay=false; failure.clear();
     good(model->toggle()); check(player->plays==2,"play command did not reach the backend");
+    check(!model->hasError.get() && model->error.get().empty(),"retry retained the previous playback error");
     player->events.state(first,ReviewPlaybackState::playing,1200,5000);
     check(model->playing.get() && model->playLabel.get()=="Pause" && model->timeText.get()=="1200/5000",
           "playback state was not reflected in the view");
@@ -52,6 +53,7 @@ void exercise() {
     player->failReplay=true;
     check(!model->replay() && failure=="replay failed","synchronous replay failure was not surfaced");
     player->failReplay=false; failure.clear(); good(model->replay());
+    check(!model->hasError.get() && model->error.get().empty(),"replay retry retained the previous playback error");
     check(player->pauses==1 && player->replays==2,"pause or replay command was lost");
     auto image=ii::gui::rgba_image(1,1,{4,3,2,255}); check(bool(image),"frame fixture unavailable");
     player->events.frame(first,*image);

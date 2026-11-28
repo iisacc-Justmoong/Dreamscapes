@@ -8,8 +8,11 @@
 namespace dreamscapes::native {
 using ii::core::ErrorCode;
 struct CanvasFileModel::Request final {
-    enum class Action { Open,Import,Save,SaveAs } action=Action::Open;
+    enum class Action { Open,Import,ImportVideo,ImportArtboard,ImportArtboardVideo,Save,SaveAs } action=Action::Open;
     std::uint64_t id=0,generation=0,revision=0;
+    std::optional<std::uint64_t> targetGeneration;
+    std::string artboard;
+    iiSharedCanvas::FrameIndex start=0;
     std::filesystem::path path;
     std::optional<CanvasFileVersion> version;
     std::shared_ptr<const iiSharedCanvas::Document> snapshot;
@@ -69,6 +72,40 @@ ii::core::Result<void> CanvasFileModel::open(std::filesystem::path pathValue,Res
     request.resolve=std::move(resolve);
     return submit(std::move(request));
 }
+ii::core::Result<void> CanvasFileModel::openGeneratedVideo(std::filesystem::path pathValue,Resolve resolve) {
+    if (auto valid=writable(); !valid) return valid;
+    if (document_->hasDocument.get() && document_->dirty.get())
+        return ii::core::fail(ErrorCode::busy,"Save the current canvas before opening another");
+    if (!videoImportAvailable()) return ii::core::fail(ErrorCode::unsupported,"Generated video import is unavailable");
+    if (!isCanvasVideo(pathValue)) return ii::core::fail(ErrorCode::invalid_argument,"Choose an absolute supported generated video path");
+    Request request;request.action=Request::Action::ImportVideo;request.path=std::move(pathValue);request.resolve=std::move(resolve);
+    return submit(std::move(request));
+}
+ii::core::Result<void> CanvasFileModel::applyArtboardImage(std::filesystem::path pathValue,std::uint64_t generation,
+    std::string artboard,Resolve resolve) {
+    if (auto valid=writable();!valid)return valid;
+    if (!isCanvasImage(pathValue) || artboard.empty())
+        return ii::core::fail(ErrorCode::invalid_argument,"Choose a supported generated image and target artboard");
+    if (!document_->hasDocument.get() || document_->documentGeneration.get()!=generation)
+        return ii::core::fail(ErrorCode::cancelled,"The generation target document is no longer open");
+    Request request;request.action=Request::Action::ImportArtboard;request.path=std::move(pathValue);
+    request.targetGeneration=generation;request.artboard=std::move(artboard);request.resolve=std::move(resolve);
+    return submit(std::move(request));
+}
+ii::core::Result<void> CanvasFileModel::applyArtboardVideo(std::filesystem::path pathValue,std::uint64_t generation,
+    std::string artboard,iiSharedCanvas::FrameIndex start,Resolve resolve) {
+    if (auto valid=writable();!valid)return valid;
+    if (!videoImportAvailable()) return ii::core::fail(ErrorCode::unsupported,"Generated video import is unavailable");
+    if (!isCanvasVideo(pathValue) || artboard.empty())
+        return ii::core::fail(ErrorCode::invalid_argument,"Choose a supported generated video and target artboard");
+    if (!document_->hasDocument.get() || document_->documentGeneration.get()!=generation)
+        return ii::core::fail(ErrorCode::cancelled,"The generation target document is no longer open");
+    if (!document_->document() || start>=document_->document()->timeline.frameCount)
+        return ii::core::fail(ErrorCode::out_of_range,"Video start is outside the document timeline");
+    Request request;request.action=Request::Action::ImportArtboardVideo;request.path=std::move(pathValue);
+    request.targetGeneration=generation;request.artboard=std::move(artboard);request.start=start;request.resolve=std::move(resolve);
+    return submit(std::move(request));
+}
 ii::core::Result<void> CanvasFileModel::save() {
     if (auto valid=writable(); !valid) return valid;
     if (!version_ || !version_->working || !document_->hasDocument.get())
@@ -86,11 +123,13 @@ ii::core::Result<void> CanvasFileModel::submit(Request request) {
     if (busy.get()) return ii::core::fail(ErrorCode::busy,"A canvas file operation is already running");
     if (next_==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Canvas file operation identity is exhausted");
-    request.id=++next_; request.generation=document_->documentGeneration.get(); request.revision=document_->revision.get();
-    const bool reading=request.action==Request::Action::Open || request.action==Request::Action::Import;
+    request.id=++next_; request.generation=request.targetGeneration.value_or(document_->documentGeneration.get()); request.revision=document_->revision.get();
+    const bool reading=request.action==Request::Action::Open || request.action==Request::Action::Import || request.action==Request::Action::ImportVideo ||
+        request.action==Request::Action::ImportArtboard || request.action==Request::Action::ImportArtboardVideo;
     if (!reading) request.snapshot=document_->snapshot();
     current_=request.id; (void)busy.set(true); (void)error.set({});
-    (void)status.set(reading?"Opening canvas…":"Saving canvas…"); refresh();
+    (void)status.set(request.action==Request::Action::ImportArtboard?"Applying generated image…":
+        request.action==Request::Action::ImportArtboardVideo?"Applying generated video…":reading?"Opening canvas…":"Saving canvas…"); refresh();
     auto bridge=bridge_;
     openStop_=std::stop_source{};
     bool accepted=false;
@@ -112,6 +151,9 @@ ii::core::Result<void> CanvasFileModel::submit(Request request) {
                 if (prepared) switch (request.action) {
                 case Request::Action::Open: result=openCanvasFile(request.path); break;
                 case Request::Action::Import: result=importCanvasImage(request.path); break;
+                case Request::Action::ImportVideo: result=importCanvasVideo(request.path,stop); break;
+                case Request::Action::ImportArtboard: result=importCanvasImage(request.path); break;
+                case Request::Action::ImportArtboardVideo: result=importCanvasVideo(request.path,stop); break;
                 case Request::Action::Save: result=saveCanvasFile(*request.version,*request.snapshot); break;
                 case Request::Action::SaveAs: result=createCanvasFile(request.path,*request.snapshot); break;
                 }
@@ -144,22 +186,47 @@ void CanvasFileModel::deliver() {
     };
     auto &request=completed->request; auto &result=completed->result;
     if (!result) {(void)status.set({}); (void)error.set(result.error().message); finish(); return;}
-    const bool reading=request.action==Request::Action::Open || request.action==Request::Action::Import;
+    const bool applying=request.action==Request::Action::ImportArtboard || request.action==Request::Action::ImportArtboardVideo;
+    const bool reading=request.action==Request::Action::Open || request.action==Request::Action::Import || request.action==Request::Action::ImportVideo || applying;
     if (document_->documentGeneration.get()!=request.generation ||
-        (reading && document_->revision.get()!=request.revision)) {
+        (reading && !applying && document_->revision.get()!=request.revision)) {
+        if (applying) {(void)status.set({});(void)error.set("The generation target document is no longer open");finish();return;}
         (void)status.set(reading?"Open canceled because the canvas changed":
                          "Previous canvas was saved; the current canvas was not changed");
         finish(); return;
     }
+    if (applying) {
+        auto &assets=result->document.assets;
+        const auto nativeName=request.path.filename().u8string();
+        const auto name=std::string(nativeName.begin(),nativeName.end());
+        if (request.action==Request::Action::ImportArtboardVideo) {
+            auto *video=assets.size()==1?std::get_if<iiSharedCanvas::VideoAsset>(&assets.front()):nullptr;
+            if (!video) {(void)status.set({});(void)error.set("The generated video could not be decoded");finish();return;}
+            auto inserted=document_->insertGeneratedVideo(request.generation,request.artboard,std::move(*video),request.start,name);
+            if (!inserted) {(void)status.set({});(void)error.set(inserted.error().message);finish();return;}
+            (void)status.set("Generated video added to its artboard");
+            if (auto handler=opened_) try {handler();} catch (...) {(void)error.set("Video applied, but navigation failed");}
+            finish();return;
+        }
+        auto *image=assets.size()==1?std::get_if<iiSharedCanvas::RasterAsset>(&assets.front()):nullptr;
+        if (!image) {(void)status.set({});(void)error.set("The generated image could not be decoded");finish();return;}
+        auto inserted=document_->insertGeneratedImage(request.generation,request.artboard,std::move(image->pixels),
+            name);
+        if (!inserted) {(void)status.set({});(void)error.set(inserted.error().message);finish();return;}
+        (void)status.set("Generated image added to its artboard");
+        if (auto handler=opened_) try {handler();} catch (...) {(void)error.set("Image applied, but navigation failed");}
+        finish();return;
+    }
     if (reading) {
         const auto name=result->version.path.filename().u8string();
-        const bool imported=request.action==Request::Action::Import;
+        const bool imported=request.action==Request::Action::Import || request.action==Request::Action::ImportVideo;
         if (auto attached=document_->attach(std::move(result->document),std::string(name.begin(),name.end()),imported); !attached) {
             (void)status.set({}); (void)error.set(attached.error().message); finish(); return;
         }
         if (imported) {
             version_.reset();(void)path.set({});
-            (void)status.set(result->warning.empty()?"Image imported; save as a canvas":"Image imported; "+result->warning);
+            const auto label=request.action==Request::Action::ImportVideo?"Video imported":"Image imported";
+            (void)status.set(result->warning.empty()?std::string(label)+"; save as a canvas":std::string(label)+"; "+result->warning);
         } else {
             version_=std::move(result->version);
             const auto text=version_->path.u8string(); (void)path.set(std::string(text.begin(),text.end()));

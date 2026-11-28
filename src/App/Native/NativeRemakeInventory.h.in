@@ -1,0 +1,6 @@
+#pragma once
+#include <string_view>
+namespace dreamscapes::native {
+// Design metadata embedded from resources for the read-only agent CLI.
+inline constexpr std::string_view remakeInventoryJson=R"REMAKEJSON(@DREAMSCAPES_REMAKE_INVENTORY_JSON@)REMAKEJSON";
+}

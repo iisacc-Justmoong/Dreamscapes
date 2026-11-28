@@ -6,11 +6,11 @@
 #include <QPointer>
 #include <QUrl>
 #include <QStringList>
-#include <QtQml/qqmlregistration.h>
+
 
 class AdvancedImageParameters : public QObject {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(QVariantMap parameters READ parameters NOTIFY parametersChanged)
     Q_PROPERTY(QVariantList schema READ schema CONSTANT)
     Q_PROPERTY(QStringList presets READ presets NOTIFY presetsChanged)

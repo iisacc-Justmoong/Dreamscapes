@@ -1,0 +1,52 @@
+import vm NativeRemakeDocumentBackend
+@Static let resizeRemakeDocument: (Double, Double) -> Void = vm.sizeHandler(
+    Metric.size256 - Metric.space16 - Metric.space4, Metric.size48 + Metric.space4,
+    Metric.size24 + Metric.space4, Metric.size500 + Metric.size280, Metric.size280 + Metric.size48, Metric.size48)
+EventListener(id: "remakeDocumentSurface", width: 0, height: 0, flex: 1, onSizeChanged: resizeRemakeDocument) {
+    VStack(id: "remakeDocument", width: vm.width, height: vm.height, spacing: 0, alignment: .stretch,
+           backgroundColor: Color.window) {
+        HStack(id: "remakeDocumentBar", height: Metric.size48 + Metric.space4,
+               spacing: vm.showNavigator ? Metric.space16 : Metric.space4,
+               leftPadding: Metric.space18, rightPadding: Metric.space18, alignment: .center) {
+            LabelButton(id: "remakeDocumentHome", text: vm.showNavigator ? "Dreamscapes" : "Home",
+                        tone: .borderless, accessibilityName: "Home", onClick: vm.goHome)
+            VStack(spacing: Metric.space2, alignment: .stretch, flex: 1) {
+                Label(id: "remakeDocumentTitle", text: vm.title, style: .body, elideRight: true)
+                if (vm.dirty) {
+                    Label(text: "Unsaved changes", style: .caption, color: Color.text.description)
+                } else {
+                    Label(text: "Saved locally", style: .caption, color: Color.text.description)
+                }
+            }
+            if (vm.showNavigator) {
+                LabelButton(id: "remakeDocumentOpen", text: "Open", tone: .default, onClick: vm.openDocument)
+            }
+            LabelButton(id: "remakeDocumentSave", text: "Save", tone: .default, onClick: vm.saveDocument)
+            LabelButton(id: "remakeDocumentImage", text: "Image", tone: .default, onClick: vm.generateImage)
+            LabelButton(id: "remakeDocumentVideo", text: "Video", tone: .default, onClick: vm.generateVideo)
+            LabelButton(id: "remakeDocumentExport", text: "Export", tone: .primary,
+                        enabled: vm.canExport, onClick: vm.exportArtboards)
+        }
+        if (vm.showCompactNavigator) {
+            NativeView(id: "remakeDocumentCompactNavigator", source: vm.compactNavigator,
+                       width: vm.width, height: Metric.size48)
+        }
+        HStack(id: "remakeDocumentBody", height: vm.bodyHeight, spacing: 0, alignment: .stretch) {
+            if (vm.showNavigator) {
+                NativeView(id: "remakeDocumentNavigator", source: vm.navigator,
+                           width: vm.navigatorWidth, height: vm.bodyHeight)
+            }
+            NativeView(id: "remakeDocumentContent", source: vm.content,
+                       width: vm.contentWidth, height: vm.bodyHeight)
+            if (vm.showInspector) {
+                NativeView(id: "remakeDocumentInspector", source: vm.inspector,
+                           width: vm.inspectorWidth, height: vm.bodyHeight)
+            }
+        }
+        HStack(id: "remakeDocumentStatus", height: Metric.size24 + Metric.space4,
+               leftPadding: Metric.space16, rightPadding: Metric.space16, alignment: .center) {
+            Label(id: "remakeDocumentStatusText", text: vm.status, style: .caption, color: Color.text.description, flex: 1)
+            Label(text: "Local workspace", style: .caption, color: Color.text.description)
+        }
+    }
+}

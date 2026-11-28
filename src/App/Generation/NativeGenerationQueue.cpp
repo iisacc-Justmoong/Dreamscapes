@@ -72,7 +72,10 @@ ii::core::Result<Queue::Job> Queue::enqueue(QueueRequest request) {
     if (auto valid=writable();!valid) return std::unexpected(valid.error());
     if ((request.media!="Image" && request.media!="Video") || request.model.empty() || request.model.size()>4096 ||
         request.model.find('\0')!=std::string::npos || request.modelLabel.size()>4096 ||
-        request.modelLabel.find('\0')!=std::string::npos || request.parameters.kind()!=ii::core::ValueKind::object)
+        request.modelLabel.find('\0')!=std::string::npos || request.parameters.kind()!=ii::core::ValueKind::object ||
+        (request.artboardTarget && (request.artboardTarget->artboardId.empty() ||
+            request.artboardTarget->artboardId.size()>4096 || request.artboardTarget->artboardId.find('\0')!=std::string::npos ||
+            !ii::core::valid_utf8(request.artboardTarget->artboardId))))
         return ii::core::fail(ErrorCode::invalid_argument,"Invalid generation request");
     if (jobs.get().size()>=10000 || next_==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Generation queue is full");

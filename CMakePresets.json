@@ -3,7 +3,7 @@
   "configurePresets": [
     {
       "name": "macos-debug",
-      "displayName": "macOS · Qt 6.8.3 · Debug",
+      "displayName": "macOS · LVUI · Debug",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "condition": {
@@ -13,8 +13,6 @@
       },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "Qt6_DIR": "/Volumes/Storage/Qt/6.8.3/macos/lib/cmake/Qt6",
-        "LVRS_DIR": "$env{HOME}/.local/SDK/LVRS",
         "BUILD_TESTING": "ON"
       }
     }

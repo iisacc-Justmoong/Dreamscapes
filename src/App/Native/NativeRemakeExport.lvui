@@ -1,0 +1,75 @@
+import vm NativeRemakeExportBackend
+EventListener(id: "remakeExportSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+    VStack(id: "remakeExportPanel", width: vm.width, height: vm.height, padding: Metric.space18,
+           spacing: Metric.space12, alignment: .stretch, backgroundColor: Color.subSurface) {
+        Label(id: "remakeExportTitle", text: vm.reviewing ? "Review export" : "Export artboards", style: .body)
+        Label(text: vm.reviewing ? "Verify the files before exporting." : "Prepare local files from this document.",
+              style: .caption, color: Color.text.description)
+        Label(id: "remakeExportDocument", text: vm.title, style: .body, elideRight: true)
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Selected", style: .caption, flex: 1)
+            Label(id: "remakeExportCount", text: vm.selectionLabel, style: .caption)
+        }
+        if (!vm.reviewing) {
+            VStack(spacing: Metric.space8, alignment: .stretch) {
+                VStack(height: Metric.size256 - Metric.space16, spacing: 0, alignment: .stretch) {
+                    for (item in vm.rows, key: item.id, id: "remakeExportArtboards", itemHeight: Metric.size44,
+                         height: 0, flex: 1, overscan: 1) {
+                        VStack(spacing: Metric.space2, alignment: .stretch) {
+                            CheckBox(id: "remakeExportInclude", text: item.name, checked: item.included,
+                                     onToggled: item.setIncluded)
+                            Label(text: item.dimensions, style: .caption, color: Color.text.description)
+                        }
+                    }
+                }
+                CheckBox(id: "remakeExportNumbered", text: "Number files in document order", checked: vm.numbered,
+                         onToggled: vm.setNumbered)
+                Label(text: "Output profile", style: .caption)
+                ListItemSelector(id: "remakeExportProfile", options: vm.profileNames, currentIndex: vm.profileIndex,
+                                 accessibilityName: "Output profile", onCurrentIndexChanged: vm.selectProfile)
+            }
+        } else {
+            VStack(spacing: Metric.space8, alignment: .stretch) {
+                HStack(spacing: Metric.space8, alignment: .center) {
+                    Label(text: "Files", style: .caption, flex: 1)
+                    Label(id: "remakeExportFiles", text: vm.filesLabel, style: .caption)
+                }
+                if (vm.numbered) {Label(text: "Numbered files in document order", style: .caption)}
+                Label(text: "Choose a destination when exporting.", style: .caption, color: Color.text.description)
+            }
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Size", style: .caption, flex: 1)
+            Label(id: "remakeExportSize", text: vm.outputLabel, style: .caption)
+        }
+        if (vm.layoutLabel != "") {
+            HStack(spacing: Metric.space8, alignment: .center) {
+                Label(text: "Layout", style: .caption, flex: 1)
+                Label(text: vm.layoutLabel, style: .caption)
+            }
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Format", style: .caption, flex: 1)
+            Label(text: vm.formatLabel, style: .caption)
+        }
+        if (vm.profileStatus != "") {Label(id: "remakeExportProfileStatus", text: vm.profileStatus, style: .caption)}
+        HStack(spacing: Metric.space8, alignment: .center) {
+            Label(text: "Color", style: .caption, flex: 1)
+            Label(text: "sRGB", style: .caption)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            LabelButton(id: "remakeExportStart", text: "Export selected", tone: .primary,
+                        enabled: vm.canExport, onClick: vm.startExport)
+            if (vm.reviewing) {
+                LabelButton(id: "remakeExportBack", text: "Back", tone: .default, onClick: vm.backToSelection)
+            } else {
+                LabelButton(id: "remakeExportReview", text: "Review", tone: .default,
+                            enabled: vm.canExport, onClick: vm.review)
+            }
+            LabelButton(id: "remakeExportCancel", text: "Close", tone: .borderless, onClick: vm.cancel)
+        }
+        if (vm.status != "") {Label(id: "remakeExportStatus", text: vm.status, style: .caption)}
+        Label(text: "Export creates separate files.", style: .caption, color: Color.text.description)
+        Spacer()
+    }
+}

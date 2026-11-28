@@ -47,6 +47,9 @@ if sys.platform == "darwin":
             inspect(found, rpaths)
 
     inspect(executable, [])
+    symbols = subprocess.run(["nm", "-g", str(executable)], check=True, text=True, capture_output=True).stdout
+    if re.search(r"(?:QQml|QQuick|QJSEngine|qmlRegister)", symbols):
+        raise SystemExit("native application contains QML or Qt Quick runtime symbols")
     if len(crypto_versions) > 1:
         raise SystemExit(f"native application loads incompatible OpenSSL major versions: {sorted(crypto_versions)}")
     bundle = executable.parents[2]
@@ -61,6 +64,14 @@ if sys.platform == "darwin":
     remaining = [path for path in bundle.rglob("*") if path.is_file() and path.suffix.lower() == ".qml"]
     if remaining:
         raise SystemExit(f"native app bundle contains a QML file: {remaining[0].relative_to(bundle)}")
+    frameworks = bundle / "Contents/Frameworks"
+    if frameworks.is_dir():
+        obsolete = [path.name for path in frameworks.iterdir()
+                    if qt_library.match(path.name) or "LVRS" in path.name]
+        if obsolete:
+            raise SystemExit(f"native app bundle contains a retired Qt or LVRS runtime: {obsolete[0]}")
+    if (bundle / "Contents/Resources/qml").exists():
+        raise SystemExit("native app bundle contains a retired QML module directory")
     signed = subprocess.run(["codesign", "--verify", "--strict", str(bundle)], text=True, capture_output=True)
     if signed.returncode:
         raise SystemExit(f"native app bundle signature is invalid: {signed.stderr.strip()}")

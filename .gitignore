@@ -7,3 +7,20 @@
 /resources/migration/*
 !/resources/migration/view-manifest.json
 resources/
+
+# Keep the remake design inventory and its source icon with the application.
+!/resources/
+/resources/*
+!/resources/design/
+/resources/design/*
+!/resources/design/remake/
+/resources/design/remake/*
+!/resources/design/remake/empty-canvas.svg
+!/resources/design/remake/figma-inventory.json
+!/resources/design/remake/export-profiles.json
+!/resources/design/remake/effects-defaults.json
+!/resources/test/
+/resources/test/*
+!/resources/test/video/
+/resources/test/video/*
+!/resources/test/video/display-subtitle-only.mkv

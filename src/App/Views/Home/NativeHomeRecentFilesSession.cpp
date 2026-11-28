@@ -1,7 +1,6 @@
 #include "NativeHomeRecentFilesSession.h"
 #include "CanvasPreviewAddress.h"
 #include "App/ViewModels/ViewData.h"
-#include <QJSValue>
 #include <QThread>
 #include <algorithm>
 #include <array>
@@ -13,9 +12,6 @@ namespace dreamscapes::home {
 namespace {
 std::atomic_uint64_t nextSession{0};
 constexpr std::array<const char *, 5> filterKeys{"All types", "Canvas", "Image", "Video", "Document"};
-QVariant normalized(QVariant value) {
-    return value.metaType() == QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant() : value;
-}
 std::string filterKey(const QString &value, const HomeRecentFilesStrings &strings) {
     if (value.isEmpty()) return filterKeys[0];
     for (std::size_t index = 0; index < filterKeys.size(); ++index)
@@ -59,7 +55,6 @@ ii::core::Result<void> NativeHomeRecentFilesSession::synchronize(QVariantList fi
     const QPointer<NativeHomeRecentFilesSession> guard(this);
     auto model = model_;
     try {
-        for (auto &file : files) file = normalized(std::move(file));
         const bool changed = files != files_;
         std::optional<vm::Value> snapshot;
         if (changed || !hasSnapshot_ || loading != loading_) {

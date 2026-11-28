@@ -116,6 +116,14 @@ int main() {
         auto first=take(openCanvasFile(path));
         check(!layerProperties(first.document.layers[0]).visible && !first.document.publicationMetadata,
               "first save did not preserve its captured state");
+        good(session->undo());
+        check(!session->dirty.get() && !session->document()->publicationMetadata &&
+              !layerProperties(session->document()->layers[0]).visible,
+              "undo did not return to the state captured by the in-flight save");
+        good(session->redo());
+        check(session->dirty.get() && session->document()->publicationMetadata &&
+              session->document()->publicationMetadata->title=="Edited during save",
+              "redo did not restore the edit made while saving");
         good(session->editPublicationSetting("publish.destination.x.sequence",std::string("Thread")));
         good(model->save()); run();
         const auto publishedMetadata=take(openCanvasFile(path)).document.publicationMetadata;
@@ -148,6 +156,61 @@ int main() {
         check(bool(encoded),"cannot encode isolated image fixture");
         const std::string imageBytes(reinterpret_cast<const char *>(encoded->data()),encoded->size());
         iiFileProvider::native::File::write(imagePath,imageBytes);
+        // The output is decoded on the worker, then applied to its captured
+        // board without discarding edits or following the current selection.
+        auto targetSession=DocumentSession::create();
+        Document targetDocument;targetDocument.extent={10,4};
+        targetDocument.artboards={Artboard{"a","A",{{0,0},{2,2}}},Artboard{"b","B",{{4,0},{2,2}}}};
+        good(targetSession->attach(targetDocument,"Targets.iisc"));
+        auto targetModel=CanvasFileModel::create(targetSession,loop,[&](ii::runtime::Task task){jobs.push_back(std::move(task));return true;});
+        const auto targetGeneration=targetSession->documentGeneration.get();
+        good(targetModel->applyArtboardImage(imagePath,targetGeneration,"a"));
+        good(targetSession->selectArtboard("b"));good(targetSession->editPublication("title","Edited while decoding"));
+        run();
+        check(targetSession->selectedArtboard.get()=="b" && targetSession->layers.get().empty() &&
+              targetSession->snapshot()->layers.size()==1 &&
+              layerProperties(targetSession->snapshot()->layers.front()).artboardId==std::optional<std::string>{"a"} &&
+              targetSession->snapshot()->publicationMetadata->title=="Edited while decoding" && targetModel->error.get().empty(),
+              "Decoded generation output did not preserve its target and intervening edits");
+        good(targetModel->applyArtboardImage(imagePath,targetGeneration,"a"));
+        good(targetSession->attach(targetDocument,"Replacement.iisc"));run();
+        check(targetSession->snapshot()->layers.empty() && !targetModel->error.get().empty(),
+              "A delayed generated image changed a replacement document");
+        targetModel->close();
+        auto targetShell=NativeApplicationShell::create(queueReadySvg);
+        good(targetShell->connectCanvasFiles(loop,[&](ii::runtime::Task task){jobs.push_back(std::move(task));return true;}));
+        good(targetShell->setGenerationModelCatalog({{"image-a","Image A",true,false}}));
+        const auto generatedPath=temporary.path()/"generated.png";
+        std::vector<std::uint8_t> generatedPixels(64*64*4,0xff);
+        auto generated=ii::visual::image::encode_png({64,64,ii::visual::image::PixelFormat::rgba8,0,generatedPixels});
+        check(bool(generated),"cannot encode generated output fixture");
+        iiFileProvider::native::File::write(generatedPath,std::string(reinterpret_cast<const char *>(generated->data()),generated->size()));
+        good(targetShell->connectGenerationQueue(loop,[&](ii::runtime::Task task){jobs.push_back(std::move(task));return true;},
+            [&](const auto &,const auto &,const auto &,const auto &output) {
+                output(dreamscapes::vm::Value(dreamscapes::vm::Object{{"path",dreamscapes::vm::Value(generatedPath.string())},
+                    {"isImage",dreamscapes::vm::Value(true)}}));
+                return dreamscapes::generation::QueueCompletion{dreamscapes::generation::QueueState::Completed,{}};
+            },true,false));
+        Document generationDocument;generationDocument.extent={160,64};
+        generationDocument.artboards={Artboard{"a","A",{{0,0},{64,64}}},Artboard{"b","B",{{80,0},{64,64}}}};
+        good(targetShell->documentSession()->attach(generationDocument,"Generated.iisc"));
+        const auto targetJob=take(targetShell->submitArtboardGeneration(false,dreamscapes::vm::Value(dreamscapes::vm::Object{
+            {"model",dreamscapes::vm::Value("image-a")},{"prompt",dreamscapes::vm::Value("A scene")}})));
+        run();
+        const auto &outputs=targetShell->generationQueue()->outputs.get();
+        check(outputs.size()==1,"Generation output did not reach the review queue");
+        auto reviewEntry=dreamscapes::vm::object(outputs.front().entry);
+        reviewEntry["jobId"]=dreamscapes::vm::Value(targetJob->id);
+        good(targetShell->documentSession()->selectArtboard("b"));
+        good(targetShell->applyGenerationResult(dreamscapes::vm::Value(reviewEntry)));run();
+        check(targetShell->documentSession()->selectedArtboard.get()=="b" &&
+              targetShell->documentSession()->snapshot()->layers.size()==1 &&
+              layerProperties(targetShell->documentSession()->snapshot()->layers.front()).artboardId==std::optional<std::string>{"a"},
+              "Review did not apply a generated result to its original target");
+        reviewEntry["path"]=dreamscapes::vm::Value(imagePath.string());
+        check(!targetShell->applyGenerationResult(dreamscapes::vm::Value(reviewEntry)),
+              "An unrelated result was accepted for a generation job");
+        targetShell->disconnectGenerationQueue();targetShell->disconnectCanvasFiles();
         using ImageFormat=ii::visual::image::Format;
         for (const auto &[suffix,format]:std::array{
                 std::pair{".jpg",ImageFormat::jpeg},std::pair{".bmp",ImageFormat::bmp},

@@ -24,4 +24,9 @@ struct PreparedLightAdjustment final {
     std::shared_ptr<const iiSharedCanvas::Document>,std::uint64_t generation,std::uint64_t revision,
     std::string layerId,iiSharedCanvas::FrameIndex,const iiGraphicAdjust::DevelopLightOptions &,
     std::function<bool()> cancelled={});
+// Gaussian uses the same detached candidate/commit contract as Light. Sigma
+// is an SDK filter value in pixels; no live document is modified by a worker.
+[[nodiscard]] ii::core::Result<PreparedLightAdjustment> prepareGaussianBlur(
+    std::shared_ptr<const iiSharedCanvas::Document>,std::uint64_t generation,std::uint64_t revision,
+    std::string layerId,iiSharedCanvas::FrameIndex,double sigma,std::function<bool()> cancelled={});
 }

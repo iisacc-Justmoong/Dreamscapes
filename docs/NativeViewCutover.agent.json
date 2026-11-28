@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/NativeViewCutover.md",
-    "sha256": "21ca305be1ead94de858b52e30adadc8a88dd60360076dad649c40fa4586954a",
-    "bytes": 3331,
-    "line_count": 48,
+    "sha256": "ec4b16312a1414d044050518bcaf77343d1e55840c6a6073ba9c6061f240ec26",
+    "bytes": 7157,
+    "line_count": 101,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -40,52 +40,198 @@
     },
     {
       "id": "b000003",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 3,
-      "end_line": 18,
-      "raw": "Dreamscapes is being switched to an iiGUI application window and LVUI views.\nThe native Home composer, Image and Video parameter screens, and the result\nreview route bind to session-local C++ view models. Their controls and review\nstate update dynamically; details and validation are documented in\n[Native generation view models](NativeDynamicGeneration.md). The editor,\nstorage, publishing, preferences and New Canvas routes also have native models; see\n[Native editor and workspace view models](NativeDynamicWorkspaces.md) for the\nconnected file, canvas and in-memory behavior and the absent providers. Many other migrated\nviews remain minimal static LVUI presentations retaining identifiable text.\nThe cutover is not functionally equivalent to the former application:\nsome editing tools, interactive social authorization and other product integrations\nhave not been reconnected. Local Society file browsing, native `.iisc`\nopen/save, canvas rendering, timeline audio/visual playback, Image/Video generation and\nsession-authorized publication are connected, with the limits\ndocumented there. No action on an\nunavailable backend should be represented as successful.\n"
+      "end_line": 3,
+      "raw": "## QML 제거 계약\n",
+      "level": 2,
+      "title": "QML 제거 계약"
     },
     {
       "id": "b000004",
       "kind": "blank",
-      "start_line": 19,
-      "end_line": 19,
+      "start_line": 4,
+      "end_line": 4,
       "raw": "\n"
     },
     {
       "id": "b000005",
       "kind": "paragraph",
-      "start_line": 20,
-      "end_line": 36,
-      "raw": "`resources/migration/view-manifest.json` records each removed QML view, its\ncontent hash, and its LVUI replacement. No QML files remain in the source tree.\nThe replacement views use LVUI components and tokens and compile for iiGUI. The\nnative entry point must not instantiate a QML engine or link a Qt Quick view.\nLegacy backend source is retained separately; it is not evidence that the new\nnative application can execute the prior product workflows. Setting\n`DREAMSCAPES_NATIVE_VIEW_APP=OFF` without the foundation-only option is rejected:\nthe old Qt Quick view target cannot be built from the retired view sources.\nThe macOS build re-signs its generated bundle ad hoc after linking, so a\nsignature left by an older build cannot describe the new native executable.\nLVUI를 공유 라이브러리로 링크할 때는 빌드가 선택한 컴파일러와 네이티브\n라이브러리를 서명 전에 앱 번들에 복사한다. `Dreamscapes.NativeLvuiPackage`\n시험은 Mach-O UUID와 실행 파일의 라이브러리 검색 경로를 비교하여 이전 번들에\n남은 파일이 선택한 LVUI를 대신하지 않는지 확인한다. 이는 패키징 검증이며\n실제 화면이나 상호작용 검증은 아니다.\nmacOS 서명에는 앱 설정과 같은 Society App Group 권한을 포함하며, 같은 시험에서\n서명된 권한과 번들 설정이 일치하는지도 검사한다.\n"
+      "start_line": 5,
+      "end_line": 10,
+      "raw": "Dreamscapes의 제품 소스와 활성 CMake 구성은 QML 엔진, JavaScript 엔진,\nQt Quick 화면 객체 및 LVRS를 사용하지 않는다. 네이티브 화면의 식별자와\nCLI·Python 화면 조회는 실제 `.lvui` 경로를 사용한다. 이전 화면의 경로와\n해시는 마이그레이션 이력으로만 남기며 실행 식별자로 사용하지 않는다.\n더 이상 사용할 수 없는 QML 화면 어댑터와 등록 코드는 제거한다. 네이티브\nLVUI 화면과 독립적인 데이터·백엔드 코드는 가능한 한 보존한다.\n"
     },
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 37,
-      "end_line": 37,
+      "start_line": 11,
+      "end_line": 11,
       "raw": "\n"
     },
     {
       "id": "b000007",
       "kind": "paragraph",
-      "start_line": 38,
-      "end_line": 43,
-      "raw": "The app's `--help` and `--list-views` commands expose the view inventory to\nagents without opening a window; `--view image` or `--view video` selects the\ninitial native view. Any replacement path returned by `--list-views` can also\nbe supplied to `--view`. `src/App/Native/dreamscapes_views.py` provides\nthe same source inventory to Python; neither interface performs generation or\naccesses a user's files. The native Home shows unavailable services as such.\n"
+      "start_line": 12,
+      "end_line": 27,
+      "raw": "Dreamscapes is being switched to an iiGUI application window and LVUI views.\nThe native Home composer, Image and Video parameter screens, and the result\nreview route bind to session-local C++ view models. Their controls and review\nstate update dynamically; details and validation are documented in\n[Native generation view models](NativeDynamicGeneration.md). The editor,\nstorage, publishing, preferences and New Canvas routes also have native models; see\n[Native editor and workspace view models](NativeDynamicWorkspaces.md) for the\nconnected file, canvas and in-memory behavior and the absent providers. Many other migrated\nviews remain minimal static LVUI presentations retaining identifiable text.\nThe cutover is not functionally equivalent to the former application:\nsome editing tools, interactive social authorization and other product integrations\nhave not been reconnected. Local Society file browsing, native `.iisc`\nopen/save, canvas rendering, timeline audio/visual playback, Image/Video generation and\nsession-authorized publication are connected, with the limits\ndocumented there. No action on an\nunavailable backend should be represented as successful.\n"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 44,
-      "end_line": 44,
+      "start_line": 28,
+      "end_line": 28,
       "raw": "\n"
     },
     {
       "id": "b000009",
       "kind": "paragraph",
-      "start_line": 45,
-      "end_line": 48,
+      "start_line": 29,
+      "end_line": 46,
+      "raw": "`resources/migration/view-manifest.json` records each removed QML view, its\ncontent hash, and its LVUI replacement. No QML files remain in the source tree.\nThe replacement views use LVUI components and tokens and compile for iiGUI. The\nnative entry point must not instantiate a QML engine or link a Qt Quick view.\nIndependent legacy backend source remains where it does not depend on the\nretired view host; it is not evidence that the new native application can\nexecute the prior product workflows. Setting\n`DREAMSCAPES_NATIVE_VIEW_APP=OFF` without the foundation-only option is rejected:\nthe old Qt Quick view target cannot be built from the retired view sources.\nThe macOS build re-signs its generated bundle ad hoc after linking, so a\nsignature left by an older build cannot describe the new native executable.\nLVUI와 iiAccountManager를 공유 라이브러리로 링크할 때는 빌드가 선택한\n라이브러리를 서명 전에 앱 번들에 복사한다. `Dreamscapes.NativeLvuiPackage`\n시험은 Mach-O UUID와 실행 파일의 라이브러리 검색 경로를 비교하여 이전 번들에\n남은 파일이 선택한 라이브러리를 대신하지 않는지 확인한다. 이는 패키징 검증이며\n실제 화면이나 상호작용 검증은 아니다.\nmacOS 서명에는 앱 설정과 같은 Society App Group 권한을 포함하며, 같은 시험에서\n서명된 권한과 번들 설정이 일치하는지도 검사한다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 48,
+      "end_line": 54,
+      "raw": "The app's `--help` and `--list-views` commands expose the view inventory to\nagents without opening a window; `--view image` or `--view video` selects the\ninitial native view. Any replacement path returned by `--list-views` can also\nbe supplied to `--view`. `src/App/Native/dreamscapes_views.py` provides\nthe same view inventory to Python; lookup accepts the LVUI replacement path,\nwhile the original path remains historical metadata. Neither interface performs generation or\naccesses a user's files. The native Home shows unavailable services as such.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "paragraph",
+      "start_line": 56,
+      "end_line": 59,
       "raw": "The build and windowless tests check the source tree and native bundle for QML, the replacement\ninventory and the compiled widget tree. An actual launch, visual parity,\ndevice behavior and previously available product functions are separate\nclaims and are not established by these tests.\n"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "heading",
+      "start_line": 61,
+      "end_line": 61,
+      "raw": "## 빌더와 검증 환경\n",
+      "level": 2,
+      "title": "빌더와 검증 환경"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "\n"
+    },
+    {
+      "id": "b000017",
+      "kind": "paragraph",
+      "start_line": 63,
+      "end_line": 67,
+      "raw": "macOS에서 기존 `build/`를 재사용하는 iiSDKBuilder 직접 빌드는 구성과 컴파일을\n수행한다. 현재 빌더의 이 경로는 라이브러리 모드 전용이므로 앱에 라이브러리\n설치 산출물이 없으면 전체 보고서는 실패이다. 애플리케이션 모드의 기존\n`build/` 직접 재사용은 지원하지 않는다. 구성·컴파일 성공과 빌더 전체 성공을\n구별한다.\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 68,
+      "end_line": 68,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 69,
+      "end_line": 73,
+      "raw": "기존 CMake 캐시에 지정된 계정 SDK가 끊어진 라이브러리 경로 또는 다른 OpenSSL\n주 버전을 참조하면 빌드가 성공해도 실행 파일을 불러오지 못할 수 있다. 검증은\n호환되는 iiAccountManager Native 패키지를 명시적으로 선택하고, 테스트에서\n외부 `DYLD_*` 라이브러리 검색 경로를 제거한 상태로 수행한다. 시험용 이미지와\n서비스는 격리된 fixture이며 실제 모델 추론이나 앱 창 실행을 뜻하지 않는다.\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 74,
+      "end_line": 74,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "paragraph",
+      "start_line": 75,
+      "end_line": 80,
+      "raw": "2026-11-27 macOS 검증에서는 실제 창을 여는 두 시험을 제외한 151개 중\n127개가 통과했다. QML 제거, 앱 바이너리·번들 의존성 및 네이티브 화면 시험은\n통과했다. 23개 렌더러 경계 시험은 이전 개별 헤더 문자열을 요구하지만 현재\nLVUI 컴파일러는 SDK 단일 헤더를 출력하므로 실패했다. 시험이나 공유 SDK를\n이 불일치에 맞춰 변경하지 않았다. Society 데몬 모의 시험은 병렬 실행에서 한 번\n실패했고 이후 단독 반복 13회는 통과했으므로 간헐 실패로 기록한다.\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 81,
+      "end_line": 81,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "heading",
+      "start_line": 82,
+      "end_line": 82,
+      "raw": "## LVUI Hello World 실행 계약\n",
+      "level": 2,
+      "title": "LVUI Hello World 실행 계약"
+    },
+    {
+      "id": "b000024",
+      "kind": "blank",
+      "start_line": 83,
+      "end_line": 83,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 84,
+      "end_line": 89,
+      "raw": "`--hello-world`는 독립된 LVUI 화면을 열어 본문 스타일의 `Hello World`를\n창 중앙에 표시한다. 기본 앱 화면과 기존 CLI 명령은 유지한다. 메시지와 창\n크기는 C++ 뷰모델에서 화면에 전달되며, 다른 메시지로 교체하거나 크기를\n변경하면 화면에 반영된다. 창과 이벤트 루프는 iiGUI와 iiSDKCore가 소유하고\n창을 닫으면 애플리케이션이 종료된다. Qt 및 QML 런타임은 필요하지 않다.\n화면 설계와 동작 주석은 Dreamscapes Figma의 Hello World 화면에 기록한다.\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 90,
+      "end_line": 90,
+      "raw": "\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "paragraph",
+      "start_line": 91,
+      "end_line": 95,
+      "raw": "[Figma의 Hello World 화면](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1904-5689)은\nLVUI 표면 및 본문 토큰을 사용한다. 자동 시험은 뷰모델의 메시지 갱신,\n직접 마운트, 실제 네이티브 창의 초기 크기와 중앙 정렬 및 창 종료를 확인한다.\n창의 크기는 iiGUI 호스트에서 전달하며, 최상위 뷰의 0 크기 알림이 이를\n덮어쓰지 않는다.\n"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 96,
+      "end_line": 96,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 97,
+      "end_line": 101,
+      "raw": "2026-11-27 Hello World 변경 후 macOS 전체 회귀 시험은 155개 중 132개가\n통과했다. 남은 23개는 위에 기록한 이전 개별 헤더 문자열 검사이다. 새 뷰와\n실제 네이티브 창 시험, QML 제거 및 앱 번들의 Qt 의존성 검사는 통과했다.\nmacOS에서 빌드된 앱을 `--hello-world`로 실제 실행해 메시지의 중앙 표시를\n시각적으로 확인했다. 다른 운영체제에서의 실행은 검증하지 않았다.\n"
     }
   ],
   "outline": [
@@ -96,20 +242,44 @@
       "title": "LVUI view cutover",
       "anchor": "lvui-view-cutover",
       "start_line": 1
+    },
+    {
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "QML 제거 계약",
+      "anchor": "qml-제거-계약",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000015",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "빌더와 검증 환경",
+      "anchor": "빌더와-검증-환경",
+      "start_line": 61
+    },
+    {
+      "block_id": "b000023",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "LVUI Hello World 실행 계약",
+      "anchor": "lvui-hello-world-실행-계약",
+      "start_line": 82
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000003",
-        "line": 18,
+        "block_id": "b000007",
+        "line": 27,
         "text": "unavailable backend should be represented as successful.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000005",
-        "line": 23,
+        "block_id": "b000009",
+        "line": 32,
         "text": "native entry point must not instantiate a QML engine or link a Qt Quick view.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -118,24 +288,31 @@
     "commands": [],
     "links": [
       {
-        "block_id": "b000003",
+        "block_id": "b000007",
         "label": "Native generation view models",
         "target": "NativeDynamicGeneration.md",
         "kind": "relative",
-        "line": 7
+        "line": 16
       },
       {
-        "block_id": "b000003",
+        "block_id": "b000007",
         "label": "Native editor and workspace view models",
         "target": "NativeDynamicWorkspaces.md",
         "kind": "relative",
-        "line": 9
+        "line": 18
+      },
+      {
+        "block_id": "b000027",
+        "label": "Figma의 Hello World 화면",
+        "target": "https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1904-5689",
+        "kind": "external",
+        "line": 91
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "manual lossless projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

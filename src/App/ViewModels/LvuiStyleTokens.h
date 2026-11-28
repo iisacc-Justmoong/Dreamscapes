@@ -7,8 +7,8 @@
 
 namespace dreamscapes {
 
-// Compatibility boundary for the existing QML views. Values and names belong
-// to LVUI; this object neither defines nor overrides product style tokens.
+// Values and names belong to LVUI; this object neither defines nor overrides
+// product style tokens.
 class LvuiStyleTokens final : public QObject {
     Q_OBJECT
 public:
@@ -21,5 +21,4 @@ private:
     QHash<QString, qreal> metrics_;
 };
 
-void registerLvuiStyleTypes();
 } // namespace dreamscapes

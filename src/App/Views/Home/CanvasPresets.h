@@ -1,12 +1,12 @@
 #pragma once
 #include <QObject>
 #include <QVariantList>
-#include <QtQml/qqmlregistration.h>
 
-// QML adapter for the bundled design catalogue and canvas input validation.
+
+// Qt value adapter for the bundled design catalogue and canvas input validation.
 class CanvasPresets : public QObject {
     Q_OBJECT
-    QML_ELEMENT
+
     Q_PROPERTY(QVariantList categories READ categories CONSTANT)
     Q_PROPERTY(int count READ count CONSTANT)
 public:

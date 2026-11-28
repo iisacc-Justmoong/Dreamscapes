@@ -1,5 +1,8 @@
 # Application interaction and data-flow audit
 
+현재 상태(2026-11-27): 아래에 기술된 QML 호스트, Qt Quick 어댑터와 관련 시험은 과거 기록이다.
+현재 LVUI 네이티브 구현과 기능 제한은 [네이티브 뷰 전환](NativeViewCutover.md)을 따른다.
+
 The Layer histogram path now separates view-owned analysis from document/file
 commands. Its exact statistics, latest-pending work, visibility/live-stroke
 deferral and optional-error ownership are documented in

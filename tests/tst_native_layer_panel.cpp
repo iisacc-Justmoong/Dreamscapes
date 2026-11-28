@@ -1,4 +1,5 @@
 #include "App/Views/Editor/NativeLayerPanel.h"
+#include "App/Views/Editor/NativeEditorWorkspace.h"
 #include <Document/Document.h>
 #include <algorithm>
 #include <cmath>
@@ -120,5 +121,22 @@ int main() {
         good(session->selectLayer("same"));
         check(panel->hasSelection.get() && panel->selectedName.get()=="Second" && panel->opacity.get()==80,
               "a new document's explicit layer selection was not projected");
+        Document boards;boards.extent={8,2};boards.artboards={Artboard{"a","A",{{0,0},{2,2}}},
+                                                            Artboard{"b","B",{{4,0},{2,2}}}};
+        boards.assets=doc.assets;boards.layers=doc.layers;
+        layerProperties(boards.layers[0]).artboardId="a";layerProperties(boards.layers[1]).artboardId="b";
+        boards.layers.emplace_back(StaticBitmapLayer{{"a2","Second on A"},StaticSource{"red"}});
+        layerProperties(boards.layers.back()).artboardId="a";
+        good(session->attach(boards,"board-layers.iisc"));good(session->selectLayer("a2"));
+        check(panel->canMoveUp.get() && !panel->canMoveDown.get(),"layer reorder availability did not use the active artboard");
+        good(panel->moveSelected(-1));
+        check(session->layers.get()[0]->id=="a2" && session->layers.get()[1]->id=="back" &&
+              !panel->canMoveUp.get() && panel->canMoveDown.get() && session->selectedLayer.get()=="a2",
+              "layer panel did not move the selected layer inside its artboard");
+        auto workspace=editor::WorkspaceModel::create(session);const auto beforeAudio=session->snapshot();
+        workspace->createTimelineAudioTrack();
+        check(session->snapshot()==beforeAudio && session->document()->audioTracks.empty() &&
+              !workspace->timelinePanel()->status.get().empty(),
+              "the artboard timeline silently created an unowned document-wide audio track");
     } catch (const std::exception &error) {std::cerr << error.what() << '\n'; return 1;}
 }

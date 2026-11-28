@@ -14,6 +14,10 @@ EventListener(id: "generationReviewSurface", width: 0, height: 0, flex: 1, onSiz
                 }
             }
             VStack(id: "generationReviewResultsSlot", width: vm.galleryWidth, alignment: .stretch) {
+                if (!vm.showInspector && vm.hasMedia) {
+                    NativeView(id: "generationReviewCompactMedia", source: vm.mediaView,
+                               width: vm.galleryWidth, height: Metric.size140)
+                }
                 NativeView(id: "generationReviewResultsView", source: vm.galleryView, width: vm.galleryWidth, height: 0, flex: 1)
             }
             if (vm.showInspector) {

@@ -6,11 +6,14 @@
 #include "App/Views/Generation/NativeGenerationWorkspaceView.h"
 #include "App/Views/Result/NativeReviewGalleryView.h"
 #include "App/Views/Result/NativeGenerationReviewWorkspace.h"
+#include "App/Views/Result/NativeReviewVideoPlayback.h"
+#include "App/ViewModels/Native/GenerationDraft.h"
 #include "App/Views/Editor/NativeEditorWorkspaceView.h"
 #include "App/Views/Publishing/NativePublishWorkspaceView.h"
 #include "App/Views/Publishing/NativePublishMedia.h"
 #include "App/Views/Preferences/NativePreferencesWorkspaceView.h"
 #include "NativeAssets.h"
+#include "NativeRemakeArtboardDraft.h"
 #include "NativeSocietyModels.h"
 #include <iiGUI>
 #include <iiJson>
@@ -39,6 +42,21 @@ std::filesystem::path nativePath(std::string_view value) {
     for (const unsigned char byte:value) bytes.push_back(static_cast<char8_t>(byte));
     return std::filesystem::path(bytes);
 }
+generation::Queue::Job generationJob(const std::shared_ptr<generation::Queue> &queue,const vm::Value &entry) {
+    if (!queue) return {};
+    const auto id=vm::text(vm::get(entry,"jobId"));
+    if (id.empty()) return {};
+    const auto &jobs=queue->jobs.get();
+    const auto found=std::ranges::find_if(jobs,[&](const auto &job){return job && job->id==id;});
+    return found==jobs.end()?generation::Queue::Job{}:*found;
+}
+bool belongsToGeneration(const std::shared_ptr<generation::Queue> &queue,const generation::Queue::Job &job,const vm::Value &entry) {
+    if (!queue || !job) return false;
+    const auto path=vm::text(vm::get(entry,"path"));
+    return !path.empty() && std::ranges::any_of(queue->outputs.get(),[&](const auto &output) {
+        return output.jobId==job->id && vm::text(vm::get(output.entry,"path"))==path;
+    });
+}
 HomeComposerLabels composerLabels() {
     return {"Prompt", "Prompt", "Clear", "Negative prompt", "Done",
         "Media", "Model", "Choose model", "Aspect ratio", "Resolution", "Batch size", "Duration", "Frame rate",
@@ -48,19 +66,19 @@ HomeComposerLabels composerLabels() {
         [](const auto &name){return "Remove "+name;}};
 }
 const std::map<std::string,std::string,std::less<>> routes{
-    {"canvas","src/App/Views/Home/NewCanvasDialog.qml"},
-    {"image","src/App/Views/Home/ImageGenerationWorkspace.qml"},
-    {"video","src/App/Views/Video/VideoGenerationWorkspace.qml"},
-    {"audio","src/App/Views/Home/AdvancedGenerate.qml"},
-    {"board","src/App/Views/Home/StorageBrowser.qml"},
-    {"tools","src/App/Views/Editor/CanvasEditor.qml"},
-    {"files","src/App/Views/Home/StorageBrowser.qml"},
-    {"assets","src/App/Views/Home/StorageBrowser.qml"},
-    {"history","src/App/Views/Result/GenerationResult.qml"},
-    {"review","src/App/Views/Result/GenerationResult.qml"},
-    {"editor","src/App/Views/Editor/CanvasEditor.qml"},
-    {"publish","src/App/Views/Publishing/PublishWorkspace.qml"},
-    {"preferences","src/App/Views/Preferences/PreferencesWindow.qml"},
+    {"canvas","src/App/Views/Home/NewCanvasDialog.lvui"},
+    {"image","src/App/Views/Home/ImageGenerationWorkspace.lvui"},
+    {"video","src/App/Views/Video/VideoGenerationWorkspace.lvui"},
+    {"audio","src/App/Views/Home/AdvancedGenerate.lvui"},
+    {"board","src/App/Views/Home/StorageBrowser.lvui"},
+    {"tools","src/App/Views/Editor/CanvasEditor.lvui"},
+    {"files","src/App/Views/Home/StorageBrowser.lvui"},
+    {"assets","src/App/Views/Home/StorageBrowser.lvui"},
+    {"history","src/App/Views/Result/GenerationResult.lvui"},
+    {"review","src/App/Views/Result/GenerationResult.lvui"},
+    {"editor","src/App/Views/Editor/CanvasEditor.lvui"},
+    {"publish","src/App/Views/Publishing/PublishWorkspace.lvui"},
+    {"preferences","src/App/Views/Preferences/PreferencesWindow.lvui"},
 };
 }
 NativeApplicationShell::NativeApplicationShell(std::string svg) : queueSvg_(std::move(svg)) {}
@@ -194,23 +212,11 @@ void NativeApplicationShell::prepareCanvasWorkspace() {
         if (!shell) return ii::core::fail(ii::core::ErrorCode::closed,"Native application is closed");
         if (shell->documentSession_->hasDocument.get() && shell->documentSession_->dirty.get())
             return ii::core::fail(ii::core::ErrorCode::failed,"Current canvas has unsaved changes");
-        iiSharedCanvas::Document document;
-        document.extent={static_cast<std::int32_t>(vm::number(vm::get(specification,"pixelWidth"))),
-                         static_cast<std::int32_t>(vm::number(vm::get(specification,"pixelHeight")))};
-        const auto background=vm::text(vm::get(specification,"background"));
-        if (background!="Transparent") {
-            const double width=document.extent.width,height=document.extent.height;
-            iiSharedCanvas::VectorPath path;
-            path.commands={iiSharedCanvas::MoveTo{{0,0}},iiSharedCanvas::LineTo{{width,0}},
-                iiSharedCanvas::LineTo{{width,height}},iiSharedCanvas::LineTo{{0,height}},iiSharedCanvas::ClosePath{}};
-            path.fill=iiSharedCanvas::SolidPaint{background=="Black"?0xff000000U:0xffffffffU};
-            document.assets.emplace_back(iiSharedCanvas::VectorAsset{"canvas.background",document.extent,{path}});
-            document.layers.emplace_back(iiSharedCanvas::StaticVectorLayer{
-                {"canvas.background.layer","Background",true,1.0,{},RasterBlendMode::SourceOver},
-                iiSharedCanvas::StaticSource{"canvas.background"}});
-        }
-        auto name=vm::text(vm::get(specification,"name"),"New canvas");
-        if (auto result=shell->documentSession_->attach(std::move(document),std::move(name),true); !result) return result;
+        auto spec=parseRemakeArtboardSpec(specification);
+        if (!spec) return std::unexpected(spec.error());
+        auto document=makeRemakeDocument(*spec);
+        if (!document) return std::unexpected(document.error());
+        if (auto result=shell->documentSession_->attach(std::move(*document),std::move(spec->name),true); !result) return result;
         return shell->navigate("editor");
     });
 }
@@ -233,26 +239,26 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
     if (found!=routes.end()) source=found->second;
     else {
         const auto &views=migratedViews();
-        const auto match=std::ranges::find_if(views,[&](const auto &view) {return view.source==key || view.replacement==key;});
+        const auto match=std::ranges::find_if(views,[&](const auto &view) {return view.replacement==key;});
         if (match==views.end()) return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Unknown native view");
         source=match->source;
     }
     std::shared_ptr<ii::gui::NativeViewSource> view;
-    const bool image=source=="src/App/Views/Home/ImageGenerationWorkspace.qml";
-    const bool video=source=="src/App/Views/Video/VideoGenerationWorkspace.qml";
+    const bool image=source=="src/App/Views/Home/ImageGenerationWorkspace.lvui";
+    const bool video=source=="src/App/Views/Video/VideoGenerationWorkspace.lvui";
     const bool review=key=="review";
-    const bool history=source=="src/App/Views/Result/GenerationResult.qml" && !review;
-    const bool filePanel=source=="src/App/Views/Editor/EditorFilePanel.qml";
-    const bool layerPanel=source=="src/App/Views/Editor/EditorLayersPanel.qml";
-    const bool elementsPanel=source=="src/App/Views/Editor/EditorElementsPanel.qml";
-    const bool maskPanel=source=="src/App/Views/Editor/EditorBackgroundPanel.qml";
-    const bool colorPanel=source=="src/App/Views/Editor/EditorBackgroundColorPanel.qml";
-    const bool replacePanel=source=="src/App/Views/Editor/EditorBackgroundReplacePanel.qml";
-    const bool editor=source=="src/App/Views/Editor/CanvasEditor.qml" || filePanel || layerPanel || elementsPanel || maskPanel || colorPanel || replacePanel;
-    const bool publish=source=="src/App/Views/Publishing/PublishWorkspace.qml";
-    const bool storage=source=="src/App/Views/Home/StorageBrowser.qml" && key!="board";
-    const bool preferences=source=="src/App/Views/Preferences/PreferencesWindow.qml";
-    const bool canvas=source=="src/App/Views/Home/NewCanvasDialog.qml";
+    const bool history=source=="src/App/Views/Result/GenerationResult.lvui" && !review;
+    const bool filePanel=source=="src/App/Views/Editor/EditorFilePanel.lvui";
+    const bool layerPanel=source=="src/App/Views/Editor/EditorLayersPanel.lvui";
+    const bool elementsPanel=source=="src/App/Views/Editor/EditorElementsPanel.lvui";
+    const bool maskPanel=source=="src/App/Views/Editor/EditorBackgroundPanel.lvui";
+    const bool colorPanel=source=="src/App/Views/Editor/EditorBackgroundColorPanel.lvui";
+    const bool replacePanel=source=="src/App/Views/Editor/EditorBackgroundReplacePanel.lvui";
+    const bool editor=source=="src/App/Views/Editor/CanvasEditor.lvui" || filePanel || layerPanel || elementsPanel || maskPanel || colorPanel || replacePanel;
+    const bool publish=source=="src/App/Views/Publishing/PublishWorkspace.lvui";
+    const bool storage=source=="src/App/Views/Home/StorageBrowser.lvui" && key!="board";
+    const bool preferences=source=="src/App/Views/Preferences/PreferencesWindow.lvui";
+    const bool canvas=source=="src/App/Views/Home/NewCanvasDialog.lvui";
     if (image || video) {
         if (modelCatalogWorkspace_) (void)modelCatalogWorkspace_->refresh();
         const bool matchingMedia = composer_->snapshot.get().video == video;
@@ -303,14 +309,19 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
             return editor::buildWorkspace(builder,{},model);
         });
     } else if (review) {
-        const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
-        auto model=review::GenerationReviewWorkspace::create(reviewSession_,reviewQueue_,sharedImages_,generationFailure_,
-            [weak](const auto &gallery) {if (auto shell=weak.lock()) {
-                shell->reviewGallery_=gallery;gallery->setImageResolver(shell->reviewImages_);shell->configureReviewActions(gallery);
-            }},[weak] {if (auto shell=weak.lock()) (void)shell->navigate("home");});
-        view=ii::gui::compiled_view_source([model](ii::gui::WidgetBuilder &builder) {
-            return review::buildGenerationReviewWorkspace(builder,{},model);
-        });
+        try {
+            const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
+            auto model=review::GenerationReviewWorkspace::create(reviewSession_,reviewQueue_,sharedImages_,generationFailure_,
+                [weak](const auto &gallery) {if (auto shell=weak.lock()) {
+                    shell->reviewGallery_=gallery;gallery->setImageResolver(shell->reviewImages_);shell->configureReviewActions(gallery);
+                }},[weak] {if (auto shell=weak.lock()) (void)shell->navigate("home");},createReviewPlayback());
+            reviewMedia_=model->media;
+            view=ii::gui::compiled_view_source([model](ii::gui::WidgetBuilder &builder) {
+                return review::buildGenerationReviewWorkspace(builder,{},model);
+            });
+        } catch (...) {
+            return ii::core::fail(ii::core::ErrorCode::failed,"Cannot open generation review",std::current_exception());
+        }
     } else if (history) {
         auto session=societyHistory_?historySession_:reviewSession_;
         const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
@@ -461,24 +472,108 @@ void NativeApplicationShell::showGenerationFailure(const std::string &id) {
         generationFailure_->setReportFailure(result.error().message);return;
     }
 }
-ii::core::Result<void> NativeApplicationShell::submitGeneration(bool video,vm::Value parameters) {
+ii::core::Result<generation::Queue::Job> NativeApplicationShell::enqueueGeneration(bool video,vm::Value parameters,
+    std::optional<generation::ArtboardTarget> target) {
     if (!generationQueue_ || !(video?videoGenerationAvailable_:imageGenerationAvailable_))
         return ii::core::fail(ii::core::ErrorCode::unsupported,"Generation service is unavailable");
     if (license_ && license_->gateVisible.get())
         return ii::core::fail(ii::core::ErrorCode::unsupported,"A verified Dreamscapes license is required");
+    if (parameters.kind()!=ii::core::ValueKind::object)
+        return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Generation parameters must be an object");
+    // The public artboard entry accepts partial advanced drafts. Fill only
+    // omitted fields from the same contract used by the video runner; explicit
+    // values, including invalid ones, still reach the normal validation path.
+    if (video && !vm::boolean(vm::get(parameters,"quick"))) {
+        auto normalized=vm::object(vm::videoDefaults({}));
+        for (const auto &[key,value]:vm::object(parameters)) normalized[key]=value;
+        parameters=vm::Value(std::move(normalized));
+    }
     const auto model=vm::text(vm::get(parameters,"model"));
     if (model.empty() || vm::trim(vm::text(vm::get(parameters,"prompt"))).empty())
         return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Choose a model and enter a prompt");
+    if (video) {
+        const auto invalid=std::numeric_limits<double>::quiet_NaN();
+        const auto width=vm::number(vm::get(parameters,"width"),invalid),height=vm::number(vm::get(parameters,"height"),invalid);
+        const auto fps=vm::number(vm::get(parameters,"fps"),invalid),duration=vm::number(vm::get(parameters,"duration"),invalid);
+        const auto frameCount=std::round(static_cast<long double>(fps)*duration);
+        const auto limit=static_cast<long double>(std::numeric_limits<std::uint32_t>::max());
+        if (!std::isfinite(width) || !std::isfinite(height) || !std::isfinite(fps) || !std::isfinite(duration) ||
+            width<=0 || height<=0 || fps<=0 || duration<=0 || std::floor(width)!=width || std::floor(height)!=height ||
+            width>limit || height>limit || !std::isfinite(frameCount) || frameCount<1 || frameCount>limit)
+            return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Video dimensions, duration or frame rate are invalid");
+        if (auto budget=validateCanvasVideoBudget(static_cast<std::uint32_t>(width),static_cast<std::uint32_t>(height),
+                static_cast<std::uint32_t>(frameCount));!budget)
+            return std::unexpected(budget.error());
+    }
     const auto &draft=composer_->snapshot.get();
     const auto modelLabel=draft.modelId==model && draft.video==video?draft.modelLabel:std::string{};
-    auto queued=generationQueue_->enqueue({video?"Video":"Image",model,std::move(parameters),modelLabel,localDraft_->modelSource(model)});
+    auto queued=generationQueue_->enqueue({video?"Video":"Image",model,std::move(parameters),modelLabel,localDraft_->modelSource(model),std::move(target)});
     if (!queued) return std::unexpected(queued.error());
     if ((*queued)->state.get()==generation::QueueState::Failed)
         return ii::core::fail(ii::core::ErrorCode::failed,(*queued)->error.get());
     if ((*queued)->state.get()==generation::QueueState::Canceled)
         return ii::core::fail(ii::core::ErrorCode::cancelled,"Generation was canceled");
+    return *queued;
+}
+ii::core::Result<void> NativeApplicationShell::submitGeneration(bool video,vm::Value parameters) {
+    // Quick and advanced generation share the selected board contract when a
+    // document is open. The immutable queue request retains that identity.
+    auto queued=documentSession_->hasDocument.get()
+        ? submitArtboardGeneration(video,std::move(parameters))
+        : enqueueGeneration(video,std::move(parameters));
+    if (!queued) return std::unexpected(queued.error());
     if (auto shown=navigate("review");!shown && workspace_) (void)workspace_->setError(shown.error().message);
     return {};
+}
+ii::core::Result<generation::Queue::Job> NativeApplicationShell::submitArtboardGeneration(bool video,vm::Value parameters) {
+    if (parameters.kind()!=ii::core::ValueKind::object)
+        return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Generation parameters must be an object");
+    std::shared_ptr<const iiSharedCanvas::Document> snapshot;
+    try {snapshot=documentSession_->snapshot();}
+    catch (const std::logic_error &) {
+        return ii::core::fail(ii::core::ErrorCode::wrong_executor,"Artboard generation requires the document owner thread");
+    }
+    if (!snapshot) return ii::core::fail(ii::core::ErrorCode::closed,"No document is open");
+    const auto id=documentSession_->selectedArtboard.get();
+    const auto board=std::ranges::find_if(snapshot->artboards,[&](const auto &item){return item.id==id;});
+    if (board==snapshot->artboards.end())
+        return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Select an artboard before generating");
+    const auto width=board->region.extent.width,height=board->region.extent.height;
+    // The image contract requires multiples of eight; the video draft requires
+    // multiples of 32. Never silently crop or resize the selected artboard.
+    const auto minimum=video?32:64,step=video?32:8;
+    if (width<minimum || height<minimum || width>4096 || height>4096 || width%step || height%step)
+        return ii::core::fail(ii::core::ErrorCode::out_of_range,"Selected artboard dimensions are unsupported by this generation service");
+    auto values=vm::object(parameters);
+    values["width"]=vm::Value(static_cast<std::int64_t>(width));
+    values["height"]=vm::Value(static_cast<std::int64_t>(height));
+    return enqueueGeneration(video,vm::Value(std::move(values)),generation::ArtboardTarget{documentSession_->documentGeneration.get(),id});
+}
+ii::core::Result<void> NativeApplicationShell::applyGenerationResult(const vm::Value &entry) {
+    if (!canvasFiles_) return ii::core::fail(ii::core::ErrorCode::unsupported,"Canvas file service is unavailable");
+    const auto job=generationJob(generationQueue_,entry);
+    if (!job || !job->request.artboardTarget || !belongsToGeneration(generationQueue_,job,entry))
+        return ii::core::fail(ii::core::ErrorCode::invalid_argument,"The selected output does not belong to an artboard generation");
+    const auto path=nativePath(vm::text(vm::get(entry,"path")));
+    const auto &reference=vm::has(entry,"societyReference")?vm::get(entry,"societyReference"):entry;
+    CanvasFileModel::Resolve resolve;
+    if (vm::has(reference,"referenceRoot")) {
+        if (!societyMaterialize_) return ii::core::fail(ii::core::ErrorCode::unsupported,"Society storage is unavailable");
+        resolve=[prepare=societyMaterialize_,reference](std::stop_token stop) {
+            return prepare(reference,[stop]{return stop.stop_requested();});
+        };
+    }
+    const auto &target=*job->request.artboardTarget;
+    if (job->request.media=="Image")
+        return canvasFiles_->applyArtboardImage(path,target.documentGeneration,target.artboardId,std::move(resolve));
+    if (job->request.media=="Video") {
+        const auto start=documentSession_->frame.get();
+        if (start<0 || static_cast<std::uint64_t>(start)>std::numeric_limits<iiSharedCanvas::FrameIndex>::max())
+            return ii::core::fail(ii::core::ErrorCode::out_of_range,"Video start is outside the document timeline");
+        return canvasFiles_->applyArtboardVideo(path,target.documentGeneration,target.artboardId,
+            static_cast<iiSharedCanvas::FrameIndex>(start),std::move(resolve));
+    }
+    return ii::core::fail(ii::core::ErrorCode::unsupported,"This generation result cannot be applied to an artboard");
 }
 ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime::EventLoop &loop,
     std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> executor,std::filesystem::path publicationStagingRoot) {
@@ -497,6 +592,7 @@ ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime:
         background->setErrorHandler(reportPanelError);
         audio->setErrorHandler(reportPanelError);
         auto light=editor::LightPanelModel::create(documentSession_,loop,executor,toolCatalog);
+        auto effects=editor::EffectsInspectorModel::create(documentSession_,loop,executor,toolCatalog,remakeEffectsCatalog);
         auto brush=editor::BrushToolModel::create(documentSession_,loop,executor);
         const auto brushSpec=editor::brushPanelSpec();
         iiSharedCanvas::BitmapBrush settings;settings.size=brushSpec.size.initial;
@@ -508,6 +604,7 @@ ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime:
         editorWorkspace_->setBackgroundPanel(background);
         editorWorkspace_->setAudioPanel(audio);
         editorWorkspace_->setLightPanel(light);
+        editorWorkspace_->setEffectsPanel(effects);
         editorWorkspace_->setBrushPanel(brush);
         editorWorkspace_->setFramePresenter(presenter);
         publishingWorkspace_->setFramePresenter(publishPresenter);
@@ -520,6 +617,7 @@ ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime:
         if (backgroundPanel_) backgroundPanel_->close();
         if (audioPanel_) audioPanel_->close();
         if (lightPanel_) lightPanel_->close();
+        if (effectsPanel_) effectsPanel_->close();
         if (brushPanel_) brushPanel_->close();
         if (playback_) playback_->close();
         framePresenter_=std::move(presenter);
@@ -529,6 +627,7 @@ ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime:
         backgroundPanel_=std::move(background);
         audioPanel_=std::move(audio);
         lightPanel_=std::move(light);
+        effectsPanel_=std::move(effects);
         brushPanel_=std::move(brush);
         playback_=std::move(playback);
         updateAudioFileBindings();
@@ -558,6 +657,7 @@ void NativeApplicationShell::disconnectFrameRenderer() {
     editorWorkspace_->setBackgroundPanel({});
     editorWorkspace_->setAudioPanel({});
     editorWorkspace_->setLightPanel({});
+    editorWorkspace_->setEffectsPanel({});
     editorWorkspace_->setBrushPanel({});
     editorWorkspace_->setFramePresenter({});
     publishingWorkspace_->setFramePresenter({});
@@ -570,6 +670,7 @@ void NativeApplicationShell::disconnectFrameRenderer() {
     if (backgroundPanel_) backgroundPanel_->close();
     if (audioPanel_) audioPanel_->close();
     if (lightPanel_) lightPanel_->close();
+    if (effectsPanel_) effectsPanel_->close();
     if (brushPanel_) brushPanel_->close();
     if (playback_) playback_->close();
     framePresenter_.reset();
@@ -579,14 +680,18 @@ void NativeApplicationShell::disconnectFrameRenderer() {
     backgroundPanel_.reset();
     audioPanel_.reset();
     lightPanel_.reset();
+    effectsPanel_.reset();
     brushPanel_.reset();
     playback_.reset();
 }
 ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::EventLoop &loop,CanvasFileModel::Submit submit) {
     if (!submit) return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Canvas file worker is required");
     try {
+        auto previewSubmit=submit;
         auto model=CanvasFileModel::create(documentSession_,loop,submit);
+        auto exporter=ArtboardExportService::create(documentSession_,loop,submit);
         auto reviewSave=ReviewFileSave::create(loop,std::move(submit));
+        exporter->setPicker(canvasFilePicker_);
         reviewSave->setPicker(canvasFilePicker_);
         const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
         reviewSave->setErrorHandler([weak](const std::string &message) {
@@ -597,8 +702,14 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
                 if (shell->canvasFiles_) shell->canvasFiles_->reportError(result.error().message);
         });
         if (canvasFiles_) canvasFiles_->close();
+        if (artboardExport_) artboardExport_->close();
         if (reviewFileSave_) reviewFileSave_->close();
         canvasFiles_=std::move(model);
+        reviewPlaybackFactory_=videoImportAvailable()?[sender=loop.sender(),previewSubmit] {
+            return std::static_pointer_cast<review::ReviewPlaybackPort>(review::NativeReviewVideoPlayback::create(sender,previewSubmit,
+                [] {return ii::runtime::Clock::now();}));
+        }:std::function<std::shared_ptr<review::ReviewPlaybackPort>()>{};
+        artboardExport_=std::move(exporter);
         reviewFileSave_=std::move(reviewSave);
         reviewSaveStatusObserver_=reviewFileSave_->status.observe([weak](const auto &,std::uint64_t) {
             if (auto shell=weak.lock()) shell->updateHistoryStatus();
@@ -607,9 +718,15 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
             if (auto shell=weak.lock()) if (auto gallery=shell->reviewGallery_.lock();gallery && gallery->active())
                 shell->configureReviewActions(gallery);
         });
+        canvasFileBusyObserver_=canvasFiles_->busy.observe([weak](bool,std::uint64_t) {
+            if (auto shell=weak.lock()) if (auto gallery=shell->reviewGallery_.lock();gallery && gallery->active())
+                shell->configureReviewActions(gallery);
+        });
         canvasFileErrorObserver_=canvasFiles_->error.observe([weak](const auto &message,std::uint64_t) {
             if (auto shell=weak.lock()) {
                 if (shell->workspace_) (void)shell->workspace_->setError(message);
+                if (!message.empty()) if (auto media=shell->reviewMedia_.lock();media && media->active())
+                    (void)media->setVisible(true);
                 shell->updateHistoryStatus();
             }
         });
@@ -626,19 +743,27 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
     } catch (...) {return ii::core::fail(ii::core::ErrorCode::failed,"Cannot connect canvas file services",std::current_exception());}
 }
 void NativeApplicationShell::disconnectCanvasFiles() {
+    reviewPlaybackFactory_={};
+    if (auto media=reviewMedia_.lock();media && media->active()) (void)media->setVisible(false);
+    reviewMedia_.reset();
     if (auto gallery=reviewGallery_.lock();gallery && gallery->active()) {gallery->setEditHandler({});gallery->setSaveFileHandler({});}
     canvasFilePicker_={};
     canvasDialogPending_=false;
-    canvasFileErrorObserver_={};
+    canvasFileErrorObserver_={};canvasFileBusyObserver_={};
     reviewSaveStatusObserver_={};reviewSaveBusyObserver_={};
     if (reviewFileSave_) reviewFileSave_->close();
     reviewFileSave_.reset();
+    if (artboardExport_) artboardExport_->close();
+    artboardExport_.reset();
     storageWorkspace_->setOpenHandler({});
     editorWorkspace_->setFileModel({},{});
     if (selectedFile_) selectedFile_->setOpenHandler({});
     if (canvasFiles_) canvasFiles_->close();
     canvasFiles_.reset();
     updateHistoryStatus();
+}
+std::shared_ptr<review::ReviewPlaybackPort> NativeApplicationShell::createReviewPlayback() const {
+    return reviewPlaybackFactory_?reviewPlaybackFactory_():std::shared_ptr<review::ReviewPlaybackPort>{};
 }
 ii::core::Result<void> NativeApplicationShell::connectSocietyStorage(ii::runtime::EventLoop &loop,
     CanvasFileModel::Submit submit,std::filesystem::path selection,std::filesystem::path explicitRoot) {
@@ -791,9 +916,9 @@ void NativeApplicationShell::selectRecentFile(const std::string &key) {
     pendingRecentSelection_.reset();
     if (workspace_) (void)workspace_->setError("Recent file selection did not settle");
 }
-void NativeApplicationShell::openRecentCanvas(const vm::Value &entry) {
+void NativeApplicationShell::openRecentCanvas(const vm::Value &entry,bool generatedVideo) {
     const auto path=nativePath(vm::text(vm::get(entry,"nativePath"),vm::text(vm::get(entry,"path"))));
-    if (!canvasFiles_ || !supportsCanvasInput(path)) {
+    if (!canvasFiles_ || !(generatedVideo?isCanvasVideo(path) && videoImportAvailable():supportsCanvasInput(path))) {
         if (workspace_) (void)workspace_->setError("This file cannot be opened in the canvas editor");return;
     }
     // History keeps its file reference alongside the result metadata. Other
@@ -806,7 +931,8 @@ void NativeApplicationShell::openRecentCanvas(const vm::Value &entry) {
             return prepare(reference,[stop]{return stop.stop_requested();});
         };
     }
-    if (auto result=canvasFiles_->open(path,std::move(resolve)); !result)
+    auto result=generatedVideo?canvasFiles_->openGeneratedVideo(path,std::move(resolve)):canvasFiles_->open(path,std::move(resolve));
+    if (!result)
         canvasFiles_->reportError(result.error().message);
 }
 void NativeApplicationShell::updateHistoryStatus() {
@@ -822,13 +948,40 @@ void NativeApplicationShell::configureReviewActions(const std::shared_ptr<review
     const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
     gallery->setEditHandler([weak](std::vector<vm::Value> entries) {
         auto shell=weak.lock();if (!shell || !shell->canvasFiles_ || entries.size()!=1) return;
+        // Release preview frames before the editor decodes the selected file.
+        if (auto media=shell->reviewMedia_.lock();media && media->active())(void)media->setVisible(false);
+        const auto job=generationJob(shell->generationQueue_,entries.front());
+        if (job && job->request.artboardTarget) {
+            if (auto applied=shell->applyGenerationResult(entries.front());!applied)
+                shell->canvasFiles_->reportError(applied.error().message);
+            return;
+        }
+        if (job && job->request.media=="Video") {
+            if (!belongsToGeneration(shell->generationQueue_,job,entries.front())) {
+                shell->canvasFiles_->reportError("The selected video does not belong to this generation");return;
+            }
+            shell->openRecentCanvas(entries.front(),true);return;
+        }
         shell->openRecentCanvas(entries.front());
     },[weak](const std::vector<vm::Value> &entries) {
         const auto shell=weak.lock();
-        if (!shell || !shell->canvasFiles_ || entries.size()!=1) return false;
+        if (!shell || !shell->canvasFiles_ || shell->canvasFiles_->busy.get() || entries.size()!=1) return false;
+        const auto job=generationJob(shell->generationQueue_,entries.front());
+        if (job && job->request.artboardTarget) {
+            const auto &target=*job->request.artboardTarget;
+            const auto *document=shell->documentSession_->document();
+            const auto path=nativePath(vm::text(vm::get(entries.front(),"path")));
+            const bool supported=(job->request.media=="Image" && isCanvasImage(path)) ||
+                (job->request.media=="Video" && videoImportAvailable() && isCanvasVideo(path));
+            return supported && belongsToGeneration(shell->generationQueue_,job,entries.front()) &&
+                shell->documentSession_->documentGeneration.get()==target.documentGeneration && document &&
+                iiSharedCanvas::findArtboard(*document,target.artboardId);
+        }
         const auto path=vm::text(vm::get(entries.front(),"path"));
+        if (job && job->request.media=="Video")
+            return videoImportAvailable() && isCanvasVideo(nativePath(path)) && belongsToGeneration(shell->generationQueue_,job,entries.front());
         return !path.empty() && supportsCanvasInput(nativePath(path));
-    });
+    },true);
     gallery->setSaveFileHandler([weak](std::vector<vm::Value> entries) {
         auto shell=weak.lock();if (!shell || !shell->reviewFileSave_ || entries.size()!=1) return;
         if (shell->canvasFiles_) shell->canvasFiles_->reportError({});
@@ -893,6 +1046,7 @@ void NativeApplicationShell::disconnectGenerationPreferences() {
 void NativeApplicationShell::setCanvasFilePicker(CanvasFilePicker picker) {
     canvasFilePicker_=std::move(picker);
     if (reviewFileSave_) reviewFileSave_->setPicker(canvasFilePicker_);
+    if (artboardExport_) artboardExport_->setPicker(canvasFilePicker_);
     updateCanvasFileBindings();
     updateAudioFileBindings();
     updateBackgroundFileBindings();

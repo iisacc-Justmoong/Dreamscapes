@@ -1,5 +1,8 @@
 # Home 생성 큐의 LVUI 이전
 
+현재 상태(2026-11-27): 아래에 기술된 QML 호스트, Qt Quick 어댑터와 관련 시험은 과거 기록이다.
+현재 LVUI 네이티브 구현과 기능 제한은 [네이티브 뷰 전환](NativeViewCutover.md)을 따른다.
+
 ## 현재 범위
 
 `NativeHomeQueue.lvui`는 Dreamscapes Home의 기존 생성 큐를 LVUI와 iiGUI로 표현하는

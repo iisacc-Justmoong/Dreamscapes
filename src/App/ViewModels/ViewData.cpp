@@ -1,13 +1,10 @@
 #include "ViewData.h"
-#include "LvuiStyleTokens.h"
 #include "GenerationProjection.h"
 #include "SnapshotListModel.h"
 #include "VideoTimelineModel.h"
 #include "TimelinePlaybackModel.h"
 #include <QDateTime>
 #include <QFile>
-#include <QJSValue>
-#include <QQmlEngine>
 #include <iiJson>
 #include <regex>
 
@@ -39,8 +36,7 @@ std::optional<Value> loadNativeViewCatalog(std::string_view name) {
 }
 } // namespace
 Value nativeValue(const QVariant &input) {
-    const auto value =
-        input.metaType() == QMetaType::fromType<QJSValue>() ? input.value<QJSValue>().toVariant() : input;
+    const auto &value = input;
     if (!value.isValid() || value.isNull())
         return {};
     switch (value.metaType().id()) {
@@ -326,19 +322,5 @@ bool ViewDataDomain::containsView(const QString &id) const {
 }
 QVariantList ViewDataDomain::fieldsByType(const QVariant &fields, const QString &type) const {
     return read(Read::fieldsByType, {fields, type}).toList();
-}
-void registerNativeViewModelTypes() {
-    registerLvuiStyleTypes();
-    qmlRegisterType<TimelinePlaybackModel>("Dreamscapes.Storage", 1, 0, "NativeTimelinePlayback");
-    qmlRegisterUncreatableType<ViewProjectionModel>("Dreamscapes.Storage", 1, 0, "NativeViewProjection",
-                                                   "Owned by NativeData");
-    qmlRegisterType<SnapshotListModel>("Dreamscapes.Storage", 1, 0, "NativeSnapshotListModel");
-    qmlRegisterType<GenerationProjection>("Dreamscapes.Storage", 1, 0, "NativeGenerationProjection");
-    qmlRegisterType<VideoTimelineModel>("Dreamscapes.Storage", 1, 0, "NativeVideoTimeline");
-    qmlRegisterType<VideoTimelineModel>("Dreamscapes.Storage", 1, 0, "VideoTimelineState");
-    qmlRegisterUncreatableType<ViewDataDomain>("Dreamscapes.Storage", 1, 0, "NativeViewDataDomain",
-                                               "Owned by NativeData");
-    qmlRegisterSingletonType<ViewData>("Dreamscapes.Storage", 1, 0, "NativeData",
-                                       [](QQmlEngine *, QJSEngine *) -> QObject * { return new ViewData; });
 }
 } // namespace dreamscapes

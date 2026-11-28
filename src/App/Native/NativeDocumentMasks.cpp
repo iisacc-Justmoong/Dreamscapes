@@ -1,4 +1,5 @@
 #include "NativeDocumentSession.h"
+#include "NativeDocumentLayerProjection.h"
 #include <Document/DocumentEditor.h>
 #include <Validation/Validation.h>
 #include <algorithm>
@@ -42,11 +43,11 @@ ii::core::Result<std::string> DocumentSession::createLayerMask(std::string_view 
     using namespace iiSharedCanvas;
     if (auto valid=writable();!valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
     const std::string layerId(requested);const auto *source=findLayer(*document_,layerId);
-    if (!source || layerRole(*source)!=LayerRole::Artwork)
+    if (!source || !detail::layerInScope(*document_,selectedArtboard.get(),*source) || layerRole(*source)!=LayerRole::Artwork)
         return ii::core::fail(ErrorCode::invalid_argument,"Select an artwork layer for the mask");
     Guard guard(editingStructure_);
     try {
@@ -75,19 +76,24 @@ ii::core::Result<std::string> DocumentSession::createLassoMask(std::string_view 
     using namespace iiSharedCanvas;
     if (auto valid=writable();!valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if (points.size()<3 || points.size()>4096) return ii::core::fail(ErrorCode::invalid_argument,"A lasso needs 3 to 4096 points");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
     const std::string layerId(requested);const auto *layer=findLayer(*document_,layerId);
     const auto kind=layer?layerKind(*layer):std::nullopt;
-    if (!layer || layerRole(*layer)!=LayerRole::Artwork || !kind ||
+    if (!layer || !detail::layerInScope(*document_,selectedArtboard.get(),*layer) || layerRole(*layer)!=LayerRole::Artwork || !kind ||
         (*kind!=LayerKind::StaticBitmap && *kind!=LayerKind::StaticVector))
         return ii::core::fail(ErrorCode::unsupported,"Select a static artwork layer for a lasso mask");
-    const auto &properties=layerProperties(*layer);const auto t=properties.transform;
+    const auto &properties=layerProperties(*layer);auto t=properties.transform;
+    if (properties.artboardId) {
+        const auto *board=findArtboard(*document_,*properties.artboardId);
+        if (!board) return ii::core::fail(ErrorCode::invalid_argument,"The layer's artboard is unavailable");
+        t.translationX+=board->region.origin.x;t.translationY+=board->region.origin.y;
+    }
     const auto determinant=t.m11*t.m22-t.m12*t.m21;
-    if (!properties.motion.empty() || properties.artboardId || !std::isfinite(determinant) || std::abs(determinant)<1e-12)
-        return ii::core::fail(ErrorCode::unsupported,"Lasso masks require an unanimated, invertible layer without artboard clipping");
+    if (!properties.motion.empty() || !std::isfinite(determinant) || std::abs(determinant)<1e-12)
+        return ii::core::fail(ErrorCode::unsupported,"Lasso masks require an unanimated, invertible layer");
     try {
         double left=std::numeric_limits<double>::infinity(),top=left,right=-left,bottom=-left;
         for (auto &p:points) {
@@ -138,11 +144,11 @@ ii::core::Result<std::string> DocumentSession::duplicateLayerMask(std::string_vi
     using namespace iiSharedCanvas;
     if (auto valid=writable();!valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
     const std::string layerId(requested),sourceId(requestedMask);const auto *source=findLayer(*document_,layerId);
-    if (!source || layerRole(*source)!=LayerRole::Artwork)
+    if (!source || !detail::layerInScope(*document_,selectedArtboard.get(),*source) || layerRole(*source)!=LayerRole::Artwork)
         return ii::core::fail(ErrorCode::invalid_argument,"Select an artwork layer for the mask");
     const auto &stack=layerProperties(*source).appearance.maskStack;
     if (std::ranges::none_of(stack,[&](const auto &entry){return entry.id==sourceId;}))
@@ -177,9 +183,9 @@ ii::core::Result<void> DocumentSession::removeLayerMask(std::string_view request
     using namespace iiSharedCanvas;
     if (auto valid=writable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     const std::string layerId(requested),id(requestedMask);const auto *layer=findLayer(*document_,layerId);
-    if (!layer) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
+    if (!layer || !detail::layerInScope(*document_,selectedArtboard.get(),*layer)) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
     auto appearance=layerProperties(*layer).appearance;
     const auto found=std::ranges::find_if(appearance.maskStack,[&](const auto &entry){return entry.id==id;});
     if (found==appearance.maskStack.end()) return ii::core::fail(ErrorCode::invalid_argument,"Mask is unavailable");
@@ -195,13 +201,13 @@ ii::core::Result<void> DocumentSession::updateLayerMask(std::string_view request
     using namespace iiSharedCanvas;
     if (auto valid=writable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if ((patch.density && (!std::isfinite(*patch.density)||*patch.density<0||*patch.density>1)) ||
         (patch.featherRadius && (!std::isfinite(*patch.featherRadius)||*patch.featherRadius<0||*patch.featherRadius>128)) ||
         (patch.combine && static_cast<unsigned>(*patch.combine)>static_cast<unsigned>(MaskCombineMode::Replace)))
         return ii::core::fail(ErrorCode::invalid_argument,"Mask parameters are outside their supported ranges");
     const std::string layerId(requested),id(requestedMask);const auto *layer=findLayer(*document_,layerId);
-    if (!layer) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
+    if (!layer || !detail::layerInScope(*document_,selectedArtboard.get(),*layer)) return ii::core::fail(ErrorCode::invalid_argument,"Layer is unavailable");
     auto appearance=layerProperties(*layer).appearance;
     const auto found=std::ranges::find_if(appearance.maskStack,[&](const auto &entry){return entry.id==id;});
     if (found==appearance.maskStack.end()) return ii::core::fail(ErrorCode::invalid_argument,"Mask is unavailable");
@@ -221,9 +227,9 @@ ii::core::Result<void> DocumentSession::setLayerMaskStackEnabled(std::string_vie
     using namespace iiSharedCanvas;
     if (auto valid=writable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
+    if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     const std::string layerId(requested);const auto *layer=findLayer(*document_,layerId);
-    if (!layer || layerRole(*layer)!=LayerRole::Artwork)
+    if (!layer || !detail::layerInScope(*document_,selectedArtboard.get(),*layer) || layerRole(*layer)!=LayerRole::Artwork)
         return ii::core::fail(ErrorCode::invalid_argument,"Select an artwork layer first");
     auto appearance=layerProperties(*layer).appearance;
     if (appearance.maskStackEnabled==value) return {};

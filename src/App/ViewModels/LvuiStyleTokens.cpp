@@ -2,7 +2,6 @@
 
 #include <LVUI>
 #include <QDebug>
-#include <QtQml/qqml.h>
 #include <limits>
 
 namespace dreamscapes {
@@ -34,14 +33,4 @@ qreal LvuiStyleTokens::metric(const QString &name) {
     return *resolved;
 }
 
-void registerLvuiStyleTypes() {
-    static const bool registered = [] {
-        qmlRegisterSingletonType<LvuiStyleTokens>("Dreamscapes.Style", 1, 0, "Tokens",
-                                                 [](QQmlEngine *, QJSEngine *) -> QObject * {
-                                                     return new LvuiStyleTokens;
-                                                 });
-        return true;
-    }();
-    (void)registered;
-}
 } // namespace dreamscapes
