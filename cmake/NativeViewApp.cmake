@@ -542,6 +542,8 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     endif()
     add_test(NAME Dreamscapes.RemakeFigmaInventory COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_remake_figma_inventory.py")
+    add_test(NAME Dreamscapes.ReviewLicenseTools COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_review_license_tools.py")
     add_executable(DreamscapesNativeHomeLocalDraftTests tests/tst_native_home_local_draft.cpp)
     target_link_libraries(DreamscapesNativeHomeLocalDraftTests PRIVATE DreamscapesNativeViewApp)
     add_test(NAME Dreamscapes.NativeHomeLocalDraft COMMAND DreamscapesNativeHomeLocalDraftTests)
