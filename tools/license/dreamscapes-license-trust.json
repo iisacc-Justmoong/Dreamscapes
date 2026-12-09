@@ -1,0 +1,7 @@
+{
+  "kid": "dreamscapes-2026-12",
+  "algorithm": "Ed25519",
+  "publicKey": "AUHwZG1RLhfPjTFod2EE1d7tp5Yg0A4SOobmNanIQm8",
+  "keychainService": "com.iisacc.dreamscapes.license-signing",
+  "createdAt": "2026-12-09T17:22:17+09:00"
+}
