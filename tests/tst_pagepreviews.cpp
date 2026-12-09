@@ -1,4 +1,4 @@
-#include "App/Views/Editor/EditorPagePreviews.h"
+#include "Dreamscapes/Views/Editor/EditorPagePreviews.h"
 #include <QSignalSpy>
 #include <QtTest>
 #include <algorithm>

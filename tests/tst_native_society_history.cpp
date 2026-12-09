@@ -1,6 +1,6 @@
-#include "App/Native/NativeSocietyHistory.h"
+#include "Dreamscapes/Native/NativeSocietyHistory.h"
 #ifdef DREAMSCAPES_HISTORY_IMAGE_TEST
-#include "App/Native/NativeFileImages.h"
+#include "Dreamscapes/Native/NativeFileImages.h"
 #include <iiSDKCore>
 #include <thread>
 #endif

@@ -1,5 +1,5 @@
-#include "App/Views/Result/NativeReviewGalleryView.h"
-#include "App/Views/Result/NativeReviewImages.h"
+#include "Dreamscapes/Views/Result/NativeReviewGalleryView.h"
+#include "Dreamscapes/Views/Result/NativeReviewImages.h"
 #include <File/DocumentFile.h>
 #include <Serialization/IiscCodec.h>
 #include <iiFileProvider>

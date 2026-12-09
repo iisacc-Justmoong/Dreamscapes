@@ -1,6 +1,6 @@
-#include "App/Views/Home/NativeHomePresetGroupView.h"
-#include "App/Views/Home/NativeHomeComposerChoiceView.h"
-#include "App/Views/Home/NativeHomePresetSaveView.h"
+#include "Dreamscapes/Views/Home/NativeHomePresetGroupView.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerChoiceView.h"
+#include "Dreamscapes/Views/Home/NativeHomePresetSaveView.h"
 #include "iiGUI/WidgetState.h"
 #include <iiGUI>
 #include <iiSDKCore>

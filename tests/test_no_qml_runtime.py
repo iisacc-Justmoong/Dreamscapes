@@ -5,7 +5,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / "src" / "App"
+APP = ROOT / "App" / "Dreamscapes"
 BUILD_RUNTIME = re.compile(
     r"\b(?:qt6?_add_qml_module|lvrs_configure_qml_app)\b|"
     r"\b(?:LVRS::\w+|Qt[56]::(?:Qml|Quick)\w*)\b|"

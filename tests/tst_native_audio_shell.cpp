@@ -1,5 +1,5 @@
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include "NativeAssets.h"
 #include <Audio/AudioCodec.h>
 #include <iiFileProvider>
@@ -60,11 +60,11 @@ int main() {
         iiFileProvider::native::File::write(imagePath,original);
         auto background=editor->backgroundPanel.get();
         const auto sharedDocument=shell->documentSession()->snapshot();
-        good(shell->navigate("src/App/Views/Editor/EditorBackgroundColorPanel.lvui"));drain();
+        good(shell->navigate("App/Dreamscapes/Views/Editor/EditorBackgroundColorPanel.lvui"));drain();
         check(background && !background->replaceMode.get() && editor->activePanel.get()=="background-color" &&
               shell->documentSession()->snapshot()==sharedDocument,
               "the direct background color route did not use the live document and panel model");
-        good(shell->navigate("src/App/Views/Editor/EditorBackgroundReplacePanel.lvui"));drain();
+        good(shell->navigate("App/Dreamscapes/Views/Editor/EditorBackgroundReplacePanel.lvui"));drain();
         check(background->replaceMode.get() && editor->activePanel.get()=="background-color" &&
               shell->documentSession()->snapshot()==sharedDocument,
               "the direct background replace route did not use the live document and panel model");

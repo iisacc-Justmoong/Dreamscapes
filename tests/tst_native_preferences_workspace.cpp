@@ -1,4 +1,4 @@
-#include "App/Views/Preferences/NativePreferencesWorkspace.h"
+#include "Dreamscapes/Views/Preferences/NativePreferencesWorkspace.h"
 #include <iostream>
 #include <stdexcept>
 

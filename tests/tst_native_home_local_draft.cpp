@@ -1,6 +1,6 @@
-#include "App/Views/Home/NativeHomeLocalDraft.h"
-#include "App/Views/Home/NativeHomeComposerChoice.h"
-#include "App/Generation/ModelPreferences.h"
+#include "Dreamscapes/Views/Home/NativeHomeLocalDraft.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerChoice.h"
+#include "Dreamscapes/Generation/ModelPreferences.h"
 #include <algorithm>
 #include <array>
 #include <iostream>

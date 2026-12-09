@@ -1,5 +1,5 @@
 #include "BaselineReviewModel.h"
-#include "App/Views/Result/NativeReviewSession.h"
+#include "Dreamscapes/Views/Result/NativeReviewSession.h"
 #include <QDateTime>
 #include <QUrl>
 #include <QJsonDocument>

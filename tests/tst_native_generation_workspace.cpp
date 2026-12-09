@@ -1,5 +1,5 @@
-#include "App/Views/Generation/NativeGenerationWorkspace.h"
-#include "App/Views/Home/NativeHomeLocalDraft.h"
+#include "Dreamscapes/Views/Generation/NativeGenerationWorkspace.h"
+#include "Dreamscapes/Views/Home/NativeHomeLocalDraft.h"
 #include <iostream>
 #include <stdexcept>
 #include <thread>

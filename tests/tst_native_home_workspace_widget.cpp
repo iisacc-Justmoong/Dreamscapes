@@ -1,5 +1,5 @@
-#include "App/Views/Home/NativeHomeWorkspaceSources.h"
-#include "App/Views/Home/NativeHomeWorkspaceView.h"
+#include "Dreamscapes/Views/Home/NativeHomeWorkspaceSources.h"
+#include "Dreamscapes/Views/Home/NativeHomeWorkspaceView.h"
 #include "iiGUI/WidgetState.h"
 #include <iiGUI>
 #include <iiSDKCore>

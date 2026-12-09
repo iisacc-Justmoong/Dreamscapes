@@ -1,7 +1,7 @@
-#include "App/Native/NativeSocietyGeneration.h"
-#include "App/Native/NativeGenerationMetadata.h"
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeSocietyModels.h"
+#include "Dreamscapes/Native/NativeSocietyGeneration.h"
+#include "Dreamscapes/Native/NativeGenerationMetadata.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeSocietyModels.h"
 #include <iiFileProvider>
 #include <iiJson>
 #include <iiVisualCodec>

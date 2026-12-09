@@ -1,5 +1,5 @@
 #import <AppKit/AppKit.h>
-#include "App/Views/Failure/NativeFailureDetails.h"
+#include "Dreamscapes/Views/Failure/NativeFailureDetails.h"
 #include <iiGUI/DesktopCommon.h>
 #include <iostream>
 #include <stdexcept>

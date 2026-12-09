@@ -1,4 +1,4 @@
-#include "App/Views/Editor/NativeHistogram.h"
+#include "Dreamscapes/Views/Editor/NativeHistogram.h"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>

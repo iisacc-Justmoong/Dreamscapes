@@ -1,5 +1,5 @@
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeSocietyDaemon.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeSocietyDaemon.h"
 #include <iiSDKCore>
 #include <iostream>
 #include <stdexcept>

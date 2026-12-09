@@ -1,8 +1,8 @@
-#include "App/Generation/FailureAgent.h"
-#include "App/Generation/FailureEvidence.h"
-#include "App/Generation/FailureModelBudget.h"
-#include "App/Generation/FailureExplanationRetry.h"
-#include "App/Generation/FailureReportStorage.h"
+#include "Dreamscapes/Generation/FailureAgent.h"
+#include "Dreamscapes/Generation/FailureEvidence.h"
+#include "Dreamscapes/Generation/FailureModelBudget.h"
+#include "Dreamscapes/Generation/FailureExplanationRetry.h"
+#include "Dreamscapes/Generation/FailureReportStorage.h"
 #include <QtTest>
 #include <QTemporaryDir>
 #include <QFile>

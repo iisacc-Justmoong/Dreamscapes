@@ -1,8 +1,8 @@
-#include "App/Views/Publishing/NativePublicationService.h"
-#include "App/Views/Publishing/NativePublishWorkspace.h"
-#include "App/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Views/Publishing/NativePublicationService.h"
+#include "Dreamscapes/Views/Publishing/NativePublishWorkspace.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
 #ifdef DREAMSCAPES_PUBLICATION_WIDGET_TEST
-#include "App/Views/Publishing/NativePublishWorkspaceView.h"
+#include "Dreamscapes/Views/Publishing/NativePublishWorkspaceView.h"
 #include <iiGUI/WidgetState.h>
 #endif
 #include <iiSDKCore>

@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeWorkspace.h"
+#include "Dreamscapes/Views/Home/NativeHomeWorkspace.h"
 #include <iiGUI>
 #include <cmath>
 #include <iostream>

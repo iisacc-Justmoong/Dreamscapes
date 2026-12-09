@@ -1,4 +1,4 @@
-#include "App/Native/NativeApplicationWindow.h"
+#include "Dreamscapes/Native/NativeApplicationWindow.h"
 #include <iiSDKCore>
 #include <iostream>
 #include <stdexcept>

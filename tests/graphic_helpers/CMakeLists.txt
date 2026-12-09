@@ -19,10 +19,10 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 get_filename_component(DREAMSCAPES_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 add_executable(DreamscapesGraphicHelperValuesTests
     "${DREAMSCAPES_ROOT}/tests/tst_graphichelpervalues.cpp"
-    "${DREAMSCAPES_ROOT}/src/App/Views/Editor/EditorGraphicHelperValues.cpp"
-    "${DREAMSCAPES_ROOT}/src/App/Views/Editor/EditorGraphicAdjust.cpp")
+    "${DREAMSCAPES_ROOT}/App/Dreamscapes/Views/Editor/EditorGraphicHelperValues.cpp"
+    "${DREAMSCAPES_ROOT}/App/Dreamscapes/Views/Editor/EditorGraphicAdjust.cpp")
 target_compile_features(DreamscapesGraphicHelperValuesTests PRIVATE cxx_std_23)
-target_include_directories(DreamscapesGraphicHelperValuesTests PRIVATE "${DREAMSCAPES_ROOT}/src")
+target_include_directories(DreamscapesGraphicHelperValuesTests PRIVATE "${DREAMSCAPES_ROOT}/App")
 target_link_libraries(DreamscapesGraphicHelperValuesTests PRIVATE Qt6::Core Qt6::Gui iiGraphicAdjust::iiGraphicAdjust)
 add_test(NAME Dreamscapes.GraphicHelperValues COMMAND DreamscapesGraphicHelperValuesTests)
 add_test(NAME Dreamscapes.GraphicHelperValuesInvalidParameters COMMAND DreamscapesGraphicHelperValuesTests malformedParametersAreRejected)

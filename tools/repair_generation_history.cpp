@@ -1,4 +1,4 @@
-#include "App/Generation/ImageCanvas.h"
+#include "Dreamscapes/Generation/ImageCanvas.h"
 #include <iiSocietyContainer>
 #include <iiSocietyHelper>
 #include <iiFileProvider>

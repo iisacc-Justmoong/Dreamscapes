@@ -14,7 +14,7 @@
 Build with `cmake -S . -B build` and `cmake --build build --target Dreamscapes`. The default native build requires `iiSharedCanvasNative` 0.35.39 and `iiGraphicAdjust` 0.6.2 or compatible newer packages. Desktop also requires `iiSocietyHelperNative` 0.12.1 or a compatible newer package.
 The native executable accepts `--help` and `--list-views` as non-GUI agent
 commands and `--view image` to select an initial view. Its Python inventory is available from
-`src/App/Native/dreamscapes_views.py`.
+`App/Dreamscapes/Native/dreamscapes_views.py`.
 
 ## Earlier Qt application documentation
 
@@ -140,21 +140,21 @@ geometry does not edit the document. See [Compact editor layout](docs/EditorComp
 
 The first entry describes the current native application; the remaining legacy paths and behavior are historical references and do not establish current feature parity.
 
-- `src/App/Native/NativeMain.cpp`: Attaches the LVUI/iiGUI window and services to the iiSDKCore application lifecycle.
-- `src/App/Main.qml`: A single `LV.ApplicationWindow` used by all platforms connects the top/bottom placement of creation completion and go back and QuickGenerate.
-- `src/App/Views/Home/QuickGenerate.qml`: A common creation panel combining LVRS input fields, buttons, menus, and a responsive stack layout.
-- `src/App/Views/Result/GenerationResult.qml` : Generation progress/review workspace with a virtualized result grid, independent selection/shortlist/reject states, queue failure details, Inspector, synchronized comparison and original export.
-- `src/App/Views/Editor/CanvasEditor.qml` : Common editor entry screen for Home/Creation results and Back/Escape return.
+- `App/Dreamscapes/Native/NativeMain.cpp`: Attaches the LVUI/iiGUI window and services to the iiSDKCore application lifecycle.
+- `App/Dreamscapes/Main.qml`: A single `LV.ApplicationWindow` used by all platforms connects the top/bottom placement of creation completion and go back and QuickGenerate.
+- `App/Dreamscapes/Views/Home/QuickGenerate.qml`: A common creation panel combining LVRS input fields, buttons, menus, and a responsive stack layout.
+- `App/Dreamscapes/Views/Result/GenerationResult.qml` : Generation progress/review workspace with a virtualized result grid, independent selection/shortlist/reject states, queue failure details, Inspector, synchronized comparison and original export.
+- `App/Dreamscapes/Views/Editor/CanvasEditor.qml` : Common editor entry screen for Home/Creation results and Back/Escape return.
 - Generated images are stored as PNG originals in Society Generation History. Opening an image in the editor persists a self-contained `.iisc` fill canvas in Society Files without changing its PNG; see [image canvas storage](docs/ImageCanvasStorage.md).
 - Home opens local `.iisc` documents, `.iiscp` projects and image originals through the shared editor. Cmd/Ctrl and Shift select generated images for independent artboards in one `.iisc` document. The editor presents a horizontal page sequence with a focused native editing page, distance-based depth, blur and darkening, and a small bottom preview strip. Clicking a page or preview navigates without changing persisted artboard coordinates. Legacy `.iiscp` projects migrate on open. Returning preserves the prompt draft and selection. See [multi-canvas projects](docs/MultiCanvasProject.md) and [Home-to-editor routes](docs/HomeEditorRoutes.md).
 - QuickGenerate and Home queue indicators use shared LVRS icons and semantic color roles.
-- `src/App/tst_Gui.cpp` : Maintains status on Main entry point/window count/screen size change, common panel layout, input and menu selection, and request delivery verification.
-- `src/App/Generation/GenerationController.h/.cpp` : Manages app memory queue with fixed Society model reference and existing iiLocalDiffusion executor connection.
-- `src/App/Generation/tst_Generation.cpp` : Checks queue isolation, termination on re-run, model change, sequential execution, result verification, cancellation, concurrent windows, and boundary exit.
+- `App/Dreamscapes/tst_Gui.cpp` : Maintains status on Main entry point/window count/screen size change, common panel layout, input and menu selection, and request delivery verification.
+- `App/Dreamscapes/Generation/GenerationController.h/.cpp` : Manages app memory queue with fixed Society model reference and existing iiLocalDiffusion executor connection.
+- `App/Dreamscapes/Generation/tst_Generation.cpp` : Checks queue isolation, termination on re-run, model change, sequential execution, result verification, cancellation, concurrent windows, and boundary exit.
 
 Creation isolation test allows the default folder prepared by Society under `Files`, but iterates through all subfolders to verify that created files and hidden files are not leaked. Completed images must be saved only in `Generation History`.
 
-Register only sources existing in this repository for GUI test targets. There is currently no `src/App/AI` directory; registering Society's AI integration class path as Dreamscapes test source will cause CMake creation to fail. This source list is verified by the above macOS configuration/build and existing GUI regression tests.
+Register only sources existing in this repository for GUI test targets. There is currently no `App/Dreamscapes/AI` directory; registering Society's AI integration class path as Dreamscapes test source will cause CMake creation to fail. This source list is verified by the above macOS configuration/build and existing GUI regression tests.
 
 Removed platform-specific window files and the Loader that selected them. Use `Main.qml`'s `LV.ApplicationWindow` provided `isMobilePlatform` ·size class·basic adaptive scaffold policy as is. Initial size is desktop 960×640, mobile 390×844, and actual mobile window size/system transition follows LVRS platform policy. Minimum size is 320×480, allowing narrow layouts even on desktop. UI is not regenerated when window size changes, preserving prompt and screen ratio selection.
 
@@ -170,13 +170,13 @@ Register only `appContent` in `windowDragExclusionItems`. Content click does not
 
 The QuickGenerate immediately below Home uses the `Generate history` Society dashboard-like `iiSocietyContainer::DashboardFiles`. It reads the latest `Generation History/` images stored immediately below the connected Society's 20 in descending order by modification time, and previous generation results are displayed even after app re-execution. JSON Hidden files, symbolic links, and previous app-specific subfolders are excluded. It updates on file add, replace, and delete, and on home return and window reactivation, and maintains the list and horizontal scroll position if the content is the same.
 
-`src/App/Views/Home/GenerationHistory.qml` uses the same LVRS Small/Brief file card (140×160, spacing 8) as Society. Horizontal navigation is performed via touch drag, trackpad, mouse wheel, scrollbar, arrow keys, Home, and End. `View all` and card activation open Society's Storage → Generation History via `society://generation-history`. The Society app must also be built with the version that registered this URL, and iOS Dreamscapes includes `LSApplicationQueriesSchemes` `society`. If the execution request fails, guidance is displayed on Home. GUI tests check position, 320px window, 20 count limit, thumbnail loading, auto refresh, horizontal scroll, and URL transmission.
+`App/Dreamscapes/Views/Home/GenerationHistory.qml` uses the same LVRS Small/Brief file card (140×160, spacing 8) as Society. Horizontal navigation is performed via touch drag, trackpad, mouse wheel, scrollbar, arrow keys, Home, and End. `View all` and card activation open Society's Storage → Generation History via `society://generation-history`. The Society app must also be built with the version that registered this URL, and iOS Dreamscapes includes `LSApplicationQueriesSchemes` `society`. If the execution request fails, guidance is displayed on Home. GUI tests check position, 320px window, 20 count limit, thumbnail loading, auto refresh, horizontal scroll, and URL transmission.
 
 <a id="모바일-home"></a>
 
 ### Mobile Home
 
-`src/App/Views/Home/MobileHome.qml` implements the Figma `Dreamscapes/Home` mobile frame `103:1143`. It is used only on mobile platforms and the desktop Home maintains the existing configuration. A single vertical scroll contains compact `QuickGenerate`, new canvas, image, video, board 2×2 quick start, Recent files, Recent published, and Generation History, with `LV.MobileNavigationBar` fixed at the bottom. There are 5 tabs: Home, Tools, Storage, Notification, and Account, and Search is an independent action excluded from the tab count. Since unimplemented destination screens are not arbitrarily created, tabs other than Home emit only destination signals.
+`App/Dreamscapes/Views/Home/MobileHome.qml` implements the Figma `Dreamscapes/Home` mobile frame `103:1143`. It is used only on mobile platforms and the desktop Home maintains the existing configuration. A single vertical scroll contains compact `QuickGenerate`, new canvas, image, video, board 2×2 quick start, Recent files, Recent published, and Generation History, with `LV.MobileNavigationBar` fixed at the bottom. There are 5 tabs: Home, Tools, Storage, Notification, and Account, and Search is an independent action excluded from the tab count. Since unimplemented destination screens are not arbitrarily created, tabs other than Home emit only destination signals.
 
 The file area connects directly to `DashboardFiles`. Recent files and Generation history expose only the latest 20 items each, while Recent published exposes only the latest 4 items. QML also applies the same upper limit, but actual navigation, sorting, and monitoring are handled by `iiSocietyContainer::DashboardFiles`. The mobile Home and result screens reuse the same `QuickGenerate` instance, so prompts, aspect ratio, and generation count are maintained during scrolling and result transitions. `mobileHomeUsesFigmaSectionsLimitsAndLvrsNavigation` checks the 402×844 iOS theme's 20/4/20 list upper limit, 5 tab+search, 370px content width, bottom 88px LVRS navigation, and vertical scroll.
 
@@ -629,7 +629,7 @@ Specify absolute path of existing checkpoint in  `DREAMSCAPES_REMOTE_TEST_MODEL`
 
 ## Source layout
 
-Implementation files and their headers live together under `src/`. Existing feature and platform subdirectories retain their responsibilities. Build configuration, tests, documentation, resources, and maintenance scripts remain at the project root. Configure and build using the repository-local `build/` directory.
+Implementation files and their headers live together under `App/Dreamscapes/` (platform files under `App/platform/`). Existing feature and platform subdirectories retain their responsibilities. Build configuration, tests, documentation, resources, and maintenance scripts remain at the project root. Configure and build using the repository-local `build/` directory.
 
 <a id="모델-검사-대기-단축"></a>
 

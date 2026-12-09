@@ -26,7 +26,7 @@ class RemakeFigmaInventory(unittest.TestCase):
         self.assertIn("1831:4229", {view["id"] for view in related})
 
     def test_python_catalog_reads_the_same_snapshot_without_exposing_internal_lists(self):
-        path = ROOT / "src/App/Native/dreamscapes_views.py"
+        path = ROOT / "App/Dreamscapes/Native/dreamscapes_views.py"
         spec = importlib.util.spec_from_file_location("dreamscapes_views", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

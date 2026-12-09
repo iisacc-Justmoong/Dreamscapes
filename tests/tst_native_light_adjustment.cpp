@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeLightAdjustment.h"
-#include "App/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Views/Editor/NativeLightAdjustment.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
 #include <cmath>
 #include <iostream>
 #include <limits>

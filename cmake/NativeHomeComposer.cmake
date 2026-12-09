@@ -1,54 +1,54 @@
-lvui_generate(NAME NativeHomeComposerPrompt SOURCE src/App/Views/Home/NativeHomeComposerPrompt.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeComposerPromptView.h OUTPUT_VARIABLE _native_home_composer_prompt)
-lvui_generate(NAME NativeHomeComposerChoice SOURCE src/App/Views/Home/NativeHomeComposerChoice.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeComposerChoiceView.h OUTPUT_VARIABLE _native_home_composer_choice)
-lvui_generate(NAME NativeHomeComposerSeed SOURCE src/App/Views/Home/NativeHomeComposerSeed.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeComposerSeedView.h OUTPUT_VARIABLE _native_home_composer_seed)
-lvui_generate(NAME NativeHomePresetSave SOURCE src/App/Views/Home/NativeHomePresetSave.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomePresetSaveView.h OUTPUT_VARIABLE _native_home_preset_save)
-lvui_generate(NAME NativeHomeAttachments SOURCE src/App/Views/Home/NativeHomeAttachments.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeAttachmentsView.h OUTPUT_VARIABLE _native_home_attachments)
-lvui_generate(NAME NativeHomeComposerAction SOURCE src/App/Views/Home/NativeHomeComposerAction.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeComposerActionView.h OUTPUT_VARIABLE _native_home_composer_action)
-lvui_generate(NAME NativeHomeNegativePrompt SOURCE src/App/Views/Home/NativeHomeNegativePrompt.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeNegativePromptView.h OUTPUT_VARIABLE _native_home_negative_prompt)
-lvui_generate(NAME NativeHomeComposerPanel SOURCE src/App/Views/Home/NativeHomeComposerPanel.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeComposerPanelView.h OUTPUT_VARIABLE _native_home_composer_panel)
-lvui_generate(NAME NativeHomePresetGroup SOURCE src/App/Views/Home/NativeHomePresetGroup.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomePresetGroupView.h OUTPUT_VARIABLE _native_home_preset_group)
+lvui_generate(NAME NativeHomeComposerPrompt SOURCE App/Dreamscapes/Views/Home/NativeHomeComposerPrompt.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeComposerPromptView.h OUTPUT_VARIABLE _native_home_composer_prompt)
+lvui_generate(NAME NativeHomeComposerChoice SOURCE App/Dreamscapes/Views/Home/NativeHomeComposerChoice.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeComposerChoiceView.h OUTPUT_VARIABLE _native_home_composer_choice)
+lvui_generate(NAME NativeHomeComposerSeed SOURCE App/Dreamscapes/Views/Home/NativeHomeComposerSeed.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeComposerSeedView.h OUTPUT_VARIABLE _native_home_composer_seed)
+lvui_generate(NAME NativeHomePresetSave SOURCE App/Dreamscapes/Views/Home/NativeHomePresetSave.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomePresetSaveView.h OUTPUT_VARIABLE _native_home_preset_save)
+lvui_generate(NAME NativeHomeAttachments SOURCE App/Dreamscapes/Views/Home/NativeHomeAttachments.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeAttachmentsView.h OUTPUT_VARIABLE _native_home_attachments)
+lvui_generate(NAME NativeHomeComposerAction SOURCE App/Dreamscapes/Views/Home/NativeHomeComposerAction.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeComposerActionView.h OUTPUT_VARIABLE _native_home_composer_action)
+lvui_generate(NAME NativeHomeNegativePrompt SOURCE App/Dreamscapes/Views/Home/NativeHomeNegativePrompt.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeNegativePromptView.h OUTPUT_VARIABLE _native_home_negative_prompt)
+lvui_generate(NAME NativeHomeComposerPanel SOURCE App/Dreamscapes/Views/Home/NativeHomeComposerPanel.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeComposerPanelView.h OUTPUT_VARIABLE _native_home_composer_panel)
+lvui_generate(NAME NativeHomePresetGroup SOURCE App/Dreamscapes/Views/Home/NativeHomePresetGroup.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomePresetGroupView.h OUTPUT_VARIABLE _native_home_preset_group)
 add_library(DreamscapesHomeComposerNative STATIC
-    src/App/Views/Home/NativeHomeComposer.h src/App/Views/Home/NativeHomeComposer.cpp
-    src/App/Views/Home/NativeHomeComposerPrompt.h src/App/Views/Home/NativeHomeComposerPrompt.cpp
-    src/App/Views/Home/NativeHomeComposerChoice.h src/App/Views/Home/NativeHomeComposerChoice.cpp
-    src/App/Views/Home/NativeHomeComposerSeed.h src/App/Views/Home/NativeHomeComposerSeed.cpp
-    src/App/Views/Home/NativeHomePresetSave.h src/App/Views/Home/NativeHomePresetSave.cpp
-    src/App/Views/Home/NativeHomeAttachments.h src/App/Views/Home/NativeHomeAttachments.cpp
-    src/App/Views/Home/NativeHomeComposerAction.h src/App/Views/Home/NativeHomeComposerAction.cpp
-    src/App/Views/Home/NativeHomeComposerLayout.h src/App/Views/Home/NativeHomeComposerLayout.cpp
-    src/App/Views/Home/NativeHomeComposerPanel.h src/App/Views/Home/NativeHomeComposerPanel.cpp
-    src/App/Views/Home/NativeHomeComposerPanelView.h src/App/Views/Home/NativeHomeComposerPanelView.cpp "${_native_home_composer_panel}"
-    src/App/Views/Home/NativeHomeComposerGrid.h src/App/Views/Home/NativeHomeComposerGrid.cpp
-    src/App/Views/Home/NativeHomeComposerSources.h src/App/Views/Home/NativeHomeComposerSources.cpp
-    src/App/Views/Home/NativeHomeComposerFactory.h src/App/Views/Home/NativeHomeComposerFactory.cpp
-    src/App/Views/Home/NativeHomePresetGroup.h src/App/Views/Home/NativeHomePresetGroup.cpp
-    src/App/Views/Home/NativeHomePresetGroupView.h src/App/Views/Home/NativeHomePresetGroupView.cpp "${_native_home_preset_group}"
-    src/App/Views/Home/NativeHomeNegativePrompt.h src/App/Views/Home/NativeHomeNegativePrompt.cpp
-    src/App/Views/Home/NativeHomeNegativePromptView.h src/App/Views/Home/NativeHomeNegativePromptView.cpp "${_native_home_negative_prompt}"
-    src/App/Views/Home/NativeHomeComposerActionView.h src/App/Views/Home/NativeHomeComposerActionView.cpp "${_native_home_composer_action}"
-    src/App/Views/Home/NativeHomeAttachmentsView.h src/App/Views/Home/NativeHomeAttachmentsView.cpp "${_native_home_attachments}"
-    src/App/Views/Home/NativeHomePresetSaveView.h src/App/Views/Home/NativeHomePresetSaveView.cpp "${_native_home_preset_save}"
-    src/App/Views/Home/NativeHomeComposerSeedView.h src/App/Views/Home/NativeHomeComposerSeedView.cpp "${_native_home_composer_seed}"
-    src/App/Views/Home/NativeHomeComposerPromptView.h src/App/Views/Home/NativeHomeComposerPromptView.cpp "${_native_home_composer_prompt}"
-    src/App/Views/Home/NativeHomeComposerChoiceView.h src/App/Views/Home/NativeHomeComposerChoiceView.cpp "${_native_home_composer_choice}")
+    App/Dreamscapes/Views/Home/NativeHomeComposer.h App/Dreamscapes/Views/Home/NativeHomeComposer.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerPrompt.h App/Dreamscapes/Views/Home/NativeHomeComposerPrompt.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerChoice.h App/Dreamscapes/Views/Home/NativeHomeComposerChoice.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerSeed.h App/Dreamscapes/Views/Home/NativeHomeComposerSeed.cpp
+    App/Dreamscapes/Views/Home/NativeHomePresetSave.h App/Dreamscapes/Views/Home/NativeHomePresetSave.cpp
+    App/Dreamscapes/Views/Home/NativeHomeAttachments.h App/Dreamscapes/Views/Home/NativeHomeAttachments.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerAction.h App/Dreamscapes/Views/Home/NativeHomeComposerAction.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerLayout.h App/Dreamscapes/Views/Home/NativeHomeComposerLayout.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerPanel.h App/Dreamscapes/Views/Home/NativeHomeComposerPanel.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerPanelView.h App/Dreamscapes/Views/Home/NativeHomeComposerPanelView.cpp "${_native_home_composer_panel}"
+    App/Dreamscapes/Views/Home/NativeHomeComposerGrid.h App/Dreamscapes/Views/Home/NativeHomeComposerGrid.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerSources.h App/Dreamscapes/Views/Home/NativeHomeComposerSources.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerFactory.h App/Dreamscapes/Views/Home/NativeHomeComposerFactory.cpp
+    App/Dreamscapes/Views/Home/NativeHomePresetGroup.h App/Dreamscapes/Views/Home/NativeHomePresetGroup.cpp
+    App/Dreamscapes/Views/Home/NativeHomePresetGroupView.h App/Dreamscapes/Views/Home/NativeHomePresetGroupView.cpp "${_native_home_preset_group}"
+    App/Dreamscapes/Views/Home/NativeHomeNegativePrompt.h App/Dreamscapes/Views/Home/NativeHomeNegativePrompt.cpp
+    App/Dreamscapes/Views/Home/NativeHomeNegativePromptView.h App/Dreamscapes/Views/Home/NativeHomeNegativePromptView.cpp "${_native_home_negative_prompt}"
+    App/Dreamscapes/Views/Home/NativeHomeComposerActionView.h App/Dreamscapes/Views/Home/NativeHomeComposerActionView.cpp "${_native_home_composer_action}"
+    App/Dreamscapes/Views/Home/NativeHomeAttachmentsView.h App/Dreamscapes/Views/Home/NativeHomeAttachmentsView.cpp "${_native_home_attachments}"
+    App/Dreamscapes/Views/Home/NativeHomePresetSaveView.h App/Dreamscapes/Views/Home/NativeHomePresetSaveView.cpp "${_native_home_preset_save}"
+    App/Dreamscapes/Views/Home/NativeHomeComposerSeedView.h App/Dreamscapes/Views/Home/NativeHomeComposerSeedView.cpp "${_native_home_composer_seed}"
+    App/Dreamscapes/Views/Home/NativeHomeComposerPromptView.h App/Dreamscapes/Views/Home/NativeHomeComposerPromptView.cpp "${_native_home_composer_prompt}"
+    App/Dreamscapes/Views/Home/NativeHomeComposerChoiceView.h App/Dreamscapes/Views/Home/NativeHomeComposerChoiceView.cpp "${_native_home_composer_choice}")
 set_target_properties(DreamscapesHomeComposerNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesHomeComposerNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesHomeComposerNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(DreamscapesHomeComposerNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesHomeComposerNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 if(TARGET DreamscapesGeneration)
     add_library(DreamscapesHomeComposerSession STATIC
-        src/App/Views/Home/NativeHomeComposerSession.h src/App/Views/Home/NativeHomeComposerSession.cpp
-        src/App/Views/Home/NativeHomeReferenceBinding.h src/App/Views/Home/NativeHomeReferenceBinding.cpp
-        src/App/Views/Home/NativeHomeReferencePicker.h src/App/Views/Home/NativeHomeReferencePicker.cpp)
+        App/Dreamscapes/Views/Home/NativeHomeComposerSession.h App/Dreamscapes/Views/Home/NativeHomeComposerSession.cpp
+        App/Dreamscapes/Views/Home/NativeHomeReferenceBinding.h App/Dreamscapes/Views/Home/NativeHomeReferenceBinding.cpp
+        App/Dreamscapes/Views/Home/NativeHomeReferencePicker.h App/Dreamscapes/Views/Home/NativeHomeReferencePicker.cpp)
     set_target_properties(DreamscapesHomeComposerSession PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_compile_features(DreamscapesHomeComposerSession PUBLIC cxx_std_23)
     target_link_libraries(DreamscapesHomeComposerSession PUBLIC DreamscapesHomeComposerNative DreamscapesGeneration)

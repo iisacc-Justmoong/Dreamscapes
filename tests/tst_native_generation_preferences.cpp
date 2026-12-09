@@ -1,6 +1,6 @@
-#include "App/Views/Preferences/NativeGenerationPreferences.h"
-#include "App/Generation/ModelPreferences.h"
-#include "App/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Views/Preferences/NativeGenerationPreferences.h"
+#include "Dreamscapes/Generation/ModelPreferences.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
 #include "NativeAssets.h"
 #include <iiFileProvider>
 #include <filesystem>

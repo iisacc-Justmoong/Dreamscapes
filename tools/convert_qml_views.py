@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-VIEWS = ROOT / "src/App"
+VIEWS = ROOT / "App/Dreamscapes"
 MANIFEST = ROOT / "resources/migration/view-manifest.json"
 STRING = re.compile(r'\b(?:text|title|label|placeholderText|heading)\s*:\s*(?:qsTr\(\s*)?"((?:\\.|[^"\\])*)"')
 

@@ -1,6 +1,6 @@
-#include "App/Native/NativeResidentCommand.h"
+#include "Dreamscapes/Native/NativeResidentCommand.h"
 #include <iiJson>
-#include "App/ViewModels/Native/ViewValue.h"
+#include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #ifdef NDEBUG
 #undef NDEBUG
 #endif

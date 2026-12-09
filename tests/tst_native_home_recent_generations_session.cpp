@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeRecentGenerationsSession.h"
+#include "Dreamscapes/Views/Home/NativeHomeRecentGenerationsSession.h"
 #include <QCoreApplication>
 #include <QUrl>
 #include <iostream>

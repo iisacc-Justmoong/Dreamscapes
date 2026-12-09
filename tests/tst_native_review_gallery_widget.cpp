@@ -1,4 +1,4 @@
-#include "App/Views/Result/NativeReviewGalleryView.h"
+#include "Dreamscapes/Views/Result/NativeReviewGalleryView.h"
 #include <LVUI>
 #include "iiGUI/WidgetState.h"
 #include <algorithm>

@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class MobileNavigationAssetsTest(unittest.TestCase):
     def test_navigation_uses_shared_icon_roles(self):
-        qml = (ROOT / 'src/App/Views/Home/MobileHome.qml').read_text(encoding='utf-8')
+        qml = (ROOT / 'App/Dreamscapes/Views/Home/MobileHome.qml').read_text(encoding='utf-8')
         for name in ('home', 'collection-asset', 'sqlFile', 'toolwindownotifications', 'role', 'generalsearch'):
             with self.subTest(icon=name):
                 self.assertIn('iconName: "' + name + '"', qml)

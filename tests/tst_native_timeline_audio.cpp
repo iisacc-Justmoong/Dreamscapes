@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeTimelineAudio.h"
-#include "App/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Views/Editor/NativeTimelineAudio.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>

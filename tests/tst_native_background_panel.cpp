@@ -1,6 +1,6 @@
-#include "App/Views/Editor/NativeBackgroundPanel.h"
-#include "App/Views/Editor/NativeEditorWorkspace.h"
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Views/Editor/NativeBackgroundPanel.h"
+#include "Dreamscapes/Views/Editor/NativeEditorWorkspace.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include <iiFileProvider>
 #include <iiVisualCodec>
 #include <algorithm>

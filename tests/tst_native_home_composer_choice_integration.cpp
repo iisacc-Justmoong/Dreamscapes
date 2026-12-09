@@ -1,7 +1,7 @@
-#include "App/Views/Home/NativeHomeComposerChoiceView.h"
-#include "App/Views/Home/NativeHomeComposerSession.h"
-#include "App/Generation/GenerationComposerModel.h"
-#include "App/Generation/GenerationController.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerChoiceView.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerSession.h"
+#include "Dreamscapes/Generation/GenerationComposerModel.h"
+#include "Dreamscapes/Generation/GenerationController.h"
 #include "iiGUI/WidgetState.h"
 #include <iiSDKCore>
 #include <iiSocietyContainer>

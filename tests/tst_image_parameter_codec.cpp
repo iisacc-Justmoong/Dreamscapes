@@ -1,4 +1,4 @@
-#include "App/Generation/ImageParameterCodec.h"
+#include "Dreamscapes/Generation/ImageParameterCodec.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <iostream>

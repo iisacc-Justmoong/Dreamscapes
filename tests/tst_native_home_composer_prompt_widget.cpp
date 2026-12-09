@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeComposerPromptView.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerPromptView.h"
 #include "iiGUI/WidgetState.h"
 #include <iiSDKCore>
 #include <iostream>

@@ -1,4 +1,4 @@
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include <Document/DocumentEditor.h>
 #include <File/DocumentFile.h>
 #include <Serialization/IiscCodec.h>

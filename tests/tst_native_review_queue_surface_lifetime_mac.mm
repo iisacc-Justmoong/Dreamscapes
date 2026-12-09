@@ -1,5 +1,5 @@
 #import <AppKit/AppKit.h>
-#include "App/Views/Result/NativeReviewQueueSurface.h"
+#include "Dreamscapes/Views/Result/NativeReviewQueueSurface.h"
 #include <QCoreApplication>
 #include <QUrl>
 #include <iostream>

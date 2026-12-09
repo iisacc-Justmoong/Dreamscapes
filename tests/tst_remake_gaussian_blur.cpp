@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeEditorWorkspaceView.h"
-#include "App/Views/Editor/NativeEffectsInspector.h"
+#include "Dreamscapes/Views/Editor/NativeEditorWorkspaceView.h"
+#include "Dreamscapes/Views/Editor/NativeEffectsInspector.h"
 #include "NativeAssets.h"
 #include <iiGUI/WidgetState.h>
 #include <iostream>

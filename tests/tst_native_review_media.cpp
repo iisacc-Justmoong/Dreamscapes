@@ -1,10 +1,10 @@
-#include "App/Views/Result/NativeReviewMedia.h"
+#include "Dreamscapes/Views/Result/NativeReviewMedia.h"
 #include <iostream>
 #include <stdexcept>
 #include <thread>
 #ifdef DREAMSCAPES_REVIEW_MEDIA_WIDGET_TEST
-#include "App/Views/Result/NativeReviewMediaView.h"
-#include "App/Native/NativePreviewStatus.h"
+#include "Dreamscapes/Views/Result/NativeReviewMediaView.h"
+#include "Dreamscapes/Native/NativePreviewStatus.h"
 #include "iiGUI/WidgetState.h"
 #endif
 

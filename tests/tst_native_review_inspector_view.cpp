@@ -1,10 +1,10 @@
-#include "App/Views/Result/NativeReviewInspectorViewModel.h"
+#include "Dreamscapes/Views/Result/NativeReviewInspectorViewModel.h"
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
 #ifdef DREAMSCAPES_REVIEW_INSPECTOR_WIDGET_TEST
-#include "App/Views/Result/NativeReviewInspectorView.h"
+#include "Dreamscapes/Views/Result/NativeReviewInspectorView.h"
 #include "iiGUI/WidgetState.h"
 #include <iiGUI>
 #endif

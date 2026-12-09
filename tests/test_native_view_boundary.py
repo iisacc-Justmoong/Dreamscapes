@@ -5,7 +5,7 @@ from collections import Counter
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / "src/App"
+APP = ROOT / "App/Dreamscapes"
 
 class SourceSnapshot:
     """Read each checked source once; independent filesystem reads are bounded."""

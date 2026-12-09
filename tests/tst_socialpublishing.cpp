@@ -1,4 +1,4 @@
-#include "../src/App/Publishing/SocialPublishingController.h"
+#include "../App/Dreamscapes/Publishing/SocialPublishingController.h"
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFile>

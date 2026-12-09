@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeRecentGenerationsView.h"
+#include "Dreamscapes/Views/Home/NativeHomeRecentGenerationsView.h"
 #include "iiGUI/WidgetState.h"
 #include <iostream>
 #include <set>

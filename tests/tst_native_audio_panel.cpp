@@ -1,6 +1,6 @@
-#include "App/Views/Editor/NativeAudioPanel.h"
-#include "App/Views/Editor/NativeEditorWorkspace.h"
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Views/Editor/NativeAudioPanel.h"
+#include "Dreamscapes/Views/Editor/NativeEditorWorkspace.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include <Audio/AudioCodec.h>
 #include <iiFileProvider>
 #include <filesystem>

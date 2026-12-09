@@ -2,26 +2,26 @@
 # use its current Home until the native window and navigation are connected.
 find_package(LVUI 0.1 CONFIG REQUIRED COMPONENTS Native HINTS "$ENV{HOME}/.local/SDK/LVUI")
 find_package(iiGUI 0.5.0 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiGUI")
-lvui_generate(NAME NativeHomeQueue SOURCE src/App/Views/Home/NativeHomeQueue.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeQueue.h OUTPUT_VARIABLE _native_home_queue)
+lvui_generate(NAME NativeHomeQueue SOURCE App/Dreamscapes/Views/Home/NativeHomeQueue.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeQueue.h OUTPUT_VARIABLE _native_home_queue)
 
 add_library(DreamscapesHomeQueueNative STATIC
-    src/App/Views/Home/NativeHomeQueue.h
-    src/App/Views/Home/NativeHomeQueue.cpp
-    src/App/Views/Home/NativeHomeQueueView.h
-    src/App/Views/Home/NativeHomeQueueView.cpp
+    App/Dreamscapes/Views/Home/NativeHomeQueue.h
+    App/Dreamscapes/Views/Home/NativeHomeQueue.cpp
+    App/Dreamscapes/Views/Home/NativeHomeQueueView.h
+    App/Dreamscapes/Views/Home/NativeHomeQueueView.cpp
     "${_native_home_queue}")
 set_target_properties(DreamscapesHomeQueueNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesHomeQueueNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesHomeQueueNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src"
+target_include_directories(DreamscapesHomeQueueNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App"
     PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesHomeQueueNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 
 # Keep the current controller's transport isolated from the native view model.
 if(TARGET DreamscapesViewModels)
     add_library(DreamscapesHomeQueueBridge STATIC
-        src/App/Views/Home/NativeHomeQueueBridge.h
-        src/App/Views/Home/NativeHomeQueueBridge.cpp)
+        App/Dreamscapes/Views/Home/NativeHomeQueueBridge.h
+        App/Dreamscapes/Views/Home/NativeHomeQueueBridge.cpp)
     set_target_properties(DreamscapesHomeQueueBridge PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_compile_features(DreamscapesHomeQueueBridge PUBLIC cxx_std_23)
     target_link_libraries(DreamscapesHomeQueueBridge PUBLIC DreamscapesHomeQueueNative DreamscapesViewModels)

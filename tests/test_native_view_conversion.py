@@ -41,14 +41,14 @@ def main():
         remaining.extend(Path(current) / name for name in files if Path(name).suffix.lower() == ".qml")
     if remaining:
         fail(f"QML files remain in the project source tree: {remaining[0].relative_to(root)}")
-    main_source = (root / "src/App/Native/NativeMain.cpp").read_text()
+    main_source = (root / "App/Dreamscapes/Native/NativeMain.cpp").read_text()
     if "NativeApplicationWindow" not in main_source or "QQml" in main_source:
         fail("application does not start from the native window")
-    spec = importlib.util.spec_from_file_location("dreamscapes_views", root / "src/App/Native/dreamscapes_views.py")
+    spec = importlib.util.spec_from_file_location("dreamscapes_views", root / "App/Dreamscapes/Native/dreamscapes_views.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     catalog = module.ViewCatalog(manifest_path)
-    if len(catalog.views()) != len(views) or not catalog.find("src/App/Views/Editor/CanvasEditor.lvui"):
+    if len(catalog.views()) != len(views) or not catalog.find("App/Dreamscapes/Views/Editor/CanvasEditor.lvui"):
         fail("Python view inventory does not match the compiled view inventory")
     print(f"{len(views)} LVUI replacements; no QML files in the project source tree")
 

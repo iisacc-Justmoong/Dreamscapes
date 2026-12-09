@@ -9,7 +9,7 @@ generated = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 assert "<LVUI/NativeModal.h>" in generated and "<LVUI/NativeCodeEditor.h>" in generated
 assert "<LVUI/NativeTextEditor.h>" in generated
 assert "<LVRS/" not in generated and "lvrs::" not in generated
-root = pathlib.Path(__file__).resolve().parents[1] / "src/App/Views/Failure"
+root = pathlib.Path(__file__).resolve().parents[1] / "App/Dreamscapes/Views/Failure"
 for name in ("NativeFailureDetails.h", "NativeFailureDetails.cpp", "NativeFailureDetailsView.h",
              "NativeFailureDetailsView.cpp", "NativeFailureDetails.lvui"):
     source = (root / name).read_text(encoding="utf-8")

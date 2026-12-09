@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeComposerWorkspaceBinding.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerWorkspaceBinding.h"
 #include <iiGUI>
 #include <cmath>
 #include <iostream>

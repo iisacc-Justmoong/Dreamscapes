@@ -1,5 +1,5 @@
-#include "App/Generation/NativeGenerationQueue.h"
-#include "App/Views/Result/NativeGenerationReviewBridge.h"
+#include "Dreamscapes/Generation/NativeGenerationQueue.h"
+#include "Dreamscapes/Views/Result/NativeGenerationReviewBridge.h"
 #include <iiSDKCore>
 #include <algorithm>
 #include <iostream>

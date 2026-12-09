@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeCanvasPanel.h"
-#include "App/Views/Editor/NativeEditorWorkspace.h"
+#include "Dreamscapes/Views/Editor/NativeCanvasPanel.h"
+#include "Dreamscapes/Views/Editor/NativeEditorWorkspace.h"
 #include <Document/Document.h>
 #include <iostream>
 #include <stdexcept>

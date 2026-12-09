@@ -1,4 +1,4 @@
-#include "App/Native/NativeApplicationLifecycle.h"
+#include "Dreamscapes/Native/NativeApplicationLifecycle.h"
 #include <iostream>
 #include <stdexcept>
 #include <string>

@@ -2,7 +2,7 @@
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1] / 'src/App/Views'
+ROOT = Path(__file__).resolve().parents[1] / 'App/Dreamscapes/Views'
 
 
 class SharedLVRSStyleTests(unittest.TestCase):

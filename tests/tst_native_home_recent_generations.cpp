@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeRecentGenerations.h"
+#include "Dreamscapes/Views/Home/NativeHomeRecentGenerations.h"
 #include <iostream>
 #include <stdexcept>
 #include <thread>

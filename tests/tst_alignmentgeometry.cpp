@@ -1,4 +1,4 @@
-#include "App/Views/Editor/AlignmentGeometry.h"
+#include "Dreamscapes/Views/Editor/AlignmentGeometry.h"
 #include <array>
 #include <cmath>
 #include <cstdlib>

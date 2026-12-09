@@ -6,7 +6,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-EDITOR = ROOT / "src/App/Views/Editor"
+EDITOR = ROOT / "App/Dreamscapes/Views/Editor"
 DESIGN = ROOT / "build/elements-figma-20261009/figma"
 
 

@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeSidebar.h"
+#include "Dreamscapes/Views/Home/NativeHomeSidebar.h"
 #include <iostream>
 #include <stdexcept>
 #include <thread>

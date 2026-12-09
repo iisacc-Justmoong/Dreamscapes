@@ -1,6 +1,6 @@
-#include "App/Views/Result/NativeReviewQueueBridge.h"
-#include "App/Views/Result/NativeReviewQueueView.h"
-#include "App/ViewModels/GenerationProjection.h"
+#include "Dreamscapes/Views/Result/NativeReviewQueueBridge.h"
+#include "Dreamscapes/Views/Result/NativeReviewQueueView.h"
+#include "Dreamscapes/ViewModels/GenerationProjection.h"
 #include "iiGUI/WidgetState.h"
 #include <QCoreApplication>
 #include <iostream>

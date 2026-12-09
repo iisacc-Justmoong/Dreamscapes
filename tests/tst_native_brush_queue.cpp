@@ -1,4 +1,4 @@
-#include "App/Views/Editor/NativeBrushQueue.h"
+#include "Dreamscapes/Views/Editor/NativeBrushQueue.h"
 #include <iostream>
 #include <limits>
 #include <stdexcept>

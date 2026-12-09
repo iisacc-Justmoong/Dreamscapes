@@ -1,4 +1,4 @@
-#include "App/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
 #include "NativeAssets.h"
 #include <iiSDKCore>
 #include <iostream>

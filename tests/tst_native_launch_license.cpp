@@ -1,5 +1,5 @@
-#include "App/Native/NativeLaunchLicense.h"
-#include "App/Native/NativeSocietyLicense.h"
+#include "Dreamscapes/Native/NativeLaunchLicense.h"
+#include "Dreamscapes/Native/NativeSocietyLicense.h"
 #include <iiSDKCore>
 #include <chrono>
 #include <iostream>

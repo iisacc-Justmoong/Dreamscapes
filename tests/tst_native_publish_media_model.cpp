@@ -1,6 +1,6 @@
-#include "App/Views/Publishing/NativePublishMedia.h"
-#include "App/Views/Publishing/NativePublishWorkspace.h"
-#include "App/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Views/Publishing/NativePublishMedia.h"
+#include "Dreamscapes/Views/Publishing/NativePublishWorkspace.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
 #include <iiFileProvider>
 #include <filesystem>
 #include <iostream>
