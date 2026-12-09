@@ -1,6 +1,6 @@
 #import <AppKit/AppKit.h>
-#include "App/Native/NativeApplicationWindow.h"
-#include "App/Views/Home/NativeHomeQueueView.h"
+#include "Dreamscapes/Native/NativeApplicationWindow.h"
+#include "Dreamscapes/Views/Home/NativeHomeQueueView.h"
 #include <fstream>
 #include <iostream>
 #include <memory>

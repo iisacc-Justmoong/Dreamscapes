@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeComposerPanel.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerPanel.h"
 #include <iiGUI>
 #include <iostream>
 #include <stdexcept>

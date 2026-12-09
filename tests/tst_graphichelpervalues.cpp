@@ -1,5 +1,5 @@
-#include "App/Views/Editor/EditorGraphicHelperValues.h"
-#include "App/Views/Editor/EditorGraphicAdjust.h"
+#include "Dreamscapes/Views/Editor/EditorGraphicHelperValues.h"
+#include "Dreamscapes/Views/Editor/EditorGraphicAdjust.h"
 #include <iiGraphicAdjust>
 #include "CTestSupport.h"
 #include <QCoreApplication>

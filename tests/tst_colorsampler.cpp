@@ -1,4 +1,4 @@
-#include "App/Views/Editor/EditorColorSampler.h"
+#include "Dreamscapes/Views/Editor/EditorColorSampler.h"
 #include <iiSharedCanvas>
 #include <QElapsedTimer>
 #include <QSignalSpy>

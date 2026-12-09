@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeBackgroundColor.h"
-#include "App/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Views/Editor/NativeBackgroundColor.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
 #include <Document/Document.h>
 #include <Render/FrameRenderer.h>
 #include <iostream>

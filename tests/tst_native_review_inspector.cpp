@@ -1,4 +1,4 @@
-#include "App/Views/Result/NativeReviewInspector.h"
+#include "Dreamscapes/Views/Result/NativeReviewInspector.h"
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>

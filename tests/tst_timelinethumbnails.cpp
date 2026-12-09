@@ -1,4 +1,4 @@
-#include "App/Views/Editor/EditorTimelineThumbnails_p.h"
+#include "Dreamscapes/Views/Editor/EditorTimelineThumbnails_p.h"
 #include <QElapsedTimer>
 #include <QtTest>
 #include <atomic>

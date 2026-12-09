@@ -1,5 +1,5 @@
-#include "App/Views/Failure/NativeFailureDetails.h"
-#include "App/Views/Failure/NativeFailureDetailsView.h"
+#include "Dreamscapes/Views/Failure/NativeFailureDetails.h"
+#include "Dreamscapes/Views/Failure/NativeFailureDetailsView.h"
 #include "NativeFailureTestHelpers.h"
 #include <iiGUI>
 #include <iiGUI/WidgetState.h>

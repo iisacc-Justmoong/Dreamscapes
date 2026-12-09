@@ -1,4 +1,4 @@
-#include "App/Views/Result/GenerationReviewExport.h"
+#include "Dreamscapes/Views/Result/GenerationReviewExport.h"
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>

@@ -1,6 +1,6 @@
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeArtboardExport.h"
-#include "App/Views/Result/NativeReviewGallery.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeArtboardExport.h"
+#include "Dreamscapes/Views/Result/NativeReviewGallery.h"
 #include "NativeAssets.h"
 #include <Document/CanvasSampling.h>
 #include <Render/FrameRenderer.h>

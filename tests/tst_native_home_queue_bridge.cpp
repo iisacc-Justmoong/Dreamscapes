@@ -1,6 +1,6 @@
-#include "App/Views/Home/NativeHomeQueueBridge.h"
-#include "App/ViewModels/GenerationProjection.h"
-#include "App/ViewModels/ViewData.h"
+#include "Dreamscapes/Views/Home/NativeHomeQueueBridge.h"
+#include "Dreamscapes/ViewModels/GenerationProjection.h"
+#include "Dreamscapes/ViewModels/ViewData.h"
 #include <QCoreApplication>
 #include <QUrl>
 #include <QVariantMap>

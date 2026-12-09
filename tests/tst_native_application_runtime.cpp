@@ -1,5 +1,5 @@
-#include "App/Native/NativeApplicationRuntime.h"
-#include "App/Native/NativeApplicationLifecycle.h"
+#include "Dreamscapes/Native/NativeApplicationRuntime.h"
+#include "Dreamscapes/Native/NativeApplicationLifecycle.h"
 #include <atomic>
 #include <chrono>
 #include <future>

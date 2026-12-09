@@ -1,4 +1,4 @@
-#include "App/Views/Result/NativeGenerationReviewWorkspace.h"
+#include "Dreamscapes/Views/Result/NativeGenerationReviewWorkspace.h"
 #include "NativeFailureTestHelpers.h"
 #include <iiGUI/WidgetState.h>
 #include <iiSDKCore>

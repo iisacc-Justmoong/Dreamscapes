@@ -1,8 +1,8 @@
-#include "App/Views/Home/NativeHomeComposerSession.h"
-#include "App/Generation/AdvancedImageParameters.h"
-#include "App/Generation/GenerationComposerModel.h"
-#include "App/Generation/GenerationController.h"
-#include "App/Generation/HomeGenerationInputs.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerSession.h"
+#include "Dreamscapes/Generation/AdvancedImageParameters.h"
+#include "Dreamscapes/Generation/GenerationComposerModel.h"
+#include "Dreamscapes/Generation/GenerationController.h"
+#include "Dreamscapes/Generation/HomeGenerationInputs.h"
 #include <iiSocietyContainer>
 #include <QCoreApplication>
 #include <QDir>

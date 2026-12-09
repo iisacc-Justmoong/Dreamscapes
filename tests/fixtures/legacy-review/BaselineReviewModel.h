@@ -1,6 +1,6 @@
 #pragma once
-#include "App/Views/Result/ReviewSelection.h"
-#include "App/ViewModels/Native/ReviewCommands.h"
+#include "Dreamscapes/Views/Result/ReviewSelection.h"
+#include "Dreamscapes/ViewModels/Native/ReviewCommands.h"
 #include <QAbstractListModel>
 #include <QVariantList>
 #include <QHash>

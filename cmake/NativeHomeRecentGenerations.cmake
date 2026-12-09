@@ -1,16 +1,16 @@
-lvui_generate(NAME NativeHomeRecentGenerations SOURCE src/App/Views/Home/NativeHomeRecentGenerations.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeRecentGenerationsView.h OUTPUT_VARIABLE _native_home_recent_generations)
+lvui_generate(NAME NativeHomeRecentGenerations SOURCE App/Dreamscapes/Views/Home/NativeHomeRecentGenerations.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeRecentGenerationsView.h OUTPUT_VARIABLE _native_home_recent_generations)
 add_library(DreamscapesHomeRecentGenerationsNative STATIC
-    src/App/Views/Home/NativeHomeRecentGenerations.h src/App/Views/Home/NativeHomeRecentGenerations.cpp
-    src/App/Views/Home/NativeHomeRecentGenerationsView.h src/App/Views/Home/NativeHomeRecentGenerationsView.cpp
+    App/Dreamscapes/Views/Home/NativeHomeRecentGenerations.h App/Dreamscapes/Views/Home/NativeHomeRecentGenerations.cpp
+    App/Dreamscapes/Views/Home/NativeHomeRecentGenerationsView.h App/Dreamscapes/Views/Home/NativeHomeRecentGenerationsView.cpp
     "${_native_home_recent_generations}")
 set_target_properties(DreamscapesHomeRecentGenerationsNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesHomeRecentGenerationsNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesHomeRecentGenerationsNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(DreamscapesHomeRecentGenerationsNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesHomeRecentGenerationsNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 if(TARGET DreamscapesGeneration)
     add_library(DreamscapesHomeRecentGenerationsSession STATIC
-        src/App/Views/Home/NativeHomeRecentGenerationsSession.h src/App/Views/Home/NativeHomeRecentGenerationsSession.cpp)
+        App/Dreamscapes/Views/Home/NativeHomeRecentGenerationsSession.h App/Dreamscapes/Views/Home/NativeHomeRecentGenerationsSession.cpp)
     set_target_properties(DreamscapesHomeRecentGenerationsSession PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_compile_features(DreamscapesHomeRecentGenerationsSession PUBLIC cxx_std_23)
     target_link_libraries(DreamscapesHomeRecentGenerationsSession PUBLIC DreamscapesHomeRecentGenerationsNative DreamscapesGeneration)

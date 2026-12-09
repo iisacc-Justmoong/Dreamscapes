@@ -1,5 +1,5 @@
-#include "App/Views/Home/NativeHomeComposerGrid.h"
-#include "App/Views/Home/NativeHomeComposerPromptView.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerGrid.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerPromptView.h"
 #include "iiGUI/WidgetState.h"
 #include <iiGUI>
 #include <iiSDKCore>

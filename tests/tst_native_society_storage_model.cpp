@@ -1,6 +1,6 @@
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeSocietyStorageModel.h"
-#include "App/Native/NativeSocietyModels.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeSocietyStorageModel.h"
+#include "Dreamscapes/Native/NativeSocietyModels.h"
 #include "NativeAssets.h"
 #include <iiFileProvider>
 #include <iiJson>

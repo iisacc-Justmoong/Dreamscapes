@@ -1,4 +1,4 @@
-#include "App/Views/Editor/NativeBrushTool.h"
+#include "Dreamscapes/Views/Editor/NativeBrushTool.h"
 #include <iiGUI>
 #include <iostream>
 #include <stdexcept>

@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeMaskLasso.h"
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Views/Editor/NativeMaskLasso.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include <Document/Document.h>
 #include <Render/FrameRenderer.h>
 #include <iiFileProvider>

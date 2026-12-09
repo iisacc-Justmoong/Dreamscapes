@@ -1,6 +1,6 @@
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeApplicationShellView.h"
-#include "App/Native/NativeRemakeGeneration.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeApplicationShellView.h"
+#include "Dreamscapes/Native/NativeRemakeGeneration.h"
 #include "NativeAssets.h"
 #if DREAMSCAPES_HAVE_IIGUI_WIDGET_STATE
 #include "iiGUI/WidgetState.h"

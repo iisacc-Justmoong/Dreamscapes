@@ -1,5 +1,5 @@
-#include "App/Generation/GenerationProcess.h"
-#include "App/Generation/GenerationController.h"
+#include "Dreamscapes/Generation/GenerationProcess.h"
+#include "Dreamscapes/Generation/GenerationController.h"
 #include <iiSocietyContainer>
 #include <QCoreApplication>
 #include <QDir>

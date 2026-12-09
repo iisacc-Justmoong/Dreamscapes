@@ -1,5 +1,5 @@
-#include "App/Native/NativeCanvasFiles.h"
-#include "App/ViewModels/Native/GenerationDraft.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/ViewModels/Native/GenerationDraft.h"
 #include <Serialization/IiscCodec.h>
 #include <iiFileProvider>
 #include <iiVisualCodec/VideoCodec.h>

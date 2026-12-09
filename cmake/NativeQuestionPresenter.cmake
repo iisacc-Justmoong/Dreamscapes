@@ -8,8 +8,8 @@ lvui_generate(NAME UserQuestionsSheet SOURCE "${IIMULTIMODALAGENT_VIEWS_DIR}/Use
     OUTPUT_VARIABLE _dreamscapes_native_question_view)
 include(cmake/NativeOverlay.cmake)
 target_sources(Dreamscapes PRIVATE
-    src/App/Mcp/NativeQuestionPresenter.h src/App/Mcp/NativeQuestionPresenter.cpp
+    App/Dreamscapes/Mcp/NativeQuestionPresenter.h App/Dreamscapes/Mcp/NativeQuestionPresenter.cpp
     "${_dreamscapes_native_question_view}")
-target_include_directories(Dreamscapes PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(Dreamscapes PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/App" "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(Dreamscapes PRIVATE LVUI::Native iiGUI::iiGUI Qt6::Gui)
 target_compile_definitions(Dreamscapes PRIVATE DREAMSCAPES_NATIVE_QUESTION_PRESENTER=1)

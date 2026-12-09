@@ -1,6 +1,6 @@
-#include "App/Views/Home/NativeCanvasWorkspace.h"
-#include "App/Views/Home/NativeCanvasWorkspaceView.h"
-#include "App/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Views/Home/NativeCanvasWorkspace.h"
+#include "Dreamscapes/Views/Home/NativeCanvasWorkspaceView.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
 #include "NativeAssets.h"
 #if defined(DREAMSCAPES_CANVAS_WIDGET_TEST)
 #include <iiGUI/WidgetState.h>

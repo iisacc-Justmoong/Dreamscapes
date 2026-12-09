@@ -505,7 +505,7 @@ def main():
     parser.add_argument("--harvest", type=Path, default=ROOT / "build/figma-editor-panels")
     parser.add_argument("--sdk-catalog", type=Path, default=ROOT.parents[1] / "SDK/iiGraphicAdjust/docs/filter-catalog.json")
     parser.add_argument("--design-source", type=Path, default=ROOT.parents[1] / "Design/Dreamscapes/figma-adjust-filter-20261008")
-    parser.add_argument("--output", type=Path, default=ROOT / "src/App/Views/Editor/GraphicPanels.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "App/Dreamscapes/Views/Editor/GraphicPanels.json")
     parser.add_argument("--native-catalog", type=Path, default=ROOT / "resources/viewmodels/graphic.json")
     parser.add_argument("--javascript", type=Path, help="Optional legacy parity fixture; never a production resource")
     parser.add_argument("--check", action="store_true")

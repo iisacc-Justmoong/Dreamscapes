@@ -1,4 +1,4 @@
-#include "App/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
 #include <Document/DocumentEditor.h>
 #include <Document/CanvasSampling.h>
 #include <Serialization/IiscCodec.h>

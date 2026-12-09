@@ -1,5 +1,5 @@
-#include "App/Views/Result/NativeReviewGallery.h"
-#include "App/Views/Result/NativeReviewContext.h"
+#include "Dreamscapes/Views/Result/NativeReviewGallery.h"
+#include "Dreamscapes/Views/Result/NativeReviewContext.h"
 #include <iostream>
 #include <stdexcept>
 

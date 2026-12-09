@@ -1,4 +1,4 @@
-#include "App/Views/Editor/EditorGraphicAdjust.h"
+#include "Dreamscapes/Views/Editor/EditorGraphicAdjust.h"
 #include <iiGraphicAdjust>
 #include <QColorSpace>
 #include <QtTest>

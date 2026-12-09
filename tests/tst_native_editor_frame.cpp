@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeEditorFrame.h"
-#include "App/Views/Editor/NativeLayerPanel.h"
+#include "Dreamscapes/Views/Editor/NativeEditorFrame.h"
+#include "Dreamscapes/Views/Editor/NativeLayerPanel.h"
 #include <Document/Document.h>
 #include <iiSDKCore>
 #include <iostream>

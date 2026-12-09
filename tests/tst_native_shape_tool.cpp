@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeShapeTool.h"
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Views/Editor/NativeShapeTool.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include "NativeAssets.h"
 #include <Document/Document.h>
 #include <Render/FrameRenderer.h>

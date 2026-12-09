@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeSelectionTool.h"
-#include "App/Views/Editor/NativeElementsPanel.h"
+#include "Dreamscapes/Views/Editor/NativeSelectionTool.h"
+#include "Dreamscapes/Views/Editor/NativeElementsPanel.h"
 #include <Document/Document.h>
 #include <iiGUI>
 #include <cmath>

@@ -2,45 +2,45 @@
 find_package(LVUI 0.1 CONFIG REQUIRED COMPONENTS Native HINTS "$ENV{HOME}/.local/SDK/LVUI")
 find_package(iiGUI 0.5.0 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiGUI")
 add_library(DreamscapesReviewNavigationNative STATIC
-    src/App/Views/Result/NativeReviewNavigation.h
-    src/App/Views/Result/NativeReviewNavigation.cpp)
+    App/Dreamscapes/Views/Result/NativeReviewNavigation.h
+    App/Dreamscapes/Views/Result/NativeReviewNavigation.cpp)
 set_target_properties(DreamscapesReviewNavigationNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesReviewNavigationNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesReviewNavigationNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(DreamscapesReviewNavigationNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
 target_link_libraries(DreamscapesReviewNavigationNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 
 # This isolated LVUI result view remains separate from the production entry
 # point until its data sources and all remaining product flows are connected.
-lvui_generate(NAME NativeReviewGallery SOURCE src/App/Views/Result/NativeReviewGallery.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Result/NativeReviewGallery.h OUTPUT_VARIABLE _native_review_gallery)
-lvui_generate(NAME NativeReviewGrid SOURCE src/App/Views/Result/NativeReviewGrid.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Result/NativeReviewGridView.h OUTPUT_VARIABLE _native_review_grid)
+lvui_generate(NAME NativeReviewGallery SOURCE App/Dreamscapes/Views/Result/NativeReviewGallery.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Result/NativeReviewGallery.h OUTPUT_VARIABLE _native_review_gallery)
+lvui_generate(NAME NativeReviewGrid SOURCE App/Dreamscapes/Views/Result/NativeReviewGrid.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Result/NativeReviewGridView.h OUTPUT_VARIABLE _native_review_grid)
 add_library(DreamscapesReviewGalleryNative STATIC
-    src/App/Views/Result/NativeReviewContext.h
-    src/App/Views/Result/NativeReviewContext.cpp
-    src/App/Views/Result/NativeReviewGrid.h
-    src/App/Views/Result/NativeReviewGrid.cpp
-    src/App/Views/Result/NativeReviewGridImages.h
-    src/App/Views/Result/NativeReviewGridImages.cpp
-    src/App/Views/Result/NativeReviewGridView.h
-    src/App/Views/Result/NativeReviewGridView.cpp
-    src/App/Views/Result/NativeReviewGallery.h
-    src/App/Views/Result/NativeReviewGallery.cpp
-    src/App/Views/Result/NativeReviewGalleryView.h
-    src/App/Views/Result/NativeReviewGalleryView.cpp
-    src/App/Views/Result/NativeReviewCompare.h src/App/Views/Result/NativeReviewCompare.cpp
-    src/App/Views/Result/NativeReviewCompareView.h src/App/Views/Result/NativeReviewCompareView.cpp
+    App/Dreamscapes/Views/Result/NativeReviewContext.h
+    App/Dreamscapes/Views/Result/NativeReviewContext.cpp
+    App/Dreamscapes/Views/Result/NativeReviewGrid.h
+    App/Dreamscapes/Views/Result/NativeReviewGrid.cpp
+    App/Dreamscapes/Views/Result/NativeReviewGridImages.h
+    App/Dreamscapes/Views/Result/NativeReviewGridImages.cpp
+    App/Dreamscapes/Views/Result/NativeReviewGridView.h
+    App/Dreamscapes/Views/Result/NativeReviewGridView.cpp
+    App/Dreamscapes/Views/Result/NativeReviewGallery.h
+    App/Dreamscapes/Views/Result/NativeReviewGallery.cpp
+    App/Dreamscapes/Views/Result/NativeReviewGalleryView.h
+    App/Dreamscapes/Views/Result/NativeReviewGalleryView.cpp
+    App/Dreamscapes/Views/Result/NativeReviewCompare.h App/Dreamscapes/Views/Result/NativeReviewCompare.cpp
+    App/Dreamscapes/Views/Result/NativeReviewCompareView.h App/Dreamscapes/Views/Result/NativeReviewCompareView.cpp
     "${_native_review_gallery}" "${_native_review_grid}")
 set_target_properties(DreamscapesReviewGalleryNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesReviewGalleryNative PUBLIC cxx_std_23)
 target_include_directories(DreamscapesReviewGalleryNative PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesReviewGalleryNative PUBLIC DreamscapesReviewNavigationNative iiGUI::iiGUI)
 
-lvui_generate(NAME NativeReviewQueue SOURCE src/App/Views/Result/NativeReviewQueue.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Result/NativeReviewQueue.h OUTPUT_VARIABLE _native_review_queue)
+lvui_generate(NAME NativeReviewQueue SOURCE App/Dreamscapes/Views/Result/NativeReviewQueue.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Result/NativeReviewQueue.h OUTPUT_VARIABLE _native_review_queue)
 add_library(DreamscapesReviewQueueNative STATIC
-    src/App/Views/Result/NativeReviewQueueView.h
-    src/App/Views/Result/NativeReviewQueueView.cpp
+    App/Dreamscapes/Views/Result/NativeReviewQueueView.h
+    App/Dreamscapes/Views/Result/NativeReviewQueueView.cpp
     "${_native_review_queue}")
 set_target_properties(DreamscapesReviewQueueNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesReviewQueueNative PUBLIC cxx_std_23)
@@ -48,34 +48,34 @@ target_include_directories(DreamscapesReviewQueueNative PRIVATE "${CMAKE_CURRENT
 target_link_libraries(DreamscapesReviewQueueNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 
 add_library(DreamscapesReviewInspectorNative STATIC
-    src/App/Views/Result/NativeReviewInspector.h
-    src/App/Views/Result/NativeReviewInspector.cpp
-    src/App/Views/Result/NativeReviewInspectorViewModel.h
-    src/App/Views/Result/NativeReviewInspectorViewModel.cpp)
+    App/Dreamscapes/Views/Result/NativeReviewInspector.h
+    App/Dreamscapes/Views/Result/NativeReviewInspector.cpp
+    App/Dreamscapes/Views/Result/NativeReviewInspectorViewModel.h
+    App/Dreamscapes/Views/Result/NativeReviewInspectorViewModel.cpp)
 set_target_properties(DreamscapesReviewInspectorNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesReviewInspectorNative PUBLIC cxx_std_23)
 target_link_libraries(DreamscapesReviewInspectorNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 
-lvui_generate(NAME NativeReviewInspector SOURCE src/App/Views/Result/NativeReviewInspector.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Result/NativeReviewInspectorView.h OUTPUT_VARIABLE _native_review_inspector)
+lvui_generate(NAME NativeReviewInspector SOURCE App/Dreamscapes/Views/Result/NativeReviewInspector.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Result/NativeReviewInspectorView.h OUTPUT_VARIABLE _native_review_inspector)
 add_library(DreamscapesReviewInspectorView STATIC
-    src/App/Views/Result/NativeReviewInspectorView.h
-    src/App/Views/Result/NativeReviewInspectorView.cpp
+    App/Dreamscapes/Views/Result/NativeReviewInspectorView.h
+    App/Dreamscapes/Views/Result/NativeReviewInspectorView.cpp
     "${_native_review_inspector}")
 set_target_properties(DreamscapesReviewInspectorView PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesReviewInspectorView PUBLIC cxx_std_23)
 target_include_directories(DreamscapesReviewInspectorView PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesReviewInspectorView PUBLIC DreamscapesReviewInspectorNative)
 
-lvui_generate(NAME NativeReviewMedia SOURCE src/App/Views/Result/NativeReviewMedia.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Result/NativeReviewMediaView.h OUTPUT_VARIABLE _native_review_media)
+lvui_generate(NAME NativeReviewMedia SOURCE App/Dreamscapes/Views/Result/NativeReviewMedia.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Result/NativeReviewMediaView.h OUTPUT_VARIABLE _native_review_media)
 add_library(DreamscapesReviewMediaNative STATIC
-    src/App/Views/Result/NativeReviewMedia.h src/App/Views/Result/NativeReviewMedia.cpp
-    src/App/Views/Result/NativeReviewMediaView.h src/App/Views/Result/NativeReviewMediaView.cpp
+    App/Dreamscapes/Views/Result/NativeReviewMedia.h App/Dreamscapes/Views/Result/NativeReviewMedia.cpp
+    App/Dreamscapes/Views/Result/NativeReviewMediaView.h App/Dreamscapes/Views/Result/NativeReviewMediaView.cpp
     "${_native_review_media}")
 set_target_properties(DreamscapesReviewMediaNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesReviewMediaNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesReviewMediaNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(DreamscapesReviewMediaNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesReviewMediaNative PUBLIC LVUI::Native iiGUI::iiGUI)
 option(DREAMSCAPES_NATIVE_REVIEW_IMAGES "Build the native result-preview provider" ON)
 if(DREAMSCAPES_NATIVE_REVIEW_IMAGES)
@@ -134,12 +134,12 @@ if(DREAMSCAPES_NATIVE_REVIEW_IMAGES)
         set_target_properties(ApplicationImageIOAdapter PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     endif()
     add_library(DreamscapesNativeFileImages STATIC
-        src/App/Native/NativeFileImages.h src/App/Native/NativeFileImages.cpp
-        src/App/Views/Result/NativeReviewImages.h)
+        App/Dreamscapes/Native/NativeFileImages.h App/Dreamscapes/Native/NativeFileImages.cpp
+        App/Dreamscapes/Views/Result/NativeReviewImages.h)
     add_library(DreamscapesReviewImagesNative ALIAS DreamscapesNativeFileImages)
     set_target_properties(DreamscapesNativeFileImages PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_compile_features(DreamscapesNativeFileImages PUBLIC cxx_std_23)
-    target_include_directories(DreamscapesNativeFileImages PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_include_directories(DreamscapesNativeFileImages PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
     target_link_libraries(DreamscapesNativeFileImages PUBLIC LVUI::ImageIO iiGUI::iiGUI
         PRIVATE ApplicationImageIOAdapter iiSharedCanvas::Native iiVisualCodec::Image iiNetwork::iiNetwork iiFileProvider::Native)
 endif()
@@ -148,10 +148,10 @@ endif()
 # temporary transport adapter outside the Qt-free LVUI view and model.
 if(TARGET DreamscapesViewModels)
     add_library(DreamscapesReviewGenerationBridge STATIC
-        src/App/Views/Result/NativeReviewGenerationBridge.h
-        src/App/Views/Result/NativeReviewGenerationBridge.cpp
-        src/App/Views/Result/NativeReviewQueueBridge.h
-        src/App/Views/Result/NativeReviewQueueBridge.cpp)
+        App/Dreamscapes/Views/Result/NativeReviewGenerationBridge.h
+        App/Dreamscapes/Views/Result/NativeReviewGenerationBridge.cpp
+        App/Dreamscapes/Views/Result/NativeReviewQueueBridge.h
+        App/Dreamscapes/Views/Result/NativeReviewQueueBridge.cpp)
     set_target_properties(DreamscapesReviewGenerationBridge PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_compile_features(DreamscapesReviewGenerationBridge PUBLIC cxx_std_23)
     target_link_libraries(DreamscapesReviewGenerationBridge PUBLIC DreamscapesReviewGalleryNative DreamscapesViewModels)
@@ -280,7 +280,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         add_test(NAME Dreamscapes.NativeReviewGalleryWidget COMMAND DreamscapesNativeReviewGalleryWidgetTests)
         if(TARGET DreamscapesViewModels)
             qt_add_executable(DreamscapesNativeReviewSharedSessionTests tests/tst_native_review_shared_session.cpp
-                src/App/Views/Result/GenerationReviewModel.h src/App/Views/Result/GenerationReviewModel.cpp)
+                App/Dreamscapes/Views/Result/GenerationReviewModel.h App/Dreamscapes/Views/Result/GenerationReviewModel.cpp)
             target_include_directories(DreamscapesNativeReviewSharedSessionTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
             target_link_libraries(DreamscapesNativeReviewSharedSessionTests PRIVATE DreamscapesReviewGalleryNative Qt6::Core)
             add_test(NAME Dreamscapes.NativeReviewSharedSession COMMAND DreamscapesNativeReviewSharedSessionTests)

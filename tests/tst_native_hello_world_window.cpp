@@ -1,5 +1,5 @@
-#include "App/Native/NativeApplicationWindow.h"
-#include "App/Native/NativeHelloWorld.h"
+#include "Dreamscapes/Native/NativeApplicationWindow.h"
+#include "Dreamscapes/Native/NativeHelloWorld.h"
 #include <chrono>
 #include <cmath>
 #include <iostream>

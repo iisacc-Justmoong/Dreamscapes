@@ -1,4 +1,4 @@
-#include "App/Native/ErrorNotificationQueue.h"
+#include "Dreamscapes/Native/ErrorNotificationQueue.h"
 #include <cstdlib>
 
 static void require(bool value) { if (!value) std::abort(); }

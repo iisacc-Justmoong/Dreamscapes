@@ -1,5 +1,5 @@
-#include "App/Native/NativeArtboardExport.h"
-#include "App/Views/Result/NativeReviewVideoPlayback.h"
+#include "Dreamscapes/Native/NativeArtboardExport.h"
+#include "Dreamscapes/Views/Result/NativeReviewVideoPlayback.h"
 #include <iiFileProvider>
 #include <filesystem>
 #include <iostream>

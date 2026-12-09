@@ -1,5 +1,5 @@
-#include "App/Native/NativeApplicationCommand.h"
-#include "App/Native/NativeHelloWorld.h"
+#include "Dreamscapes/Native/NativeApplicationCommand.h"
+#include "Dreamscapes/Native/NativeHelloWorld.h"
 #include "iiGUI/WidgetState.h"
 #include <cmath>
 #include <iostream>

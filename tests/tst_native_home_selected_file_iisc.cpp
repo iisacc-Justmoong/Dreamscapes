@@ -1,5 +1,5 @@
-#include "App/Native/NativeFileImages.h"
-#include "App/Views/Home/NativeHomeSelectedFileView.h"
+#include "Dreamscapes/Native/NativeFileImages.h"
+#include "Dreamscapes/Views/Home/NativeHomeSelectedFileView.h"
 #include <Serialization/IiscCodec.h>
 #include <iiFileProvider>
 #include <iiGUI/WidgetState.h>

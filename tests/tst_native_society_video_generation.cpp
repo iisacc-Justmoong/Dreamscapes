@@ -1,7 +1,7 @@
-#include "App/Native/NativeSocietyVideoGeneration.h"
-#include "App/Native/NativeSocietyModels.h"
-#include "App/Native/NativeApplicationShell.h"
-#include "App/ViewModels/Native/GenerationDraft.h"
+#include "Dreamscapes/Native/NativeSocietyVideoGeneration.h"
+#include "Dreamscapes/Native/NativeSocietyModels.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/ViewModels/Native/GenerationDraft.h"
 #include <ModelPackaging/ModelPackaging.hpp>
 #include <iiFileProvider>
 #include <iiJson>

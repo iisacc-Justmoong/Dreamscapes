@@ -1,4 +1,4 @@
-#include "App/Views/Editor/EditorImageImport.h"
+#include "Dreamscapes/Views/Editor/EditorImageImport.h"
 #include <iiSharedCanvas>
 #include <iiSocietyContainer>
 #include <QDir>

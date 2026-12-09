@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-EDITOR = ROOT / "src/App/Views/Editor"
+EDITOR = ROOT / "App/Dreamscapes/Views/Editor"
 
 
 class EditorButtonStateContract(unittest.TestCase):

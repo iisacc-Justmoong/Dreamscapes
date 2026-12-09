@@ -1,11 +1,11 @@
-#include "App/Native/NativeApplicationShellView.h"
+#include "Dreamscapes/Native/NativeApplicationShellView.h"
 #include "NativeFailureTestHelpers.h"
-#include "App/Native/NativeApplicationCommand.h"
-#include "App/Views/Result/NativeReviewSession.h"
-#include "App/Views/Result/NativeReviewGallery.h"
-#include "App/Native/NativeDocumentSession.h"
-#include "App/Views/Editor/NativeTimelinePanelView.h"
-#include "App/Generation/ModelPreferences.h"
+#include "Dreamscapes/Native/NativeApplicationCommand.h"
+#include "Dreamscapes/Views/Result/NativeReviewSession.h"
+#include "Dreamscapes/Views/Result/NativeReviewGallery.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Views/Editor/NativeTimelinePanelView.h"
+#include "Dreamscapes/Generation/ModelPreferences.h"
 #include "NativeAssets.h"
 #include "iiGUI/WidgetState.h"
 #include <iiVisualCodec>
@@ -368,7 +368,7 @@ int main() {
         }
         const std::string_view listCommand[]{"--list-views"};
         const auto listed=applicationCommand(listCommand);
-        check(listed && listed->code==0 && listed->text.find("src/App/Views/Editor/CanvasEditor.lvui")!=std::string::npos,
+        check(listed && listed->code==0 && listed->text.find("App/Dreamscapes/Views/Editor/CanvasEditor.lvui")!=std::string::npos,
               "native agent command omitted the migrated editor view");
         const std::string_view unknownCommand[]{"--unknown"};
         check(applicationCommand(unknownCommand)->code==2,"native agent command accepted an unknown option");
@@ -392,14 +392,14 @@ int main() {
         check(!canvasShell->canvasWorkspace()->createCanvas() && canvasShell->documentSession()->dimensions.get()=="640 × 480 px",
               "creating another canvas replaced unsaved work");
         const auto sharedDocument=canvasShell->documentSession()->snapshot();
-        check(!canvasShell->navigate("src/App/Views/Editor/EditorBackgroundColorPanel.lvui") &&
+        check(!canvasShell->navigate("App/Dreamscapes/Views/Editor/EditorBackgroundColorPanel.lvui") &&
               canvasShell->documentSession()->snapshot()==sharedDocument,
               "an unavailable background provider silently opened a disconnected panel");
         for (const auto &[path,panel]:std::vector<std::pair<std::string,std::string>>{
-                 {"src/App/Views/Editor/EditorFilePanel.lvui","file"},
-                 {"src/App/Views/Editor/EditorLayersPanel.lvui","layers"},
-                 {"src/App/Views/Editor/EditorElementsPanel.lvui","elements"},
-                 {"src/App/Views/Editor/EditorBackgroundPanel.lvui","mask"}}) {
+                 {"App/Dreamscapes/Views/Editor/EditorFilePanel.lvui","file"},
+                 {"App/Dreamscapes/Views/Editor/EditorLayersPanel.lvui","layers"},
+                 {"App/Dreamscapes/Views/Editor/EditorElementsPanel.lvui","elements"},
+                 {"App/Dreamscapes/Views/Editor/EditorBackgroundPanel.lvui","mask"}}) {
             good(canvasShell->navigate(path));
             check(canvasShell->documentSession()->snapshot()==sharedDocument &&
                   canvasShell->editorWorkspace()->activePanel.get()==panel,
@@ -655,10 +655,10 @@ int main() {
         canvas.layers.emplace_back(iiSharedCanvas::StaticBitmapLayer{{"paint","Paint"},iiSharedCanvas::StaticSource{"pixels"}});
         good(shell->documentSession()->attach(canvas,"Canvas.iisc"));
         const auto routedSnapshot=shell->documentSession()->snapshot();
-        good(shell->navigate("src/App/Views/Editor/EditorFilePanel.lvui"));
+        good(shell->navigate("App/Dreamscapes/Views/Editor/EditorFilePanel.lvui"));
         check(hasText("Information") && shell->documentSession()->snapshot()==routedSnapshot,
               "the File panel route did not mount the live editor session");
-        good(shell->navigate("src/App/Views/Editor/EditorLayersPanel.lvui"));
+        good(shell->navigate("App/Dreamscapes/Views/Editor/EditorLayersPanel.lvui"));
         check(hasText("Paint") && shell->documentSession()->snapshot()==routedSnapshot,
               "the Layers panel route did not show the current document's layers");
         const bool canvasNameVisible=hasText("Canvas.iisc"),dimensionsVisible=hasText("8 × 6 px"),paintVisible=hasText("Paint");
@@ -1019,7 +1019,7 @@ int main() {
         check(hasText("Example value"),"preference snapshot did not update the mounted view");
         good(shell->preferencesWorkspace()->select("Storage"));
         check(hasText("Settings unavailable"),"preferences displayed values for the wrong category");
-        good(shell->navigate("src/App/Views/Editor/EditorToolbar.lvui"));
+        good(shell->navigate("App/Dreamscapes/Views/Editor/EditorToolbar.lvui"));
         check(hasText("Editor Toolbar"),"an inventory view could not be opened by its LVUI path");
         Widget back;
         for (const auto &node : draw()) if (node.id.ends_with("applicationBack")) back=take(state->find(node.id));

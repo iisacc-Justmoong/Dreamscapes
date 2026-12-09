@@ -1,6 +1,6 @@
 #import <AppKit/AppKit.h>
-#include "App/Native/NativeEmbeddedSurface.h"
-#include "App/Views/Home/NativeHomeQueueView.h"
+#include "Dreamscapes/Native/NativeEmbeddedSurface.h"
+#include "Dreamscapes/Views/Home/NativeHomeQueueView.h"
 #include <QCoreApplication>
 #include <fstream>
 #include <iostream>

@@ -45,15 +45,15 @@ find_package(iiColorManager 0.1.1 CONFIG REQUIRED COMPONENTS Values iiColorManag
 find_package(iiGraphicAdjust 0.6.2 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiGraphicAdjust")
 find_package(iiMultimodalAgent 0.1 CONFIG REQUIRED COMPONENTS FailureDiagnostics HINTS "$ENV{HOME}/.local/SDK/iiMultimodalAgent")
 add_library(DreamscapesNativeGenerationQueue STATIC
-    src/App/Generation/NativeGenerationQueue.h src/App/Generation/NativeGenerationQueue.cpp
-    src/App/Generation/NativeWorkerProtocol.h src/App/Generation/NativeWorkerProtocol.cpp
-    src/App/Generation/NativeFailureDiagnostics.h src/App/Generation/NativeFailureDiagnostics.cpp)
+    App/Dreamscapes/Generation/NativeGenerationQueue.h App/Dreamscapes/Generation/NativeGenerationQueue.cpp
+    App/Dreamscapes/Generation/NativeWorkerProtocol.h App/Dreamscapes/Generation/NativeWorkerProtocol.cpp
+    App/Dreamscapes/Generation/NativeFailureDiagnostics.h App/Dreamscapes/Generation/NativeFailureDiagnostics.cpp)
 target_compile_features(DreamscapesNativeGenerationQueue PUBLIC cxx_std_23)
-target_include_directories(DreamscapesNativeGenerationQueue PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(DreamscapesNativeGenerationQueue PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
 target_link_libraries(DreamscapesNativeGenerationQueue PUBLIC DreamscapesViewModelsNative iiSDKCore::Runtime
     PRIVATE iiMultimodalAgent::FailureDiagnostics iiJson::iiJson)
 add_library(DreamscapesNativeGenerationReviewBridge STATIC
-    src/App/Views/Result/NativeGenerationReviewBridge.h src/App/Views/Result/NativeGenerationReviewBridge.cpp)
+    App/Dreamscapes/Views/Result/NativeGenerationReviewBridge.h App/Dreamscapes/Views/Result/NativeGenerationReviewBridge.cpp)
 target_compile_features(DreamscapesNativeGenerationReviewBridge PUBLIC cxx_std_23)
 target_link_libraries(DreamscapesNativeGenerationReviewBridge PUBLIC DreamscapesNativeGenerationQueue DreamscapesHomeQueueNative)
 if(NOT CMAKE_CROSSCOMPILING)
@@ -85,22 +85,22 @@ foreach(_index RANGE 0 ${_view_last})
     set(_source_path "${_view_path}")
     if(_view_name STREQUAL "NativeLayerPanel")
         lvui_generate(NAME "${_view_name}" SOURCE "${_view_path}" FRAMEWORK iiGUI
-            INCLUDES App/Views/Editor/NativeLayerPanelView.h OUTPUT_VARIABLE _view_header)
+            INCLUDES Dreamscapes/Views/Editor/NativeLayerPanelView.h OUTPUT_VARIABLE _view_header)
     elseif(_view_name STREQUAL "NativeFilePanel")
         lvui_generate(NAME "${_view_name}" SOURCE "${_view_path}" FRAMEWORK iiGUI
-            INCLUDES App/Views/Editor/NativeFilePanelView.h OUTPUT_VARIABLE _view_header)
+            INCLUDES Dreamscapes/Views/Editor/NativeFilePanelView.h OUTPUT_VARIABLE _view_header)
     elseif(_view_name STREQUAL "NativeElementsPanel")
         lvui_generate(NAME "${_view_name}" SOURCE "${_view_path}" FRAMEWORK iiGUI
-            INCLUDES App/Views/Editor/NativeElementsPanelView.h OUTPUT_VARIABLE _view_header)
+            INCLUDES Dreamscapes/Views/Editor/NativeElementsPanelView.h OUTPUT_VARIABLE _view_header)
     elseif(_view_name STREQUAL "NativeTextPanel")
         lvui_generate(NAME "${_view_name}" SOURCE "${_view_path}" FRAMEWORK iiGUI
-            INCLUDES App/Views/Editor/NativeTextPanelView.h OUTPUT_VARIABLE _view_header)
+            INCLUDES Dreamscapes/Views/Editor/NativeTextPanelView.h OUTPUT_VARIABLE _view_header)
     elseif(_view_name STREQUAL "NativeMaskPanel")
         lvui_generate(NAME "${_view_name}" SOURCE "${_view_path}" FRAMEWORK iiGUI
-            INCLUDES App/Views/Editor/NativeMaskPanelView.h OUTPUT_VARIABLE _view_header)
+            INCLUDES Dreamscapes/Views/Editor/NativeMaskPanelView.h OUTPUT_VARIABLE _view_header)
     else()
         lvui_generate(NAME "${_view_name}" SOURCE "${_view_path}" FRAMEWORK iiGUI
-            INCLUDES App/Native/NativeMigratedView.h OUTPUT_VARIABLE _view_header)
+            INCLUDES Dreamscapes/Native/NativeMigratedView.h OUTPUT_VARIABLE _view_header)
     endif()
     list(APPEND _native_view_headers "${_view_header}")
     string(APPEND _registry_includes "#include \"${_view_name}.generated.h\"\n")
@@ -120,62 +120,62 @@ foreach(_index RANGE 0 ${_view_last})
     string(APPEND _registry_descriptors "        {\"${_source_path}\",\"${_view_path}\"},\n")
 endforeach()
 set(_native_registry "${CMAKE_CURRENT_BINARY_DIR}/NativeMigratedViewRegistry.cpp")
-file(GENERATE OUTPUT "${_native_registry}" CONTENT "#include \"App/Native/NativeMigratedView.h\"\n#include \"NativeAssets.h\"\n${_registry_includes}\nnamespace dreamscapes::native {\nii::core::Result<void> buildMigratedView(ii::gui::WidgetBuilder &builder,ii::gui::Widget parent,std::string_view key,std::shared_ptr<MigratedViewModel> model) {\n    if (!model) return ii::core::fail(ii::core::ErrorCode::invalid_argument,\"Missing native view model\");\n    auto factories=lvui::native::BackendFactories{}.with<NativeMigratedViewBackend>([model]{return NativeMigratedViewBackend(model);});\n${_registry_cases}    return ii::core::fail(ii::core::ErrorCode::invalid_argument,\"Unknown native view\");\n}\nconst std::vector<MigratedViewDescriptor> &migratedViews() {\n    static const std::vector<MigratedViewDescriptor> views{\n${_registry_descriptors}    };\n    return views;\n}\n}\n")
+file(GENERATE OUTPUT "${_native_registry}" CONTENT "#include \"Dreamscapes/Native/NativeMigratedView.h\"\n#include \"NativeAssets.h\"\n${_registry_includes}\nnamespace dreamscapes::native {\nii::core::Result<void> buildMigratedView(ii::gui::WidgetBuilder &builder,ii::gui::Widget parent,std::string_view key,std::shared_ptr<MigratedViewModel> model) {\n    if (!model) return ii::core::fail(ii::core::ErrorCode::invalid_argument,\"Missing native view model\");\n    auto factories=lvui::native::BackendFactories{}.with<NativeMigratedViewBackend>([model]{return NativeMigratedViewBackend(model);});\n${_registry_cases}    return ii::core::fail(ii::core::ErrorCode::invalid_argument,\"Unknown native view\");\n}\nconst std::vector<MigratedViewDescriptor> &migratedViews() {\n    static const std::vector<MigratedViewDescriptor> views{\n${_registry_descriptors}    };\n    return views;\n}\n}\n")
 
-lvui_generate(NAME NativeApplicationShell SOURCE src/App/Native/NativeApplicationShell.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeApplicationShellView.h OUTPUT_VARIABLE _native_shell)
-lvui_generate(NAME NativeHelloWorld SOURCE src/App/Native/NativeHelloWorld.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeHelloWorld.h OUTPUT_VARIABLE _native_hello_world)
-lvui_generate(NAME NativeRemakeStart SOURCE src/App/Native/NativeRemakeStart.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeStart.h OUTPUT_VARIABLE _native_remake_start)
-lvui_generate(NAME NativeRemakeNavigator SOURCE src/App/Native/NativeRemakeNavigator.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeNavigator.h OUTPUT_VARIABLE _native_remake_navigator)
-lvui_generate(NAME NativeRemakeCompactNavigator SOURCE src/App/Native/NativeRemakeCompactNavigator.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeNavigator.h OUTPUT_VARIABLE _native_remake_compact_navigator)
-lvui_generate(NAME NativeRemakeDocument SOURCE src/App/Native/NativeRemakeDocument.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeDocument.h OUTPUT_VARIABLE _native_remake_document)
-lvui_generate(NAME NativeRemakePreset SOURCE src/App/Native/NativeRemakePreset.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakePreset.h OUTPUT_VARIABLE _native_remake_preset)
-lvui_generate(NAME NativeRemakeExport SOURCE src/App/Native/NativeRemakeExport.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeExport.h OUTPUT_VARIABLE _native_remake_export)
-lvui_generate(NAME NativeRemakeGeneration SOURCE src/App/Native/NativeRemakeGeneration.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeGeneration.h OUTPUT_VARIABLE _native_remake_generation)
-lvui_generate(NAME NativeRemakeVideoReview SOURCE src/App/Native/NativeRemakeVideoReview.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeVideoReview.h OUTPUT_VARIABLE _native_remake_video_review)
-lvui_generate(NAME NativeRemakeProperties SOURCE src/App/Native/NativeRemakeProperties.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeRemakeProperties.h OUTPUT_VARIABLE _native_remake_properties)
-lvui_generate(NAME NativeErrorNotification SOURCE src/App/Native/NativeErrorNotification.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeErrorNotification.h OUTPUT_VARIABLE _native_error_notification)
-lvui_generate(NAME NativeTitleBar SOURCE src/App/Native/NativeTitleBar.lvui FRAMEWORK iiGUI
-    INCLUDES App/Native/NativeTitleBarView.h OUTPUT_VARIABLE _native_title_bar)
-lvui_generate(NAME NativeGenerationWorkspace SOURCE src/App/Views/Generation/NativeGenerationWorkspace.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Generation/NativeGenerationWorkspaceView.h OUTPUT_VARIABLE _native_generation_workspace)
-lvui_generate(NAME NativeGenerationReviewWorkspace SOURCE src/App/Views/Result/NativeGenerationReviewWorkspace.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Result/NativeGenerationReviewWorkspace.h OUTPUT_VARIABLE _native_generation_review_workspace)
-lvui_generate(NAME NativeEditorWorkspace SOURCE src/App/Views/Editor/NativeEditorWorkspace.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Editor/NativeEditorWorkspaceView.h OUTPUT_VARIABLE _native_editor_workspace)
-lvui_generate(NAME NativeCanvasPanel SOURCE src/App/Views/Editor/NativeCanvasPanel.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Editor/NativeCanvasPanelView.h OUTPUT_VARIABLE _native_canvas_panel)
-lvui_generate(NAME NativeBackgroundPanel SOURCE src/App/Views/Editor/NativeBackgroundPanel.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Editor/NativeBackgroundPanelView.h OUTPUT_VARIABLE _native_background_panel)
-lvui_generate(NAME NativeAudioPanel SOURCE src/App/Views/Editor/NativeAudioPanel.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Editor/NativeAudioPanelView.h OUTPUT_VARIABLE _native_audio_panel)
-lvui_generate(NAME NativeLightPanel SOURCE src/App/Views/Editor/NativeLightPanel.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Editor/NativeLightPanelView.h OUTPUT_VARIABLE _native_light_panel)
-lvui_generate(NAME NativeEffectsInspector SOURCE src/App/Views/Editor/NativeEffectsInspector.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Editor/NativeEffectsInspector.h OUTPUT_VARIABLE _native_effects_inspector)
-lvui_generate(NAME NativeBrushPanel SOURCE src/App/Views/Editor/NativeBrushPanel.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Editor/NativeBrushPanelView.h OUTPUT_VARIABLE _native_brush_panel)
+lvui_generate(NAME NativeApplicationShell SOURCE App/Dreamscapes/Native/NativeApplicationShell.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeApplicationShellView.h OUTPUT_VARIABLE _native_shell)
+lvui_generate(NAME NativeHelloWorld SOURCE App/Dreamscapes/Native/NativeHelloWorld.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeHelloWorld.h OUTPUT_VARIABLE _native_hello_world)
+lvui_generate(NAME NativeRemakeStart SOURCE App/Dreamscapes/Native/NativeRemakeStart.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeStart.h OUTPUT_VARIABLE _native_remake_start)
+lvui_generate(NAME NativeRemakeNavigator SOURCE App/Dreamscapes/Native/NativeRemakeNavigator.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeNavigator.h OUTPUT_VARIABLE _native_remake_navigator)
+lvui_generate(NAME NativeRemakeCompactNavigator SOURCE App/Dreamscapes/Native/NativeRemakeCompactNavigator.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeNavigator.h OUTPUT_VARIABLE _native_remake_compact_navigator)
+lvui_generate(NAME NativeRemakeDocument SOURCE App/Dreamscapes/Native/NativeRemakeDocument.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeDocument.h OUTPUT_VARIABLE _native_remake_document)
+lvui_generate(NAME NativeRemakePreset SOURCE App/Dreamscapes/Native/NativeRemakePreset.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakePreset.h OUTPUT_VARIABLE _native_remake_preset)
+lvui_generate(NAME NativeRemakeExport SOURCE App/Dreamscapes/Native/NativeRemakeExport.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeExport.h OUTPUT_VARIABLE _native_remake_export)
+lvui_generate(NAME NativeRemakeGeneration SOURCE App/Dreamscapes/Native/NativeRemakeGeneration.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeGeneration.h OUTPUT_VARIABLE _native_remake_generation)
+lvui_generate(NAME NativeRemakeVideoReview SOURCE App/Dreamscapes/Native/NativeRemakeVideoReview.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeVideoReview.h OUTPUT_VARIABLE _native_remake_video_review)
+lvui_generate(NAME NativeRemakeProperties SOURCE App/Dreamscapes/Native/NativeRemakeProperties.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeRemakeProperties.h OUTPUT_VARIABLE _native_remake_properties)
+lvui_generate(NAME NativeErrorNotification SOURCE App/Dreamscapes/Native/NativeErrorNotification.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeErrorNotification.h OUTPUT_VARIABLE _native_error_notification)
+lvui_generate(NAME NativeTitleBar SOURCE App/Dreamscapes/Native/NativeTitleBar.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Native/NativeTitleBarView.h OUTPUT_VARIABLE _native_title_bar)
+lvui_generate(NAME NativeGenerationWorkspace SOURCE App/Dreamscapes/Views/Generation/NativeGenerationWorkspace.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Generation/NativeGenerationWorkspaceView.h OUTPUT_VARIABLE _native_generation_workspace)
+lvui_generate(NAME NativeGenerationReviewWorkspace SOURCE App/Dreamscapes/Views/Result/NativeGenerationReviewWorkspace.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Result/NativeGenerationReviewWorkspace.h OUTPUT_VARIABLE _native_generation_review_workspace)
+lvui_generate(NAME NativeEditorWorkspace SOURCE App/Dreamscapes/Views/Editor/NativeEditorWorkspace.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Editor/NativeEditorWorkspaceView.h OUTPUT_VARIABLE _native_editor_workspace)
+lvui_generate(NAME NativeCanvasPanel SOURCE App/Dreamscapes/Views/Editor/NativeCanvasPanel.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Editor/NativeCanvasPanelView.h OUTPUT_VARIABLE _native_canvas_panel)
+lvui_generate(NAME NativeBackgroundPanel SOURCE App/Dreamscapes/Views/Editor/NativeBackgroundPanel.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Editor/NativeBackgroundPanelView.h OUTPUT_VARIABLE _native_background_panel)
+lvui_generate(NAME NativeAudioPanel SOURCE App/Dreamscapes/Views/Editor/NativeAudioPanel.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Editor/NativeAudioPanelView.h OUTPUT_VARIABLE _native_audio_panel)
+lvui_generate(NAME NativeLightPanel SOURCE App/Dreamscapes/Views/Editor/NativeLightPanel.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Editor/NativeLightPanelView.h OUTPUT_VARIABLE _native_light_panel)
+lvui_generate(NAME NativeEffectsInspector SOURCE App/Dreamscapes/Views/Editor/NativeEffectsInspector.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Editor/NativeEffectsInspector.h OUTPUT_VARIABLE _native_effects_inspector)
+lvui_generate(NAME NativeBrushPanel SOURCE App/Dreamscapes/Views/Editor/NativeBrushPanel.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Editor/NativeBrushPanelView.h OUTPUT_VARIABLE _native_brush_panel)
 lvui_generate(NAME NativeSocietyLicenseGate SOURCE "${iiLicenseManagerPresentation_VIEWS_DIR}/SocietyLicenseGate.lvui" FRAMEWORK iiGUI
     INCLUDES iiLicenseManager/SocietyLicenseGateModel.h OUTPUT_VARIABLE _native_society_license_gate)
-lvui_generate(NAME NativePublishWorkspace SOURCE src/App/Views/Publishing/NativePublishWorkspace.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Publishing/NativePublishWorkspaceView.h OUTPUT_VARIABLE _native_publish_workspace)
-lvui_generate(NAME NativeStorageWorkspace SOURCE src/App/Views/Home/NativeStorageWorkspace.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Home/NativeStorageWorkspaceView.h OUTPUT_VARIABLE _native_storage_workspace)
-lvui_generate(NAME NativePreferencesWorkspace SOURCE src/App/Views/Preferences/NativePreferencesWorkspace.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Preferences/NativePreferencesWorkspaceView.h OUTPUT_VARIABLE _native_preferences_workspace)
-lvui_generate(NAME NativeCanvasWorkspace SOURCE src/App/Views/Home/NativeCanvasWorkspace.lvui FRAMEWORK iiGUI
-    INCLUDES App/Views/Home/NativeCanvasWorkspaceView.h OUTPUT_VARIABLE _native_canvas_workspace)
+lvui_generate(NAME NativePublishWorkspace SOURCE App/Dreamscapes/Views/Publishing/NativePublishWorkspace.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Publishing/NativePublishWorkspaceView.h OUTPUT_VARIABLE _native_publish_workspace)
+lvui_generate(NAME NativeStorageWorkspace SOURCE App/Dreamscapes/Views/Home/NativeStorageWorkspace.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Home/NativeStorageWorkspaceView.h OUTPUT_VARIABLE _native_storage_workspace)
+lvui_generate(NAME NativePreferencesWorkspace SOURCE App/Dreamscapes/Views/Preferences/NativePreferencesWorkspace.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Preferences/NativePreferencesWorkspaceView.h OUTPUT_VARIABLE _native_preferences_workspace)
+lvui_generate(NAME NativeCanvasWorkspace SOURCE App/Dreamscapes/Views/Home/NativeCanvasWorkspace.lvui FRAMEWORK iiGUI
+    INCLUDES Dreamscapes/Views/Home/NativeCanvasWorkspaceView.h OUTPUT_VARIABLE _native_canvas_workspace)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/preferences-categories.txt"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/empty-canvas.svg"
@@ -186,7 +186,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/tools.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/background-defaults.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/canvas-presets.json"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/App/Views/Home/Data/canvas-presets.json")
+    "${CMAKE_CURRENT_SOURCE_DIR}/App/Dreamscapes/Views/Home/Data/canvas-presets.json")
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/Home/queue-ready.svg" DREAMSCAPES_QUEUE_READY_SVG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/empty-canvas.svg" DREAMSCAPES_REMAKE_EMPTY_CANVAS_SVG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/figma-inventory.json" DREAMSCAPES_REMAKE_INVENTORY_JSON)
@@ -197,120 +197,120 @@ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/file.json" DREAMSCAP
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/tools.json" DREAMSCAPES_TOOL_CATALOG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/effects-defaults.json" DREAMSCAPES_REMAKE_EFFECTS_CATALOG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/background-defaults.json" DREAMSCAPES_BACKGROUND_CATALOG)
-configure_file(src/App/Native/NativeAssets.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeAssets.h" @ONLY)
-configure_file(src/App/Native/NativeRemakeInventory.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeRemakeInventory.h" @ONLY)
-configure_file(src/App/Native/NativeRemakeExportProfiles.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeRemakeExportProfiles.h" @ONLY)
+configure_file(App/Dreamscapes/Native/NativeAssets.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeAssets.h" @ONLY)
+configure_file(App/Dreamscapes/Native/NativeRemakeInventory.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeRemakeInventory.h" @ONLY)
+configure_file(App/Dreamscapes/Native/NativeRemakeExportProfiles.h.in "${CMAKE_CURRENT_BINARY_DIR}/NativeRemakeExportProfiles.h" @ONLY)
 add_library(DreamscapesNativeViewApp STATIC
-    src/App/Native/NativeMigratedView.h src/App/Native/NativeMigratedView.cpp
-    src/App/Generation/NativeFailureDetailsBridge.h src/App/Generation/NativeFailureDetailsBridge.cpp
-    src/App/Generation/NativeFailurePresenter.h src/App/Generation/NativeFailurePresenter.cpp
-    src/App/Native/NativeLaunchLicense.h src/App/Native/NativeLaunchLicense.cpp
-    src/App/Native/NativeSocietyLicense.h src/App/Native/NativeSocietyLicense.cpp
-    src/App/Native/NativeLicenseBridge.h src/App/Native/NativeLicenseBridge.cpp
-    src/App/Native/NativeLicenseGateView.h src/App/Native/NativeLicenseGateView.cpp
-    src/App/Native/NativeDocumentSession.h src/App/Native/NativeDocumentSession.cpp
-    src/App/Native/NativeDocumentHistory.cpp
-    src/App/Native/NativeDocumentMasks.cpp
-    src/App/Native/NativeDocumentVector.cpp
-    src/App/Native/NativeDocumentBackground.cpp
-    src/App/Native/NativeDocumentLight.cpp
-    src/App/Native/NativeDocumentBrush.cpp
-    src/App/Native/NativeDocumentAudio.cpp
-    src/App/Native/NativeCanvasFiles.h src/App/Native/NativeCanvasFiles.cpp
-    src/App/Native/NativeCanvasFileModel.h src/App/Native/NativeCanvasFileModel.cpp
-    src/App/Native/NativeReviewFileSave.h src/App/Native/NativeReviewFileSave.cpp
-    src/App/Native/NativeSocietyStorage.h src/App/Native/NativeSocietyStorage.cpp
-    src/App/Native/NativeSocietyGeneration.h src/App/Native/NativeSocietyGeneration.cpp
-    src/App/Native/NativeSocietyVideoGeneration.h src/App/Native/NativeSocietyVideoGeneration.cpp
-    src/App/Native/NativeGenerationStaging.h src/App/Native/NativeGenerationStaging.cpp
-    src/App/Native/NativeGenerationMetadata.h src/App/Native/NativeGenerationMetadata.cpp
-    src/App/Native/NativeGenerationRuntime.h src/App/Native/NativeGenerationRuntime.cpp
-    src/App/Native/NativeSocietyStorageModel.h src/App/Native/NativeSocietyStorageModel.cpp
-    src/App/Native/NativeSocietyHistory.h src/App/Native/NativeSocietyHistory.cpp
-    src/App/Native/NativeSocietyModels.h src/App/Native/NativeSocietyModels.cpp
-    src/App/Native/NativeApplicationCommand.h src/App/Native/NativeApplicationCommand.cpp
-    src/App/Native/NativeHelloWorld.h src/App/Native/NativeHelloWorld.cpp
-    src/App/Native/NativeRemakeStart.h src/App/Native/NativeRemakeStart.cpp
-    src/App/Native/NativeRemakeNavigator.h src/App/Native/NativeRemakeNavigator.cpp
-    src/App/Native/NativeRemakeDocument.h src/App/Native/NativeRemakeDocument.cpp
-    src/App/Native/NativeRemakeArtboardDraft.h src/App/Native/NativeRemakeArtboardDraft.cpp
-    src/App/Native/NativeArtboardExport.h src/App/Native/NativeArtboardExport.cpp
-    src/App/Native/NativeArtboardExportService.h src/App/Native/NativeArtboardExportService.cpp
-    src/App/Native/NativeRemakeExport.h src/App/Native/NativeRemakeExport.cpp
-    src/App/Native/NativeRemakeGeneration.h src/App/Native/NativeRemakeGeneration.cpp
-    src/App/Native/NativeRemakeVideoReview.h src/App/Native/NativeRemakeVideoReview.cpp
-    src/App/Native/NativeRemakeProperties.h src/App/Native/NativeRemakeProperties.cpp
-    src/App/Native/NativeRemakePreset.h src/App/Native/NativeRemakePreset.cpp
-    src/App/Views/Home/NativeHomeLocalDraft.h src/App/Views/Home/NativeHomeLocalDraft.cpp
-    src/App/Views/Home/NativeStorageWorkspace.h src/App/Views/Home/NativeStorageWorkspace.cpp
-    src/App/Views/Home/NativeStorageWorkspaceView.h src/App/Views/Home/NativeStorageWorkspaceView.cpp
-    src/App/Views/Home/NativeCanvasWorkspace.h src/App/Views/Home/NativeCanvasWorkspace.cpp
-    src/App/Views/Home/NativeCanvasWorkspaceView.h src/App/Views/Home/NativeCanvasWorkspaceView.cpp
-    src/App/Views/Generation/NativeGenerationWorkspace.h src/App/Views/Generation/NativeGenerationWorkspace.cpp
-    src/App/Views/Generation/NativeGenerationWorkspaceView.h src/App/Views/Generation/NativeGenerationWorkspaceView.cpp
-    src/App/Views/Result/NativeGenerationReviewWorkspace.h src/App/Views/Result/NativeGenerationReviewWorkspace.cpp
-    src/App/Views/Result/NativeReviewVideoPlayback.h src/App/Views/Result/NativeReviewVideoPlayback.cpp
-    src/App/Views/Editor/NativeEditorWorkspace.h src/App/Views/Editor/NativeEditorWorkspace.cpp
-    src/App/Views/Editor/NativeEditorFrame.h src/App/Views/Editor/NativeEditorFrame.cpp
-    src/App/Views/Editor/NativeHistogram.h src/App/Views/Editor/NativeHistogram.cpp
-    src/App/Views/Editor/NativeShapeTool.h src/App/Views/Editor/NativeShapeTool.cpp
-    src/App/Views/Editor/NativeTextTool.h src/App/Views/Editor/NativeTextTool.cpp
-    src/App/Views/Editor/NativeTextOutline.cpp
-    src/App/Views/Editor/NativeTextPanelView.h src/App/Views/Editor/NativeTextPanelView.cpp
-    src/App/Views/Editor/NativeVectorGeometry.h src/App/Views/Editor/NativeVectorGeometry.cpp
-    src/App/Views/Editor/NativeSelectionTool.h src/App/Views/Editor/NativeSelectionTool.cpp
-    src/App/Views/Editor/NativeSelectionSurface.h src/App/Views/Editor/NativeSelectionSurface.cpp
-    src/App/Views/Editor/NativeMaskLasso.h src/App/Views/Editor/NativeMaskLasso.cpp
-    src/App/Views/Editor/NativeMaskLassoSurface.h src/App/Views/Editor/NativeMaskLassoSurface.cpp
-    src/App/Views/Editor/NativeShapeSurface.h src/App/Views/Editor/NativeShapeSurface.cpp
-    src/App/Views/Editor/NativeLayerPanel.h src/App/Views/Editor/NativeLayerPanel.cpp
-    src/App/Views/Editor/NativeElementsPanel.h src/App/Views/Editor/NativeElementsPanel.cpp
-    src/App/Views/Editor/NativeMaskPanel.h src/App/Views/Editor/NativeMaskPanel.cpp
-    src/App/Views/Editor/NativeBackgroundColor.h src/App/Views/Editor/NativeBackgroundColor.cpp
-    src/App/Views/Editor/NativeLightAdjustment.h src/App/Views/Editor/NativeLightAdjustment.cpp
-    src/App/Views/Editor/NativeBrushStroke.h src/App/Views/Editor/NativeBrushStroke.cpp
-    src/App/Views/Editor/NativeBrushQueue.h src/App/Views/Editor/NativeBrushQueue.cpp
-    src/App/Views/Editor/NativeBrushTool.h src/App/Views/Editor/NativeBrushTool.cpp
-    src/App/Views/Editor/NativeBrushPanelView.h src/App/Views/Editor/NativeBrushPanelView.cpp
-    src/App/Views/Editor/NativeBrushSurface.h src/App/Views/Editor/NativeBrushSurface.cpp
-    src/App/Views/Editor/NativeLightPanel.h src/App/Views/Editor/NativeLightPanel.cpp
-    src/App/Views/Editor/NativeEffectsInspector.h src/App/Views/Editor/NativeEffectsInspector.cpp
-    src/App/Views/Editor/NativeLightPanelView.h src/App/Views/Editor/NativeLightPanelView.cpp
-    src/App/Views/Editor/NativeAudioTrack.h src/App/Views/Editor/NativeAudioTrack.cpp
-    src/App/Views/Editor/NativeAudioPanel.h src/App/Views/Editor/NativeAudioPanel.cpp
-    src/App/Views/Editor/NativeAudioPanelView.h src/App/Views/Editor/NativeAudioPanelView.cpp
-    src/App/Views/Editor/NativeBackgroundPanel.h src/App/Views/Editor/NativeBackgroundPanel.cpp
-    src/App/Views/Editor/NativeBackgroundPanelView.h src/App/Views/Editor/NativeBackgroundPanelView.cpp
-    src/App/Views/Editor/NativeMaskPanelView.h src/App/Views/Editor/NativeMaskPanelView.cpp
-    src/App/Views/Editor/NativeElementsPanelView.h src/App/Views/Editor/NativeElementsPanelView.cpp
-    src/App/Views/Editor/NativeFilePanel.h src/App/Views/Editor/NativeFilePanel.cpp
-    src/App/Views/Editor/NativeFilePanelView.h src/App/Views/Editor/NativeFilePanelView.cpp
-    src/App/Views/Editor/NativeCanvasPanel.h src/App/Views/Editor/NativeCanvasPanel.cpp
-    src/App/Views/Editor/NativeCanvasPanelView.h src/App/Views/Editor/NativeCanvasPanelView.cpp
-    src/App/Views/Editor/NativeLayerPanelView.h src/App/Views/Editor/NativeLayerPanelView.cpp
-    src/App/Views/Editor/NativeTimelinePanel.h src/App/Views/Editor/NativeTimelinePanel.cpp
-    src/App/Views/Editor/NativeTimelinePanelView.h src/App/Views/Editor/NativeTimelinePanelView.cpp
-    src/App/Views/Editor/NativeTimelinePlayback.h src/App/Views/Editor/NativeTimelinePlayback.cpp
-    src/App/Views/Editor/NativeTimelineAudio.h src/App/Views/Editor/NativeTimelineAudio.cpp
-    src/App/Views/Editor/NativeEditorWorkspaceView.h src/App/Views/Editor/NativeEditorWorkspaceView.cpp
-    src/App/Views/Publishing/NativePublishWorkspace.h src/App/Views/Publishing/NativePublishWorkspace.cpp
-    src/App/Views/Publishing/NativePublicationService.h src/App/Views/Publishing/NativePublicationService.cpp
-    src/App/Views/Publishing/NativePublishMedia.h src/App/Views/Publishing/NativePublishMedia.cpp
-    src/App/Views/Publishing/NativePublishWorkspaceView.h src/App/Views/Publishing/NativePublishWorkspaceView.cpp
-    src/App/Generation/ModelPreferences.h src/App/Generation/ModelPreferences.cpp
-    src/App/Views/Preferences/NativeGenerationPreferences.h src/App/Views/Preferences/NativeGenerationPreferences.cpp
-    src/App/Views/Preferences/NativePreferencesWorkspace.h src/App/Views/Preferences/NativePreferencesWorkspace.cpp
-    src/App/Views/Preferences/NativePreferencesWorkspaceView.h src/App/Views/Preferences/NativePreferencesWorkspaceView.cpp
-    src/App/Native/NativeApplicationShell.h src/App/Native/NativeApplicationShell.cpp
-    src/App/Native/NativeApplicationShellView.h src/App/Native/NativeApplicationShellView.cpp
-    src/App/Native/NativeTitleBar.h src/App/Native/NativeTitleBar.cpp
-    src/App/Native/NativeTitleBarView.h src/App/Native/NativeTitleBarView.cpp
+    App/Dreamscapes/Native/NativeMigratedView.h App/Dreamscapes/Native/NativeMigratedView.cpp
+    App/Dreamscapes/Generation/NativeFailureDetailsBridge.h App/Dreamscapes/Generation/NativeFailureDetailsBridge.cpp
+    App/Dreamscapes/Generation/NativeFailurePresenter.h App/Dreamscapes/Generation/NativeFailurePresenter.cpp
+    App/Dreamscapes/Native/NativeLaunchLicense.h App/Dreamscapes/Native/NativeLaunchLicense.cpp
+    App/Dreamscapes/Native/NativeSocietyLicense.h App/Dreamscapes/Native/NativeSocietyLicense.cpp
+    App/Dreamscapes/Native/NativeLicenseBridge.h App/Dreamscapes/Native/NativeLicenseBridge.cpp
+    App/Dreamscapes/Native/NativeLicenseGateView.h App/Dreamscapes/Native/NativeLicenseGateView.cpp
+    App/Dreamscapes/Native/NativeDocumentSession.h App/Dreamscapes/Native/NativeDocumentSession.cpp
+    App/Dreamscapes/Native/NativeDocumentHistory.cpp
+    App/Dreamscapes/Native/NativeDocumentMasks.cpp
+    App/Dreamscapes/Native/NativeDocumentVector.cpp
+    App/Dreamscapes/Native/NativeDocumentBackground.cpp
+    App/Dreamscapes/Native/NativeDocumentLight.cpp
+    App/Dreamscapes/Native/NativeDocumentBrush.cpp
+    App/Dreamscapes/Native/NativeDocumentAudio.cpp
+    App/Dreamscapes/Native/NativeCanvasFiles.h App/Dreamscapes/Native/NativeCanvasFiles.cpp
+    App/Dreamscapes/Native/NativeCanvasFileModel.h App/Dreamscapes/Native/NativeCanvasFileModel.cpp
+    App/Dreamscapes/Native/NativeReviewFileSave.h App/Dreamscapes/Native/NativeReviewFileSave.cpp
+    App/Dreamscapes/Native/NativeSocietyStorage.h App/Dreamscapes/Native/NativeSocietyStorage.cpp
+    App/Dreamscapes/Native/NativeSocietyGeneration.h App/Dreamscapes/Native/NativeSocietyGeneration.cpp
+    App/Dreamscapes/Native/NativeSocietyVideoGeneration.h App/Dreamscapes/Native/NativeSocietyVideoGeneration.cpp
+    App/Dreamscapes/Native/NativeGenerationStaging.h App/Dreamscapes/Native/NativeGenerationStaging.cpp
+    App/Dreamscapes/Native/NativeGenerationMetadata.h App/Dreamscapes/Native/NativeGenerationMetadata.cpp
+    App/Dreamscapes/Native/NativeGenerationRuntime.h App/Dreamscapes/Native/NativeGenerationRuntime.cpp
+    App/Dreamscapes/Native/NativeSocietyStorageModel.h App/Dreamscapes/Native/NativeSocietyStorageModel.cpp
+    App/Dreamscapes/Native/NativeSocietyHistory.h App/Dreamscapes/Native/NativeSocietyHistory.cpp
+    App/Dreamscapes/Native/NativeSocietyModels.h App/Dreamscapes/Native/NativeSocietyModels.cpp
+    App/Dreamscapes/Native/NativeApplicationCommand.h App/Dreamscapes/Native/NativeApplicationCommand.cpp
+    App/Dreamscapes/Native/NativeHelloWorld.h App/Dreamscapes/Native/NativeHelloWorld.cpp
+    App/Dreamscapes/Native/NativeRemakeStart.h App/Dreamscapes/Native/NativeRemakeStart.cpp
+    App/Dreamscapes/Native/NativeRemakeNavigator.h App/Dreamscapes/Native/NativeRemakeNavigator.cpp
+    App/Dreamscapes/Native/NativeRemakeDocument.h App/Dreamscapes/Native/NativeRemakeDocument.cpp
+    App/Dreamscapes/Native/NativeRemakeArtboardDraft.h App/Dreamscapes/Native/NativeRemakeArtboardDraft.cpp
+    App/Dreamscapes/Native/NativeArtboardExport.h App/Dreamscapes/Native/NativeArtboardExport.cpp
+    App/Dreamscapes/Native/NativeArtboardExportService.h App/Dreamscapes/Native/NativeArtboardExportService.cpp
+    App/Dreamscapes/Native/NativeRemakeExport.h App/Dreamscapes/Native/NativeRemakeExport.cpp
+    App/Dreamscapes/Native/NativeRemakeGeneration.h App/Dreamscapes/Native/NativeRemakeGeneration.cpp
+    App/Dreamscapes/Native/NativeRemakeVideoReview.h App/Dreamscapes/Native/NativeRemakeVideoReview.cpp
+    App/Dreamscapes/Native/NativeRemakeProperties.h App/Dreamscapes/Native/NativeRemakeProperties.cpp
+    App/Dreamscapes/Native/NativeRemakePreset.h App/Dreamscapes/Native/NativeRemakePreset.cpp
+    App/Dreamscapes/Views/Home/NativeHomeLocalDraft.h App/Dreamscapes/Views/Home/NativeHomeLocalDraft.cpp
+    App/Dreamscapes/Views/Home/NativeStorageWorkspace.h App/Dreamscapes/Views/Home/NativeStorageWorkspace.cpp
+    App/Dreamscapes/Views/Home/NativeStorageWorkspaceView.h App/Dreamscapes/Views/Home/NativeStorageWorkspaceView.cpp
+    App/Dreamscapes/Views/Home/NativeCanvasWorkspace.h App/Dreamscapes/Views/Home/NativeCanvasWorkspace.cpp
+    App/Dreamscapes/Views/Home/NativeCanvasWorkspaceView.h App/Dreamscapes/Views/Home/NativeCanvasWorkspaceView.cpp
+    App/Dreamscapes/Views/Generation/NativeGenerationWorkspace.h App/Dreamscapes/Views/Generation/NativeGenerationWorkspace.cpp
+    App/Dreamscapes/Views/Generation/NativeGenerationWorkspaceView.h App/Dreamscapes/Views/Generation/NativeGenerationWorkspaceView.cpp
+    App/Dreamscapes/Views/Result/NativeGenerationReviewWorkspace.h App/Dreamscapes/Views/Result/NativeGenerationReviewWorkspace.cpp
+    App/Dreamscapes/Views/Result/NativeReviewVideoPlayback.h App/Dreamscapes/Views/Result/NativeReviewVideoPlayback.cpp
+    App/Dreamscapes/Views/Editor/NativeEditorWorkspace.h App/Dreamscapes/Views/Editor/NativeEditorWorkspace.cpp
+    App/Dreamscapes/Views/Editor/NativeEditorFrame.h App/Dreamscapes/Views/Editor/NativeEditorFrame.cpp
+    App/Dreamscapes/Views/Editor/NativeHistogram.h App/Dreamscapes/Views/Editor/NativeHistogram.cpp
+    App/Dreamscapes/Views/Editor/NativeShapeTool.h App/Dreamscapes/Views/Editor/NativeShapeTool.cpp
+    App/Dreamscapes/Views/Editor/NativeTextTool.h App/Dreamscapes/Views/Editor/NativeTextTool.cpp
+    App/Dreamscapes/Views/Editor/NativeTextOutline.cpp
+    App/Dreamscapes/Views/Editor/NativeTextPanelView.h App/Dreamscapes/Views/Editor/NativeTextPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeVectorGeometry.h App/Dreamscapes/Views/Editor/NativeVectorGeometry.cpp
+    App/Dreamscapes/Views/Editor/NativeSelectionTool.h App/Dreamscapes/Views/Editor/NativeSelectionTool.cpp
+    App/Dreamscapes/Views/Editor/NativeSelectionSurface.h App/Dreamscapes/Views/Editor/NativeSelectionSurface.cpp
+    App/Dreamscapes/Views/Editor/NativeMaskLasso.h App/Dreamscapes/Views/Editor/NativeMaskLasso.cpp
+    App/Dreamscapes/Views/Editor/NativeMaskLassoSurface.h App/Dreamscapes/Views/Editor/NativeMaskLassoSurface.cpp
+    App/Dreamscapes/Views/Editor/NativeShapeSurface.h App/Dreamscapes/Views/Editor/NativeShapeSurface.cpp
+    App/Dreamscapes/Views/Editor/NativeLayerPanel.h App/Dreamscapes/Views/Editor/NativeLayerPanel.cpp
+    App/Dreamscapes/Views/Editor/NativeElementsPanel.h App/Dreamscapes/Views/Editor/NativeElementsPanel.cpp
+    App/Dreamscapes/Views/Editor/NativeMaskPanel.h App/Dreamscapes/Views/Editor/NativeMaskPanel.cpp
+    App/Dreamscapes/Views/Editor/NativeBackgroundColor.h App/Dreamscapes/Views/Editor/NativeBackgroundColor.cpp
+    App/Dreamscapes/Views/Editor/NativeLightAdjustment.h App/Dreamscapes/Views/Editor/NativeLightAdjustment.cpp
+    App/Dreamscapes/Views/Editor/NativeBrushStroke.h App/Dreamscapes/Views/Editor/NativeBrushStroke.cpp
+    App/Dreamscapes/Views/Editor/NativeBrushQueue.h App/Dreamscapes/Views/Editor/NativeBrushQueue.cpp
+    App/Dreamscapes/Views/Editor/NativeBrushTool.h App/Dreamscapes/Views/Editor/NativeBrushTool.cpp
+    App/Dreamscapes/Views/Editor/NativeBrushPanelView.h App/Dreamscapes/Views/Editor/NativeBrushPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeBrushSurface.h App/Dreamscapes/Views/Editor/NativeBrushSurface.cpp
+    App/Dreamscapes/Views/Editor/NativeLightPanel.h App/Dreamscapes/Views/Editor/NativeLightPanel.cpp
+    App/Dreamscapes/Views/Editor/NativeEffectsInspector.h App/Dreamscapes/Views/Editor/NativeEffectsInspector.cpp
+    App/Dreamscapes/Views/Editor/NativeLightPanelView.h App/Dreamscapes/Views/Editor/NativeLightPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeAudioTrack.h App/Dreamscapes/Views/Editor/NativeAudioTrack.cpp
+    App/Dreamscapes/Views/Editor/NativeAudioPanel.h App/Dreamscapes/Views/Editor/NativeAudioPanel.cpp
+    App/Dreamscapes/Views/Editor/NativeAudioPanelView.h App/Dreamscapes/Views/Editor/NativeAudioPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeBackgroundPanel.h App/Dreamscapes/Views/Editor/NativeBackgroundPanel.cpp
+    App/Dreamscapes/Views/Editor/NativeBackgroundPanelView.h App/Dreamscapes/Views/Editor/NativeBackgroundPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeMaskPanelView.h App/Dreamscapes/Views/Editor/NativeMaskPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeElementsPanelView.h App/Dreamscapes/Views/Editor/NativeElementsPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeFilePanel.h App/Dreamscapes/Views/Editor/NativeFilePanel.cpp
+    App/Dreamscapes/Views/Editor/NativeFilePanelView.h App/Dreamscapes/Views/Editor/NativeFilePanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeCanvasPanel.h App/Dreamscapes/Views/Editor/NativeCanvasPanel.cpp
+    App/Dreamscapes/Views/Editor/NativeCanvasPanelView.h App/Dreamscapes/Views/Editor/NativeCanvasPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeLayerPanelView.h App/Dreamscapes/Views/Editor/NativeLayerPanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeTimelinePanel.h App/Dreamscapes/Views/Editor/NativeTimelinePanel.cpp
+    App/Dreamscapes/Views/Editor/NativeTimelinePanelView.h App/Dreamscapes/Views/Editor/NativeTimelinePanelView.cpp
+    App/Dreamscapes/Views/Editor/NativeTimelinePlayback.h App/Dreamscapes/Views/Editor/NativeTimelinePlayback.cpp
+    App/Dreamscapes/Views/Editor/NativeTimelineAudio.h App/Dreamscapes/Views/Editor/NativeTimelineAudio.cpp
+    App/Dreamscapes/Views/Editor/NativeEditorWorkspaceView.h App/Dreamscapes/Views/Editor/NativeEditorWorkspaceView.cpp
+    App/Dreamscapes/Views/Publishing/NativePublishWorkspace.h App/Dreamscapes/Views/Publishing/NativePublishWorkspace.cpp
+    App/Dreamscapes/Views/Publishing/NativePublicationService.h App/Dreamscapes/Views/Publishing/NativePublicationService.cpp
+    App/Dreamscapes/Views/Publishing/NativePublishMedia.h App/Dreamscapes/Views/Publishing/NativePublishMedia.cpp
+    App/Dreamscapes/Views/Publishing/NativePublishWorkspaceView.h App/Dreamscapes/Views/Publishing/NativePublishWorkspaceView.cpp
+    App/Dreamscapes/Generation/ModelPreferences.h App/Dreamscapes/Generation/ModelPreferences.cpp
+    App/Dreamscapes/Views/Preferences/NativeGenerationPreferences.h App/Dreamscapes/Views/Preferences/NativeGenerationPreferences.cpp
+    App/Dreamscapes/Views/Preferences/NativePreferencesWorkspace.h App/Dreamscapes/Views/Preferences/NativePreferencesWorkspace.cpp
+    App/Dreamscapes/Views/Preferences/NativePreferencesWorkspaceView.h App/Dreamscapes/Views/Preferences/NativePreferencesWorkspaceView.cpp
+    App/Dreamscapes/Native/NativeApplicationShell.h App/Dreamscapes/Native/NativeApplicationShell.cpp
+    App/Dreamscapes/Native/NativeApplicationShellView.h App/Dreamscapes/Native/NativeApplicationShellView.cpp
+    App/Dreamscapes/Native/NativeTitleBar.h App/Dreamscapes/Native/NativeTitleBar.cpp
+    App/Dreamscapes/Native/NativeTitleBarView.h App/Dreamscapes/Native/NativeTitleBarView.cpp
     "${_native_registry}" "${_native_shell}" "${_native_hello_world}" "${_native_remake_start}" "${_native_remake_navigator}" "${_native_remake_compact_navigator}" "${_native_remake_document}" "${_native_remake_preset}" "${_native_remake_export}" "${_native_remake_generation}" "${_native_remake_video_review}" "${_native_remake_properties}" "${_native_error_notification}" "${_native_title_bar}" "${_native_generation_workspace}" "${_native_generation_review_workspace}" "${_native_editor_workspace}" "${_native_canvas_panel}" "${_native_background_panel}" "${_native_audio_panel}" "${_native_light_panel}" "${_native_effects_inspector}" "${_native_brush_panel}" "${_native_society_license_gate}" "${_native_publish_workspace}" "${_native_storage_workspace}" "${_native_preferences_workspace}" "${_native_canvas_workspace}" ${_native_view_headers})
 set_target_properties(DreamscapesNativeViewApp PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
-set_property(SOURCE src/App/Native/NativeLaunchLicense.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+set_property(SOURCE App/Dreamscapes/Native/NativeLaunchLicense.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     DREAMSCAPES_ENABLE_LICENSE_VERIFICATION=$<BOOL:${DREAMSCAPES_ENABLE_LICENSE_VERIFICATION}>)
 target_compile_features(DreamscapesNativeViewApp PUBLIC cxx_std_23)
-target_include_directories(DreamscapesNativeViewApp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${DREAMSCAPES_IILD_INCLUDE_DIR}")
+target_include_directories(DreamscapesNativeViewApp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${DREAMSCAPES_IILD_INCLUDE_DIR}")
 target_link_libraries(DreamscapesNativeViewApp PUBLIC DreamscapesNativeApplicationWindow DreamscapesHomeWorkspaceNative DreamscapesReviewGalleryNative DreamscapesReviewQueueNative DreamscapesReviewInspectorView DreamscapesReviewMediaNative DreamscapesFailureDetailsNative DreamscapesNativeGenerationReviewBridge DreamscapesViewModelsNative iiSharedCanvas::Native iiSocialIntegration::iiSocialIntegration iiFileProvider::Objects
     LVUI::LVUI LVUI::Native iiGUI::iiGUI iiSDKCore::Runtime iiSocietyHelper::Monitoring iiSocietyContainer::FileTree
     iiAccountManager::Native iiLicenseManager::Presentation iiColorManager::iiColorManager iiGraphicAdjust::iiGraphicAdjust iiDeviceMultimedia::iiDeviceMultimedia OpenSSL::Crypto)
@@ -321,15 +321,15 @@ if(WIN32)
     target_link_libraries(DreamscapesNativeViewApp PRIVATE ole32)
 endif()
 target_link_libraries(DreamscapesNativeViewApp PRIVATE iiLocalDiffusion::ModelPackaging iiVisualCodec::Image ZLIB::ZLIB)
-set_property(SOURCE src/App/Native/NativeArtboardExport.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+set_property(SOURCE App/Dreamscapes/Native/NativeArtboardExport.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     DREAMSCAPES_VIDEO_EXPORT=$<BOOL:${DREAMSCAPES_VIDEO_EXPORT}>)
-set_property(SOURCE src/App/Native/NativeCanvasFiles.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+set_property(SOURCE App/Dreamscapes/Native/NativeCanvasFiles.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     DREAMSCAPES_VIDEO_IMPORT=$<BOOL:${DREAMSCAPES_VIDEO_IMPORT}>)
 if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
     target_link_libraries(DreamscapesNativeViewApp PRIVATE iiVisualCodec::Video)
 endif()
 
-add_executable(Dreamscapes MACOSX_BUNDLE src/App/Native/NativeMain.cpp)
+add_executable(Dreamscapes MACOSX_BUNDLE App/Dreamscapes/Native/NativeMain.cpp)
 set_target_properties(Dreamscapes PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF
     MACOSX_BUNDLE_GUI_IDENTIFIER "com.iisacc.dreamscapes" MACOSX_BUNDLE_BUNDLE_NAME "Dreamscapes"
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}" MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}")
@@ -337,7 +337,7 @@ dreamscapes_add_native_app_icons(Dreamscapes)
 if(APPLE AND NOT IOS)
     set(SOCIETY_MAC_APP_GROUP "group.com.iisacc.society" CACHE STRING "Same signed App Group as Society on macOS")
     set(_dreamscapes_mac_entitlements "${CMAKE_CURRENT_BINARY_DIR}/Dreamscapes-Mac.entitlements")
-    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/src/platform/macos/App.entitlements.in"
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/App/platform/macos/App.entitlements.in"
         "${_dreamscapes_mac_entitlements}" @ONLY)
     set_property(TARGET Dreamscapes APPEND PROPERTY LINK_DEPENDS "${_dreamscapes_mac_entitlements}")
     set_target_properties(Dreamscapes PROPERTIES
@@ -371,14 +371,14 @@ endif()
 if(NOT IOS AND NOT ANDROID AND NOT EMSCRIPTEN)
     find_package(iiSocietyHelperNative 0.12.1 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiSocietyHelper")
     add_library(DreamscapesNativeSocietyDaemon STATIC
-        src/App/Native/NativeSocietyDaemon.h src/App/Native/NativeSocietyDaemon.cpp)
+        App/Dreamscapes/Native/NativeSocietyDaemon.h App/Dreamscapes/Native/NativeSocietyDaemon.cpp)
     target_link_libraries(DreamscapesNativeSocietyDaemon PRIVATE
         DreamscapesNativeViewApp iiSocietyHelperNative::ResidentClient iiJson::iiJson)
     target_link_libraries(Dreamscapes PRIVATE DreamscapesNativeSocietyDaemon)
     add_library(DreamscapesNativeResidentCommand STATIC
-        src/App/Native/NativeResidentCommand.h src/App/Native/NativeResidentCommand.cpp)
+        App/Dreamscapes/Native/NativeResidentCommand.h App/Dreamscapes/Native/NativeResidentCommand.cpp)
     target_compile_features(DreamscapesNativeResidentCommand PUBLIC cxx_std_23)
-    target_include_directories(DreamscapesNativeResidentCommand PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_include_directories(DreamscapesNativeResidentCommand PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
     target_link_libraries(DreamscapesNativeResidentCommand PRIVATE iiSocietyHelperNative::ResidentClient iiJson::iiJson)
     target_link_libraries(Dreamscapes PRIVATE DreamscapesNativeResidentCommand)
     target_compile_definitions(Dreamscapes PRIVATE DREAMSCAPES_NATIVE_RESIDENT_CLIENT=1)
@@ -463,7 +463,7 @@ endif()
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     add_executable(DreamscapesErrorNotificationQueueTests tests/tst_error_notification_queue.cpp)
     target_compile_features(DreamscapesErrorNotificationQueueTests PRIVATE cxx_std_23)
-    target_include_directories(DreamscapesErrorNotificationQueueTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_include_directories(DreamscapesErrorNotificationQueueTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/App")
     add_test(NAME Dreamscapes.ErrorNotificationQueue COMMAND DreamscapesErrorNotificationQueueTests)
     if(UNIX AND TARGET DreamscapesNativeResidentCommand)
         find_package(Threads REQUIRED)
@@ -779,10 +779,10 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     # Keep catalogue tests independent of the LVUI window and all unrelated
     # view libraries; the app and this test compile the same storage sources.
     add_executable(DreamscapesNativeSocietyModelsTests tests/tst_native_society_models.cpp
-        src/App/Native/NativeSocietyModels.cpp src/App/Native/NativeSocietyStorage.cpp)
+        App/Dreamscapes/Native/NativeSocietyModels.cpp App/Dreamscapes/Native/NativeSocietyStorage.cpp)
     target_compile_definitions(DreamscapesNativeSocietyModelsTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     target_include_directories(DreamscapesNativeSocietyModelsTests PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/src" "${DREAMSCAPES_IILD_INCLUDE_DIR}")
+        "${CMAKE_CURRENT_SOURCE_DIR}/App" "${DREAMSCAPES_IILD_INCLUDE_DIR}")
     target_link_libraries(DreamscapesNativeSocietyModelsTests PRIVATE iiLocalDiffusion::ModelPackaging
         iiFileProvider::Objects iiSocietyContainer::FileTree iiSocietyHelper::Monitoring iiSDKCore::Runtime iiJson::iiJson)
     add_test(NAME Dreamscapes.NativeSocietyModels COMMAND DreamscapesNativeSocietyModelsTests)

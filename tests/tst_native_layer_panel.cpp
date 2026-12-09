@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeLayerPanel.h"
-#include "App/Views/Editor/NativeEditorWorkspace.h"
+#include "Dreamscapes/Views/Editor/NativeLayerPanel.h"
+#include "Dreamscapes/Views/Editor/NativeEditorWorkspace.h"
 #include <Document/Document.h>
 #include <algorithm>
 #include <cmath>

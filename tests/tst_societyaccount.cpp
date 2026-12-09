@@ -1,4 +1,4 @@
-#include "../src/App/Generation/SocietyAccount.h"
+#include "../App/Dreamscapes/Generation/SocietyAccount.h"
 #include "fixtures/LicenseTokenFixture.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>

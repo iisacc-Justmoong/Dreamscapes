@@ -1,16 +1,16 @@
 add_library(DreamscapesNativeApplicationWindow STATIC
-    src/App/Native/NativeApplicationWindow.h src/App/Native/NativeApplicationWindow.cpp)
+    App/Dreamscapes/Native/NativeApplicationWindow.h App/Dreamscapes/Native/NativeApplicationWindow.cpp)
 set_target_properties(DreamscapesNativeApplicationWindow PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesNativeApplicationWindow PUBLIC cxx_std_23)
-target_include_directories(DreamscapesNativeApplicationWindow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(DreamscapesNativeApplicationWindow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
 target_link_libraries(DreamscapesNativeApplicationWindow PUBLIC iiGUI::iiGUI iiSDKCore::Runtime)
 
 add_library(DreamscapesNativeApplicationRuntime STATIC
-    src/App/ApplicationShutdownCoordinator.h src/App/ApplicationShutdownCoordinator.cpp
-    src/App/Native/NativeApplicationLifecycle.h src/App/Native/NativeApplicationLifecycle.cpp
-    src/App/Native/NativeApplicationRuntime.h src/App/Native/NativeApplicationRuntime.cpp)
+    App/Dreamscapes/ApplicationShutdownCoordinator.h App/Dreamscapes/ApplicationShutdownCoordinator.cpp
+    App/Dreamscapes/Native/NativeApplicationLifecycle.h App/Dreamscapes/Native/NativeApplicationLifecycle.cpp
+    App/Dreamscapes/Native/NativeApplicationRuntime.h App/Dreamscapes/Native/NativeApplicationRuntime.cpp)
 target_compile_features(DreamscapesNativeApplicationRuntime PUBLIC cxx_std_23)
-target_include_directories(DreamscapesNativeApplicationRuntime PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(DreamscapesNativeApplicationRuntime PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
 target_link_libraries(DreamscapesNativeApplicationRuntime PUBLIC iiSDKCore::Runtime)
 
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)

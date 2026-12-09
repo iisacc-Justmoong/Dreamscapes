@@ -1,12 +1,12 @@
-#include "App/Views/Home/ImageOpenRequest.h"
+#include "Dreamscapes/Views/Home/ImageOpenRequest.h"
 #include <iiSocietyHelper>
 #include <iiSocietyContainer>
 #include <QFile>
 #include <QImage>
 #include <QSignalSpy>
 #include <QTemporaryDir>
-#include "App/ViewModels/Native/ImageSelection.h"
-#include "App/ViewModels/ViewData.h"
+#include "Dreamscapes/ViewModels/Native/ImageSelection.h"
+#include "Dreamscapes/ViewModels/ViewData.h"
 #include <QtTest>
 
 namespace {

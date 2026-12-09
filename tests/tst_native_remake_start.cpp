@@ -1,7 +1,7 @@
-#include "App/Native/NativeRemakeStart.h"
-#include "App/Native/NativeApplicationShellView.h"
-#include "App/Native/NativeApplicationCommand.h"
-#include "App/Views/Home/NativeCanvasWorkspace.h"
+#include "Dreamscapes/Native/NativeRemakeStart.h"
+#include "Dreamscapes/Native/NativeApplicationShellView.h"
+#include "Dreamscapes/Native/NativeApplicationCommand.h"
+#include "Dreamscapes/Views/Home/NativeCanvasWorkspace.h"
 #include "iiGUI/WidgetState.h"
 #include <fstream>
 #include <iostream>

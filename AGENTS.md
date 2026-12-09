@@ -18,7 +18,7 @@ iiLocalDiffusion 워커에서 실행된다. 라이선스 검증은 기본적으�
 ## 작업 실패 진단
 
 실패 설명은 iiMultimodalAgent의 공통 C++23 진단과 데스크톱 에이전트를 사용한다.
-연결부는 `src/App/Generation/FailureAgent.*`, 상태 투영은 `GenerationController`에 있다.
+연결부는 `App/Dreamscapes/Generation/FailureAgent.*`, 상태 투영은 `GenerationController`에 있다.
 분석 완료가 생성 작업의 오류·진행 상태·캔버스 문서를 변경해서는 안 된다.
 원문 오류를 보존하고 추정 원인은 검증이 필요한 해석으로 구분한다.
 로컬 언어 모델 패키지는 Society의 `Models/.society-runtime/iiLocalLLM/Models`를

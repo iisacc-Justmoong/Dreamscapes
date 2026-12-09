@@ -1,5 +1,5 @@
-#include "App/Mcp/NativeQuestionPresenter.h"
-#include "App/ApplicationShutdownCoordinator.h"
+#include "Dreamscapes/Mcp/NativeQuestionPresenter.h"
+#include "Dreamscapes/ApplicationShutdownCoordinator.h"
 #include <iiSDKCore>
 #include <iiMultimodalAgent>
 #include <QEvent>

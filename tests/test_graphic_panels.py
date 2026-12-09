@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-EDITOR = ROOT / "src/App/Views/Editor"
+EDITOR = ROOT / "App/Dreamscapes/Views/Editor"
 DESIGN = ROOT.parents[1] / "Design/Dreamscapes/figma-adjust-filter-20261008"
 
 

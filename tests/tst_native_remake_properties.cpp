@@ -1,4 +1,4 @@
-#include "App/Native/NativeRemakeProperties.h"
+#include "Dreamscapes/Native/NativeRemakeProperties.h"
 #if DREAMSCAPES_HAVE_IIGUI_WIDGET_STATE
 #include "iiGUI/WidgetState.h"
 #endif

@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeComposerSeed.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerSeed.h"
 #include <iostream>
 #include <limits>
 #include <stdexcept>

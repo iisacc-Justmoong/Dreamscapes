@@ -1,5 +1,5 @@
-#include "App/Views/Publishing/NativePublishWorkspace.h"
-#include "App/Views/Editor/NativeEditorFrame.h"
+#include "Dreamscapes/Views/Publishing/NativePublishWorkspace.h"
+#include "Dreamscapes/Views/Editor/NativeEditorFrame.h"
 #include <Serialization/IiscCodec.h>
 #include <algorithm>
 #include <iostream>

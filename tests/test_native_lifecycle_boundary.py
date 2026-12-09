@@ -4,12 +4,12 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = ROOT / "src/App"
+APP = ROOT / "App/Dreamscapes"
 
 
 class NativeLifecycleBoundary(unittest.TestCase):
     def test_retired_qt_entry_points_are_absent(self):
-        for relative in ("src/main.cpp", "src/App/ApplicationLifetime.h", "tests/tst_applicationlifetime.cpp"):
+        for relative in ("src/main.cpp", "App/Dreamscapes/ApplicationLifetime.h", "tests/tst_applicationlifetime.cpp"):
             with self.subTest(path=relative):
                 self.assertFalse((ROOT / relative).exists(), relative)
         cmake = (ROOT / "CMakeLists.txt").read_text()
