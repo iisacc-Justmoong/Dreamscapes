@@ -1,11 +1,11 @@
-lvui_generate(NAME NativeHomeSidebar SOURCE src/App/Views/Home/NativeHomeSidebar.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeSidebarView.h OUTPUT_VARIABLE _native_home_sidebar)
+lvui_generate(NAME NativeHomeSidebar SOURCE App/Dreamscapes/Views/Home/NativeHomeSidebar.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeSidebarView.h OUTPUT_VARIABLE _native_home_sidebar)
 add_library(DreamscapesHomeSidebarNative STATIC
-    src/App/Views/Home/NativeHomeSidebar.h src/App/Views/Home/NativeHomeSidebar.cpp
-    src/App/Views/Home/NativeHomeSidebarView.h src/App/Views/Home/NativeHomeSidebarView.cpp "${_native_home_sidebar}")
+    App/Dreamscapes/Views/Home/NativeHomeSidebar.h App/Dreamscapes/Views/Home/NativeHomeSidebar.cpp
+    App/Dreamscapes/Views/Home/NativeHomeSidebarView.h App/Dreamscapes/Views/Home/NativeHomeSidebarView.cpp "${_native_home_sidebar}")
 set_target_properties(DreamscapesHomeSidebarNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesHomeSidebarNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesHomeSidebarNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(DreamscapesHomeSidebarNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesHomeSidebarNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     add_executable(DreamscapesNativeHomeSidebarTests tests/tst_native_home_sidebar.cpp)

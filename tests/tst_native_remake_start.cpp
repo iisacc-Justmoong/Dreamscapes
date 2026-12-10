@@ -1,7 +1,7 @@
-#include "App/Native/NativeRemakeStart.h"
-#include "App/Native/NativeApplicationShellView.h"
-#include "App/Native/NativeApplicationCommand.h"
-#include "App/Views/Home/NativeCanvasWorkspace.h"
+#include "Dreamscapes/Native/NativeRemakeStart.h"
+#include "Dreamscapes/Native/NativeApplicationShellView.h"
+#include "Dreamscapes/Native/NativeApplicationCommand.h"
+#include "Dreamscapes/Views/Home/NativeCanvasWorkspace.h"
 #include "iiGUI/WidgetState.h"
 #include <fstream>
 #include <iostream>
@@ -28,7 +28,9 @@ int main(int argc, char **argv) {
         const std::string_view command[]{"--list-remake-views"};
         const auto catalog=applicationCommand(command);
         check(catalog && catalog->code==0 && catalog->text.find("1831:4229")!=std::string::npos &&
-              catalog->text.find("1878:3790")!=std::string::npos,"Agent command omitted the remake design inventory");
+              catalog->text.find("823:87253")!=std::string::npos &&
+              catalog->text.find("1878:3790")==std::string::npos,
+              "Agent command did not reflect the current Figma design inventory");
         std::ifstream file(argv[1],std::ios::binary);
         std::string icon{std::istreambuf_iterator<char>(file),{}};
         check(!icon.empty(),"Figma icon is missing");

@@ -1,6 +1,6 @@
-#include "App/Views/Editor/NativeTextTool.h"
-#include "App/Views/Editor/NativeEditorWorkspace.h"
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Views/Editor/NativeTextTool.h"
+#include "Dreamscapes/Views/Editor/NativeEditorWorkspace.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include "NativeAssets.h"
 #include <Document/Document.h>
 #include <Render/FrameRenderer.h>

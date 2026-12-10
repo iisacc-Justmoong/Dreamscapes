@@ -28,9 +28,10 @@ def main():
         sources.add(source)
         if len(view.get("sha256", "")) != hashlib.sha256().digest_size * 2:
             fail(f"missing legacy source hash: {source}")
-        if (root / source).exists():
+        physical_source = source.replace("src/App/", "App/Dreamscapes/", 1)
+        if (root / source).exists() or (root / physical_source).exists():
             fail(f"legacy QML view remains: {source}")
-        migrated = root / replacement
+        migrated = root / replacement.replace("src/App/", "App/Dreamscapes/", 1)
         backend = view.get("backend", "NativeMigratedViewBackend")
         if not migrated.is_file() or f"import vm {backend}" not in migrated.read_text():
             fail(f"missing LVUI view or view model: {replacement}")
@@ -41,10 +42,10 @@ def main():
         remaining.extend(Path(current) / name for name in files if Path(name).suffix.lower() == ".qml")
     if remaining:
         fail(f"QML files remain in the project source tree: {remaining[0].relative_to(root)}")
-    main_source = (root / "src/App/Native/NativeMain.cpp").read_text()
+    main_source = (root / "App/Dreamscapes/Native/NativeMain.cpp").read_text()
     if "NativeApplicationWindow" not in main_source or "QQml" in main_source:
         fail("application does not start from the native window")
-    spec = importlib.util.spec_from_file_location("dreamscapes_views", root / "src/App/Native/dreamscapes_views.py")
+    spec = importlib.util.spec_from_file_location("dreamscapes_views", root / "App/Dreamscapes/Native/dreamscapes_views.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     catalog = module.ViewCatalog(manifest_path)

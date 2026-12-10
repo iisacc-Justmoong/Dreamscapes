@@ -1,4 +1,4 @@
-#include "App/Views/Result/NativeReviewCompare.h"
+#include "Dreamscapes/Views/Result/NativeReviewCompare.h"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>

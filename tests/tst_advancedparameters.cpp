@@ -1,6 +1,6 @@
-#include "App/Generation/AdvancedImageParameters.h"
-#include "App/Generation/AdvancedImageOutput.h"
-#include "App/Generation/AdvancedImageInputs.h"
+#include "Dreamscapes/Generation/AdvancedImageParameters.h"
+#include "Dreamscapes/Generation/AdvancedImageOutput.h"
+#include "Dreamscapes/Generation/AdvancedImageInputs.h"
 #include <QJsonArray>
 #include <QBuffer>
 #include <QColorSpace>

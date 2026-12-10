@@ -1,7 +1,7 @@
-#include "App/Native/NativeCanvasFileModel.h"
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Views/Editor/NativeLayerPanel.h"
-#include "App/Views/Editor/NativeFilePanel.h"
+#include "Dreamscapes/Native/NativeCanvasFileModel.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Views/Editor/NativeLayerPanel.h"
+#include "Dreamscapes/Views/Editor/NativeFilePanel.h"
 #include "NativeAssets.h"
 #include <File/DocumentFile.h>
 #include <iiFileProvider>

@@ -1,16 +1,16 @@
-lvui_generate(NAME NativeHomeRecentFiles SOURCE src/App/Views/Home/NativeHomeRecentFiles.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeRecentFilesView.h OUTPUT_VARIABLE _native_home_recent_files)
+lvui_generate(NAME NativeHomeRecentFiles SOURCE App/Dreamscapes/Views/Home/NativeHomeRecentFiles.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeRecentFilesView.h OUTPUT_VARIABLE _native_home_recent_files)
 add_library(DreamscapesHomeRecentFilesNative STATIC
-    src/App/Views/Home/NativeHomeRecentFiles.h src/App/Views/Home/NativeHomeRecentFiles.cpp
-    src/App/Views/Home/NativeHomeRecentFilesView.h src/App/Views/Home/NativeHomeRecentFilesView.cpp
+    App/Dreamscapes/Views/Home/NativeHomeRecentFiles.h App/Dreamscapes/Views/Home/NativeHomeRecentFiles.cpp
+    App/Dreamscapes/Views/Home/NativeHomeRecentFilesView.h App/Dreamscapes/Views/Home/NativeHomeRecentFilesView.cpp
     "${_native_home_recent_files}")
 set_target_properties(DreamscapesHomeRecentFilesNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesHomeRecentFilesNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesHomeRecentFilesNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(DreamscapesHomeRecentFilesNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesHomeRecentFilesNative PUBLIC DreamscapesViewModelsNative LVUI::Native iiGUI::iiGUI)
 if(TARGET DreamscapesGeneration)
     add_library(DreamscapesHomeRecentFilesSession STATIC
-        src/App/Views/Home/NativeHomeRecentFilesSession.h src/App/Views/Home/NativeHomeRecentFilesSession.cpp)
+        App/Dreamscapes/Views/Home/NativeHomeRecentFilesSession.h App/Dreamscapes/Views/Home/NativeHomeRecentFilesSession.cpp)
     set_target_properties(DreamscapesHomeRecentFilesSession PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_compile_features(DreamscapesHomeRecentFilesSession PUBLIC cxx_std_23)
     target_link_libraries(DreamscapesHomeRecentFilesSession PUBLIC DreamscapesHomeRecentFilesNative DreamscapesGeneration)

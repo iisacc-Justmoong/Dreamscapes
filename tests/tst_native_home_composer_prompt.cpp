@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeComposerPrompt.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerPrompt.h"
 #include <cmath>
 #include <iostream>
 #include <limits>

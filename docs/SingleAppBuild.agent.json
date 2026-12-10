@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/SingleAppBuild.md",
-    "sha256": "edb764a51b8fdc2546e5503e0013c8185a881c2fb431c5d9a01627b7d2e51b85",
-    "bytes": 8022,
-    "line_count": 54,
+    "sha256": "86891e0dec55c5cbb780035f80ac3b08d71d31cd5077799636c2c9ba150bb5e2",
+    "bytes": 9797,
+    "line_count": 80,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -266,6 +266,108 @@
       "start_line": 47,
       "end_line": 54,
       "raw": "The desktop MCP integration receives iiLocalDiffusion types through the\niiMultimodalAgent image-type interface. Both interfaces must use the explicitly\nselected iiLocalDiffusion package as a normal include directory. Otherwise an\nolder header in the environment's `CPATH` can precede the selected package's\nsystem include directory and make the headers disagree with the linked SDK.\nWhen compile commands are exported, `Dreamscapes.SelectedInferenceHeaders`\nchecks the real product compile command with a conflicting temporary `CPATH`\nheader. It performs syntax checking only and does not launch the application.\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "blank",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 56,
+      "end_line": 56,
+      "raw": "## 2026-12-09 Dreamscapes 0.2.1 macOS 설치기\n",
+      "level": 2,
+      "title": "2026-12-09 Dreamscapes 0.2.1 macOS 설치기",
+      "id": "b000036"
+    },
+    {
+      "id": "b000037",
+      "kind": "blank",
+      "start_line": 57,
+      "end_line": 57,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 58,
+      "end_line": 65,
+      "raw": "프로젝트 버전을 0.1.1에서 0.2.1로 올리고 iiSDKBuilder로 macOS arm64 앱을 빌드했다.\n서명 전 별도의 배포 복사본에 누락된 FFmpeg 의존성을 포함하고 런타임 경로를 번들\n내부로 정리했다. 38개 Mach-O 이미지의 의존 경로와 아키텍처, Developer ID 서명을\n검사했다. 설치기에서 복원한 앱의 123개 파일·심볼릭 링크가 서명된 복사본과 일치한다.\nApple 공증과 스테이플 및 Gatekeeper 설치 평가를 통과한 패키지는 64,786,186바이트이고\nSHA-256은 `ad45258f0e20edaf6e5caa02a017d31581fcbcc818d501426bdd8d43e3923edd`이다.\n공개 설치기와 버전 관리된 비공개 보관본의 배포 결과는\n[iisacc.com 설치기 아카이브](../../../Service/iisacc.com/docs/INSTALLER_ARCHIVE.md)를 따른다.\n",
+      "id": "b000038"
+    },
+    {
+      "id": "b000039",
+      "kind": "blank",
+      "start_line": 66,
+      "end_line": 66,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 67,
+      "end_line": 73,
+      "raw": "전체 CTest 173개 중 최초 실행은 171개 통과, 2개 실패였다.\n`Dreamscapes.NativeSocietyDaemon`은 단독 재실행 세 번 모두 통과했다.\n`Dreamscapes.NativeHomeSidebarWidget`은 프로그래밍 방식의 포커스를 키보드 포커스로\n가정하는 기존 검사에서 실패했다. Tab·Shift-Tab 입력을 사용하는 별도 진단은 통과했지만\n원래 실패를 통과로 바꾸지 않는다. 테스트에는 빌드가 선택한 iiSharedCanvas 런타임을\n`DYLD_LIBRARY_PATH`로 명시했다. 기존 설치 앱을 교체하거나 실제 설치·앱 실행을\n수행하지 않았으며, 패키지 검증은 기능 전체 검증을 뜻하지 않는다.\n",
+      "id": "b000040"
+    },
+    {
+      "id": "b000041",
+      "kind": "blank",
+      "start_line": 74,
+      "end_line": 74,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 75,
+      "end_line": 75,
+      "raw": "---\n",
+      "id": "b000042"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 76,
+      "end_line": 76,
+      "raw": "수정: Codex (OpenAI Codex) · 2026-12-09 16:01 KST · 0.2.1 빌드·배포와 검증 범위 기록\n",
+      "id": "b000043"
+    },
+    {
+      "id": "b000044",
+      "kind": "blank",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000045"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 80,
+      "end_line": 80,
+      "raw": "- 변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록",
+          "checked": null
+        }
+      ],
+      "id": "b000047"
     }
   ],
   "outline": [
@@ -284,6 +386,22 @@
       "title": "Inference SDK header precedence",
       "anchor": "inference-sdk-header-precedence",
       "start_line": 45
+    },
+    {
+      "block_id": "b000036",
+      "parent_id": "b000032",
+      "level": 2,
+      "title": "2026-12-09 Dreamscapes 0.2.1 macOS 설치기",
+      "anchor": "2026-12-09-dreamscapes-021-macos-설치기",
+      "start_line": 56
+    },
+    {
+      "block_id": "b000045",
+      "parent_id": "b000032",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 78
     }
   ],
   "indexes": {
@@ -350,6 +468,20 @@
         "text": "iiMultimodalAgent image-type interface. Both interfaces must use the explicitly",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000034",
+        "line": 54,
+        "text": "header. It performs syntax checking only and does not launch the application.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000040",
+        "line": 73,
+        "text": "수행하지 않았으며, 패키지 검증은 기능 전체 검증을 뜻하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [
@@ -373,12 +505,19 @@
         "target": "../../build-policy/README.md",
         "kind": "relative",
         "line": 26
+      },
+      {
+        "block_id": "b000038",
+        "label": "iisacc.com 설치기 아카이브",
+        "target": "../../../Service/iisacc.com/docs/INSTALLER_ARCHIVE.md",
+        "kind": "relative",
+        "line": 65
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

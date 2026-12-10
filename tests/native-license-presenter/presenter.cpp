@@ -1,5 +1,5 @@
-#include "App/Native/NativeLicensePresenter.h"
-#include "App/ApplicationShutdownCoordinator.h"
+#include "Dreamscapes/Native/NativeLicensePresenter.h"
+#include "Dreamscapes/ApplicationShutdownCoordinator.h"
 #include <iiSDKCore>
 #include <QEvent>
 #include <QGuiApplication>

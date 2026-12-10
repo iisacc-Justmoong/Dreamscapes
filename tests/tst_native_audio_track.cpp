@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeAudioTrack.h"
-#include "App/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Views/Editor/NativeAudioTrack.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
 #include <Validation/Validation.h>
 #include <cmath>
 #include <iostream>

@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/EditorLayout.md",
-    "sha256": "ad4eab006ad481f45061836b42b8a9c7d5ef3c1fd3d8c5aa72e2ae22e467d0e6",
-    "bytes": 14991,
-    "line_count": 251,
+    "sha256": "82634cb051d7c992167d41501f5469d36ef82a332019f8be2464529598f8b62d",
+    "bytes": 16510,
+    "line_count": 277,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -39,227 +39,285 @@
       "raw": "\n"
     },
     {
-      "id": "b000003",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 3,
-      "end_line": 9,
-      "raw": "Canvas object ownership, active artboard navigation, and saved document changes\nare independent. Selecting a page keeps the existing canvas mounted and its tool\ndrafts intact. Selection, zoom, pan, display options, panel visibility and seeks\nonly update the corresponding view state. File rows display live frame/artboard\ncontext through `fileViewInformation` without treating it as file metadata.\nSee [Performance](Performance.md#ui-lifecycle-and-invalidation) for the notification\nand regression contracts.\n"
+      "end_line": 3,
+      "raw": "## 현행 LVUI 네이티브 배치\n",
+      "level": 2,
+      "title": "현행 LVUI 네이티브 배치",
+      "id": "b000003"
     },
     {
       "id": "b000004",
       "kind": "blank",
-      "start_line": 10,
-      "end_line": 10,
+      "start_line": 4,
+      "end_line": 4,
       "raw": "\n"
     },
     {
-      "id": "b000005",
       "kind": "paragraph",
-      "start_line": 11,
-      "end_line": 13,
-      "raw": "References: [Dreamscapes Editor, Figma 353:22614](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=353-22614&m=dev)\nwith [Vertical Toolbar, Figma 1105:91844](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1105-91844&m=dev)\nand [Elements panel, Figma 353:22022](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=353-22022&m=dev).\n"
+      "start_line": 5,
+      "end_line": 8,
+      "raw": "현행 네이티브 Editor는 기존 Figma `353:22614`를 기준으로 캔버스 아래에\n타임라인을 배치하고, 오른쪽 도구 모음을 속성 패널의 왼쪽에 둔다. 타임라인은\n캔버스 영역 너비를 사용하며 속성 패널은 타임라인 옆까지 이어진다. 기존 도구,\n타임라인 및 문서 뷰모델과 명령 연결은 유지한다.\n",
+      "id": "b000005"
     },
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 14,
-      "end_line": 14,
+      "start_line": 9,
+      "end_line": 9,
       "raw": "\n"
     },
     {
-      "id": "b000007",
-      "kind": "heading",
-      "start_line": 15,
-      "end_line": 15,
-      "raw": "## Shared application toolbar\n",
-      "level": 2,
-      "title": "Shared application toolbar"
+      "kind": "paragraph",
+      "start_line": 10,
+      "end_line": 12,
+      "raw": "아래의 LVRS·QML 설명과 시험 결과는 이전 구현의 기록이다. 이 배치 변경은\n아래에 기록된 모든 도구·화면 기능이나 시각적 일치가 현행 LVUI에서 완성되었다는\n뜻이 아니다.\n",
+      "id": "b000007"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 16,
-      "end_line": 16,
+      "start_line": 13,
+      "end_line": 13,
       "raw": "\n"
     },
     {
-      "id": "b000009",
-      "kind": "heading",
-      "start_line": 17,
-      "end_line": 17,
-      "raw": "### Publish action\n",
-      "level": 3,
-      "title": "Publish action"
+      "kind": "paragraph",
+      "start_line": 14,
+      "end_line": 19,
+      "raw": "2026년 12월 9일 macOS arm64에서 기존 소스 이동의 임시 경로 연결을 사용한\niiSDKBuilder 컴파일 전용 빌드는 성공하였다. `Dreamscapes.NativeViewApp`은\n빌드가 선택한 iiSharedCanvas 라이브러리 경로를 `DYLD_LIBRARY_PATH`로 명시한\n상태에서 배치와 타임라인 입력 시험을 통과하였다. 기본 환경에서는 이전 설치본\n라이브러리가 로드되어 시험이 배치 검사 전에 비정상 종료되었다. 임시 경로 연결은\n검증 후 제거하였다. 실제 앱 창이나 다른 운영체제에서는 검증하지 않았다.\n",
+      "id": "b000009"
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 18,
-      "end_line": 18,
+      "start_line": 20,
+      "end_line": 20,
       "raw": "\n"
     },
     {
       "id": "b000011",
       "kind": "paragraph",
-      "start_line": 19,
-      "end_line": 25,
-      "raw": "The desktop editor's top bar includes the `Publish` action from\n[Figma 1157:72246](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1157-72246&m=dev).\nThis scoped update adds its 66-by-22-pixel LVRS label button at the right edge,\nwith an 8-pixel inset and gap. Its fixed `Primary` tone is LVRS's Accent role;\nhover, press, release and keyboard focus use stock LVRS interaction states.\nThe existing view-option controls and shared application toolbar retain their\nlayout and behavior.\n"
+      "start_line": 21,
+      "end_line": 27,
+      "raw": "Canvas object ownership, active artboard navigation, and saved document changes\nare independent. Selecting a page keeps the existing canvas mounted and its tool\ndrafts intact. Selection, zoom, pan, display options, panel visibility and seeks\nonly update the corresponding view state. File rows display live frame/artboard\ncontext through `fileViewInformation` without treating it as file metadata.\nSee [Performance](Performance.md#ui-lifecycle-and-invalidation) for the notification\nand regression contracts.\n"
     },
     {
       "id": "b000012",
       "kind": "blank",
-      "start_line": 26,
-      "end_line": 26,
+      "start_line": 28,
+      "end_line": 28,
       "raw": "\n"
     },
     {
       "id": "b000013",
       "kind": "paragraph",
-      "start_line": 27,
-      "end_line": 32,
-      "raw": "Mouse release, Space and Return emit `CanvasEditor.publishRequested()` once.\n`Main.openPublish()` now opens the internal [publishing workspace](PublishingWorkspace.md)\nfor the current document. Back restores the retained editor and its view state.\nMerely activating the button does not save or modify the current document.\nExternal upload remains separate from this authoring route; its existing backend\nis described in [SocialPublishing](SocialPublishing.md).\n"
+      "start_line": 29,
+      "end_line": 31,
+      "raw": "References: [Dreamscapes Editor, Figma 353:22614](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=353-22614&m=dev)\nwith [Vertical Toolbar, Figma 1105:91844](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1105-91844&m=dev)\nand [Elements panel, Figma 353:22022](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=353-22022&m=dev).\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 33,
-      "end_line": 33,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "\n"
     },
     {
       "id": "b000015",
-      "kind": "paragraph",
-      "start_line": 34,
-      "end_line": 38,
-      "raw": "`Dreamscapes.EditorPublish` checks geometry at desktop widths from 640 to 2319,\nthe fixed action tone across pointer/keyboard interaction, one event per\nactivation, the mobile visibility boundary and document-state preservation.\nSet `DREAMSCAPES_CAPTURE_DIR` to save `editor-publish-bar.png` from the actual\nQML component.\n"
+      "kind": "heading",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "## Shared application toolbar\n",
+      "level": 2,
+      "title": "Shared application toolbar"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 39,
-      "end_line": 39,
+      "start_line": 34,
+      "end_line": 34,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "heading",
-      "start_line": 40,
-      "end_line": 40,
-      "raw": "### Search and account controls\n",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "### Publish action\n",
       "level": 3,
-      "title": "Search and account controls"
+      "title": "Publish action"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 41,
-      "end_line": 41,
+      "start_line": 36,
+      "end_line": 36,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "paragraph",
-      "start_line": 42,
-      "end_line": 47,
-      "raw": "The desktop editor displays the same search, notifications and account controls\nas Home, using the existing `DesktopHomeToolbar` instance in `Main.qml`. The\ncontrols stay in the shared 32-pixel title bar, above the editor view-options bar, with\nthe same native traffic-light clearance and 12-pixel right inset. Narrow windows\nreduce the search field width without hiding either icon. Opening an editor\nover a generation result also keeps this toolbar visible.\n"
+      "start_line": 37,
+      "end_line": 43,
+      "raw": "The desktop editor's top bar includes the `Publish` action from\n[Figma 1157:72246](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1157-72246&m=dev).\nThis scoped update adds its 66-by-22-pixel LVRS label button at the right edge,\nwith an 8-pixel inset and gap. Its fixed `Primary` tone is LVRS's Accent role;\nhover, press, release and keyboard focus use stock LVRS interaction states.\nThe existing view-option controls and shared application toolbar retain their\nlayout and behavior.\n"
     },
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 48,
-      "end_line": 48,
+      "start_line": 44,
+      "end_line": 44,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 49,
-      "end_line": 55,
-      "raw": "In the editor, Cmd/Ctrl+F focuses global search. Matching files, publications and\ngeneration history appear in a nonmodal LVRS menu under the field. Typing,\nclearing the query and dismissing the list keep the current canvas, selection,\nundo history and panel state. Up/Down select a result; Enter or a result click\nopens it through the existing file/download route. A search does not navigate\naway from the editor until the user chooses a file. Home retains its existing\ninline section filtering.\n"
+      "start_line": 45,
+      "end_line": 50,
+      "raw": "Mouse release, Space and Return emit `CanvasEditor.publishRequested()` once.\n`Main.openPublish()` now opens the internal [publishing workspace](PublishingWorkspace.md)\nfor the current document. Back restores the retained editor and its view state.\nMerely activating the button does not save or modify the current document.\nExternal upload remains separate from this authoring route; its existing backend\nis described in [SocialPublishing](SocialPublishing.md).\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 56,
-      "end_line": 56,
+      "start_line": 51,
+      "end_line": 51,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 57,
-      "end_line": 60,
-      "raw": "Account and notification menus reuse the existing account actions and live\ngeneration jobs. While either modal menu is open, canvas input is suspended.\nEscape dismisses the application menu or search, without also collapsing the\neditor inspector. All toolbar buttons retain the LVRS Default type.\n"
+      "start_line": 52,
+      "end_line": 56,
+      "raw": "`Dreamscapes.EditorPublish` checks geometry at desktop widths from 640 to 2319,\nthe fixed action tone across pointer/keyboard interaction, one event per\nactivation, the mobile visibility boundary and document-state preservation.\nSet `DREAMSCAPES_CAPTURE_DIR` to save `editor-publish-bar.png` from the actual\nQML component.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 57,
+      "end_line": 57,
       "raw": "\n"
     },
     {
       "id": "b000025",
-      "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 64,
-      "raw": "The shared toolbar, inspector, timeline, and photo/layer tiles use stock LVRS\nhover help. [Tooltips](Tooltips.md) documents the component integration and the\nguard against Qt default tooltip call sites.\n"
+      "kind": "heading",
+      "start_line": 58,
+      "end_line": 58,
+      "raw": "### Search and account controls\n",
+      "level": 3,
+      "title": "Search and account controls"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 65,
-      "end_line": 65,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 66,
-      "end_line": 69,
-      "raw": "`Dreamscapes.EditorApplicationToolbar` verifies the shared placement at widths\nfrom 320 to 1374 pixels, menu input isolation, keyboard search, result routing,\nand document/draft preservation. Set `DREAMSCAPES_CAPTURE_DIR` to capture the\nnative editor and search interface without using production storage.\n"
+      "start_line": 60,
+      "end_line": 65,
+      "raw": "The desktop editor displays the same search, notifications and account controls\nas Home, using the existing `DesktopHomeToolbar` instance in `Main.qml`. The\ncontrols stay in the shared 32-pixel title bar, above the editor view-options bar, with\nthe same native traffic-light clearance and 12-pixel right inset. Narrow windows\nreduce the search field width without hiding either icon. Opening an editor\nover a generation result also keeps this toolbar visible.\n"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 66,
+      "end_line": 66,
       "raw": "\n"
     },
     {
       "id": "b000029",
-      "kind": "heading",
-      "start_line": 71,
-      "end_line": 71,
-      "raw": "## Tool rail\n",
-      "level": 2,
-      "title": "Tool rail"
+      "kind": "paragraph",
+      "start_line": 67,
+      "end_line": 73,
+      "raw": "In the editor, Cmd/Ctrl+F focuses global search. Matching files, publications and\ngeneration history appear in a nonmodal LVRS menu under the field. Typing,\nclearing the query and dismissing the list keep the current canvas, selection,\nundo history and panel state. Up/Down select a result; Enter or a result click\nopens it through the existing file/download route. A search does not navigate\naway from the editor until the user chooses a file. Home retains its existing\ninline section filtering.\n"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 73,
-      "end_line": 79,
-      "raw": "The application exposes 18 editor tools on a 30-pixel desktop rail and an\n84-pixel mobile rail. The desktop buttons use 22-pixel slots; mobile uses\n86 × 68-pixel tabs with a 22-pixel icon slot. Both layouts resolve their\n18-pixel artwork from the same LVRS icon library and follow LVRS button and\ntab states. The user-facing tool key remains separate from its icon name, so\nicons can change without changing commands or document data. Desktop Up/Down\nand mobile Left/Right navigation, Home/End, focus and scrolling are preserved.\n"
+      "start_line": 75,
+      "end_line": 78,
+      "raw": "Account and notification menus reuse the existing account actions and live\ngeneration jobs. While either modal menu is open, canvas input is suspended.\nEscape dismisses the application menu or search, without also collapsing the\neditor inspector. All toolbar buttons retain the LVRS Default type.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 80,
-      "end_line": 80,
+      "start_line": 79,
+      "end_line": 79,
       "raw": "\n"
     },
     {
       "id": "b000033",
-      "start_line": 81,
+      "kind": "paragraph",
+      "start_line": 80,
+      "end_line": 82,
+      "raw": "The shared toolbar, inspector, timeline, and photo/layer tiles use stock LVRS\nhover help. [Tooltips](Tooltips.md) documents the component integration and the\nguard against Qt default tooltip call sites.\n"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 83,
+      "end_line": 83,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "paragraph",
+      "start_line": 84,
+      "end_line": 87,
+      "raw": "`Dreamscapes.EditorApplicationToolbar` verifies the shared placement at widths\nfrom 320 to 1374 pixels, menu input isolation, keyboard search, result routing,\nand document/draft preservation. Set `DREAMSCAPES_CAPTURE_DIR` to capture the\nnative editor and search interface without using production storage.\n"
+    },
+    {
+      "id": "b000036",
+      "kind": "blank",
+      "start_line": 88,
+      "end_line": 88,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "heading",
+      "start_line": 89,
+      "end_line": 89,
+      "raw": "## Tool rail\n",
+      "level": 2,
+      "title": "Tool rail"
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 90,
+      "end_line": 90,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "paragraph",
+      "start_line": 91,
+      "end_line": 97,
+      "raw": "The application exposes 18 editor tools on a 30-pixel desktop rail and an\n84-pixel mobile rail. The desktop buttons use 22-pixel slots; mobile uses\n86 × 68-pixel tabs with a 22-pixel icon slot. Both layouts resolve their\n18-pixel artwork from the same LVRS icon library and follow LVRS button and\ntab states. The user-facing tool key remains separate from its icon name, so\nicons can change without changing commands or document data. Desktop Up/Down\nand mobile Left/Right navigation, Home/End, focus and scrolling are preserved.\n"
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 98,
       "end_line": 98,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "start_line": 99,
+      "end_line": 116,
       "raw": "- Tool: Elements; LVRS icon: `rectangle`\n- Tool: Text; LVRS icon: `text`\n- Tool: Camera/Photo; LVRS icon: `panel-camera-live`\n- Tool: File; LVRS icon: `document-properties`\n- Tool: Background; LVRS icon: `background`\n- Tool: Audio track; LVRS icon: `audio-track`\n- Tool: Canvas; LVRS icon: `canvas-size`\n- Tool: Generative; LVRS icon: `spark`\n- Tool: Layers; LVRS icon: `panel-layers-stack`\n- Tool: Select; LVRS icon: `direct-select`\n- Tool: Color; LVRS icon: `color`\n- Tool: Effects; LVRS icon: `effect-stack`\n- Tool: Retouch; LVRS icon: `panel-retouch-heal`\n- Tool: Fill; LVRS icon: `fill`\n- Tool: Brush; LVRS icon: `brush`\n- Tool: Adjust; LVRS icon: `auto-tone`\n- Tool: Masking; LVRS icon: `layer-mask`\n- Tool: Eraser; LVRS icon: `eraser`\n",
       "kind": "list",
       "items": [
@@ -356,263 +414,328 @@
       ]
     },
     {
-      "id": "b000034",
-      "kind": "blank",
-      "start_line": 99,
-      "end_line": 99,
-      "raw": "\n"
-    },
-    {
-      "id": "b000035",
-      "kind": "paragraph",
-      "start_line": 100,
-      "end_line": 109,
-      "raw": "The Figma desktop and mobile rails use those same shared components. Retired\nproduct-specific toolbar SVGs and palette manifests are removed; earlier design\nsnapshots remain available in version history.\nThe older Figma Full 19 reference also contains an Asset item, while the\napplication keeps Camera/Photo followed directly by File.\nMobile labels use LVRS caption size and line height with the shared medium\nweight. Both the Figma rails and application reference these roles, rather than\nmaintaining a 9-pixel product-specific text size. Other editor chrome takes\nits typography sizes, weights and font names from LVRS as well; editable\ndocument typography remains document data.\n"
-    },
-    {
-      "id": "b000036",
-      "kind": "blank",
-      "start_line": 110,
-      "end_line": 110,
-      "raw": "\n"
-    },
-    {
-      "id": "b000037",
-      "kind": "paragraph",
-      "start_line": 111,
-      "end_line": 114,
-      "raw": "`Dreamscapes.EditorLayout` and the mobile toolbar GUI regression\ncheck shared icon loading, caption metrics and fit, geometry, selection,\nkeyboard and scroll behavior.\nThe visual checks do not imply installed-app or physical-device verification.\n"
-    },
-    {
-      "id": "b000038",
-      "kind": "blank",
-      "start_line": 115,
-      "end_line": 115,
-      "raw": "\n"
-    },
-    {
-      "id": "b000039",
-      "kind": "heading",
-      "start_line": 116,
-      "end_line": 116,
-      "raw": "## Canvas work area\n",
-      "level": 2,
-      "title": "Canvas work area"
-    },
-    {
-      "id": "b000040",
+      "id": "b000042",
       "kind": "blank",
       "start_line": 117,
       "end_line": 117,
       "raw": "\n"
     },
     {
-      "id": "b000041",
-      "kind": "paragraph",
-      "start_line": 118,
-      "end_line": 137,
-      "raw": "The left sidebar uses the same layout as Home, Image and Video: 181 pixels wide,\nor 48 below 700 logical pixels, with 8 pixels of padding on every side. Its\n24-pixel menu rows, dividers, icon slots and label positions do not change when\nentering or leaving Editor. The shared sidebar has no Editor-specific geometry\nor Files icon override. The opaque editor backdrop is a child of the canvas\nsurface and exactly fills that viewport. The viewport clips document rendering,\ncheckerboards and overlays, including when zoomed or panned. The sidebar, view\nbar, tool rail, inspector, page strip and timeline expose the shared\nApplicationWindow material. The inspector has a 12-pixel content\ninset and a zero-width outer border. The mobile tool strip and\nprimary tool sheet also have transparent surfaces. Buttons, input fields,\nselection/hover/pressed states, dividers, document previews and transient menus\nretain their existing paints.\nThe main window keeps the same content top inset between these views, including\nfullscreen. Editor remains lazy-loaded and navigation preserves Home drafts.\nHiding the editor also retains the desktop view-bar height, so navigation does\nnot resize the hidden canvas or refit its retained zoom and pan.\nWhen the shared sidebar, 52-pixel toolbar and 280-pixel minimum panel leave\nless than 320 pixels for the canvas, the canvas uses the remaining width;\nentering Editor does not collapse navigation ahead of the shared breakpoint.\n"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 138,
-      "end_line": 138,
-      "raw": "\n"
-    },
-    {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 139,
-      "end_line": 147,
-      "raw": "`Dreamscapes.EditorSidebar` compares the actual window/frame bounds, sidebar,\nall ten menu rows, both dividers, icons and labels across Home -> Editor -> Image\n-> Video -> Home at 1374, 900, 899, 800, 700, 699 and 640 pixels. It also checks\nthe compact boundary in both directions, a 480-pixel window height, transparent\nsidebar padding and the fullscreen content inset. At 1374 pixels it compares\nempty view-bar, rail, inspector and timeline margins with an actual capture of\nthe ApplicationWindow background, while checking that the opaque backdrop\nmatches only the clipped canvas viewport. Native Cocoa verification\nuses ordinary windows so the test does not change the user's macOS Spaces.\n"
+      "start_line": 118,
+      "end_line": 127,
+      "raw": "The Figma desktop and mobile rails use those same shared components. Retired\nproduct-specific toolbar SVGs and palette manifests are removed; earlier design\nsnapshots remain available in version history.\nThe older Figma Full 19 reference also contains an Asset item, while the\napplication keeps Camera/Photo followed directly by File.\nMobile labels use LVRS caption size and line height with the shared medium\nweight. Both the Figma rails and application reference these roles, rather than\nmaintaining a 9-pixel product-specific text size. Other editor chrome takes\nits typography sizes, weights and font names from LVRS as well; editable\ndocument typography remains document data.\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 148,
-      "end_line": 148,
+      "start_line": 128,
+      "end_line": 128,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 149,
-      "end_line": 153,
-      "raw": "The right\ntool panel starts at 304 pixels with a 12-pixel content inset, producing\n280 pixels of content. Titles stay upper-left and parameter groups align\nright. Existing drag resizing, responsive wrapping, tool drafts and native\ntool actions follow [EditorPanelResizing.md](EditorPanelResizing.md).\n"
+      "start_line": 129,
+      "end_line": 132,
+      "raw": "`Dreamscapes.EditorLayout` and the mobile toolbar GUI regression\ncheck shared icon loading, caption metrics and fit, geometry, selection,\nkeyboard and scroll behavior.\nThe visual checks do not imply installed-app or physical-device verification.\n"
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 154,
-      "end_line": 154,
+      "start_line": 133,
+      "end_line": 133,
       "raw": "\n"
     },
     {
       "id": "b000047",
-      "kind": "paragraph",
-      "start_line": 155,
-      "end_line": 166,
-      "raw": "The native iiSharedCanvas surface fills the remaining work area to the left of\nthe toolbar and above the bottom timeline, below the desktop view-options bar.\nThe timeline uses the same horizontal extent as the canvas. Closing the panel\nmoves the rail to the right window edge; reopening or resizing the panel moves\nthe rail with its left edge. The panel's maximum width reserves the 52-pixel\nrail as well as the existing 320-pixel canvas minimum where space permits.\nFitting a document centers both axes in that surface, unlike the\nreference's bottom-aligned sample rectangle. Window resizing, panel resizing\nand panel collapse/reopen refit the current document using the SDK's existing\nviewport transform. Document dimensions and image content are dynamic.\nMultiple-canvas navigation reserves its own space when needed; neither the\ntoolbar, timeline nor tool panel overlaps the canvas surface.\n"
+      "kind": "heading",
+      "start_line": 134,
+      "end_line": 134,
+      "raw": "## Canvas work area\n",
+      "level": 2,
+      "title": "Canvas work area"
     },
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 167,
-      "end_line": 167,
+      "start_line": 135,
+      "end_line": 135,
       "raw": "\n"
     },
     {
       "id": "b000049",
-      "kind": "heading",
-      "start_line": 168,
-      "end_line": 168,
-      "raw": "## Bottom timeline\n",
-      "level": 2,
-      "title": "Bottom timeline"
+      "kind": "paragraph",
+      "start_line": 136,
+      "end_line": 155,
+      "raw": "The left sidebar uses the same layout as Home, Image and Video: 181 pixels wide,\nor 48 below 700 logical pixels, with 8 pixels of padding on every side. Its\n24-pixel menu rows, dividers, icon slots and label positions do not change when\nentering or leaving Editor. The shared sidebar has no Editor-specific geometry\nor Files icon override. The opaque editor backdrop is a child of the canvas\nsurface and exactly fills that viewport. The viewport clips document rendering,\ncheckerboards and overlays, including when zoomed or panned. The sidebar, view\nbar, tool rail, inspector, page strip and timeline expose the shared\nApplicationWindow material. The inspector has a 12-pixel content\ninset and a zero-width outer border. The mobile tool strip and\nprimary tool sheet also have transparent surfaces. Buttons, input fields,\nselection/hover/pressed states, dividers, document previews and transient menus\nretain their existing paints.\nThe main window keeps the same content top inset between these views, including\nfullscreen. Editor remains lazy-loaded and navigation preserves Home drafts.\nHiding the editor also retains the desktop view-bar height, so navigation does\nnot resize the hidden canvas or refit its retained zoom and pan.\nWhen the shared sidebar, 52-pixel toolbar and 280-pixel minimum panel leave\nless than 320 pixels for the canvas, the canvas uses the remaining width;\nentering Editor does not collapse navigation ahead of the shared breakpoint.\n"
     },
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 169,
-      "end_line": 169,
+      "start_line": 156,
+      "end_line": 156,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 170,
-      "end_line": 174,
-      "raw": "The editor implements Figma `1065:90081` with **Layers**, Keyframes and Curves.\n`EditorTimeline.qml` uses `EditorTimelineModel`, a projection of the current\n`EditorCanvas` document. The Video workspace continues to use its own generation\nrecipe; an editor timeline edit updates native IISC data and its existing undo\nhistory, synchronization and save path.\n"
+      "start_line": 157,
+      "end_line": 165,
+      "raw": "`Dreamscapes.EditorSidebar` compares the actual window/frame bounds, sidebar,\nall ten menu rows, both dividers, icons and labels across Home -> Editor -> Image\n-> Video -> Home at 1374, 900, 899, 800, 700, 699 and 640 pixels. It also checks\nthe compact boundary in both directions, a 480-pixel window height, transparent\nsidebar padding and the fullscreen content inset. At 1374 pixels it compares\nempty view-bar, rail, inspector and timeline margins with an actual capture of\nthe ApplicationWindow background, while checking that the opaque backdrop\nmatches only the clipped canvas viewport. Native Cocoa verification\nuses ordinary windows so the test does not change the user's macOS Spaces.\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 175,
-      "end_line": 175,
+      "start_line": 166,
+      "end_line": 166,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 176,
-      "end_line": 182,
-      "raw": "Visual rows follow the active canvas layer stack, topmost first. Audio rows\nfollow the native audio tracks. Opening an empty document creates no rows;\nopening a document with layers immediately displays those actual layers. No\nexample shots, content rows, waveforms, captions or keys are inserted. Native\nIISC currently has no caption-track schema, so there is no synthetic Caption\nrow. **Layer +** explicitly adds a static/dynamic bitmap/vector layer, imports\nan image layer, or creates an empty native audio track.\n"
+      "start_line": 167,
+      "end_line": 171,
+      "raw": "The right\ntool panel starts at 304 pixels with a 12-pixel content inset, producing\n280 pixels of content. Titles stay upper-left and parameter groups align\nright. Existing drag resizing, responsive wrapping, tool drafts and native\ntool actions follow [EditorPanelResizing.md](EditorPanelResizing.md).\n"
     },
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 183,
-      "end_line": 183,
+      "start_line": 172,
+      "end_line": 172,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 184,
-      "end_line": 191,
-      "raw": "Each layer occupies its own In/Out range. Ranges may overlap and do not form a\nconcatenated shot sequence. IISC uses inclusive `lastFrame`; the UI displays\nexclusive Out and `Duration = Out - In`. A layer without an explicit range spans\nthe document's frame extent. Static layers hold their native source over this\nrange. Dynamic bitmap/vector layers resolve each frame through the native\nsource keys, including held content between sparse keys. Video layers use their\nnative playback settings. The thumbnail follows the playhead; source assets,\nopacity/motion keys and actual audio samples drive the other previews.\n"
+      "start_line": 173,
+      "end_line": 184,
+      "raw": "The native iiSharedCanvas surface fills the remaining work area to the left of\nthe toolbar and above the bottom timeline, below the desktop view-options bar.\nThe timeline uses the same horizontal extent as the canvas. Closing the panel\nmoves the rail to the right window edge; reopening or resizing the panel moves\nthe rail with its left edge. The panel's maximum width reserves the 52-pixel\nrail as well as the existing 320-pixel canvas minimum where space permits.\nFitting a document centers both axes in that surface, unlike the\nreference's bottom-aligned sample rectangle. Window resizing, panel resizing\nand panel collapse/reopen refit the current document using the SDK's existing\nviewport transform. Document dimensions and image content are dynamic.\nMultiple-canvas navigation reserves its own space when needed; neither the\ntoolbar, timeline nor tool panel overlaps the canvas surface.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 192,
-      "end_line": 192,
+      "start_line": 185,
+      "end_line": 185,
       "raw": "\n"
     },
     {
       "id": "b000057",
-      "kind": "paragraph",
-      "start_line": 193,
-      "end_line": 202,
-      "raw": "The Figma header, eight editing icons, 184-pixel desktop gutter, 40-pixel visual\nrows, 48-pixel audio rows, compact precision fields and status footer use LVRS.\nSelected controls retain their fixed Default tone and show the pressed state.\nThe gutter reduces to 144 or 88 pixels below 1100 or 600 pixels. The transport,\ntools, precision fields and footer each retain one row. Each row clips controls\nthat extend beyond its available width, without wrapping or shrinking them.\nThe dock reserves at most 48% of the\nediting height with a 160-pixel minimum; vertical scrolling reaches all rows\nand controls. Only the lanes scroll horizontally when zoomed. Fit resets zoom\nand both scroll positions. Mobile retains the same dock above its toolbar.\n"
+      "kind": "heading",
+      "start_line": 186,
+      "end_line": 186,
+      "raw": "## Bottom timeline\n",
+      "level": 2,
+      "title": "Bottom timeline"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 203,
-      "end_line": 203,
+      "start_line": 187,
+      "end_line": 187,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 204,
-      "end_line": 210,
-      "raw": "Seeking updates `EditorCanvas.frame`, and native frame changes update the\nplayhead. Playback uses elapsed time and native timeline audio; seeking,\nhiding, disabling or switching canvases stops playback. The ruler uses the\nactual frame count and rational FPS. Layer selection, range edits, movement,\nsplitting, duplication, visibility, track names/order, frame-source replacement\nand audio edits use the document's transaction history. Locks reuse canvas\nlayer locks; selection, tools, filters, zoom and edit linking are view state.\n"
+      "start_line": 188,
+      "end_line": 192,
+      "raw": "The editor implements Figma `1065:90081` with **Layers**, Keyframes and Curves.\n`EditorTimeline.qml` uses `EditorTimelineModel`, a projection of the current\n`EditorCanvas` document. The Video workspace continues to use its own generation\nrecipe; an editor timeline edit updates native IISC data and its existing undo\nhistory, synchronization and save path.\n"
     },
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 211,
-      "end_line": 211,
+      "start_line": 193,
+      "end_line": 193,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 212,
-      "end_line": 217,
-      "raw": "See [EditorLayerTimeline.md](EditorLayerTimeline.md) for native timing, editing\nand verification details. `Dreamscapes.EditorLayerTimeline` covers actual native\nstatic/dynamic data, every-frame previews, persisted working files, undo/redo,\ntrack management and four responsive widths. `Dreamscapes.EditorTimeline`\ncovers the mounted editor at six desktop/mobile sizes, its real Layer menu,\ncanvas selection, precision controls, keyboard playback and fixed button tones.\n"
+      "start_line": 194,
+      "end_line": 200,
+      "raw": "Visual rows follow the active canvas layer stack, topmost first. Audio rows\nfollow the native audio tracks. Opening an empty document creates no rows;\nopening a document with layers immediately displays those actual layers. No\nexample shots, content rows, waveforms, captions or keys are inserted. Native\nIISC currently has no caption-track schema, so there is no synthetic Caption\nrow. **Layer +** explicitly adds a static/dynamic bitmap/vector layer, imports\nan image layer, or creates an empty native audio track.\n"
     },
     {
       "id": "b000062",
       "kind": "blank",
-      "start_line": 218,
-      "end_line": 218,
+      "start_line": 201,
+      "end_line": 201,
       "raw": "\n"
     },
     {
       "id": "b000063",
       "kind": "paragraph",
-      "start_line": 219,
-      "end_line": 225,
-      "raw": "Desktop document commands no longer consume a second toolbar row. Open,\nSave, Save As, Undo and Redo retain their standard shortcuts. A native LVRS\ncanvas context menu exposes Open, Save, Save As, Undo, Redo, Layers, Fit and\nPaint Color through the same existing document dialogs and operations.\nRight-click opens it; left-button editing and middle-button panning remain\nwith iiSharedCanvas. Multi-canvas Previous/Next buttons remain available.\nMobile retains its 84-pixel bottom toolbar, captions and document buttons.\n"
+      "start_line": 202,
+      "end_line": 209,
+      "raw": "Each layer occupies its own In/Out range. Ranges may overlap and do not form a\nconcatenated shot sequence. IISC uses inclusive `lastFrame`; the UI displays\nexclusive Out and `Duration = Out - In`. A layer without an explicit range spans\nthe document's frame extent. Static layers hold their native source over this\nrange. Dynamic bitmap/vector layers resolve each frame through the native\nsource keys, including held content between sparse keys. Video layers use their\nnative playback settings. The thumbnail follows the playhead; source assets,\nopacity/motion keys and actual audio samples drive the other previews.\n"
     },
     {
       "id": "b000064",
       "kind": "blank",
-      "start_line": 226,
-      "end_line": 226,
+      "start_line": 210,
+      "end_line": 210,
       "raw": "\n"
     },
     {
       "id": "b000065",
       "kind": "paragraph",
-      "start_line": 227,
-      "end_line": 241,
-      "raw": "`desktopEditorLayoutCentersCanvas` checks the reference geometry, all 18\nicon slots, tool selection, transparent rail corners, selected-tab borders,\ncentered native transforms across portrait,\nlandscape and square documents, three window sizes, three panel widths and\npanel collapse/reopen. `desktopEditorToolbarScrollsAndNavigates` verifies four\ndesktop sizes, wheel scrolling, Up/Down and Home/End navigation, visibility of\nthe last tool, the 320-pixel canvas reservation, and the rail's position across\npanel collapse/reopen. The layout test also uses the real context-menu Fit command after\npanning and the mobile layout switch. Existing native editor tests use\ntool names instead of fixed toolbar indices, standard shortcuts and real\ncontext-menu commands to verify painting,\nerasing, history, color picking, layers and document persistence. Historical\n422-pixel tool fixtures retain the original 398-pixel control area with the\nnew 12-pixel inset; the current window\nlayout checks the 304-pixel default.\n"
+      "start_line": 211,
+      "end_line": 220,
+      "raw": "The Figma header, eight editing icons, 184-pixel desktop gutter, 40-pixel visual\nrows, 48-pixel audio rows, compact precision fields and status footer use LVRS.\nSelected controls retain their fixed Default tone and show the pressed state.\nThe gutter reduces to 144 or 88 pixels below 1100 or 600 pixels. The transport,\ntools, precision fields and footer each retain one row. Each row clips controls\nthat extend beyond its available width, without wrapping or shrinking them.\nThe dock reserves at most 48% of the\nediting height with a 160-pixel minimum; vertical scrolling reaches all rows\nand controls. Only the lanes scroll horizontally when zoomed. Fit resets zoom\nand both scroll positions. Mobile retains the same dock above its toolbar.\n"
     },
     {
       "id": "b000066",
       "kind": "blank",
-      "start_line": 242,
-      "end_line": 242,
+      "start_line": 221,
+      "end_line": 221,
       "raw": "\n"
     },
     {
       "id": "b000067",
+      "kind": "paragraph",
+      "start_line": 222,
+      "end_line": 228,
+      "raw": "Seeking updates `EditorCanvas.frame`, and native frame changes update the\nplayhead. Playback uses elapsed time and native timeline audio; seeking,\nhiding, disabling or switching canvases stops playback. The ruler uses the\nactual frame count and rational FPS. Layer selection, range edits, movement,\nsplitting, duplication, visibility, track names/order, frame-source replacement\nand audio edits use the document's transaction history. Locks reuse canvas\nlayer locks; selection, tools, filters, zoom and edit linking are view state.\n"
+    },
+    {
+      "id": "b000068",
+      "kind": "blank",
+      "start_line": 229,
+      "end_line": 229,
+      "raw": "\n"
+    },
+    {
+      "id": "b000069",
+      "kind": "paragraph",
+      "start_line": 230,
+      "end_line": 235,
+      "raw": "See [EditorLayerTimeline.md](EditorLayerTimeline.md) for native timing, editing\nand verification details. `Dreamscapes.EditorLayerTimeline` covers actual native\nstatic/dynamic data, every-frame previews, persisted working files, undo/redo,\ntrack management and four responsive widths. `Dreamscapes.EditorTimeline`\ncovers the mounted editor at six desktop/mobile sizes, its real Layer menu,\ncanvas selection, precision controls, keyboard playback and fixed button tones.\n"
+    },
+    {
+      "id": "b000070",
+      "kind": "blank",
+      "start_line": 236,
+      "end_line": 236,
+      "raw": "\n"
+    },
+    {
+      "id": "b000071",
+      "kind": "paragraph",
+      "start_line": 237,
+      "end_line": 243,
+      "raw": "Desktop document commands no longer consume a second toolbar row. Open,\nSave, Save As, Undo and Redo retain their standard shortcuts. A native LVRS\ncanvas context menu exposes Open, Save, Save As, Undo, Redo, Layers, Fit and\nPaint Color through the same existing document dialogs and operations.\nRight-click opens it; left-button editing and middle-button panning remain\nwith iiSharedCanvas. Multi-canvas Previous/Next buttons remain available.\nMobile retains its 84-pixel bottom toolbar, captions and document buttons.\n"
+    },
+    {
+      "id": "b000072",
+      "kind": "blank",
+      "start_line": 244,
+      "end_line": 244,
+      "raw": "\n"
+    },
+    {
+      "id": "b000073",
+      "kind": "paragraph",
+      "start_line": 245,
+      "end_line": 259,
+      "raw": "`desktopEditorLayoutCentersCanvas` checks the reference geometry, all 18\nicon slots, tool selection, transparent rail corners, selected-tab borders,\ncentered native transforms across portrait,\nlandscape and square documents, three window sizes, three panel widths and\npanel collapse/reopen. `desktopEditorToolbarScrollsAndNavigates` verifies four\ndesktop sizes, wheel scrolling, Up/Down and Home/End navigation, visibility of\nthe last tool, the 320-pixel canvas reservation, and the rail's position across\npanel collapse/reopen. The layout test also uses the real context-menu Fit command after\npanning and the mobile layout switch. Existing native editor tests use\ntool names instead of fixed toolbar indices, standard shortcuts and real\ncontext-menu commands to verify painting,\nerasing, history, color picking, layers and document persistence. Historical\n422-pixel tool fixtures retain the original 398-pixel control area with the\nnew 12-pixel inset; the current window\nlayout checks the 304-pixel default.\n"
+    },
+    {
+      "id": "b000074",
+      "kind": "blank",
+      "start_line": 260,
+      "end_line": 260,
+      "raw": "\n"
+    },
+    {
+      "id": "b000075",
       "kind": "fenced_code",
-      "start_line": 243,
-      "end_line": 246,
+      "start_line": 261,
+      "end_line": 264,
       "raw": "```sh\ncmake --build build --target Dreamscapes DreamscapesGuiTests Dreamscapes_qmllint --parallel 4\nctest --test-dir build -R '^Dreamscapes\\.(EditorLayout|EditorTimeline|EditorPanelResize|EditorToolPanels|EditorCanvasGui|MultiCanvasGui|EditorElements)$' --output-on-failure\n```\n",
       "language": "sh",
       "code": "cmake --build build --target Dreamscapes DreamscapesGuiTests Dreamscapes_qmllint --parallel 4\nctest --test-dir build -R '^Dreamscapes\\.(EditorLayout|EditorTimeline|EditorPanelResize|EditorToolPanels|EditorCanvasGui|MultiCanvasGui|EditorElements)$' --output-on-failure\n",
       "closed": true
     },
     {
-      "id": "b000068",
+      "id": "b000076",
       "kind": "blank",
-      "start_line": 247,
-      "end_line": 247,
+      "start_line": 265,
+      "end_line": 265,
       "raw": "\n"
     },
     {
-      "id": "b000069",
+      "id": "b000077",
       "kind": "paragraph",
-      "start_line": 248,
-      "end_line": 251,
+      "start_line": 266,
+      "end_line": 269,
       "raw": "Build logs, asset hashes, native layout captures and bundle verification are\nstored under `build/vertical-editor-toolbar-20261016/` for the vertical layout.\nInstalled macOS verification is recorded separately from software-rendered\nGUI tests.\n"
+    },
+    {
+      "id": "b000078",
+      "kind": "blank",
+      "start_line": 270,
+      "end_line": 270,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 271,
+      "end_line": 271,
+      "raw": "---\n",
+      "id": "b000079"
+    },
+    {
+      "id": "b000080",
+      "kind": "blank",
+      "start_line": 272,
+      "end_line": 272,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 273,
+      "end_line": 273,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000081"
+    },
+    {
+      "id": "b000082",
+      "kind": "blank",
+      "start_line": 274,
+      "end_line": 274,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 275,
+      "end_line": 275,
+      "raw": "수정: Codex (GPT-6) · 2026-12-09 15:03 KST · 현행 LVUI Editor의 Figma 기준 배치와 이력 범위 명시\n",
+      "id": "b000083"
+    },
+    {
+      "id": "b000084",
+      "kind": "blank",
+      "start_line": 276,
+      "end_line": 276,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 277,
+      "end_line": 277,
+      "raw": "- 변경: Codex | 2026-12-09T15:03:38+09:00 | 기존 Editor 기준의 캔버스·타임라인·도구 패널 배치 기록.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-09T15:03:38+09:00 | 기존 Editor 기준의 캔버스·타임라인·도구 패널 배치 기록.",
+          "checked": null
+        }
+      ],
+      "id": "b000085"
     }
   ],
   "outline": [
@@ -625,161 +748,198 @@
       "start_line": 1
     },
     {
-      "block_id": "b000007",
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "현행 LVUI 네이티브 배치",
+      "anchor": "현행-lvui-네이티브-배치",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000015",
       "parent_id": "b000001",
       "level": 2,
       "title": "Shared application toolbar",
       "anchor": "shared-application-toolbar",
-      "start_line": 15
-    },
-    {
-      "block_id": "b000009",
-      "parent_id": "b000007",
-      "level": 3,
-      "title": "Publish action",
-      "anchor": "publish-action",
-      "start_line": 17
+      "start_line": 33
     },
     {
       "block_id": "b000017",
-      "parent_id": "b000007",
+      "parent_id": "b000015",
+      "level": 3,
+      "title": "Publish action",
+      "anchor": "publish-action",
+      "start_line": 35
+    },
+    {
+      "block_id": "b000025",
+      "parent_id": "b000015",
       "level": 3,
       "title": "Search and account controls",
       "anchor": "search-and-account-controls",
-      "start_line": 40
+      "start_line": 58
     },
     {
-      "block_id": "b000029",
+      "block_id": "b000037",
       "parent_id": "b000001",
       "level": 2,
       "title": "Tool rail",
       "anchor": "tool-rail",
-      "start_line": 71
+      "start_line": 89
     },
     {
-      "block_id": "b000039",
+      "block_id": "b000047",
       "parent_id": "b000001",
       "level": 2,
       "title": "Canvas work area",
       "anchor": "canvas-work-area",
-      "start_line": 116
+      "start_line": 134
     },
     {
-      "block_id": "b000049",
+      "block_id": "b000057",
       "parent_id": "b000001",
       "level": 2,
       "title": "Bottom timeline",
       "anchor": "bottom-timeline",
-      "start_line": 168
+      "start_line": 186
+    },
+    {
+      "block_id": "b000081",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 273
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000037",
-        "line": 114,
+        "block_id": "b000011",
+        "line": 24,
+        "text": "only update the corresponding view state. File rows display live frame/artboard",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000045",
+        "line": 132,
         "text": "The visual checks do not imply installed-app or physical-device verification.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000041",
-        "line": 120,
+        "block_id": "b000049",
+        "line": 138,
         "text": "24-pixel menu rows, dividers, icon slots and label positions do not change when",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000055",
-        "line": 184,
+        "block_id": "b000051",
+        "line": 164,
+        "text": "matches only the clipped canvas viewport. Native Cocoa verification",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000063",
+        "line": 202,
         "text": "Each layer occupies its own In/Out range. Ranges may overlap and do not form a",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000065",
+        "line": 219,
+        "text": "and controls. Only the lanes scroll horizontally when zoomed. Fit resets zoom",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [
       {
-        "block_id": "b000067",
+        "block_id": "b000075",
         "language": "sh",
         "code": "cmake --build build --target Dreamscapes DreamscapesGuiTests Dreamscapes_qmllint --parallel 4\nctest --test-dir build -R '^Dreamscapes\\.(EditorLayout|EditorTimeline|EditorPanelResize|EditorToolPanels|EditorCanvasGui|MultiCanvasGui|EditorElements)$' --output-on-failure\n"
       }
     ],
     "links": [
       {
-        "block_id": "b000003",
+        "block_id": "b000011",
         "label": "Performance",
         "target": "Performance.md#ui-lifecycle-and-invalidation",
         "kind": "relative",
-        "line": 8
+        "line": 26
       },
       {
-        "block_id": "b000005",
+        "block_id": "b000013",
         "label": "Dreamscapes Editor, Figma 353:22614",
         "target": "https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=353-22614&m=dev",
         "kind": "external",
-        "line": 11
+        "line": 29
       },
       {
-        "block_id": "b000005",
+        "block_id": "b000013",
         "label": "Vertical Toolbar, Figma 1105:91844",
         "target": "https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1105-91844&m=dev",
         "kind": "external",
-        "line": 12
+        "line": 30
       },
       {
-        "block_id": "b000005",
+        "block_id": "b000013",
         "label": "Elements panel, Figma 353:22022",
         "target": "https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=353-22022&m=dev",
         "kind": "external",
-        "line": 13
+        "line": 31
       },
       {
-        "block_id": "b000011",
+        "block_id": "b000019",
         "label": "Figma 1157:72246",
         "target": "https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1157-72246&m=dev",
         "kind": "external",
-        "line": 20
+        "line": 38
       },
       {
-        "block_id": "b000013",
+        "block_id": "b000021",
         "label": "publishing workspace",
         "target": "PublishingWorkspace.md",
         "kind": "relative",
-        "line": 28
+        "line": 46
       },
       {
-        "block_id": "b000013",
+        "block_id": "b000021",
         "label": "SocialPublishing",
         "target": "SocialPublishing.md",
         "kind": "relative",
-        "line": 32
+        "line": 50
       },
       {
-        "block_id": "b000025",
+        "block_id": "b000033",
         "label": "Tooltips",
         "target": "Tooltips.md",
         "kind": "relative",
-        "line": 63
+        "line": 81
       },
       {
-        "block_id": "b000045",
+        "block_id": "b000053",
         "label": "EditorPanelResizing.md",
         "target": "EditorPanelResizing.md",
         "kind": "relative",
-        "line": 153
+        "line": 171
       },
       {
-        "block_id": "b000061",
+        "block_id": "b000069",
         "label": "EditorLayerTimeline.md",
         "target": "EditorLayerTimeline.md",
         "kind": "relative",
-        "line": 212
+        "line": 230
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

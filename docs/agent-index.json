@@ -14,7 +14,7 @@
       "document_id": "urn:iisacc:document:8cfc9d8a7589190597322d973c2b2fecb5c3dc57efad048e8b4b7ea6f238046c",
       "source": "AGENT.md",
       "agent_json": "docs/Entrypoints/AGENT.agent.json",
-      "source_sha256": "a9c02f48b428f98483e379cf503897924c4fa7fbcd7f34168a138407c2508b85",
+      "source_sha256": "3a7a75da330932f201c45a31b0e53ce0f2f119f3a9bdd4d3230843293b27e8ea",
       "role": "instructions"
     },
     {
@@ -203,7 +203,7 @@
       "document_id": "urn:iisacc:document:46da61b3b6f2c26c1d580e6022e1294116cb453d34d402e1693f63a350df729e",
       "source": "docs/EditorLayout.md",
       "agent_json": "docs/EditorLayout.agent.json",
-      "source_sha256": "ad4eab006ad481f45061836b42b8a9c7d5ef3c1fd3d8c5aa72e2ae22e467d0e6",
+      "source_sha256": "82634cb051d7c992167d41501f5469d36ef82a332019f8be2464529598f8b62d",
       "role": "guide"
     },
     {
@@ -399,7 +399,7 @@
       "document_id": "urn:iisacc:document:0c66a30b177d3a17a38eedd1366c20a9e4c8c5ff0a2326de0aeb3cbc9d577907",
       "source": "docs/NativeApplicationWindow.md",
       "agent_json": "docs/NativeApplicationWindow.agent.json",
-      "source_sha256": "5721888b7cbe30ce7e02af17c30eb6b05ab18b72f92c668a46ec06059fa43684",
+      "source_sha256": "73f8279767cd9583e00c68e45a472872dc36352bcbe2f668fbccbb778bed9746",
       "role": "guide"
     },
     {
@@ -497,7 +497,7 @@
       "document_id": "urn:iisacc:document:de62f0b4fc5c542600a8c4b5cd38281185c0e5670aa3e4ed8e5c2fd09d9f0948",
       "source": "docs/NativeHomeWorkspace.md",
       "agent_json": "docs/NativeHomeWorkspace.agent.json",
-      "source_sha256": "3d49502b0474a503168479f3be5e50c61b7fe7d674dfc61723066fbfc351d440",
+      "source_sha256": "7eaf61eaaa627d6643755b8bcc685d30066857b865dae9a881b94f76f7af3725",
       "role": "guide"
     },
     {
@@ -651,7 +651,7 @@
       "document_id": "urn:iisacc:document:1d83beeaff2c89d2396f63f30912f6ff8a247a2b3b6ebb5c30bbfc3d4cc1c657",
       "source": "docs/RemakeViews.md",
       "agent_json": "docs/RemakeViews.agent.json",
-      "source_sha256": "aed5da389f36b3cd4acaa1a785aa3e228211e6eba8e99045b28f9687be9510df",
+      "source_sha256": "2fc32228c9ba158c3b0d2dd36d8f42290c7c8bf97a683291ca425b27247ac2d3",
       "role": "guide"
     },
     {
@@ -679,7 +679,7 @@
       "document_id": "urn:iisacc:document:6d367f0cd2378a7896f02b6243214a9a7087647dd3eb7f718f14d051299d4a0c",
       "source": "docs/SingleAppBuild.md",
       "agent_json": "docs/SingleAppBuild.agent.json",
-      "source_sha256": "edb764a51b8fdc2546e5503e0013c8185a881c2fb431c5d9a01627b7d2e51b85",
+      "source_sha256": "86891e0dec55c5cbb780035f80ac3b08d71d31cd5077799636c2c9ba150bb5e2",
       "role": "guide"
     },
     {
@@ -782,7 +782,7 @@
     "source_authority": "markdown"
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

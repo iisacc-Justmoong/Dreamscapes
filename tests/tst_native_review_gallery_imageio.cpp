@@ -1,5 +1,5 @@
-#include "App/Views/Result/NativeReviewGalleryView.h"
-#include "App/Views/Result/NativeReviewImages.h"
+#include "Dreamscapes/Views/Result/NativeReviewGalleryView.h"
+#include "Dreamscapes/Views/Result/NativeReviewImages.h"
 #include <iiGUI/WidgetState.h>
 #include <iiSDKCore>
 #include <chrono>

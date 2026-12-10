@@ -1,5 +1,23 @@
 # Desktop editor layout
 
+## 현행 LVUI 네이티브 배치
+
+현행 네이티브 Editor는 기존 Figma `353:22614`를 기준으로 캔버스 아래에
+타임라인을 배치하고, 오른쪽 도구 모음을 속성 패널의 왼쪽에 둔다. 타임라인은
+캔버스 영역 너비를 사용하며 속성 패널은 타임라인 옆까지 이어진다. 기존 도구,
+타임라인 및 문서 뷰모델과 명령 연결은 유지한다.
+
+아래의 LVRS·QML 설명과 시험 결과는 이전 구현의 기록이다. 이 배치 변경은
+아래에 기록된 모든 도구·화면 기능이나 시각적 일치가 현행 LVUI에서 완성되었다는
+뜻이 아니다.
+
+2026년 12월 9일 macOS arm64에서 기존 소스 이동의 임시 경로 연결을 사용한
+iiSDKBuilder 컴파일 전용 빌드는 성공하였다. `Dreamscapes.NativeViewApp`은
+빌드가 선택한 iiSharedCanvas 라이브러리 경로를 `DYLD_LIBRARY_PATH`로 명시한
+상태에서 배치와 타임라인 입력 시험을 통과하였다. 기본 환경에서는 이전 설치본
+라이브러리가 로드되어 시험이 배치 검사 전에 비정상 종료되었다. 임시 경로 연결은
+검증 후 제거하였다. 실제 앱 창이나 다른 운영체제에서는 검증하지 않았다.
+
 Canvas object ownership, active artboard navigation, and saved document changes
 are independent. Selecting a page keeps the existing canvas mounted and its tool
 drafts intact. Selection, zoom, pan, display options, panel visibility and seeks
@@ -249,3 +267,11 @@ Build logs, asset hashes, native layout captures and bundle verification are
 stored under `build/vertical-editor-toolbar-20261016/` for the vertical layout.
 Installed macOS verification is recorded separately from software-rendered
 GUI tests.
+
+---
+
+## 작성·변경 기록
+
+수정: Codex (GPT-6) · 2026-12-09 15:03 KST · 현행 LVUI Editor의 Figma 기준 배치와 이력 범위 명시
+
+- 변경: Codex | 2026-12-09T15:03:38+09:00 | 기존 Editor 기준의 캔버스·타임라인·도구 패널 배치 기록.

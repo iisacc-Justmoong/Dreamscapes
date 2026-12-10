@@ -1,4 +1,4 @@
-#include "App/Views/Home/NativeHomeSidebarView.h"
+#include "Dreamscapes/Views/Home/NativeHomeSidebarView.h"
 #include "iiGUI/WidgetState.h"
 #include <LVUI>
 #include <iiSDKCore>

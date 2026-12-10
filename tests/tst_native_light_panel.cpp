@@ -1,4 +1,4 @@
-#include "App/Views/Editor/NativeLightPanel.h"
+#include "Dreamscapes/Views/Editor/NativeLightPanel.h"
 #include <iostream>
 #include <limits>
 #include <stdexcept>

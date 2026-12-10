@@ -1,11 +1,11 @@
-#include "App/Native/NativeApplicationShellView.h"
+#include "Dreamscapes/Native/NativeApplicationShellView.h"
 #include "NativeFailureTestHelpers.h"
-#include "App/Native/NativeApplicationCommand.h"
-#include "App/Views/Result/NativeReviewSession.h"
-#include "App/Views/Result/NativeReviewGallery.h"
-#include "App/Native/NativeDocumentSession.h"
-#include "App/Views/Editor/NativeTimelinePanelView.h"
-#include "App/Generation/ModelPreferences.h"
+#include "Dreamscapes/Native/NativeApplicationCommand.h"
+#include "Dreamscapes/Views/Result/NativeReviewSession.h"
+#include "Dreamscapes/Views/Result/NativeReviewGallery.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Views/Editor/NativeTimelinePanelView.h"
+#include "Dreamscapes/Generation/ModelPreferences.h"
 #include "NativeAssets.h"
 #include "iiGUI/WidgetState.h"
 #include <iiVisualCodec>
@@ -666,6 +666,19 @@ int main() {
             throw std::runtime_error("editor did not project document state: name="+std::to_string(canvasNameVisible)+
                 " dimensions="+std::to_string(dimensionsVisible)+" layer="+std::to_string(paintVisible)+
                 " file="+std::to_string(shell->editorWorkspace()->filePanelActive.get()));
+        double toolbarX=-1, panelX=-1, panelBottom=-1, timelineRight=-1, timelineTop=-1;
+        for (const auto &node:draw()) {
+            if (node.id.ends_with("/editorToolBar")) toolbarX=node.bounds.x;
+            if (node.id.ends_with("/editorLayersSlot")) {
+                panelX=node.bounds.x;panelBottom=node.bounds.y+node.bounds.height;
+            }
+            if (node.id.ends_with("/editorTimelineSurface")) {
+                timelineRight=node.bounds.x+node.bounds.width;timelineTop=node.bounds.y;
+            }
+        }
+        check(toolbarX>=0 && panelX>toolbarX && timelineRight>0 && timelineRight<=toolbarX+1 &&
+              panelBottom>timelineTop,
+              "the timeline must stay below the canvas and the toolbar must precede the full-height inspector");
         Widget timelineCanvas; bool foundTimeline=false;
         for (const auto &node:draw()) if (node.id.ends_with("/editorTimelineCanvas")) {
             timelineCanvas=take(state->find(node.id)); foundTimeline=true;

@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/NativeApplicationWindow.md",
-    "sha256": "5721888b7cbe30ce7e02af17c30eb6b05ab18b72f92c668a46ec06059fa43684",
-    "bytes": 4373,
-    "line_count": 69,
+    "sha256": "73f8279767cd9583e00c68e45a472872dc36352bcbe2f668fbccbb778bed9746",
+    "bytes": 5979,
+    "line_count": 92,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -32,42 +32,42 @@
       "title": "Native application window migration"
     },
     {
-      "id": "b000020",
+      "id": "b000002",
       "kind": "blank",
       "start_line": 2,
       "end_line": 2,
       "raw": "\n"
     },
     {
-      "id": "b000021",
+      "id": "b000003",
       "kind": "paragraph",
       "start_line": 3,
       "end_line": 8,
       "raw": "The native app's `--iisaccson-stdin` command sends a user-provided prompt to the\nsame-user Society daemon, waits for the resident-model readiness event, and\nreturns its terminal JSON response. It starts no window and does not load model\nweights in the app. The app's existing GUI starts normally without this option.\nThe desktop package includes the native client library; the Society service and\nits resident model retain their own process lifetime.\n"
     },
     {
-      "id": "b000002",
+      "id": "b000004",
       "kind": "blank",
       "start_line": 9,
       "end_line": 9,
       "raw": "\n"
     },
     {
-      "id": "b000003",
+      "id": "b000005",
       "kind": "paragraph",
       "start_line": 10,
       "end_line": 14,
       "raw": "Dreamscapes is moving from a QML-owned application window to LVUI views hosted\nby iiGUI. The window boundary must not require a `QWindow`, `QQuickItem`, or\nQML engine: it accepts a native widget factory and retains its resources until\nthe window closes. The product supplies its real view models and commands to\nthat factory; the window does not invent or persist application state.\n"
     },
     {
-      "id": "b000004",
+      "id": "b000006",
       "kind": "blank",
       "start_line": 15,
       "end_line": 15,
       "raw": "\n"
     },
     {
-      "id": "b000005",
+      "id": "b000007",
       "kind": "heading",
       "start_line": 16,
       "end_line": 16,
@@ -76,70 +76,70 @@
       "title": "Window and event-loop contract"
     },
     {
-      "id": "b000006",
+      "id": "b000008",
       "kind": "blank",
       "start_line": 17,
       "end_line": 17,
       "raw": "\n"
     },
     {
-      "id": "b000022",
+      "id": "b000009",
       "kind": "paragraph",
       "raw": "The application shell includes the Figma title bar above every workspace. Its\nLVUI controls contain an Agent draft, notifications, and an account entry. The\nnative macOS window retains its system window controls and reserves their\nspace; a custom draggable surface occupies the remaining leading area. Other\ndesktop hosts retain their system window frame. The title bar is part of the\nshell, so navigation and license state changes cannot remove it. The Agent\ndraft is editable; this layout does not submit it to an agent service. The\nnotification control remains disabled until a notification service is connected.\nThe account entry opens Account preferences. Headless widget tests cover the\nshared layout, navigation, drag input, and narrow-window draft sizing.\n",
       "start_line": 18,
       "end_line": 27
     },
     {
-      "id": "b000023",
+      "id": "b000010",
       "kind": "blank",
-      "raw": "\n",
       "start_line": 28,
-      "end_line": 28
+      "end_line": 28,
+      "raw": "\n"
     },
     {
-      "id": "b000007",
+      "id": "b000011",
       "kind": "paragraph",
       "start_line": 29,
       "end_line": 34,
       "raw": "The application attaches its iiGUI window to an iiSDKCore Application. Core owns\nthe event loop, common worker pool, stop signal and attachment lifecycle. The native\napplication lifecycle registers named stop handlers on its owner thread and executes\nall of them once in order, even if one fails; late registration and reentry fail.\nGeneration, publication and audio use separate Core serial queues; preferences use\na dedicated Core worker. Core joins work before window resources are deactivated.\n"
     },
     {
-      "id": "b000008",
+      "id": "b000012",
       "kind": "blank",
       "start_line": 35,
       "end_line": 35,
       "raw": "\n"
     },
     {
-      "id": "b000009",
+      "id": "b000013",
       "kind": "paragraph",
       "start_line": 36,
       "end_line": 42,
       "raw": "Window operations and callbacks belong to the creating thread. The content\nfactory runs once after the host opens and may use the host's UI event loop.\nIts LVUI widget tree and retained services survive through the deferred close\ncallback. A failed factory reports its original and nested error and closes the\nincomplete window. Layout size notifications can arrive during selected-file\npublication without reentering the file state. Closing can be vetoed by the\nexisting unsaved-work policy; never destroy a host during an iiGUI callback.\n"
     },
     {
-      "id": "b000010",
+      "id": "b000014",
       "kind": "blank",
       "start_line": 43,
       "end_line": 43,
       "raw": "\n"
     },
     {
-      "id": "b000011",
+      "id": "b000015",
       "kind": "paragraph",
       "start_line": 44,
       "end_line": 47,
       "raw": "`chooseFile` forwards file-dialog options and completion to the live iiGUI host\non the window's owner thread. A closed or unopened window rejects the request;\nunsupported hosts return their own error. A headless boundary test checks those\nstate and thread rules without opening a window or a system dialog.\n"
     },
     {
-      "id": "b000012",
+      "id": "b000016",
       "kind": "blank",
       "start_line": 48,
       "end_line": 48,
       "raw": "\n"
     },
     {
-      "id": "b000013",
+      "id": "b000017",
       "kind": "heading",
       "start_line": 49,
       "end_line": 49,
@@ -148,46 +148,153 @@
       "title": "Scope and verification"
     },
     {
-      "id": "b000014",
+      "id": "b000018",
       "kind": "blank",
       "start_line": 50,
       "end_line": 50,
       "raw": "\n"
     },
     {
-      "id": "b000015",
+      "id": "b000019",
       "kind": "paragraph",
       "start_line": 51,
       "end_line": 54,
       "raw": "The default application builds LVUI and iiGUI views without Qt, QML or LVRS.\nThe retired Qt application entry point and Qt lifecycle implementations are removed.\nThis change does not establish former-UI parity: editor, publishing authorization,\naccessibility and mobile behavior still need independent verification.\n"
     },
     {
-      "id": "b000016",
+      "id": "b000020",
       "kind": "blank",
       "start_line": 55,
       "end_line": 55,
       "raw": "\n"
     },
     {
-      "id": "b000017",
+      "id": "b000021",
       "kind": "paragraph",
       "start_line": 56,
       "end_line": 62,
       "raw": "The Core runtime and lifecycle tests exercise normal and failed drivers, ordered\ncleanup, callback failures, cancellation, preference writes and post-stop rejection.\nThe native Core window test checks the borrowed event loop, open and close on\nmacOS; other platforms and the installed application need separate verification.\nThe selected-file test covers layout notification during state publication.\nExternal-host tests cover mounting, close veto and lifetime. Tests do not run models\nor modify Society. The binary check rejects Qt dependencies throughout the link graph.\n"
     },
     {
-      "id": "b000018",
+      "id": "b000022",
       "kind": "blank",
       "start_line": 63,
       "end_line": 63,
       "raw": "\n"
     },
     {
-      "id": "b000019",
+      "id": "b000023",
       "kind": "paragraph",
       "start_line": 64,
       "end_line": 69,
       "raw": "`Dreamscapes.NativeHomeQueueWindow` also connects this window to the product's\nreal generation and workspace session through `NativeHomeQueueSession`. It\nuses an isolated Society fixture and a paused generation queue, checks that\nlive queued-job counts reach the LVUI widgets, and activates the existing\nreview navigation. The current controllers in that integration remain\nQt-based; the test does not instantiate a QML or Qt view.\n"
+    },
+    {
+      "id": "b000024",
+      "kind": "blank",
+      "start_line": 70,
+      "end_line": 70,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "## Society 업데이트 실행 잠금\n",
+      "level": 2,
+      "title": "Society 업데이트 실행 잠금",
+      "id": "b000025"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 72,
+      "end_line": 72,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 73,
+      "end_line": 77,
+      "raw": "macOS 앱 진입점은 운영체제 실행 파일 경로로 앱 번들을 확인하고, 비공개 사용자 설치인 경우\niiUpdateManager의 공유 실행 잠금을 앱 작업이 끝날 때까지 보유한다. 작업 기록이 남았거나\n잠금을 얻지 못하면 앱 작업을 시작하지 않고 Society의 복구를 안내한다. 빌드된 번들의\n서명된 `IISaccSocietyUpdateGate` 표식은 이 규약의 지원 여부를 나타낸다. 공유 시스템\n설치나 구버전 배포본을 잠금 지원 릴리스로 간주하지 않는다.\n",
+      "id": "b000027"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 79,
+      "end_line": 83,
+      "raw": "2026-12-10 후속 작업에서는 소스와 실제 리소스 경로를 `App/Dreamscapes`에 맞추고,\n저장된 LVUI 뷰 식별자는 기존 논리 경로로 유지하도록 등록을 바로잡았다. Society 데몬\n시험은 비동기 큐가 모두 처리될 때까지 이벤트 루프를 구동한다. iiSDKBuilder 컴파일 전용 빌드와\n전체 CTest 173건이 통과했다. 이 결과는 빌드와 자동 시험이며, 배포용 개발자 서명·공증이나\n실제 앱 업데이트의 성공을 뜻하지 않는다.\n",
+      "id": "b000029"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 84,
+      "end_line": 84,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 85,
+      "end_line": 85,
+      "raw": "---\n",
+      "id": "b000031"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 86,
+      "end_line": 87,
+      "raw": "수정: Codex (OpenAI Codex) · 2026-12-10 07:46 KST · Society 업데이트 실행 잠금과 빌드 제약 기록\n수정: Codex (OpenAI Codex) · 2026-12-10 11:49 KST · 이전 경로 불일치 수정과 전체 자동 검증 결과 기록\n",
+      "id": "b000032"
+    },
+    {
+      "id": "b000033",
+      "kind": "blank",
+      "start_line": 88,
+      "end_line": 88,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 89,
+      "end_line": 89,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000034"
+    },
+    {
+      "id": "b000035",
+      "kind": "blank",
+      "start_line": 90,
+      "end_line": 90,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 91,
+      "end_line": 92,
+      "raw": "- 변경: Codex | 2026-12-10T07:46:41+09:00 | Society 업데이트 실행 잠금과 빌드 제약 기록\n- 변경: Codex | 2026-12-10T11:49:31+09:00 | 경로·LVUI 등록 수정과 173건 회귀 검사 결과 기록\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T07:46:41+09:00 | Society 업데이트 실행 잠금과 빌드 제약 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T11:49:31+09:00 | 경로·LVUI 등록 수정과 173건 회귀 검사 결과 기록",
+          "checked": null
+        }
+      ],
+      "id": "b000036"
     }
   ],
   "outline": [
@@ -200,7 +307,7 @@
       "start_line": 1
     },
     {
-      "block_id": "b000005",
+      "block_id": "b000007",
       "parent_id": "b000001",
       "level": 2,
       "title": "Window and event-loop contract",
@@ -208,27 +315,64 @@
       "start_line": 16
     },
     {
-      "block_id": "b000013",
+      "block_id": "b000017",
       "parent_id": "b000001",
       "level": 2,
       "title": "Scope and verification",
       "anchor": "scope-and-verification",
       "start_line": 49
+    },
+    {
+      "block_id": "b000025",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Society 업데이트 실행 잠금",
+      "anchor": "society-업데이트-실행-잠금",
+      "start_line": 71
+    },
+    {
+      "block_id": "b000034",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 89
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000003",
+        "block_id": "b000005",
         "line": 11,
         "text": "by iiGUI. The window boundary must not require a `QWindow`, `QQuickItem`, or",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000009",
+        "block_id": "b000013",
         "line": 42,
         "text": "existing unsaved-work policy; never destroy a host during an iiGUI callback.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 61,
+        "text": "External-host tests cover mounting, close veto and lifetime. Tests do not run models",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 77,
+        "text": "설치나 구버전 배포본을 잠금 지원 릴리스로 간주하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000029",
+        "line": 83,
+        "text": "실제 앱 업데이트의 성공을 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -238,7 +382,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "manual-lossless-update",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

@@ -1,6 +1,7 @@
-#include "App/Native/NativeSocietyHistory.h"
+#include "Dreamscapes/Native/NativeSocietyHistory.h"
+#include "Dreamscapes/Native/NativeGenerationMetadata.h"
 #ifdef DREAMSCAPES_HISTORY_IMAGE_TEST
-#include "App/Native/NativeFileImages.h"
+#include "Dreamscapes/Native/NativeFileImages.h"
 #include <iiSDKCore>
 #include <thread>
 #endif
@@ -52,6 +53,8 @@ int main() {
         auto run=[&] {check(jobs.size()==1,"expected one background history operation"); auto task=std::move(jobs.front()); jobs.clear(); task(); (void)loop.poll();};
         auto session=std::make_shared<review::Session>();
         auto historyModel=native::SocietyHistoryModel::create(session,loop,submit,selection);
+        std::vector<vm::Value> latestSnapshot;
+        historyModel->setSnapshotHandler([&](const auto &entries){latestSnapshot=entries;});
         bool refreshDuringNotification=false;
         auto onAvailable=historyModel->available.observe([&](bool value,std::uint64_t) {
             if (value && !refreshDuringNotification) {refreshDuringNotification=true;good(historyModel->refresh());}
@@ -91,6 +94,20 @@ int main() {
         check(jobs.size()==1,"history requests were not coalesced");
         run(); check(jobs.size()==1 && historyModel->loading.get(),"stale history completion became current");
         run(); check(session->selectedEntries()==selected,"history refresh lost the user's selection");
+        // The latest resident PNG restores only metadata actually embedded by Dreamscapes.
+        const auto sourcePng=iiFileProvider::native::File::read(fs::path(DREAMSCAPES_TEST_RESOURCES)/"Appicon/generated/android/res/mipmap-mdpi/ic_launcher.png");
+        const std::string recipe=R"({"model":"sample-model","prompt":"saved prompt","width":1024,"height":1024})";
+        auto saved=native::addGenerationRecipe(std::span(reinterpret_cast<const std::uint8_t *>(sourcePng.data()),sourcePng.size()),recipe);
+        check(bool(saved),"cannot create embedded recipe fixture");
+        iiFileProvider::native::File::write(history/"new #1.PNG",std::as_bytes(std::span(*saved)));
+        fs::last_write_time(history/"new #1.PNG",now+std::chrono::hours(1));
+        good(historyModel->refresh()); run();
+        check(!latestSnapshot.empty(),"history snapshot is missing");
+        const auto featured=latestSnapshot.front();
+        check(vm::text(vm::get(featured,"name"))=="new #1.PNG" &&
+              vm::text(vm::get(featured,"prompt"))=="saved prompt" && vm::text(vm::get(featured,"modelName"))=="sample-model" &&
+              vm::number(vm::get(featured,"width"))==1024 && vm::has(featured,"generationRecipe"),
+              "newest resident generation did not expose its stored metadata");
         bool retried=false;
         auto onFailure=historyModel->available.observe([&](bool value,std::uint64_t) {
             if (!value && !retried) {retried=true;manifest(true);good(historyModel->refresh());}

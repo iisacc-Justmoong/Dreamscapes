@@ -1,5 +1,5 @@
-#include "App/Views/Result/GenerationReviewModel.h"
-#include "App/Views/Result/NativeReviewGalleryView.h"
+#include "Dreamscapes/Views/Result/GenerationReviewModel.h"
+#include "Dreamscapes/Views/Result/NativeReviewGalleryView.h"
 #include <iiGUI/WidgetState.h>
 #include <QCoreApplication>
 #include <QUrl>

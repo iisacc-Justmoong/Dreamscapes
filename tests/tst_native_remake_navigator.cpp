@@ -1,4 +1,4 @@
-#include "App/Native/NativeRemakeNavigator.h"
+#include "Dreamscapes/Native/NativeRemakeNavigator.h"
 #include "iiGUI/WidgetState.h"
 #include <iostream>
 #include <stdexcept>

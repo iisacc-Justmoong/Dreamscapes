@@ -1,5 +1,5 @@
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeCanvasFiles.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include "NativeAssets.h"
 #include <Audio/AudioCodec.h>
 #include <iiFileProvider>

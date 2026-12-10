@@ -1,5 +1,5 @@
-#include "App/Views/Result/GenerationReviewModel.h"
-#include "App/Views/Result/NativeReviewSession.h"
+#include "Dreamscapes/Views/Result/GenerationReviewModel.h"
+#include "Dreamscapes/Views/Result/NativeReviewSession.h"
 #include <QAbstractItemModelTester>
 #include <QFile>
 #include <QTemporaryDir>

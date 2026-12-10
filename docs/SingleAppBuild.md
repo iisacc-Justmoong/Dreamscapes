@@ -52,3 +52,29 @@ system include directory and make the headers disagree with the linked SDK.
 When compile commands are exported, `Dreamscapes.SelectedInferenceHeaders`
 checks the real product compile command with a conflicting temporary `CPATH`
 header. It performs syntax checking only and does not launch the application.
+
+## 2026-12-09 Dreamscapes 0.2.1 macOS 설치기
+
+프로젝트 버전을 0.1.1에서 0.2.1로 올리고 iiSDKBuilder로 macOS arm64 앱을 빌드했다.
+서명 전 별도의 배포 복사본에 누락된 FFmpeg 의존성을 포함하고 런타임 경로를 번들
+내부로 정리했다. 38개 Mach-O 이미지의 의존 경로와 아키텍처, Developer ID 서명을
+검사했다. 설치기에서 복원한 앱의 123개 파일·심볼릭 링크가 서명된 복사본과 일치한다.
+Apple 공증과 스테이플 및 Gatekeeper 설치 평가를 통과한 패키지는 64,786,186바이트이고
+SHA-256은 `ad45258f0e20edaf6e5caa02a017d31581fcbcc818d501426bdd8d43e3923edd`이다.
+공개 설치기와 버전 관리된 비공개 보관본의 배포 결과는
+[iisacc.com 설치기 아카이브](../../../Service/iisacc.com/docs/INSTALLER_ARCHIVE.md)를 따른다.
+
+전체 CTest 173개 중 최초 실행은 171개 통과, 2개 실패였다.
+`Dreamscapes.NativeSocietyDaemon`은 단독 재실행 세 번 모두 통과했다.
+`Dreamscapes.NativeHomeSidebarWidget`은 프로그래밍 방식의 포커스를 키보드 포커스로
+가정하는 기존 검사에서 실패했다. Tab·Shift-Tab 입력을 사용하는 별도 진단은 통과했지만
+원래 실패를 통과로 바꾸지 않는다. 테스트에는 빌드가 선택한 iiSharedCanvas 런타임을
+`DYLD_LIBRARY_PATH`로 명시했다. 기존 설치 앱을 교체하거나 실제 설치·앱 실행을
+수행하지 않았으며, 패키지 검증은 기능 전체 검증을 뜻하지 않는다.
+
+---
+수정: Codex (OpenAI Codex) · 2026-12-09 16:01 KST · 0.2.1 빌드·배포와 검증 범위 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록

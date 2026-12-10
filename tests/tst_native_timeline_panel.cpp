@@ -1,4 +1,4 @@
-#include "App/Views/Editor/NativeTimelinePanel.h"
+#include "Dreamscapes/Views/Editor/NativeTimelinePanel.h"
 #include <Document/Document.h>
 #include <Serialization/IiscCodec.h>
 #include <Validation/Validation.h>

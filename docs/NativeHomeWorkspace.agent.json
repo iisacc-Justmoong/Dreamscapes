@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/NativeHomeWorkspace.md",
-    "sha256": "3d49502b0474a503168479f3be5e50c61b7fe7d674dfc61723066fbfc351d440",
-    "bytes": 6131,
-    "line_count": 93,
+    "sha256": "7eaf61eaaa627d6643755b8bcc685d30066857b865dae9a881b94f76f7af3725",
+    "bytes": 9714,
+    "line_count": 117,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -39,137 +39,316 @@
       "raw": "\n"
     },
     {
-      "id": "b000003",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 3,
-      "end_line": 9,
-      "raw": "The native Home workspace follows Dreamscapes Figma `1467:4554` and the\nexisting `DesktopHome.qml` behavior. The sidebar, recent files, selected file,\nqueue, recent generations and generation composer are independently supplied\nnative view sources. A source is required for every region: missing or failed\ncontent must not silently turn into an empty production panel. The application\nadapter owns live data, translation, navigation, file commands and generation;\nthe workspace owns only layout and presentation state.\n"
+      "end_line": 3,
+      "raw": "## 현재 배포 대상 홈\n",
+      "level": 2,
+      "title": "현재 배포 대상 홈",
+      "id": "b000003"
     },
     {
       "id": "b000004",
+      "kind": "blank",
+      "start_line": 4,
+      "end_line": 4,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 5,
+      "end_line": 5,
+      "raw": "실제 앱은 [선택된 Dreamscapes 홈 시안](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1956-4075)을 기준으로 `NativeHomeLanding.lvui`와 `HomeLandingModel`을 사용한다. 기존 네이티브 타이틀바와 사이드바, 생성 입력기 및 문서 에디터는 유지한다. 생성 입력 아래에 최신 완료 결과 하나를 큰 미리보기와 사용 가능한 정보로 표시하고, 그 아래 최근 생성과 최근 파일을 각각 가로 카드 행으로 배치한다. 강조한 결과는 최근 생성 행에서 제외한다. 전체 콘텐츠는 세로로 스크롤하며 창이 좁아지면 강조 영역은 위아래로 바뀌고 각 행의 카드 수가 줄어든다. 전체 목록은 각 행의 `View all`로 연다. 파일 열기와 새 캔버스 동작도 기존 셸에 연결한다.\n",
+      "id": "b000005"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 6,
+      "end_line": 6,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "최근 항목과 미리보기는 Society 공급자에서 받으며 시안의 예시 데이터는 사용하지 않는다. 홈 뷰모델은 공급자의 최신순 스냅샷과 기존 파일·생성 뷰모델의 토큰을 투영하고, 각 클릭은 현재 토큰을 다시 확인하여 기존 파일 열기 또는 생성 결과 검토 경로로 전달한다. 이력에서 첫 번째로 확인된 로컬 PNG에 대해 백그라운드 작업이 크기와 PNG 청크 체크섬을 검증하고 `Dreamscapes.Parameters` 메타데이터를 읽는다. 실제로 존재하는 프롬프트, 모델 식별자, 해상도, 확인된 시드와 날짜만 표시하며 원격 파일을 이 목적으로 내려받지 않는다. 정보가 없거나 손상되면 임의로 채우지 않는다.\n",
+      "id": "b000007"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "`Use basic settings`는 현재 모델 목록과 홈 생성 입력기가 표현할 수 있는 저장 설정을 확인한 경우에만 활성화한다. 모델, 프롬프트, 제외 프롬프트, 이미지 비율과 크기, 수량 및 시드를 홈 입력으로 복원한다. 고급 생성 파라미터의 복원은 이 버튼의 계약에 포함하지 않는다.\n",
+      "id": "b000009"
+    },
+    {
+      "id": "b000010",
       "kind": "blank",
       "start_line": 10,
       "end_line": 10,
       "raw": "\n"
     },
     {
-      "id": "b000005",
       "kind": "paragraph",
       "start_line": 11,
-      "end_line": 19,
-      "raw": "The sidebar is 181 points wide with 165-point rows and dividers. Below a\nwindow width of 700 points it switches to 48 points with 32-point icon rows.\nThe content viewport scrolls. At a viewport width of 1040 or more the file and\nsession panels are placed in two columns; otherwise they stack vertically.\nThe 12 or 16 point content inset, 12 point gaps, 360 point minimum file-panel\nheight and 160 point session panels follow the existing layout. Caller-supplied\ncomposer height participates in the file-panel height calculation. Resizing\nmust not modify files or submit a generation. Header and footer content and\nactions are supplied by the application rather than example data from Figma.\n"
-    },
-    {
-      "id": "b000006",
-      "kind": "blank",
-      "start_line": 20,
-      "end_line": 20,
-      "raw": "\n"
-    },
-    {
-      "id": "b000007",
-      "kind": "paragraph",
-      "start_line": 21,
-      "end_line": 35,
-      "raw": "The LVUI workspace composes the existing native views through iiGUI NativeView.\nUntil LVUI supplies a responsive grid, a small C++ layout backend moves the\ntwo already-mounted child views instead of destroying them at a breakpoint.\nIt does not draw or style the controls. This retains the native collection's\nscroll position and focus while resizing, independently of document state.\nThe LVUI view passes `Metric.space12` and `Metric.space16` to that layout\nbackend; the application does not define its own spacing tokens.\nThe enclosing view requires an actual composer source instead of substituting\nan empty one. A headless widget test mounts the real native panels, exercises\ncommands and resizing, and checks the compact sidebar tooltip's geometry and\nclip. It also verifies that a failed replacement preserves the prior workspace\nand that retirement releases the model. A separate headless test mounts the\nreal LVUI composer with the other native panels, checks prompt focus and\nworkspace height across a resize, and sends a command to an isolated draft\nhandler. It does not open the application or run generation.\n"
-    },
-    {
-      "id": "b000008",
-      "kind": "blank",
-      "start_line": 36,
-      "end_line": 36,
-      "raw": "\n"
-    },
-    {
-      "id": "b000009",
-      "kind": "paragraph",
-      "start_line": 37,
-      "end_line": 40,
-      "raw": "The native application shell mounts this composition for the Home route.\n`Dreamscapes.NativeViewApp` exercises Home's expanded and compact sidebar\nthrough the shell viewport and clicks a compact row with iiGUI pointer input.\nInstalled-app checks exercise the same sequence in the native window host.\n"
-    },
-    {
-      "id": "b000010",
-      "kind": "blank",
-      "start_line": 41,
-      "end_line": 41,
-      "raw": "\n"
-    },
-    {
-      "id": "b000011",
-      "kind": "paragraph",
-      "start_line": 42,
-      "end_line": 47,
-      "raw": "When the composer reports a new natural height during a Home resize, the\nworkspace retains the latest height and recalculates after the active layout\npublication. A resize must not discard that height or trigger generation.\nThe composer-to-workspace binding observes the panel's measured height and\nretains no generation or file ownership. Retiring the binding stops future\nlayout updates; it does not close either model or cancel work.\n"
+      "end_line": 11,
+      "raw": "macOS arm64에서 기존 `build/` 전체 CMake 빌드가 통과했다. LVUI 간격 전달을 최종 정리하기 전 창을 띄우지 않는 자동 회귀 검사 171건이 통과했고, 최종 코드에서는 홈·이력·셸과 비디오 검토 관련 7건을 재검증해 모두 통과했다. 최종 전체 재검사에서는 다른 작업과 저장 장치를 공유하는 동안 비디오 검토 검사 하나가 90초 제한을 넘겨 실행을 중단했으며, 해당 검사는 별도 재실행에서 통과했다. 실제 창 표시 및 시스템 클립보드를 사용하는 4건은 실행하지 않았다. iiSDKBuilder 컴파일 전용 모드는 Mach-O 산출물 검증에 성공했다. 기본 패키징 모드는 기존 정적 SDK 연결을 감지해 실패했으며, 이 작업에서 SDK 링크 방식을 바꾸거나 패키지를 배포하지 않았다. 앱 직접 실행, 실제 생성 및 서비스 환경 검증은 수행하지 않았다.\n",
+      "id": "b000011"
     },
     {
       "id": "b000012",
       "kind": "blank",
-      "start_line": 48,
-      "end_line": 48,
+      "start_line": 12,
+      "end_line": 12,
       "raw": "\n"
     },
     {
-      "id": "b000013",
-      "kind": "paragraph",
-      "start_line": 49,
-      "end_line": 52,
-      "raw": "The recent-file and recent-generation views may use separate preview resolvers:\ntheir session adapters generate different lazy preview identifiers. The\nselected-file preview continues to use the common resolver. If a specialized\nresolver is not supplied, that view falls back to the common one.\n"
+      "kind": "heading",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "## 이전 홈 구성 기록\n",
+      "level": 2,
+      "title": "이전 홈 구성 기록",
+      "id": "b000013"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 53,
-      "end_line": 53,
+      "start_line": 14,
+      "end_line": 14,
       "raw": "\n"
     },
     {
-      "id": "b000015",
       "kind": "paragraph",
-      "start_line": 54,
-      "end_line": 70,
-      "raw": "The Home content adapter reads the active generation controller's Society\nmirror and applies the same history projection as the existing Home. It keeps\nrecent-file selection, filtering, result focus and multi-selection as view\nstate across mirror updates. Removing a selected file reconciles the selection\nto the next available entry and updates the selected-file panel. It passes the\noriginal Society value to the existing open/edit commands, and View all uses\nthe existing storage navigation. Changing or destroying the active controller\nmust detach the old mirror; retiring the adapter must detach its commands.\nMirror notifications do not request storage refreshes or run generation.\nThe adapter is tested with an isolated `GenerationController` and Society\nmirror, including reentrant notifications, controller replacement and\nretirement. A headless LVUI workspace test combines that adapter with the\nexisting generation draft, checks thumbnails and file selection, and follows\nthe existing View all and submit signals. It tests pointer selection after\nresizing and scrolling. It does not run an inference job or launch the app.\nThe nested collection input fix is in iiGUI's shared\n`CollectionWidgetNavigation` header; builds must use a version containing it.\n"
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "다음 내용은 이전 홈 조합과 그 검증 이력이다. 현재 배포 진입점의 레이아웃은 위의 현재 홈 계약을 따른다.\n",
+      "id": "b000015"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 16,
+      "end_line": 16,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 72,
-      "end_line": 75,
-      "raw": "The old `HomeContentRow`, `HomePromptStarters` and `GenerationHistory` QML\ndefinitions had no remaining application references and are no longer bundled.\nThe active recent-file, selected-file and recent-generation paths are distinct\nviews and remain present while the application transition is in progress.\n"
+      "start_line": 17,
+      "end_line": 23,
+      "raw": "The native Home workspace follows Dreamscapes Figma `1467:4554` and the\nexisting `DesktopHome.qml` behavior. The sidebar, recent files, selected file,\nqueue, recent generations and generation composer are independently supplied\nnative view sources. A source is required for every region: missing or failed\ncontent must not silently turn into an empty production panel. The application\nadapter owns live data, translation, navigation, file commands and generation;\nthe workspace owns only layout and presentation state.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 24,
+      "end_line": 24,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "paragraph",
-      "start_line": 77,
-      "end_line": 86,
-      "raw": "The product Home session composes the real generation draft, Society content,\nqueue, reference picker and native workspace into a single retained source.\nIt forwards submission and advanced settings to the existing workspace\ncontroller, routes the active generation controller's complete submitted job\nbatch to the existing review navigation, and disconnects the previous\ncontroller on replacement. It exposes file and new-canvas commands, and uses\ncaller-provided navigation, translations, artwork and host file dialog. View resizing and\ncontent synchronization must never submit generation. The product session is\nnot the application entrypoint until the other routes and window controls have\nequivalent native views.\n"
+      "start_line": 25,
+      "end_line": 33,
+      "raw": "The sidebar is 181 points wide with 165-point rows and dividers. Below a\nwindow width of 700 points it switches to 48 points with 32-point icon rows.\nThe content viewport scrolls. At a viewport width of 1040 or more the file and\nsession panels are placed in two columns; otherwise they stack vertically.\nThe 12 or 16 point content inset, 12 point gaps, 360 point minimum file-panel\nheight and 160 point session panels follow the existing layout. Caller-supplied\ncomposer height participates in the file-panel height calculation. Resizing\nmust not modify files or submit a generation. Header and footer content and\nactions are supplied by the application rather than example data from Figma.\n"
     },
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 87,
-      "end_line": 87,
+      "start_line": 34,
+      "end_line": 34,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 88,
-      "end_line": 93,
+      "start_line": 35,
+      "end_line": 49,
+      "raw": "The LVUI workspace composes the existing native views through iiGUI NativeView.\nUntil LVUI supplies a responsive grid, a small C++ layout backend moves the\ntwo already-mounted child views instead of destroying them at a breakpoint.\nIt does not draw or style the controls. This retains the native collection's\nscroll position and focus while resizing, independently of document state.\nThe LVUI view passes `Metric.space12` and `Metric.space16` to that layout\nbackend; the application does not define its own spacing tokens.\nThe enclosing view requires an actual composer source instead of substituting\nan empty one. A headless widget test mounts the real native panels, exercises\ncommands and resizing, and checks the compact sidebar tooltip's geometry and\nclip. It also verifies that a failed replacement preserves the prior workspace\nand that retirement releases the model. A separate headless test mounts the\nreal LVUI composer with the other native panels, checks prompt focus and\nworkspace height across a resize, and sends a command to an isolated draft\nhandler. It does not open the application or run generation.\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "paragraph",
+      "start_line": 51,
+      "end_line": 54,
+      "raw": "The native application shell mounts this composition for the Home route.\n`Dreamscapes.NativeViewApp` exercises Home's expanded and compact sidebar\nthrough the shell viewport and clicks a compact row with iiGUI pointer input.\nInstalled-app checks exercise the same sequence in the native window host.\n"
+    },
+    {
+      "id": "b000024",
+      "kind": "blank",
+      "start_line": 55,
+      "end_line": 55,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 56,
+      "end_line": 61,
+      "raw": "When the composer reports a new natural height during a Home resize, the\nworkspace retains the latest height and recalculates after the active layout\npublication. A resize must not discard that height or trigger generation.\nThe composer-to-workspace binding observes the panel's measured height and\nretains no generation or file ownership. Retiring the binding stops future\nlayout updates; it does not close either model or cancel work.\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "paragraph",
+      "start_line": 63,
+      "end_line": 66,
+      "raw": "The recent-file and recent-generation views may use separate preview resolvers:\ntheir session adapters generate different lazy preview identifiers. The\nselected-file preview continues to use the common resolver. If a specialized\nresolver is not supplied, that view falls back to the common one.\n"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 67,
+      "end_line": 67,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 68,
+      "end_line": 84,
+      "raw": "The Home content adapter reads the active generation controller's Society\nmirror and applies the same history projection as the existing Home. It keeps\nrecent-file selection, filtering, result focus and multi-selection as view\nstate across mirror updates. Removing a selected file reconciles the selection\nto the next available entry and updates the selected-file panel. It passes the\noriginal Society value to the existing open/edit commands, and View all uses\nthe existing storage navigation. Changing or destroying the active controller\nmust detach the old mirror; retiring the adapter must detach its commands.\nMirror notifications do not request storage refreshes or run generation.\nThe adapter is tested with an isolated `GenerationController` and Society\nmirror, including reentrant notifications, controller replacement and\nretirement. A headless LVUI workspace test combines that adapter with the\nexisting generation draft, checks thumbnails and file selection, and follows\nthe existing View all and submit signals. It tests pointer selection after\nresizing and scrolling. It does not run an inference job or launch the app.\nThe nested collection input fix is in iiGUI's shared\n`CollectionWidgetNavigation` header; builds must use a version containing it.\n"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 85,
+      "end_line": 85,
+      "raw": "\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "paragraph",
+      "start_line": 86,
+      "end_line": 89,
+      "raw": "The old `HomeContentRow`, `HomePromptStarters` and `GenerationHistory` QML\ndefinitions had no remaining application references and are no longer bundled.\nThe active recent-file, selected-file and recent-generation paths are distinct\nviews and remain present while the application transition is in progress.\n"
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 90,
+      "end_line": 90,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "paragraph",
+      "start_line": 91,
+      "end_line": 100,
+      "raw": "The product Home session composes the real generation draft, Society content,\nqueue, reference picker and native workspace into a single retained source.\nIt forwards submission and advanced settings to the existing workspace\ncontroller, routes the active generation controller's complete submitted job\nbatch to the existing review navigation, and disconnects the previous\ncontroller on replacement. It exposes file and new-canvas commands, and uses\ncaller-provided navigation, translations, artwork and host file dialog. View resizing and\ncontent synchronization must never submit generation. The product session is\nnot the application entrypoint until the other routes and window controls have\nequivalent native views.\n"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 101,
+      "end_line": 101,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "paragraph",
+      "start_line": 102,
+      "end_line": 107,
       "raw": "`Dreamscapes.NativeHomeProductSession` exercises that composition with a\ntemporary Society store, a fake model fixture and a paused generation queue.\nIt verifies multi-job submission, review navigation and controller replacement\nwithout executing model inference or launching the application. Its iiGUI\nwidget tree also checks that the same session presents the selected Society\nfile and accepts the attachment and queue commands.\n"
+    },
+    {
+      "id": "b000036",
+      "kind": "blank",
+      "start_line": 108,
+      "end_line": 108,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 109,
+      "end_line": 109,
+      "raw": "---\n",
+      "id": "b000037"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 110,
+      "end_line": 110,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 21:25 KST · 이미지 중심 홈 구현과 검증 범위 기록\n",
+      "id": "b000038"
+    },
+    {
+      "id": "b000039",
+      "kind": "blank",
+      "start_line": 111,
+      "end_line": 111,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 112,
+      "end_line": 112,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 21:42 KST · 최종 회귀 검사 범위와 재검증 결과 명확화\n",
+      "id": "b000040"
+    },
+    {
+      "id": "b000041",
+      "kind": "blank",
+      "start_line": 113,
+      "end_line": 113,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 114,
+      "end_line": 114,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000042"
+    },
+    {
+      "id": "b000043",
+      "kind": "blank",
+      "start_line": 115,
+      "end_line": 115,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 116,
+      "end_line": 117,
+      "raw": "- 변경: Codex | 2026-12-10T21:25:13+09:00 | 이미지 중심 홈 구현과 검증 범위 기록\n- 변경: Codex | 2026-12-10T21:42:06+09:00 | 최종 회귀 검사 범위와 재검증 결과 명확화\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T21:25:13+09:00 | 이미지 중심 홈 구현과 검증 범위 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T21:42:06+09:00 | 최종 회귀 검사 범위와 재검증 결과 명확화",
+          "checked": null
+        }
+      ],
+      "id": "b000044"
     }
   ],
   "outline": [
@@ -180,73 +359,126 @@
       "title": "Native Home workspace composition",
       "anchor": "native-home-workspace-composition",
       "start_line": 1
+    },
+    {
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "현재 배포 대상 홈",
+      "anchor": "현재-배포-대상-홈",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000013",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "이전 홈 구성 기록",
+      "anchor": "이전-홈-구성-기록",
+      "start_line": 13
+    },
+    {
+      "block_id": "b000042",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 114
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000003",
-        "line": 6,
+        "block_id": "b000007",
+        "line": 7,
+        "text": "최근 항목과 미리보기는 Society 공급자에서 받으며 시안의 예시 데이터는 사용하지 않는다. 홈 뷰모델은 공급자의 최신순 스냅샷과 기존 파일·생성 뷰모델의 토큰을 투영하고, 각 클릭은 현재 토큰을 다시 확인하여 기존 파일 열기 또는 생성 결과 검토 경로로 전달한다. 이력에서 첫 번째로 확인된 로컬 PNG에 대해 백그라운드 작업이 크기와 PNG 청크 체크섬을 검증하고 `Dreamscapes.Parameters` 메타데이터를 읽는다. 실제로 존재하는 프롬프트, 모델 식별자, 해상도, 확인된 시드와 날짜만 표시하며 원격 파일을 이 목적으로 내려받지 않는다. 정보가 없거나 손상되면 임의로 채우지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 9,
+        "text": "`Use basic settings`는 현재 모델 목록과 홈 생성 입력기가 표현할 수 있는 저장 설정을 확인한 경우에만 활성화한다. 모델, 프롬프트, 제외 프롬프트, 이미지 비율과 크기, 수량 및 시드를 홈 입력으로 복원한다. 고급 생성 파라미터의 복원은 이 버튼의 계약에 포함하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 20,
         "text": "native view sources. A source is required for every region: missing or failed",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000003",
-        "line": 7,
+        "block_id": "b000017",
+        "line": 21,
         "text": "content must not silently turn into an empty production panel. The application",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000005",
-        "line": 18,
-        "text": "must not modify files or submit a generation. Header and footer content and",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000011",
-        "line": 44,
-        "text": "publication. A resize must not discard that height or trigger generation.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000015",
-        "line": 61,
-        "text": "must detach the old mirror; retiring the adapter must detach its commands.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000015",
-        "line": 62,
-        "text": "Mirror notifications do not request storage refreshes or run generation.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000015",
-        "line": 70,
-        "text": "`CollectionWidgetNavigation` header; builds must use a version containing it.",
+        "block_id": "b000017",
+        "line": 23,
+        "text": "the workspace owns only layout and presentation state.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000019",
+        "line": 32,
+        "text": "must not modify files or submit a generation. Header and footer content and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000025",
+        "line": 58,
+        "text": "publication. A resize must not discard that height or trigger generation.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000029",
+        "line": 75,
+        "text": "must detach the old mirror; retiring the adapter must detach its commands.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000029",
+        "line": 76,
+        "text": "Mirror notifications do not request storage refreshes or run generation.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000029",
         "line": 84,
+        "text": "`CollectionWidgetNavigation` header; builds must use a version containing it.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 98,
         "text": "content synchronization must never submit generation. The product session is",
         "basis": "lexical_match",
         "context": "paragraph"
       }
     ],
     "commands": [],
-    "links": [],
+    "links": [
+      {
+        "block_id": "b000005",
+        "label": "선택된 Dreamscapes 홈 시안",
+        "target": "https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1956-4075",
+        "kind": "external",
+        "line": 5
+      }
+    ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

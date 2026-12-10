@@ -1,5 +1,5 @@
-#include "App/Views/Editor/NativeFilePanel.h"
-#include "App/ViewModels/Native/ViewValue.h"
+#include "Dreamscapes/Views/Editor/NativeFilePanel.h"
+#include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <iiFileProvider>
 #include <iiJson>
 #include <Document/Document.h>

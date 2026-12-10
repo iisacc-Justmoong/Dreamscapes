@@ -1,5 +1,5 @@
-#include "App/Native/NativeApplicationShell.h"
-#include "App/Native/NativeSocietyDaemon.h"
+#include "Dreamscapes/Native/NativeApplicationShell.h"
+#include "Dreamscapes/Native/NativeSocietyDaemon.h"
 #include <iiSDKCore>
 #include <iostream>
 #include <stdexcept>
@@ -16,11 +16,15 @@ void check(bool ok, const std::string &message) {
 
 /// Uses the same owner-thread completion path as the native app.
 void runPending(ii::runtime::EventLoop &loop, std::vector<ii::runtime::Task> &tasks) {
-    while (!tasks.empty()) {
+    // poll() is intentionally budgeted; one call need not deliver every ready
+    // completion when another callback consumes the current time slice.
+    for (std::size_t iteration=0;iteration<1024;++iteration) {
         auto batch=std::exchange(tasks,{});
         for (auto &task:batch) task();
-        (void)loop.poll();
+        const auto dispatched=loop.poll();
+        if (tasks.empty() && dispatched==0) return;
     }
+    throw std::runtime_error("Society daemon test event loop did not settle");
 }
 
 /// Exercises paging, latest state, remote-file preparation, and the app's

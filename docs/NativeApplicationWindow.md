@@ -67,3 +67,26 @@ uses an isolated Society fixture and a paused generation queue, checks that
 live queued-job counts reach the LVUI widgets, and activates the existing
 review navigation. The current controllers in that integration remain
 Qt-based; the test does not instantiate a QML or Qt view.
+
+## Society 업데이트 실행 잠금
+
+macOS 앱 진입점은 운영체제 실행 파일 경로로 앱 번들을 확인하고, 비공개 사용자 설치인 경우
+iiUpdateManager의 공유 실행 잠금을 앱 작업이 끝날 때까지 보유한다. 작업 기록이 남았거나
+잠금을 얻지 못하면 앱 작업을 시작하지 않고 Society의 복구를 안내한다. 빌드된 번들의
+서명된 `IISaccSocietyUpdateGate` 표식은 이 규약의 지원 여부를 나타낸다. 공유 시스템
+설치나 구버전 배포본을 잠금 지원 릴리스로 간주하지 않는다.
+
+2026-12-10 후속 작업에서는 소스와 실제 리소스 경로를 `App/Dreamscapes`에 맞추고,
+저장된 LVUI 뷰 식별자는 기존 논리 경로로 유지하도록 등록을 바로잡았다. Society 데몬
+시험은 비동기 큐가 모두 처리될 때까지 이벤트 루프를 구동한다. iiSDKBuilder 컴파일 전용 빌드와
+전체 CTest 173건이 통과했다. 이 결과는 빌드와 자동 시험이며, 배포용 개발자 서명·공증이나
+실제 앱 업데이트의 성공을 뜻하지 않는다.
+
+---
+수정: Codex (OpenAI Codex) · 2026-12-10 07:46 KST · Society 업데이트 실행 잠금과 빌드 제약 기록
+수정: Codex (OpenAI Codex) · 2026-12-10 11:49 KST · 이전 경로 불일치 수정과 전체 자동 검증 결과 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T07:46:41+09:00 | Society 업데이트 실행 잠금과 빌드 제약 기록
+- 변경: Codex | 2026-12-10T11:49:31+09:00 | 경로·LVUI 등록 수정과 173건 회귀 검사 결과 기록

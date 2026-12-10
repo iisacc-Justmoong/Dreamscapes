@@ -1,0 +1,87 @@
+import vm NativeHomeLandingBackend
+@Static let resizeHome: (Double, Double) -> Void = vm.sizeHandler(Metric.space12, Metric.space16, Metric.space16)
+let LatestDetails(): View = VStack(spacing: Metric.space12, alignment: .stretch, flex: 1) {
+    Label(text: "LATEST GENERATION", style: .caption, color: Color.text.description, selectable: false)
+    Label(id: "landingLatestName", text: vm.latestName, style: .header2, selectable: false, elideRight: true)
+    if (vm.hasPrompt) {
+        Label(id: "landingLatestPrompt", text: vm.latestPrompt, style: .body, selectable: false, elideRight: true)
+    }
+    if (vm.hasMetadata) {
+        Label(id: "landingLatestMetadata", text: vm.latestMetadata, style: .caption,
+              color: Color.text.description, selectable: false, elideRight: true)
+    }
+    HStack(spacing: Metric.space8) {
+        LabelButton(id: "landingOpenLatest", text: "Open result", tone: .default, onClick: vm.openLatest)
+        LabelButton(id: "landingUseSettings", text: "Use basic settings", tone: .default,
+                    enabled: vm.canUseSettings, onClick: vm.useSettings)
+    }
+}
+EventListener(id: "landingSurface", width: 0, height: 0, flex: 1, onSizeChanged: resizeHome) {
+    HStack(id: "landingWorkspace", width: vm.windowWidth, height: vm.windowHeight, spacing: 0, alignment: .stretch) {
+        NativeView(id: "landingSidebar", source: vm.sidebar, width: vm.sidebarWidth, height: vm.windowHeight, clip: false)
+        ScrollView(id: "landingScroll", width: vm.viewportWidth, height: vm.windowHeight) {
+            VStack(id: "landingContent", width: vm.viewportWidth, spacing: Metric.space24,
+                   leftPadding: vm.inset, rightPadding: vm.inset, topPadding: Metric.space16,
+                   bottomPadding: Metric.space24, alignment: .stretch) {
+                HStack(id: "landingHeader", width: vm.contentWidth, spacing: Metric.space8, alignment: .center) {
+                    Label(text: "Workspace", style: .header2, selectable: false, flex: 1)
+                    LabelButton(id: "landingOpenCanvas", text: "Open file", tone: .default, onClick: vm.openCanvas)
+                    LabelButton(id: "landingNewCanvas", text: "New canvas", tone: .default, onClick: vm.newCanvas)
+                }
+                NativeView(id: "landingComposer", source: vm.composer, width: vm.contentWidth, height: vm.composerHeight)
+                if (vm.hasError) { Label(id: "landingError", text: vm.error, style: .caption, color: Color.red) }
+                if (vm.hasLatest) {
+                    if (vm.heroWide) {
+                        HStack(id: "landingLatestWide", width: vm.contentWidth, spacing: Metric.space16, alignment: .center) {
+                            Image(id: "landingLatestImage", source: vm.latestPreview, width: vm.heroImageWidth,
+                                  height: vm.heroHeight, fit: .Cover, cornerRadius: Metric.radius12, allowEmpty: true)
+                            LatestDetails()
+                        }
+                    } else {
+                        VStack(id: "landingLatestNarrow", width: vm.contentWidth, spacing: Metric.space12, alignment: .stretch) {
+                            Image(id: "landingLatestImage", source: vm.latestPreview, width: vm.heroImageWidth,
+                                  height: vm.heroHeight, fit: .Cover, cornerRadius: Metric.radius12, allowEmpty: true)
+                            LatestDetails()
+                        }
+                    }
+                }
+                VStack(id: "landingGenerationsSection", width: vm.contentWidth, spacing: Metric.space12, alignment: .stretch) {
+                    HStack(spacing: Metric.space8, alignment: .center) {
+                        Label(text: "Recently generated", style: .header2, selectable: false, flex: 1)
+                        LabelButton(id: "landingAllGenerations", text: "View all", tone: .borderless, onClick: vm.browseGenerations)
+                    }
+                    if (vm.showGenerationsEmpty) {
+                        Label(id: "landingGenerationsEmpty", text: vm.generationsEmpty, style: .body,
+                              color: Color.text.description, selectable: false)
+                    } else {
+                        HStack {
+                            for (item in vm.generations, key: item.token, id: "landingGenerationCards", horizontal: true, spacing: Metric.space16) {
+                                Card(id: "landingGenerationCard", type: .File, title: item.name, description: item.detail,
+                                     previewSource: item.preview, width: vm.cardWidth, height: vm.cardHeight,
+                                     selectable: false, showMenu: false, showAction: false, onClick: callback(vm.openGeneration(item.token)))
+                            }
+                        }
+                    }
+                }
+                VStack(id: "landingFilesSection", width: vm.contentWidth, spacing: Metric.space12, alignment: .stretch) {
+                    HStack(spacing: Metric.space8, alignment: .center) {
+                        Label(text: "Recent files", style: .header2, selectable: false, flex: 1)
+                        LabelButton(id: "landingAllFiles", text: "View all", tone: .borderless, onClick: vm.browseFiles)
+                    }
+                    if (vm.showFilesEmpty) {
+                        Label(id: "landingFilesEmpty", text: vm.filesEmpty, style: .body,
+                              color: Color.text.description, selectable: false)
+                    } else {
+                        HStack {
+                            for (item in vm.files, key: item.token, id: "landingFileCards", horizontal: true, spacing: Metric.space16) {
+                                Card(id: "landingFileCard", type: .File, title: item.name, description: item.detail,
+                                     previewSource: item.preview, width: vm.cardWidth, height: vm.cardHeight,
+                                     selectable: false, showMenu: false, showAction: false, onClick: callback(vm.openFile(item.token)))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,5 +1,5 @@
-#include "App/Native/NativeDocumentSession.h"
-#include "App/Native/NativeRemakeArtboardDraft.h"
+#include "Dreamscapes/Native/NativeDocumentSession.h"
+#include "Dreamscapes/Native/NativeRemakeArtboardDraft.h"
 #include <Document/CanvasSampling.h>
 #include <Serialization/IiscCodec.h>
 #include <Validation/Validation.h>

@@ -1,5 +1,19 @@
 # Native Home workspace composition
 
+## 현재 배포 대상 홈
+
+실제 앱은 [선택된 Dreamscapes 홈 시안](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1956-4075)을 기준으로 `NativeHomeLanding.lvui`와 `HomeLandingModel`을 사용한다. 기존 네이티브 타이틀바와 사이드바, 생성 입력기 및 문서 에디터는 유지한다. 생성 입력 아래에 최신 완료 결과 하나를 큰 미리보기와 사용 가능한 정보로 표시하고, 그 아래 최근 생성과 최근 파일을 각각 가로 카드 행으로 배치한다. 강조한 결과는 최근 생성 행에서 제외한다. 전체 콘텐츠는 세로로 스크롤하며 창이 좁아지면 강조 영역은 위아래로 바뀌고 각 행의 카드 수가 줄어든다. 전체 목록은 각 행의 `View all`로 연다. 파일 열기와 새 캔버스 동작도 기존 셸에 연결한다.
+
+최근 항목과 미리보기는 Society 공급자에서 받으며 시안의 예시 데이터는 사용하지 않는다. 홈 뷰모델은 공급자의 최신순 스냅샷과 기존 파일·생성 뷰모델의 토큰을 투영하고, 각 클릭은 현재 토큰을 다시 확인하여 기존 파일 열기 또는 생성 결과 검토 경로로 전달한다. 이력에서 첫 번째로 확인된 로컬 PNG에 대해 백그라운드 작업이 크기와 PNG 청크 체크섬을 검증하고 `Dreamscapes.Parameters` 메타데이터를 읽는다. 실제로 존재하는 프롬프트, 모델 식별자, 해상도, 확인된 시드와 날짜만 표시하며 원격 파일을 이 목적으로 내려받지 않는다. 정보가 없거나 손상되면 임의로 채우지 않는다.
+
+`Use basic settings`는 현재 모델 목록과 홈 생성 입력기가 표현할 수 있는 저장 설정을 확인한 경우에만 활성화한다. 모델, 프롬프트, 제외 프롬프트, 이미지 비율과 크기, 수량 및 시드를 홈 입력으로 복원한다. 고급 생성 파라미터의 복원은 이 버튼의 계약에 포함하지 않는다.
+
+macOS arm64에서 기존 `build/` 전체 CMake 빌드가 통과했다. LVUI 간격 전달을 최종 정리하기 전 창을 띄우지 않는 자동 회귀 검사 171건이 통과했고, 최종 코드에서는 홈·이력·셸과 비디오 검토 관련 7건을 재검증해 모두 통과했다. 최종 전체 재검사에서는 다른 작업과 저장 장치를 공유하는 동안 비디오 검토 검사 하나가 90초 제한을 넘겨 실행을 중단했으며, 해당 검사는 별도 재실행에서 통과했다. 실제 창 표시 및 시스템 클립보드를 사용하는 4건은 실행하지 않았다. iiSDKBuilder 컴파일 전용 모드는 Mach-O 산출물 검증에 성공했다. 기본 패키징 모드는 기존 정적 SDK 연결을 감지해 실패했으며, 이 작업에서 SDK 링크 방식을 바꾸거나 패키지를 배포하지 않았다. 앱 직접 실행, 실제 생성 및 서비스 환경 검증은 수행하지 않았다.
+
+## 이전 홈 구성 기록
+
+다음 내용은 이전 홈 조합과 그 검증 이력이다. 현재 배포 진입점의 레이아웃은 위의 현재 홈 계약을 따른다.
+
 The native Home workspace follows Dreamscapes Figma `1467:4554` and the
 existing `DesktopHome.qml` behavior. The sidebar, recent files, selected file,
 queue, recent generations and generation composer are independently supplied
@@ -91,3 +105,13 @@ It verifies multi-job submission, review navigation and controller replacement
 without executing model inference or launching the application. Its iiGUI
 widget tree also checks that the same session presents the selected Society
 file and accepts the attachment and queue commands.
+
+---
+수정: Codex (GPT-6) · 2026-12-10 21:25 KST · 이미지 중심 홈 구현과 검증 범위 기록
+
+수정: Codex (GPT-6) · 2026-12-10 21:42 KST · 최종 회귀 검사 범위와 재검증 결과 명확화
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T21:25:13+09:00 | 이미지 중심 홈 구현과 검증 범위 기록
+- 변경: Codex | 2026-12-10T21:42:06+09:00 | 최종 회귀 검사 범위와 재검증 결과 명확화

@@ -1,5 +1,5 @@
-#include "App/Views/Editor/EditorCameraPhoto.h"
-#include "App/Views/Editor/EditorPhotoImageNative.h"
+#include "Dreamscapes/Views/Editor/EditorCameraPhoto.h"
+#include "Dreamscapes/Views/Editor/EditorPhotoImageNative.h"
 #include <QSignalSpy>
 #include <QImageReader>
 #include <QMediaDevices>

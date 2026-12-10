@@ -1,12 +1,12 @@
-#include "App/Views/Result/NativeReviewGrid.h"
-#include "App/Views/Result/NativeReviewGridImages.h"
+#include "Dreamscapes/Views/Result/NativeReviewGrid.h"
+#include "Dreamscapes/Views/Result/NativeReviewGridImages.h"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
 #ifdef DREAMSCAPES_REVIEW_GRID_WIDGET_TEST
-#include "App/Views/Result/NativeReviewGridView.h"
-#include "App/Native/NativePreviewStatus.h"
+#include "Dreamscapes/Views/Result/NativeReviewGridView.h"
+#include "Dreamscapes/Native/NativePreviewStatus.h"
 #include <iiGUI/WidgetState.h>
 #endif
 

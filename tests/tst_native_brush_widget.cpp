@@ -1,4 +1,4 @@
-#include "App/Views/Editor/NativeEditorWorkspaceView.h"
+#include "Dreamscapes/Views/Editor/NativeEditorWorkspaceView.h"
 #include <iiGUI/WidgetState.h>
 #include <iostream>
 #include <stdexcept>

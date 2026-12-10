@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.31)
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/single-app/Defaults.cmake")
-project(Dreamscapes VERSION 0.1.1 LANGUAGES CXX)
+project(Dreamscapes VERSION 0.2.1 LANGUAGES CXX)
 option(DREAMSCAPES_NATIVE_FOUNDATION_ONLY "Build and test the Qt-free native view-model foundation (no application)" OFF)
 option(DREAMSCAPES_NATIVE_VIEW_APP "Build the simplified LVUI and iiGUI application" ON)
 if(DREAMSCAPES_NATIVE_FOUNDATION_ONLY OR DREAMSCAPES_NATIVE_VIEW_APP)
@@ -40,11 +40,20 @@ if(DREAMSCAPES_NATIVE_FOUNDATION_ONLY OR DREAMSCAPES_NATIVE_VIEW_APP)
         add_test(NAME Dreamscapes.ViewCatalog COMMAND DreamscapesViewCatalogTests)
         add_executable(DreamscapesReviewSelectionCoreTests tests/test_reviewselection.cpp)
         target_compile_features(DreamscapesReviewSelectionCoreTests PRIVATE cxx_std_23)
-        target_include_directories(DreamscapesReviewSelectionCoreTests PRIVATE src)
+        target_include_directories(DreamscapesReviewSelectionCoreTests PRIVATE App)
         add_test(NAME Dreamscapes.ReviewSelectionCore COMMAND DreamscapesReviewSelectionCoreTests)
         add_executable(DreamscapesNativeReviewTests tests/native-review/main.cpp)
         target_link_libraries(DreamscapesNativeReviewTests PRIVATE DreamscapesViewModelsNative)
         add_test(NAME Dreamscapes.NativeReview COMMAND DreamscapesNativeReviewTests)
+        if(APPLE)
+            # A developer shell may point DYLD at an older installed SDK.
+            # Resolve each test's explicitly linked SDKs through its rpaths.
+            get_property(_dreamscapes_tests DIRECTORY PROPERTY TESTS)
+            set_property(TEST ${_dreamscapes_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
+                "DYLD_LIBRARY_PATH=unset:"
+                "DYLD_FRAMEWORK_PATH=unset:"
+                "DYLD_FALLBACK_LIBRARY_PATH=unset:")
+        endif()
     endif()
     return()
 endif()

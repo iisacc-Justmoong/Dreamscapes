@@ -15,28 +15,30 @@ class RemakeFigmaInventory(unittest.TestCase):
         views = data["views"]
         related = data["related_redesign_views"]
         self.assertEqual(data["source"]["file_key"], "bn8O4AHKr1X9DWnhR1TgEy")
-        self.assertGreaterEqual(len(views), 587)
-        self.assertGreaterEqual(len(related), 11)
+        self.assertEqual({view["id"] for view in views}, {"823:87253", "823:86627", "823:85995"})
+        self.assertEqual(len(related), 11)
         self.assertEqual(len({view["id"] for view in views + related}), len(views) + len(related))
-        self.assertEqual({view["page"] for view in views}, {
-            "Home", "Image", "Video", "Editor", "Storage (Society mirror)", "Publish", "Account", "Preference"})
+        self.assertEqual({view["page"] for view in views}, {"Editor"})
+        self.assertFalse(any(view["name"].startswith("Remake") for view in views))
         self.assertTrue(all(re.search(r"remake|redesign|리메이크|리디자인", view["name"], re.I) for view in views))
         self.assertTrue(all(view["width"] > 0 and view["height"] > 0 for view in views + related))
         self.assertTrue(all(isinstance(view["annotations"], list) for view in views + related))
         self.assertIn("1831:4229", {view["id"] for view in related})
 
     def test_python_catalog_reads_the_same_snapshot_without_exposing_internal_lists(self):
-        path = ROOT / "src/App/Native/dreamscapes_views.py"
+        path = ROOT / "App/Dreamscapes/Native/dreamscapes_views.py"
         spec = importlib.util.spec_from_file_location("dreamscapes_views", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         catalog = module.RemakeViewCatalog(ROOT / "resources/design/remake/figma-inventory.json")
         entry = catalog.find("1831:4229")
         self.assertEqual(entry["name"], "01 · Open document")
+        self.assertEqual(catalog.find("823:87253")["name"], "CameraPhoto / Camera · Remake")
+        self.assertIsNone(catalog.find("1878:3790"))
         self.assertIsNone(catalog.find("not-a-figma-node"))
         entry["annotations"].clear()
         self.assertTrue(catalog.find("1831:4229")["annotations"])
-        self.assertGreaterEqual(len(catalog.views()), 598)
+        self.assertEqual(len(catalog.views()), 14)
 
 
 if __name__ == "__main__":

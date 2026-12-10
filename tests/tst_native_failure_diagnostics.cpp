@@ -1,4 +1,4 @@
-#include "App/Generation/NativeFailureDiagnostics.h"
+#include "Dreamscapes/Generation/NativeFailureDiagnostics.h"
 #include <iiSDKCore>
 #include <iostream>
 #include <stdexcept>

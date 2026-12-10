@@ -1,7 +1,7 @@
-#include "App/Views/Home/NativeHomeComposerFactory.h"
-#include "App/Views/Home/NativeHomeComposerWorkspaceBinding.h"
-#include "App/Views/Home/NativeHomeWorkspaceSources.h"
-#include "App/Views/Home/NativeHomeWorkspaceView.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerFactory.h"
+#include "Dreamscapes/Views/Home/NativeHomeComposerWorkspaceBinding.h"
+#include "Dreamscapes/Views/Home/NativeHomeWorkspaceSources.h"
+#include "Dreamscapes/Views/Home/NativeHomeWorkspaceView.h"
 #include "iiGUI/WidgetState.h"
 #include <iiSDKCore>
 #include <cmath>

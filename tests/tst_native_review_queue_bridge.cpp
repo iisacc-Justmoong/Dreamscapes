@@ -1,5 +1,5 @@
-#include "App/Views/Result/NativeReviewQueueBridge.h"
-#include "App/ViewModels/GenerationProjection.h"
+#include "Dreamscapes/Views/Result/NativeReviewQueueBridge.h"
+#include "Dreamscapes/ViewModels/GenerationProjection.h"
 #include <QCoreApplication>
 #include <QUrl>
 #include <iostream>

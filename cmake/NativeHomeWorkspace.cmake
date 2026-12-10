@@ -1,14 +1,18 @@
-lvui_generate(NAME NativeHomeWorkspace SOURCE src/App/Views/Home/NativeHomeWorkspace.lvui
-    FRAMEWORK iiGUI INCLUDES App/Views/Home/NativeHomeWorkspaceView.h OUTPUT_VARIABLE _native_home_workspace)
+lvui_generate(NAME NativeHomeLanding SOURCE App/Dreamscapes/Views/Home/NativeHomeLanding.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeLandingView.h OUTPUT_VARIABLE _native_home_landing)
+lvui_generate(NAME NativeHomeWorkspace SOURCE App/Dreamscapes/Views/Home/NativeHomeWorkspace.lvui
+    FRAMEWORK iiGUI INCLUDES Dreamscapes/Views/Home/NativeHomeWorkspaceView.h OUTPUT_VARIABLE _native_home_workspace)
 add_library(DreamscapesHomeWorkspaceNative STATIC
-    src/App/Views/Home/NativeHomeWorkspace.h src/App/Views/Home/NativeHomeWorkspace.cpp
-    src/App/Views/Home/NativeHomeWorkspaceView.h src/App/Views/Home/NativeHomeWorkspaceView.cpp
-    src/App/Views/Home/NativeHomeWorkspacePair.h src/App/Views/Home/NativeHomeWorkspacePair.cpp
-    src/App/Views/Home/NativeHomeComposerWorkspaceBinding.h src/App/Views/Home/NativeHomeComposerWorkspaceBinding.cpp
-    src/App/Views/Home/NativeHomeWorkspaceSources.h src/App/Views/Home/NativeHomeWorkspaceSources.cpp "${_native_home_workspace}")
+    App/Dreamscapes/Views/Home/NativeHomeWorkspace.h App/Dreamscapes/Views/Home/NativeHomeWorkspace.cpp
+    App/Dreamscapes/Views/Home/NativeHomeLanding.h App/Dreamscapes/Views/Home/NativeHomeLanding.cpp
+    App/Dreamscapes/Views/Home/NativeHomeLandingView.h App/Dreamscapes/Views/Home/NativeHomeLandingView.cpp "${_native_home_landing}"
+    App/Dreamscapes/Views/Home/NativeHomeWorkspaceView.h App/Dreamscapes/Views/Home/NativeHomeWorkspaceView.cpp
+    App/Dreamscapes/Views/Home/NativeHomeWorkspacePair.h App/Dreamscapes/Views/Home/NativeHomeWorkspacePair.cpp
+    App/Dreamscapes/Views/Home/NativeHomeComposerWorkspaceBinding.h App/Dreamscapes/Views/Home/NativeHomeComposerWorkspaceBinding.cpp
+    App/Dreamscapes/Views/Home/NativeHomeWorkspaceSources.h App/Dreamscapes/Views/Home/NativeHomeWorkspaceSources.cpp "${_native_home_workspace}")
 set_target_properties(DreamscapesHomeWorkspaceNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesHomeWorkspaceNative PUBLIC cxx_std_23)
-target_include_directories(DreamscapesHomeWorkspaceNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(DreamscapesHomeWorkspaceNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App" PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(DreamscapesHomeWorkspaceNative PUBLIC DreamscapesHomeSidebarNative DreamscapesHomeQueueNative
     DreamscapesHomeRecentFilesNative DreamscapesHomeSelectedFileNative DreamscapesHomeRecentGenerationsNative DreamscapesHomeComposerNative LVUI::Native iiGUI::iiGUI)
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)

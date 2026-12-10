@@ -1,4 +1,4 @@
-#include "App/Generation/NativeWorkerProtocol.h"
+#include "Dreamscapes/Generation/NativeWorkerProtocol.h"
 #include <iiJson>
 #include <iostream>
 #include <stdexcept>
