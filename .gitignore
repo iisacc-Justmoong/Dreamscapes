@@ -24,3 +24,8 @@ resources/
 !/resources/test/video/
 /resources/test/video/*
 !/resources/test/video/display-subtitle-only.mkv
+
+# Keep the macOS release build contract with the application.
+!/resources/iiSDKBuilder/
+/resources/iiSDKBuilder/*
+!/resources/iiSDKBuilder/macos-release.json

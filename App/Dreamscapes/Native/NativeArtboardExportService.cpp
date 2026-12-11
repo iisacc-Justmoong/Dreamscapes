@@ -68,16 +68,24 @@ void ArtboardExportService::start() {
     auto admitted=sender_.on_signal([weak]{if (auto service=weak.lock()) service->deliver();});
     if (!admitted) throw std::runtime_error("Cannot register export completion");
     wake_=admitted.token;bridge_=std::make_shared<Bridge>();bridge_->sender=sender_;bridge_->wake=wake_;
+    accessObserver_=document_->readOnly.observe([weak](bool restricted,std::uint64_t) {
+        if (auto service=weak.lock(); service && service->active_) {
+            if (restricted && service->canceled_) service->canceled_->store(true);
+            if (restricted && service->dialogPending_) service->finish("Export unavailable in view-only mode");
+            (void)service->available.set(bool(service->picker_) && !restricted);
+        }
+    });
 }
 ArtboardExportService::~ArtboardExportService() {if (active_ && owner_==std::this_thread::get_id()) try {close();} catch (...) {}}
 void ArtboardExportService::setPicker(Picker picker) {
     if (owner_!=std::this_thread::get_id() || !active_) return;
     picker_=std::move(picker);
     if (dialogPending_) {dialogPending_=false;current_=0;finish({});}
-    (void)available.set(bool(picker_));
+    (void)available.set(bool(picker_) && !document_->readOnly.get());
 }
 ii::core::Result<void> ArtboardExportService::exportSelected(std::vector<std::string> ids,ArtboardExportOptions options) {
     if (owner_!=std::this_thread::get_id()) return ii::core::fail(ErrorCode::wrong_executor,"Export requires its owner thread");
+    if (document_->readOnly.get()) return ii::core::fail(ErrorCode::unsupported,"Export is unavailable in view-only mode");
     if (!active_ || !picker_) return ii::core::fail(ErrorCode::unsupported,"Export destination is unavailable");
     if (busy.get()) return ii::core::fail(ErrorCode::busy,"An export is already running");
     auto snapshot=document_->snapshot();
@@ -107,6 +115,7 @@ ii::core::Result<void> ArtboardExportService::exportSelected(std::vector<std::st
 void ArtboardExportService::picked(std::uint64_t id,Request request,ii::core::Result<ii::gui::FileDialogSelection> selected) {
     if (owner_!=std::this_thread::get_id() || !active_ || current_!=id || !dialogPending_) return;
     dialogPending_=false;
+    if (document_->readOnly.get()) {finish("Export unavailable in view-only mode");return;}
     if (!selected) {finish(selected.error().message);return;}
     if (selected->canceled) {finish({});return;}
     if (selected->paths.size()!=1 || selected->paths[0].find('\0')!=std::string::npos) {finish("Choose one export folder");return;}
@@ -143,7 +152,7 @@ void ArtboardExportService::finish(std::string message,std::vector<std::string> 
 void ArtboardExportService::close() {
     if (owner_!=std::this_thread::get_id()) throw std::logic_error("Export requires its owner thread");
     if (!active_) return;
-    active_=false;current_=0;dialogPending_=false;picker_={};submit_={};
+    active_=false;current_=0;dialogPending_=false;picker_={};submit_={};accessObserver_={};
     if (canceled_) canceled_->store(true);
     if (bridge_) {std::lock_guard lock(bridge_->mutex);bridge_->closed=true;bridge_->completion.reset();}
     (void)sender_.cancel(wake_);(void)available.set(false);(void)busy.set(false);

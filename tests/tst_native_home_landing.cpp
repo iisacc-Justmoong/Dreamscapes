@@ -58,27 +58,46 @@ int main(int argc,char **argv) {
             auto n=std::to_string(i);
             generationRows.push_back({"g"+n,"key"+n,"generation "+n,"preview"+n,{},{},false});
             entries.emplace_back(vm::Object{{"generationRecipe",recipe},{"prompt",vm::Value("a real prompt")},
-                {"modelName",vm::Value("Model A")},{"width",vm::Value(1024)},{"height",vm::Value(1024)},
-                {"seed",vm::Value(42)}});
+                {"modelName",vm::Value("Model A")},{"width",vm::Value(1536)},{"height",vm::Value(1024)},
+                {"seed",vm::Value(42)},{"dateText",vm::Value("2026-12-11")}});
             fileRows.push_back({"f"+n,"file"+n,"file "+n,{},"filepreview"+n,{},{},{},false});
         }
-        model->resize(1000,16); model->setHistory(generationRows,entries,"none",true); model->setFiles(fileRows,"none");
+        model->resize(1000,16,16,24); model->setHistory(generationRows,entries,"none",true); model->setFiles(fileRows,"none");
         check(model->hasLatest.get() && model->latestName.get()=="generation 0" && model->latestPrompt.get()=="a real prompt" &&
               model->latestMetadata.get().find("1024")!=std::string::npos &&
               model->latestMetadata.get().find("Seed 42")!=std::string::npos,"latest generation data was not projected");
+        check(model->hasModel.get() && model->latestModel.get()=="Model A" &&
+              model->hasResolution.get() && model->latestResolution.get()=="1536 × 1024" &&
+              model->hasAspectRatio.get() && model->latestAspectRatio.get()=="3:2" &&
+              model->hasSeed.get() && model->latestSeed.get()=="42" &&
+              model->hasModified.get() && model->latestModified.get()=="2026-12-11" &&
+              model->latestStatus.get()=="Completed",
+              "featured generation metadata was not projected into the design's fields");
         check(model->generations.get().size()==4 && model->generations.get().front().token=="g1" &&
               model->files.get().size()==4,"featured generation was repeated or card rows were not bounded");
         model->openLatest(); model->useLatestSettings(); model->openGeneration("g2"); model->openFile("f2");
         model->browseGenerations(); model->browseFiles();
         check(openedGeneration=="g2" && openedFile=="f2" && restores==1 && allGenerations==1 && allFiles==1,
               "home actions did not reach their supplied handlers");
-        model->resize(1000,32);
+        model->resize(1000,32,16,24);
         check(std::abs(model->cardWidth.get()-226.0)<0.01,"card layout did not use the supplied LVUI spacing");
-        model->resize(1000,-1);
+        model->resize(1000,-1,16,24);
         check(std::abs(model->cardWidth.get()-226.0)<0.01,"invalid spacing changed the card layout");
-        model->resize(400,16);
+        model->resize(1248,16,16,24);
+        check(std::abs(model->cardWidth.get()-300.0)<0.01 && std::abs(model->cardHeight.get()-290.0)<0.01 &&
+              std::abs(model->heroImageWidth.get()-610.0)<0.01 && std::abs(model->heroHeight.get()-378.0)<0.01,
+              "desktop geometry did not match the design at its reference width");
+        model->resize(400,16,16,24);
         check(!model->heroWide.get() && model->generations.get().size()==2 && model->files.get().size()==2,
               "narrow layout did not retain horizontal cards or stack the hero");
+        auto incomplete=entries;
+        incomplete.front()=vm::Value(vm::Object{{"width",vm::Value(1024.5)},{"height",vm::Value(768)},
+            {"seed",vm::Value(-1)}});
+        model->setHistory(generationRows,incomplete,"none",false);
+        check(!model->hasPrompt.get() && !model->hasModel.get() && !model->hasResolution.get() &&
+              !model->hasAspectRatio.get() && !model->hasSeed.get() && !model->hasModified.get() &&
+              model->latestStatus.get()=="Completed" && model->latestMetadata.get().empty(),
+              "missing or invalid metadata retained or invented displayed values");
         model->setHistory({}, {}, "Unavailable", false); model->setFiles({},"Unavailable");
         openedGeneration.clear(); openedFile.clear(); model->openLatest(); model->openGeneration("g2"); model->openFile("f2");
         check(!model->hasLatest.get() && model->showGenerationsEmpty.get() && model->showFilesEmpty.get() &&

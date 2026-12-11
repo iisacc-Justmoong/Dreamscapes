@@ -29,6 +29,23 @@ int main() {
         ii::gui::FileDialogOptions options;ii::gui::FileDialogCompletion complete;
         service->setPicker([&](auto value,auto callback){options=std::move(value);complete=std::move(callback);return ii::core::Result<void>{};});
         auto run=[&] {check(jobs.size()==1,"Expected one export job");auto job=std::move(jobs.front());jobs.clear();job();(void)loop.poll();};
+        {
+            good(document->setReadOnly(true));
+            check(!service->available.get() && !service->exportSelected({"a"}),
+                  "view-only access allowed an export");
+            good(document->setReadOnly(false));
+            check(service->available.get(),"restoring access did not restore export availability");
+            good(service->exportSelected({"a"}));
+            good(document->setReadOnly(true));
+            complete(ii::gui::FileDialogSelection{.paths={root.path().string()}});
+            check(!service->busy.get() && jobs.empty(),"a pending export dialog survived view-only access");
+            good(document->setReadOnly(false));
+            good(service->exportSelected({"a"}));
+            complete(ii::gui::FileDialogSelection{.paths={root.path().string()}});
+            good(document->setReadOnly(true));run();
+            check(!fs::exists(root.path()/"Coast.png"),"a queued export ran after access became view-only");
+            good(document->setReadOnly(false));
+        }
         check(service->available.get() && !service->exportSelected({}) && !service->exportSelected({"unknown"}),
               "Export accepted empty or unknown artboards");
         good(service->exportSelected({"a","b"}));

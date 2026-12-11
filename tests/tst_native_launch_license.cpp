@@ -25,7 +25,8 @@ int main() {
         auto factory=[&] {++probeFactories;return std::make_shared<FakeProbe>();};
         auto configured=LaunchLicense::createForApplication(loop,factory);
 #if DREAMSCAPES_TEST_EXPECT_LICENSE_VERIFICATION
-        check(configured && probeFactories==1,"enabled application policy skipped its probe");
+        check(configured && probeFactories==1 && configured->usesViewOnlyMode() && configured->restricted.get(),
+              "enabled application policy did not start in view-only mode");
         configured->close();probeFactories=0;
 #else
         check(!configured && probeFactories==0,"disabled application policy created a probe");
@@ -65,6 +66,27 @@ int main() {
         deniedProbe->completion({true,true,"licensed","late"});
         (void)loop.poll();
         check(!denied->licensed.get() && denied->gateVisible.get(),"a late reply replaced the first decision");
+        {
+            auto viewProbe=std::make_shared<FakeProbe>();
+            auto view=LaunchLicense::create(loop,viewProbe,LicenseFailureMode::viewOnly);
+            check(view->usesViewOnlyMode() && view->restricted.get() && !view->gateVisible.get(),
+                  "an undecided view-only session granted write access");
+            good(view->start());viewProbe->completion({false,false,"society_unavailable",{}});(void)loop.poll();
+            check(view->decided.get() && view->restricted.get() && !view->licensed.get() && !view->gateVisible.get(),
+                  "a failed check blocked navigation or granted write access");
+            viewProbe->completion({true,true,"licensed","renewed"});(void)loop.poll();
+            check(view->licensed.get() && !view->restricted.get() && view->subject.get()=="renewed" && viewProbe->stops==0,
+                  "a later successful check did not restore access without restarting");
+            viewProbe->completion({true,false,"license_not_owned","renewed"});(void)loop.poll();
+            check(!view->licensed.get() && view->restricted.get() && !view->gateVisible.get(),
+                  "a later denial did not return to view-only mode");
+            view->close();check(viewProbe->stops>0,"closing a view-only session did not stop its probe");
+            auto grantProbe=std::make_shared<FakeProbe>();
+            auto grant=LaunchLicense::create(loop,grantProbe,LicenseFailureMode::viewOnly);
+            good(grant->start());grantProbe->completion({true,true,"licensed","fixture-subject"});(void)loop.poll();
+            check(grant->decided.get() && grant->licensed.get() && !grant->restricted.get() && !grant->gateVisible.get(),
+                  "a successful check did not restore write access");
+        }
         auto retiredProbe=std::make_shared<FakeProbe>();
         auto retired=LaunchLicense::create(loop,retiredProbe);good(retired->start());retired->close();
         retiredProbe->completion({true,true,"licensed","late"});

@@ -23,7 +23,9 @@ int main(int argc,char **argv) {
         for (int i=0;i<5;++i) {
             auto n=std::to_string(i);
             generations.push_back({"g"+n,"g"+n,"generation "+n,{},{},{},false});
-            entries.emplace_back(vm::Object{{"prompt",vm::Value("saved prompt")},{"width",vm::Value(1024)},{"height",vm::Value(1024)}});
+            entries.emplace_back(vm::Object{{"prompt",vm::Value("saved prompt")},{"modelName",vm::Value("Model A")},
+                {"width",vm::Value(1536)},{"height",vm::Value(1024)},
+                {"seed",vm::Value(42)},{"dateText",vm::Value("2026-12-11")}});
             files.push_back({"f"+n,"f"+n,"file "+n,{},{},{},{},{},false});
         }
         shell->homeLanding()->setHistory(generations,entries,"none",false);
@@ -40,13 +42,29 @@ int main(int argc,char **argv) {
             throw std::runtime_error("missing landing widget: "+std::string(id));
         };
         auto title=bounds("titleBarDrag"); auto composer=bounds("landingComposer");
+        auto latestHeader=bounds("landingLatestHeader"); auto panel=bounds("landingLatestWide");
         auto hero=bounds("landingLatestImage"); auto generated=bounds("landingGenerationsSection"); auto recent=bounds("landingFilesSection");
-        check(title.height>0 && composer.y<hero.y && hero.y<generated.y && generated.y<recent.y,
+        check(title.height>0 && composer.y<latestHeader.y && latestHeader.y<panel.y &&
+              panel.y<=hero.y && hero.y<generated.y && generated.y<recent.y,
               "shipping shell did not retain the title bar or vertically stack home sections");
+        check(hero.x>panel.x && hero.y>panel.y && bounds("landingLatestName").x>hero.x+hero.width &&
+              bounds("landingLatestModel").height>0 && bounds("landingLatestResolution").height>0 &&
+              bounds("landingLatestAspectRatio").height>0 && bounds("landingLatestSeed").height>0 &&
+              bounds("landingLatestModified").height>0,
+              "featured result did not present padded artwork and separate metadata fields");
+        for (const auto &node:snapshots) check(!node.id.ends_with("landingHeader"),"unrequested workspace header is still visible");
         std::vector<ii::gui::Rect> cards;
         for (const auto &node:snapshots) if (node.id.ends_with("landingGenerationCard")) cards.push_back(node.bounds);
         check(cards.size()==4 && cards[1].x>cards[0].x && std::abs(cards[1].y-cards[0].y)<1,
               "recent generation cards were not arranged in a horizontal row");
+        for (const auto &node:snapshots) {
+            if (node.id.ends_with("landingAllLatest")) {
+                good(take(tree->find(node.id)).activate());
+                break;
+            }
+        }
+        check(!shell->atHome.get(),"latest generation View all did not open history");
+        good(shell->navigate("home"));
         good(shell->setViewport({600,750})); (void)take(tree->drawing_snapshot({600,750}));
         snapshots=take(tree->snapshots());
         check(bounds("landingLatestNarrow").width>0,"narrow home did not stack the featured result");
@@ -56,6 +74,18 @@ int main(int argc,char **argv) {
         auto scroll=take(tree->find(scrollId));
         good(scroll.set_scroll_offset(300));
         check(take(scroll.snapshot()).scroll_offset>0,"home content could not scroll vertically");
+        shell->homeLanding()->setHistory({}, {}, "No generation history", false);
+        (void)take(tree->drawing_snapshot({600,750})); snapshots=take(tree->snapshots());
+        check(bounds("landingLatestEmpty").height>0,"empty history did not replace the featured result");
+        for (const auto &node:snapshots) check(!node.id.ends_with("landingLatestSeed"),"stale metadata remained visible");
+        iiSharedCanvas::Document document;document.extent={16,16};
+        good(shell->documentSession()->attach(document,"fixture.iisc"));
+        // This headless host has no display-frame source for modal animation.
+        shell->generationFailure()->motionEnabled.set(false);
+        good(shell->navigate("review"));good(shell->setViewport({1400,850}));
+        (void)take(tree->drawing_snapshot({1400,850}));snapshots=take(tree->snapshots());
+        check(bounds("generationReviewWorkspace").height>0 && bounds("homeComposerPanel").height>0,
+              "shipping shell with an open document did not mount the generation progress view");
         tree->close();
     } catch (const std::exception &error) {std::cerr << error.what() << '\n'; return 1;}
 }

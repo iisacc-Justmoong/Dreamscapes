@@ -139,6 +139,12 @@ void WorkspaceModel::start() {
     documentVisual_=document_->visualRevision.observe(invalidate);
     documentGeneration_=document_->documentGeneration.observe(invalidate);
     documentFrame_=document_->frame.observe(invalidate);
+    documentAccess_=document_->readOnly.observe([weak](bool,std::uint64_t) {
+        if (auto model=weak.lock()) {
+            (void)model->canSaveDraft.set(!model->document_->readOnly.get() && model->draftSaveAvailable_ && bool(model->saveDraft_));
+            model->synchronizePublication();
+        }
+    });
     std::vector<std::shared_ptr<Target>> rows;
     for (const auto &capability : iiSocialIntegration::capabilities()) {
         auto row=std::make_shared<Target>(); row->id=capability.id; row->name=capability.name;
@@ -191,11 +197,11 @@ ii::core::Result<void> WorkspaceModel::editDescription(std::string value) {
 }
 void WorkspaceModel::setDraftSaveHandler(std::function<ii::core::Result<void>()> value) {
     if (!writable()) return;
-    saveDraft_=std::move(value);(void)canSaveDraft.set(draftSaveAvailable_ && bool(saveDraft_));
+    saveDraft_=std::move(value);(void)canSaveDraft.set(!document_->readOnly.get() && draftSaveAvailable_ && bool(saveDraft_));
 }
 void WorkspaceModel::setDraftSaveAvailable(bool value) {
     if (!writable()) return;
-    draftSaveAvailable_=value;(void)canSaveDraft.set(value && bool(saveDraft_));
+    draftSaveAvailable_=value;(void)canSaveDraft.set(!document_->readOnly.get() && value && bool(saveDraft_));
 }
 void WorkspaceModel::setDraftMessage(std::string value) {
     if (writable()) (void)draftMessage.set(std::move(value));
@@ -243,6 +249,8 @@ void WorkspaceModel::setPublicationService(std::shared_ptr<PublicationService> s
     synchronizePublication();
 }
 ii::core::Result<std::vector<PublicationRequest>> WorkspaceModel::publicationRequests() const {
+    if (document_->readOnly.get())
+        return ii::core::fail(ErrorCode::unsupported,"Publishing is unavailable in view-only mode");
     if (!publicationService_ || publicationService_->busy.get())
         return ii::core::fail(ErrorCode::unsupported,"Publication service is unavailable or busy");
     const auto snapshot=document_->snapshot();

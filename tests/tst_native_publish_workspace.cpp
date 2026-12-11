@@ -28,11 +28,20 @@ int main() {
                        {"publish.destination.x.text",std::string("Destination text")}}};
         good(document->attach(canvas,"post.iisc"));
         auto publish=dreamscapes::publishing::WorkspaceModel::create(document);
+        good(document->setReadOnly(true));
+        check(!publish->editTitle("Forbidden") && !publish->publish() && !publish->canPublish.get(),
+              "view-only access allowed publication or metadata editing");
+        good(document->setReadOnly(false));
         int saves=0;
         check(!publish->canSaveDraft.get() && !publish->saveDraft(),"unconnected draft save was enabled");
         publish->setDraftSaveHandler([&]()->ii::core::Result<void>{++saves;return {};});
         publish->setDraftSaveAvailable(true);
         check(publish->canSaveDraft.get(),"connected draft save was not enabled");
+        good(document->setReadOnly(true));
+        check(!publish->canSaveDraft.get() && !publish->saveDraft() && saves==0,
+              "view-only access allowed a publication draft save");
+        good(document->setReadOnly(false));
+        check(publish->canSaveDraft.get(),"restoring access did not restore publication draft save");
         good(publish->saveDraft());check(saves==1,"draft save did not reach its provider");
         publish->setDraftSaveAvailable(false);
         check(!publish->canSaveDraft.get() && !publish->saveDraft() && saves==1,"disabled draft save invoked its provider");

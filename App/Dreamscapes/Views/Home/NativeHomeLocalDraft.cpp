@@ -121,6 +121,10 @@ void NativeHomeLocalDraft::setSubmitHandler(std::function<ii::core::Result<void>
     if (owner_!=std::this_thread::get_id()) return;
     submit_=std::move(handler);imageAvailable_=image;videoAvailable_=video;submissionError_.clear();(void)synchronize();
 }
+void NativeHomeLocalDraft::setAccessAllowed(bool allowed) {
+    if (owner_!=std::this_thread::get_id()) return;
+    accessAllowed_=allowed;(void)synchronize();
+}
 ii::core::Result<void> NativeHomeLocalDraft::setDefaultPrompts(const ModelPreferences &preferences) {
     if (owner_!=std::this_thread::get_id()) return ii::core::fail(ii::core::ErrorCode::wrong_executor,"Generation draft requires its owner thread");
     vm::Object values;
@@ -232,7 +236,7 @@ ii::core::Result<void> NativeHomeLocalDraft::synchronize(const vm::Value &state)
     }
     value.choices.models = selection.choices;
     value.errorText=submissionError_.empty()?modelError_:submissionError_;
-    value.generationAvailable=bool(submit_) && (value.video?videoAvailable_:imageAvailable_); value.attachmentsAvailable=false;
+    value.generationAvailable=accessAllowed_ && bool(submit_) && (value.video?videoAvailable_:imageAvailable_); value.attachmentsAvailable=false;
     value.paintAvailable=false; value.advancedAvailable=bool(advanced_);
     return model_->setSnapshot(std::move(value));
 }
@@ -256,7 +260,7 @@ ii::core::Result<void> NativeHomeLocalDraft::command(const HomeComposerCommand &
     case Kind::randomSeed: key="seed"; value=vm::Value(-1); break;
     case Kind::submit: {
         const auto snapshot=model_->snapshot.get();
-        if (!submit_ || !(snapshot.video?videoAvailable_:imageAvailable_))
+        if (!accessAllowed_ || !submit_ || !(snapshot.video?videoAvailable_:imageAvailable_))
             return ii::core::fail(ii::core::ErrorCode::unsupported,"Generation service is unavailable");
         if (snapshot.seed>=0 && snapshot.seed>4294967295.0-(snapshot.outputCount-1)) {
             submissionError_="The seed sequence exceeds the allowed range";

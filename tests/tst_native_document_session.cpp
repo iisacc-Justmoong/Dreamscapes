@@ -26,9 +26,31 @@ int main() {
         const auto original=encodeIisc(document);
         check(original.ok(),"fixture document could not be encoded");
         {
+            auto view=DocumentSession::create();
+            good(view->setReadOnly(true));
+            good(view->attach(document,"Existing.iisc"));
+            good(view->selectLayer("layer"));good(view->seek(10));
+            const auto revision=view->revision.get();
+            check(!view->setLayerOpacity("layer",0.5) && !view->setLayerVisible("layer",false) &&
+                  !view->resizeCanvasCentered(10,10) && !view->createLayer(LayerKind::StaticBitmap) &&
+                  !view->editPublication("title","Changed") && !view->undo() && !view->redo(),
+                  "view-only document accepted an edit or history operation");
+            check(view->revision.get()==revision && !view->dirty.get() &&
+                  encodeIisc(*view->document()).bytes==original.bytes,
+                  "view-only access changed the document or its revision");
+            good(view->attach(document,"Other.iisc"));
+            good(view->setReadOnly(false));
+            good(view->setLayerOpacity("layer",0.5));
+            check(view->dirty.get(),"restoring write access did not restore editing");
+        }
+        {
             auto history=DocumentSession::create();good(history->attach(document,"History.iisc"));
             good(history->selectLayer("layer"));good(history->setLayerOpacity("layer",0.5));
             check(history->canUndo.get() && !history->canRedo.get(),"a completed edit did not enter history");
+            good(history->setReadOnly(true));
+            check(!history->canUndo.get() && !history->undo(),"view-only access left undo enabled");
+            good(history->setReadOnly(false));
+            check(history->canUndo.get(),"restoring access lost existing undo history");
             good(history->undo());
             check(layerProperties(history->document()->layers[0]).opacity==1.0 && !history->dirty.get() &&
                   history->canRedo.get() && history->selectedLayer.get()=="layer",

@@ -18,22 +18,23 @@ struct LaunchLicense::Bridge final {
     ii::runtime::TaskToken wake;
     bool closed=false;
 };
-LaunchLicense::LaunchLicense(ii::runtime::EventLoop::Sender sender,std::shared_ptr<LicenseProbe> probe)
-    :sender_(std::move(sender)),probe_(std::move(probe)) {
+LaunchLicense::LaunchLicense(ii::runtime::EventLoop::Sender sender,std::shared_ptr<LicenseProbe> probe,LicenseFailureMode mode)
+    :sender_(std::move(sender)),probe_(std::move(probe)),mode_(mode) {
     if (!probe_) throw std::invalid_argument("Launch license requires a probe");
+    if (usesViewOnlyMode()) (void)restricted.set(true);
 }
-std::shared_ptr<LaunchLicense> LaunchLicense::create(ii::runtime::EventLoop &loop,std::shared_ptr<LicenseProbe> probe) {
-    return std::shared_ptr<LaunchLicense>(new LaunchLicense(loop.sender(),std::move(probe)));
+std::shared_ptr<LaunchLicense> LaunchLicense::create(ii::runtime::EventLoop &loop,std::shared_ptr<LicenseProbe> probe,LicenseFailureMode mode) {
+    return std::shared_ptr<LaunchLicense>(new LaunchLicense(loop.sender(),std::move(probe),mode));
 }
 std::shared_ptr<LaunchLicense> LaunchLicense::createIfEnabled(ii::runtime::EventLoop &loop,bool enabled,
-    const std::function<std::shared_ptr<LicenseProbe>()> &factory) {
+    const std::function<std::shared_ptr<LicenseProbe>()> &factory,LicenseFailureMode mode) {
     if (!enabled) return {};
     if (!factory) throw std::invalid_argument("Enabled launch license requires a probe factory");
-    return create(loop,factory());
+    return create(loop,factory(),mode);
 }
 std::shared_ptr<LaunchLicense> LaunchLicense::createForApplication(ii::runtime::EventLoop &loop,
     const std::function<std::shared_ptr<LicenseProbe>()> &factory) {
-    return createIfEnabled(loop,DREAMSCAPES_ENABLE_LICENSE_VERIFICATION != 0,factory);
+    return createIfEnabled(loop,DREAMSCAPES_ENABLE_LICENSE_VERIFICATION != 0,factory,LicenseFailureMode::viewOnly);
 }
 LaunchLicense::~LaunchLicense() {retireBridge();if (probe_) probe_->stop();}
 ii::core::Result<void> LaunchLicense::start() {
@@ -93,17 +94,22 @@ void LaunchLicense::retireBridge() noexcept {
     (void)sender_.cancel(deadline_);
 }
 void LaunchLicense::complete(LicenseDecision value) {
-    if (owner_!=std::this_thread::get_id() || !active_ || decisionMade_) return;
-    const auto keep=shared_from_this();decisionMade_=true;retireBridge();
-    auto probe=std::exchange(probe_,{});if (probe) probe->stop();
+    if (owner_!=std::this_thread::get_id() || !active_ || (decisionMade_ && !usesViewOnlyMode())) return;
+    const auto keep=shared_from_this();decisionMade_=true;
+    if (usesViewOnlyMode()) (void)sender_.cancel(deadline_);
+    else {retireBridge();auto probe=std::exchange(probe_,{});if (probe) probe->stop();}
     const bool granted=value.connected && value.licensed;
+    // Withdraw write authority before publishing any other denial fields;
+    // grant it only after the verified decision has been fully projected.
+    if (usesViewOnlyMode() && !granted) {(void)restricted.set(true);if (!active_) return;}
     (void)code.set(std::move(value.code));if (!active_) return;
     (void)connected.set(value.connected);if (!active_) return;
     (void)subject.set(value.connected?std::move(value.subject):std::string{});if (!active_) return;
     (void)licensed.set(granted);if (!active_) return;
+    if (usesViewOnlyMode() && granted) {(void)restricted.set(false);if (!active_) return;}
     (void)checking.set(false);if (!active_) return;
     (void)decided.set(true);if (!active_) return;
-    (void)gateVisible.set(!granted);
+    (void)gateVisible.set(!usesViewOnlyMode() && !granted);
 }
 void LaunchLicense::close() {
     if (owner_!=std::this_thread::get_id() || !active_) return;

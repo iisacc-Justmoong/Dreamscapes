@@ -36,9 +36,9 @@ class HomeLandingModel final : public std::enable_shared_from_this<HomeLandingMo
     // Replace the file projection with the provider's ordered snapshot; no
     // filesystem access or selection mutation is performed by this method.
     void setFiles(const std::vector<RecentFileRow> &, std::string emptyMessage);
-    // Accept logical width and the caller's LVUI spacing metric. Invalid input
-    // leaves the previous layout intact; a resize never submits generation.
-    void resize(double width, double cardGap);
+    // Accept the content width and LVUI metrics supplied by the view. Invalid
+    // input preserves the prior geometry; resizing does not access user data.
+    void resize(double width, double cardGap, double heroInset, double heroGap);
     // Dispatch the feature's current stable token if the snapshot still has it.
     void openLatest();
     // Dispatch the captured recipe only when its owner declared it restorable.
@@ -51,8 +51,10 @@ class HomeLandingModel final : public std::enable_shared_from_this<HomeLandingMo
     void browseGenerations();
     void browseFiles();
     ii::core::Observable<bool> hasLatest{false}, hasPrompt{false}, hasMetadata{false},
+        hasModel{false}, hasResolution{false}, hasAspectRatio{false}, hasSeed{false}, hasModified{false},
         showGenerationsEmpty{true}, showFilesEmpty{true}, canUseSettings{false}, heroWide{true};
     ii::core::Observable<std::string> latestName, latestPreview, latestPrompt, latestMetadata,
+        latestStatus, latestModel, latestResolution, latestAspectRatio, latestSeed, latestModified,
         generationsEmpty{"No generated images yet"}, filesEmpty{"No recent files"};
     ii::core::Observable<double> cardWidth{200}, cardHeight{220}, heroImageWidth{400}, heroHeight{280};
     ii::core::Observable<std::vector<HomeLandingCard>> generations, files;

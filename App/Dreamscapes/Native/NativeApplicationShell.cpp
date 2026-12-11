@@ -148,6 +148,24 @@ void NativeApplicationShell::start() {
     reviewQueue_=review::QueueModel::create(reviewSession_);
     generationFailure_=std::make_shared<failure::FailureDetailsModel>();
     documentSession_=DocumentSession::create();
+    documentAccessObserver_=documentSession_->readOnly.observe([weak](bool restricted,std::uint64_t) {
+        const auto shell=weak.lock();
+        if (!shell) return;
+        shell->imageGeneration_->setAccessAllowed(!restricted);
+        shell->videoGeneration_->setAccessAllowed(!restricted);
+        shell->localDraft_->setAccessAllowed(!restricted);
+        if (restricted && shell->generationQueue_) {
+            const auto jobs=shell->generationQueue_->jobs.get();
+            // Retire queued jobs first, so canceling a not-yet-launched active
+            // job cannot start another one as the access decision changes.
+            for (const auto &job:jobs) if (job->state.get()==generation::QueueState::Queued)
+                (void)shell->generationQueue_->cancel(job->id);
+            for (const auto &job:jobs) if (job->state.get()==generation::QueueState::Running)
+                (void)shell->generationQueue_->cancel(job->id);
+        }
+        if (auto gallery=shell->reviewGallery_.lock();gallery && gallery->active())
+            shell->configureReviewActions(gallery);
+    });
     editorWorkspace_=editor::WorkspaceModel::create(documentSession_);
     publishingWorkspace_=publishing::WorkspaceModel::create(documentSession_);
     publishingWorkspace_->setDraftSaveHandler([weak]() -> ii::core::Result<void> {
@@ -224,6 +242,8 @@ void NativeApplicationShell::prepareCanvasWorkspace() {
     canvasWorkspace_->setCreateHandler([weak](vm::Value specification) -> ii::core::Result<void> {
         auto shell=weak.lock();
         if (!shell) return ii::core::fail(ii::core::ErrorCode::closed,"Native application is closed");
+        if (shell->documentSession_->readOnly.get())
+            return ii::core::fail(ii::core::ErrorCode::unsupported,"Creating a canvas is unavailable in view-only mode");
         if (shell->documentSession_->hasDocument.get() && shell->documentSession_->dirty.get())
             return ii::core::fail(ii::core::ErrorCode::failed,"Current canvas has unsaved changes");
         auto spec=parseRemakeArtboardSpec(specification);
@@ -240,7 +260,7 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
     if (key!="review" && generationFailure_ && generationFailure_->open.get()) generationFailure_->dismiss();
     if (key=="home") {
         if (auto result=sidebar_->setSelected(key); !result) return result;
-        editorRoute_=false;publishRoute_=false;
+        editorRoute_=false;publishRoute_=false;reviewRoute_=false;
         editorWorkspace_->setVisible(false);
         publishingWorkspace_->setVisible(false);
         historyVisible_=false; (void)hasPageStatus.set(false); (void)pageStatus.set({});
@@ -258,6 +278,7 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
         source=match->source;
     }
     std::shared_ptr<ii::gui::NativeViewSource> view;
+    std::shared_ptr<review::GenerationReviewWorkspace> nextReview;
     const bool image=source=="src/App/Views/Home/ImageGenerationWorkspace.lvui";
     const bool video=source=="src/App/Views/Video/VideoGenerationWorkspace.lvui";
     const bool review=key=="review";
@@ -328,10 +349,12 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
             auto model=review::GenerationReviewWorkspace::create(reviewSession_,reviewQueue_,sharedImages_,generationFailure_,
                 [weak](const auto &gallery) {if (auto shell=weak.lock()) {
                     shell->reviewGallery_=gallery;gallery->setImageResolver(shell->reviewImages_);shell->configureReviewActions(gallery);
-                }},[weak] {if (auto shell=weak.lock()) (void)shell->navigate("home");},createReviewPlayback());
+                }},[weak] {if (auto shell=weak.lock()) (void)shell->navigate("home");},createReviewPlayback(),
+                homeComposerPanelSource(composerPanel_),composerPanel_,reviewDocumentReader_);
             reviewMedia_=model->media;
-            view=ii::gui::compiled_view_source([model](ii::gui::WidgetBuilder &builder) {
-                return review::buildGenerationReviewWorkspace(builder,{},model);
+            nextReview=model;
+            view=ii::gui::compiled_view_source([model,images=sharedImages_](ii::gui::WidgetBuilder &builder) {
+                return review::buildGenerationReviewWorkspace(builder,{},model,images);
             });
         } catch (...) {
             return ii::core::fail(ii::core::ErrorCode::failed,"Cannot open generation review",std::current_exception());
@@ -355,7 +378,7 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
     const auto sidebarRows=sidebar_->rows.get();
     const bool sidebarRoute=std::ranges::any_of(sidebarRows,[&](const auto &row) {return !row.divider && row.key==key;});
     if (auto result=sidebar_->setSelected(sidebarRoute?key:std::string{}); !result) return result;
-    editorRoute_=editor;publishRoute_=publish;
+    editorRoute_=editor;publishRoute_=publish;reviewRoute_=review;reviewWorkspace_=std::move(nextReview);
     editorWorkspace_->setVisible(editor);
     publishingWorkspace_->setVisible(publish);
     historyVisible_=history;
@@ -368,20 +391,47 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
 }
 void NativeApplicationShell::setLaunchLicense(std::shared_ptr<LaunchLicense> value) {
     if (license_==value) return;
-    licenseGateObserver_={};licenseCheckingObserver_={};licenseDecidedObserver_={};licenseGateBridge_.reset();
+    licenseGateObserver_={};licenseCheckingObserver_={};licenseDecidedObserver_={};licenseAccessObserver_={};licenseGateBridge_.reset();
+    licenseConnectedObserver_={};licenseGrantObserver_={};licenseSubjectObserver_={};
     auto previous=std::exchange(license_,std::move(value));
+    if (previous && previous->usesViewOnlyMode() && (!license_ || !license_->usesViewOnlyMode()))
+        (void)documentSession_->setReadOnly(false);
     if (previous) previous->close();
     if (!license_) {updateLicensePreferences();updateLicenseGate();return;}
+    const auto session=license_;
     const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
     const std::weak_ptr<LaunchLicense> source=license_;
     licenseGateObserver_=license_->gateVisible.observe([weak,source](bool,std::uint64_t) {
         if (auto shell=weak.lock();shell && shell->license_==source.lock()) shell->updateLicenseGate();
     });
+    if (license_->usesViewOnlyMode()) {
+        licenseAccessObserver_=license_->restricted.observe([weak,source](bool restricted,std::uint64_t) {
+            const auto expected=source.lock();
+            if (auto shell=weak.lock();shell && expected && shell->license_==expected) {
+                (void)shell->documentSession_->setReadOnly(restricted);
+                if (restricted && expected->decided.get())
+                    shell->notifications_->report("View-only mode. Open Society to verify your Dreamscapes license.");
+            }
+        });
+        (void)documentSession_->setReadOnly(license_->restricted.get());
+        if (license_!=session) return;
+    }
     const auto update=[weak,source](bool,std::uint64_t) {
         if (auto shell=weak.lock();shell && shell->license_==source.lock()) shell->updateLicensePreferences();
     };
     licenseCheckingObserver_=license_->checking.observe(update);
-    licenseDecidedObserver_=license_->decided.observe(update);
+    licenseConnectedObserver_=license_->connected.observe(update);
+    licenseGrantObserver_=license_->licensed.observe(update);
+    licenseSubjectObserver_=license_->subject.observe([weak,source](const auto &,std::uint64_t) {
+        if (auto shell=weak.lock();shell && shell->license_==source.lock()) shell->updateLicensePreferences();
+    });
+    licenseDecidedObserver_=license_->decided.observe([weak,source,update](bool finished,std::uint64_t revision) {
+        update(finished,revision);
+        const auto expected=source.lock();
+        if (auto shell=weak.lock();shell && expected && shell->license_==expected && finished &&
+            expected->usesViewOnlyMode() && expected->restricted.get())
+            shell->notifications_->report("View-only mode. Open Society to verify your Dreamscapes license.");
+    });
     updateLicensePreferences();updateLicenseGate();
 }
 void NativeApplicationShell::updateLicensePreferences() {
@@ -488,6 +538,8 @@ void NativeApplicationShell::showGenerationFailure(const std::string &id) {
 }
 ii::core::Result<generation::Queue::Job> NativeApplicationShell::enqueueGeneration(bool video,vm::Value parameters,
     std::optional<generation::ArtboardTarget> target) {
+    if (documentSession_->readOnly.get())
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Generation is unavailable in view-only mode");
     if (!generationQueue_ || !(video?videoGenerationAvailable_:imageGenerationAvailable_))
         return ii::core::fail(ii::core::ErrorCode::unsupported,"Generation service is unavailable");
     if (license_ && license_->gateVisible.get())
@@ -536,7 +588,7 @@ ii::core::Result<void> NativeApplicationShell::submitGeneration(bool video,vm::V
         ? submitArtboardGeneration(video,std::move(parameters))
         : enqueueGeneration(video,std::move(parameters));
     if (!queued) return std::unexpected(queued.error());
-    if (auto shown=navigate("review");!shown && workspace_) (void)workspace_->setError(shown.error().message);
+    if (!reviewRoute_) if (auto shown=navigate("review");!shown && workspace_) (void)workspace_->setError(shown.error().message);
     return {};
 }
 ii::core::Result<generation::Queue::Job> NativeApplicationShell::submitArtboardGeneration(bool video,vm::Value parameters) {
@@ -704,7 +756,7 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
         auto previewSubmit=submit;
         auto model=CanvasFileModel::create(documentSession_,loop,submit);
         auto exporter=ArtboardExportService::create(documentSession_,loop,submit);
-        auto reviewSave=ReviewFileSave::create(loop,std::move(submit));
+        auto reviewSave=ReviewFileSave::create(loop,std::move(submit),documentSession_);
         exporter->setPicker(canvasFilePicker_);
         reviewSave->setPicker(canvasFilePicker_);
         const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
@@ -723,6 +775,7 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
             return std::static_pointer_cast<review::ReviewPlaybackPort>(review::NativeReviewVideoPlayback::create(sender,previewSubmit,
                 [] {return ii::runtime::Clock::now();}));
         }:std::function<std::shared_ptr<review::ReviewPlaybackPort>()>{};
+        reviewDocumentReader_=review::makeProgressDocumentReader(loop.sender(),previewSubmit);
         artboardExport_=std::move(exporter);
         reviewFileSave_=std::move(reviewSave);
         reviewSaveStatusObserver_=reviewFileSave_->status.observe([weak](const auto &,std::uint64_t) {
@@ -758,6 +811,7 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
 }
 void NativeApplicationShell::disconnectCanvasFiles() {
     reviewPlaybackFactory_={};
+    reviewDocumentReader_={};
     if (auto media=reviewMedia_.lock();media && media->active()) (void)media->setVisible(false);
     reviewMedia_.reset();
     if (auto gallery=reviewGallery_.lock();gallery && gallery->active()) {gallery->setEditHandler({});gallery->setSaveFileHandler({});}
@@ -1282,11 +1336,15 @@ ii::core::Result<void> NativeApplicationShell::requestCanvasOpen() {
     return chooseCanvasFile(false);
 }
 ii::core::Result<void> NativeApplicationShell::requestCanvasSaveAs() {
+    if (documentSession_->readOnly.get())
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Saving is unavailable in view-only mode");
     if (!canvasFiles_ || !documentSession_->hasDocument.get())
         return ii::core::fail(ii::core::ErrorCode::closed,"No canvas document is open");
     return chooseCanvasFile(true);
 }
 ii::core::Result<void> NativeApplicationShell::requestCanvasSave() {
+    if (documentSession_->readOnly.get())
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Saving is unavailable in view-only mode");
     if (!canvasFiles_) return ii::core::fail(ii::core::ErrorCode::unsupported,"Canvas file service is unavailable");
     if (canvasFiles_->busy.get()) return ii::core::fail(ii::core::ErrorCode::busy,"A canvas file operation is already running");
     if (canvasFiles_->canSave.get()) return canvasFiles_->save();

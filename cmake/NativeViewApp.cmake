@@ -318,6 +318,7 @@ target_include_directories(DreamscapesNativeViewApp PUBLIC "${CMAKE_CURRENT_SOUR
 target_link_libraries(DreamscapesNativeViewApp PUBLIC DreamscapesNativeApplicationWindow DreamscapesHomeWorkspaceNative DreamscapesReviewGalleryNative DreamscapesReviewQueueNative DreamscapesReviewInspectorView DreamscapesReviewMediaNative DreamscapesFailureDetailsNative DreamscapesNativeGenerationReviewBridge DreamscapesViewModelsNative iiSharedCanvas::Native iiSocialIntegration::iiSocialIntegration iiFileProvider::Objects
     LVUI::LVUI LVUI::Native iiGUI::iiGUI iiSDKCore::Runtime iiSocietyHelper::Monitoring iiSocietyContainer::FileTree
     iiAccountManager::Native iiLicenseManager::Presentation iiColorManager::iiColorManager iiGraphicAdjust::iiGraphicAdjust iiDeviceMultimedia::iiDeviceMultimedia OpenSSL::Crypto)
+target_link_libraries(DreamscapesNativeViewApp PRIVATE iiNetwork::iiNetwork)
 if(APPLE)
     target_link_libraries(DreamscapesNativeViewApp PRIVATE "-framework CoreText" "-framework CoreGraphics" "-framework CoreFoundation")
 endif()

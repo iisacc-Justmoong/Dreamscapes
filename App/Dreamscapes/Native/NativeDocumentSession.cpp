@@ -37,6 +37,20 @@ ii::core::Result<void> DocumentSession::writable() const {
     if (owner_!=std::this_thread::get_id()) return ii::core::fail(ErrorCode::wrong_executor,"Document session requires its owner thread");
     return {};
 }
+ii::core::Result<void> DocumentSession::editable() const {
+    if (auto valid=writable(); !valid) return valid;
+    if (readOnly.get()) return ii::core::fail(ErrorCode::unsupported,"This canvas is open in view-only mode");
+    return {};
+}
+ii::core::Result<void> DocumentSession::setReadOnly(bool value) {
+    if (auto valid=writable(); !valid) return valid;
+    (void)readOnly.set(value);
+    if (readOnly.get()!=value) return {};
+    (void)canUndo.set(!value && !undo_.empty());
+    if (readOnly.get()!=value) return {};
+    (void)canRedo.set(!value && !redo_.empty());
+    return {};
+}
 const iiSharedCanvas::Document *DocumentSession::document() const noexcept {return document_.get();}
 bool DocumentSession::hasCurrentLayerSelection() const {
     return document_ && selectedLayerGeneration_==documentGeneration.get() && !selectedLayer.get().empty();
@@ -46,6 +60,7 @@ std::shared_ptr<const iiSharedCanvas::Document> DocumentSession::snapshot() cons
     return document_;
 }
 ii::core::Result<void> DocumentSession::detachForEdit(bool visual) {
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision is exhausted");
@@ -118,7 +133,7 @@ ii::core::Result<void> DocumentSession::selectArtboard(std::string_view id) {
     return {};
 }
 ii::core::Result<void> DocumentSession::insertArtboard(iiSharedCanvas::Artboard board) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_ || editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
@@ -161,7 +176,7 @@ ii::core::Result<void> DocumentSession::moveArtboard(std::string_view id,std::si
     return updateArtboard(id,{},destination);
 }
 ii::core::Result<void> DocumentSession::setArtboardProperties(std::string_view id,const ArtboardPropertiesPatch &patch) {
-    if (auto valid=writable();!valid)return valid;
+    if (auto valid=editable();!valid)return valid;
     if (!document_)return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_ || editingStructure_)return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     const std::string token(id);const auto *board=iiSharedCanvas::findArtboard(*document_,token);
@@ -202,7 +217,7 @@ ii::core::Result<void> DocumentSession::setArtboardProperties(std::string_view i
 // synchronous observers from changing another board while rows are rebuilt.
 ii::core::Result<void> DocumentSession::updateArtboard(std::string_view id,std::optional<std::string> name,
                                                         std::optional<std::size_t> destination) {
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_ || editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     const std::string token(id);const auto *board=iiSharedCanvas::findArtboard(*document_,token);
@@ -276,7 +291,7 @@ std::string DocumentSession::canvasTransformStatus() const {
 }
 ii::core::Result<void> DocumentSession::rotateCanvas(double degrees) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (!std::isfinite(degrees)) return ii::core::fail(ErrorCode::invalid_argument,"Rotation must be finite");
     degrees=std::fmod(degrees,360.0);
@@ -340,7 +355,7 @@ ii::core::Result<void> DocumentSession::rotateCanvas(double degrees) {
 }
 ii::core::Result<void> DocumentSession::mirrorCanvas(bool horizontal) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (const auto reason=canvasTransformStatus(); !reason.empty()) return ii::core::fail(ErrorCode::unsupported,reason);
     if (document_->layers.empty()) return {};
@@ -381,7 +396,7 @@ ii::core::Result<void> DocumentSession::mirrorCanvas(bool horizontal) {
 }
 ii::core::Result<void> DocumentSession::resizeCanvasCentered(std::int32_t width,std::int32_t height) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (width<1 || height<1 || width>65536 || height>65536)
         return ii::core::fail(ErrorCode::out_of_range,"Canvas dimensions must be from 1 to 65536 pixels");
@@ -473,7 +488,7 @@ ii::core::Result<void> DocumentSession::projectHistoryState() {
     return current()?ii::core::Result<void>{}:ii::core::fail(ErrorCode::cancelled,"The active document changed during undo");
 }
 ii::core::Result<void> DocumentSession::setLayerVisible(std::string_view id,bool value) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     auto row=std::ranges::find_if(layers.get(),[&](const auto &candidate){return candidate->id==id;});
@@ -489,7 +504,7 @@ ii::core::Result<void> DocumentSession::setLayerVisible(std::string_view id,bool
     return {};
 }
 ii::core::Result<void> DocumentSession::setLayerOpacity(std::string_view id,double value) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
@@ -508,7 +523,7 @@ ii::core::Result<void> DocumentSession::setLayerOpacity(std::string_view id,doub
     return {};
 }
 ii::core::Result<void> DocumentSession::setLayerBlend(std::string_view id,RasterBlendMode value) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
@@ -527,7 +542,7 @@ ii::core::Result<void> DocumentSession::setLayerBlend(std::string_view id,Raster
     return {};
 }
 ii::core::Result<void> DocumentSession::setLayerTransform(std::string_view id,const AffineTransform &value) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
@@ -549,7 +564,7 @@ ii::core::Result<void> DocumentSession::setLayerTransform(std::string_view id,co
     return result.changed?changed(generation):ii::core::Result<void>{};
 }
 ii::core::Result<void> DocumentSession::setLayerRange(std::string_view id,std::int64_t first,std::int64_t end) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
@@ -574,7 +589,7 @@ ii::core::Result<void> DocumentSession::setLayerRange(std::string_view id,std::i
 }
 ii::core::Result<void> DocumentSession::moveLayerKey(std::string_view id,LayerKeyKind kind,std::int64_t from,std::int64_t to) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (selectingArtboard_) return ii::core::fail(ErrorCode::busy,"An artboard selection is in progress");
     if (!detail::layerInScope(*document_,selectedArtboard.get(),id))
@@ -636,7 +651,7 @@ ii::core::Result<void> DocumentSession::moveLayerKey(std::string_view id,LayerKe
 }
 ii::core::Result<void> DocumentSession::moveLayerRange(std::string_view requested,std::int64_t first,std::int64_t end) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     const auto count=std::int64_t(document_->timeline.frameCount);
@@ -701,7 +716,7 @@ ii::core::Result<void> DocumentSession::moveLayerRange(std::string_view requeste
 }
 ii::core::Result<std::string> DocumentSession::createLayer(iiSharedCanvas::LayerKind kind) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return std::unexpected(valid.error());
+    if (auto valid=editable(); !valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     bool bitmap=false,dynamic=false;
     switch (kind) {
@@ -783,7 +798,7 @@ ii::core::Result<std::string> DocumentSession::createLayer(iiSharedCanvas::Layer
 ii::core::Result<std::string> DocumentSession::insertGeneratedImage(std::uint64_t generation,std::string_view artboard,
     RasterLayer pixels,std::string name) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (auto valid=editable();!valid) return std::unexpected(valid.error());
     if (!document_ || documentGeneration.get()!=generation)
         return ii::core::fail(ErrorCode::cancelled,"The generation target document is no longer open");
     const auto *board=findArtboard(*document_,std::string(artboard));
@@ -823,7 +838,7 @@ ii::core::Result<std::string> DocumentSession::insertGeneratedImage(std::uint64_
 ii::core::Result<std::string> DocumentSession::insertGeneratedVideo(std::uint64_t generation,std::string_view artboard,
     iiSharedCanvas::VideoAsset video,iiSharedCanvas::FrameIndex start,std::string name) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (auto valid=editable();!valid) return std::unexpected(valid.error());
     if (!document_ || documentGeneration.get()!=generation)
         return ii::core::fail(ErrorCode::cancelled,"The generation target document is no longer open");
     const auto *board=findArtboard(*document_,std::string(artboard));
@@ -894,7 +909,7 @@ ii::core::Result<std::string> DocumentSession::insertGeneratedVideo(std::uint64_
 }
 ii::core::Result<std::string> DocumentSession::createAudioTrack() {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return std::unexpected(valid.error());
+    if (auto valid=editable(); !valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     struct Guard {bool &flag; explicit Guard(bool &value):flag(value){flag=true;} ~Guard(){flag=false;}} guard(editingStructure_);
@@ -936,7 +951,7 @@ ii::core::Result<std::string> DocumentSession::createAudioTrack() {
 }
 ii::core::Result<std::string> DocumentSession::duplicateLayer(std::string_view requested) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return std::unexpected(valid.error());
+    if (auto valid=editable(); !valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max())
@@ -1015,7 +1030,7 @@ ii::core::Result<std::string> DocumentSession::duplicateLayer(std::string_view r
 }
 ii::core::Result<void> DocumentSession::moveLayer(std::string_view requested,std::size_t destination) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     const auto rows=layers.get();const auto found=std::ranges::find_if(rows,[&](const auto &row){return row->id==requested;});
@@ -1041,7 +1056,7 @@ ii::core::Result<void> DocumentSession::moveLayer(std::string_view requested,std
 }
 ii::core::Result<void> DocumentSession::removeLayer(std::string_view requested) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another layer operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() ||
@@ -1080,7 +1095,7 @@ ii::core::Result<void> DocumentSession::removeLayer(std::string_view requested) 
     }
 }
 ii::core::Result<void> DocumentSession::editPublication(std::string_view key,std::string value) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (key!="title" && key!="description") return ii::core::fail(ErrorCode::invalid_argument,"Unknown publication field");
     auto metadata=document_->publicationMetadata.value_or(iiSharedCanvas::PublicationMetadata{});
@@ -1101,7 +1116,7 @@ ii::core::Result<void> DocumentSession::editPublication(std::string_view key,std
     return {};
 }
 ii::core::Result<void> DocumentSession::editPublicationSetting(std::string key,iiSharedCanvas::PublicationSetting value) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (key.empty()) return ii::core::fail(ErrorCode::invalid_argument,"Publication setting requires a key");
     auto metadata=document_->publicationMetadata.value_or(iiSharedCanvas::PublicationMetadata{});
@@ -1116,7 +1131,7 @@ ii::core::Result<void> DocumentSession::editPublicationSetting(std::string key,i
     return result.changed?changed(generation,false):ii::core::Result<void>{};
 }
 ii::core::Result<void> DocumentSession::removePublicationSetting(std::string_view key) {
-    if (auto valid=writable(); !valid) return valid;
+    if (auto valid=editable(); !valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (key.empty()) return ii::core::fail(ErrorCode::invalid_argument,"Publication setting requires a key");
     if (!document_->publicationMetadata || !document_->publicationMetadata->settings.contains(std::string(key))) return {};

@@ -45,6 +45,7 @@ class ArtboardExportService final : public std::enable_shared_from_this<Artboard
     std::shared_ptr<Bridge> bridge_;
     std::shared_ptr<std::atomic_bool> canceled_;
     ii::runtime::TaskToken wake_;
+    ii::core::ObservableSubscription accessObserver_;
     std::uint64_t next_=0,current_=0;
     bool active_=true,dialogPending_=false;
 };

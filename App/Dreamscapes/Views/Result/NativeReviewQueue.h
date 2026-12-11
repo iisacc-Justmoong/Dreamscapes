@@ -35,7 +35,7 @@ class QueueItem final {
   public:
     const std::string id, token;
     ii::core::Observable<std::string> title, stateLabel, modelLabel, detail, detailsLabel;
-    ii::core::Observable<bool> selected{false}, isFailed{false}, showProgress{false}, canCancel{false}, canInspectFailure{false};
+    ii::core::Observable<bool> selected{false}, isRunning{false}, isFailed{false}, showProgress{false}, canCancel{false}, canInspectFailure{false};
     ii::core::Observable<int> step{0}, total{0};
     void select();
     void cancel();

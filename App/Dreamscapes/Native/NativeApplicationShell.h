@@ -33,7 +33,7 @@
 #include <optional>
 #include <string>
 
-namespace dreamscapes::review {class ReviewGalleryModel;class ReviewPlaybackPort;class ReviewMediaModel;}
+namespace dreamscapes::review {class ReviewGalleryModel;class ReviewPlaybackPort;class ReviewMediaModel;class GenerationReviewWorkspace;}
 namespace dreamscapes::native {
 class SharedImageResolver;
 // A native window's presentation state; product services are deliberately not
@@ -96,6 +96,11 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<home::HomeComposerModel> composer() const {return composer_;}
     std::shared_ptr<generation::GenerationWorkspaceModel> generation(bool video) const {return video?videoGeneration_:imageGeneration_;}
     std::shared_ptr<review::Session> reviewSession() const {return reviewSession_;}
+    // The active progress page is mounted directly by the shell so its
+    // existing Quick Generate controls stay within iiGUI's content depth.
+    std::shared_ptr<review::GenerationReviewWorkspace> reviewWorkspace() const {
+        return reviewRoute_?reviewWorkspace_:std::shared_ptr<review::GenerationReviewWorkspace>{};
+    }
     // Creates one window-scoped preview using the explicitly connected file
     // worker and event loop. Returns empty when video import is unavailable.
     std::shared_ptr<review::ReviewPlaybackPort> createReviewPlayback() const;
@@ -168,11 +173,13 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<review::QueueModel> reviewQueue_;
     std::shared_ptr<home::HomeQueueModel> homeQueue_;
     std::shared_ptr<review::GenerationReviewBridge> generationReview_;
+    std::shared_ptr<review::GenerationReviewWorkspace> reviewWorkspace_;
     std::shared_ptr<failure::FailureDetailsModel> generationFailure_;
     bool imageGenerationAvailable_=false,videoGenerationAvailable_=false;
     std::weak_ptr<review::ReviewGalleryModel> reviewGallery_;
     std::weak_ptr<review::ReviewMediaModel> reviewMedia_;
     std::function<std::shared_ptr<review::ReviewPlaybackPort>()> reviewPlaybackFactory_;
+    std::function<void(std::string,std::function<void(vm::Value)>)> reviewDocumentReader_;
     std::shared_ptr<const lvui::native::ImageResolver<ii::gui::RasterImage>> reviewImages_;
     std::shared_ptr<SharedImageResolver> sharedImages_;
     std::shared_ptr<home::HomeLandingModel> homeLanding_;
@@ -184,6 +191,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     bool updatingRecentSelection_=false;
     std::optional<std::string> pendingRecentSelection_;
     std::shared_ptr<DocumentSession> documentSession_;
+    ii::core::ObservableSubscription documentAccessObserver_;
     std::shared_ptr<CanvasFileModel> canvasFiles_;
     std::shared_ptr<ArtboardExportService> artboardExport_;
     std::shared_ptr<ReviewFileSave> reviewFileSave_;
@@ -224,9 +232,10 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<NativeTitleBarModel> titleBar_;
     std::shared_ptr<preferences::GenerationPreferences> generationPreferences_;
     std::shared_ptr<LaunchLicense> license_;
-    ii::core::ObservableSubscription licenseGateObserver_,licenseCheckingObserver_,licenseDecidedObserver_;
+    ii::core::ObservableSubscription licenseGateObserver_,licenseCheckingObserver_,licenseDecidedObserver_,licenseAccessObserver_;
+    ii::core::ObservableSubscription licenseConnectedObserver_,licenseGrantObserver_,licenseSubjectObserver_;
     std::shared_ptr<NativeLicenseBridge> licenseGateBridge_;
-    bool editorRoute_=false,publishRoute_=false;
+    bool editorRoute_=false,publishRoute_=false,reviewRoute_=false;
     std::shared_ptr<canvas::WorkspaceModel> canvasWorkspace_;
     std::shared_ptr<home::HomeComposerPanelModel> composerPanel_;
     std::shared_ptr<home::HomeWorkspaceModel> workspace_;

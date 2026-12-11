@@ -41,7 +41,7 @@ struct Guard final {
 }
 ii::core::Result<std::string> DocumentSession::createLayerMask(std::string_view requested) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (auto valid=editable();!valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
@@ -74,7 +74,7 @@ ii::core::Result<std::string> DocumentSession::createLayerMask(std::string_view 
 }
 ii::core::Result<std::string> DocumentSession::createLassoMask(std::string_view requested,std::vector<iiSharedCanvas::Point> points) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (auto valid=editable();!valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if (points.size()<3 || points.size()>4096) return ii::core::fail(ErrorCode::invalid_argument,"A lasso needs 3 to 4096 points");
@@ -142,7 +142,7 @@ ii::core::Result<std::string> DocumentSession::createLassoMask(std::string_view 
 }
 ii::core::Result<std::string> DocumentSession::duplicateLayerMask(std::string_view requested,std::string_view requestedMask) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (auto valid=editable();!valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max())
@@ -181,7 +181,7 @@ ii::core::Result<std::string> DocumentSession::duplicateLayerMask(std::string_vi
 }
 ii::core::Result<void> DocumentSession::removeLayerMask(std::string_view requested,std::string_view requestedMask) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     const std::string layerId(requested),id(requestedMask);const auto *layer=findLayer(*document_,layerId);
@@ -199,7 +199,7 @@ ii::core::Result<void> DocumentSession::removeLayerMask(std::string_view request
 }
 ii::core::Result<void> DocumentSession::updateLayerMask(std::string_view requested,std::string_view requestedMask,const MaskPatch &patch) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     if ((patch.density && (!std::isfinite(*patch.density)||*patch.density<0||*patch.density>1)) ||
@@ -225,7 +225,7 @@ ii::core::Result<void> DocumentSession::updateLayerMask(std::string_view request
 }
 ii::core::Result<void> DocumentSession::setLayerMaskStackEnabled(std::string_view requested,bool value) {
     using namespace iiSharedCanvas;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
     const std::string layerId(requested);const auto *layer=findLayer(*document_,layerId);

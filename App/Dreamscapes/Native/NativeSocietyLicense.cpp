@@ -76,11 +76,11 @@ class SocietyProbe final : public LicenseProbe,public std::enable_shared_from_th
         retireMailbox();deviceReady(std::move(device));
     }
     void finish(LicenseDecision result) {
-        if (!active_ || delivered_) return;
-        delivered_=true;auto callback=completion_;if (callback) callback(std::move(result));
+        if (!active_) return;
+        auto callback=completion_;if (callback) callback(std::move(result));
     }
     void deviceReady(std::optional<AppDevice> device) {
-        if (!active_ || delivered_) return;
+        if (!active_) return;
         if (!device || device->id.size()!=64) {finish({false,false,"device_identity_unavailable",{}});return;}
         try {
             session_=std::make_unique<SocietySession>(loop_,SocietySessionOptions{.product_id="dreamscapes",.device=std::move(*device)});
@@ -101,7 +101,7 @@ class SocietyProbe final : public LicenseProbe,public std::enable_shared_from_th
     std::shared_ptr<DeviceMailbox> mailbox_;
     ii::runtime::TaskToken wake_;
     std::unique_ptr<SocietySession> session_;
-    bool started_=false,active_=false,delivered_=false;
+    bool started_=false,active_=false;
 };
 }
 std::shared_ptr<LicenseProbe> societyLicenseProbe(ii::runtime::EventLoop &loop,

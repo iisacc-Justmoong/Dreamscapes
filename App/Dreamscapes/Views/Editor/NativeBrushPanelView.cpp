@@ -49,7 +49,7 @@ NativeBrushPanelBackend::NativeBrushPanelBackend(std::shared_ptr<dreamscapes::ed
     std::shared_ptr<dreamscapes::editor::BrushPanelLayout> dimensions)
     :model(std::move(value)),layout(std::move(dimensions)),panelWidth(layout->width),panelHeight(layout->height),contentWidth(layout->contentWidth),
      size(model->size),hardness(model->hardness),opacity(model->opacity),flow(model->flow),
-     colorText(model->colorText),status(model->status),availability(model->availability),spec(dreamscapes::editor::brushPanelSpec()),
+     colorText(model->colorText),status(model->status),availability(model->availability),eraser(model->eraser),spec(dreamscapes::editor::brushPanelSpec()),
      sizeLabel(spec.size.label),hardnessLabel(spec.hardness.label),opacityLabel(spec.opacity.label),flowLabel(spec.flow.label),
      sizeMin(spec.size.minimum),sizeMax(spec.size.maximum),sizeStep(spec.size.step),
      hardnessMin(spec.hardness.minimum),hardnessMax(spec.hardness.maximum),hardnessStep(spec.hardness.step),

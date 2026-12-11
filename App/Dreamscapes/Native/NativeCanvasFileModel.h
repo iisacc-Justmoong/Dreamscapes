@@ -55,11 +55,11 @@ class CanvasFileModel final : public std::enable_shared_from_this<CanvasFileMode
     Submit submit_;
     std::shared_ptr<Bridge> bridge_;
     ii::runtime::TaskToken wake_;
-    ii::core::ObservableSubscription identityObserver_,dirtyObserver_,documentObserver_;
+    ii::core::ObservableSubscription identityObserver_,dirtyObserver_,documentObserver_,accessObserver_;
     std::optional<CanvasFileVersion> version_;
     std::function<void()> opened_;
     std::stop_source openStop_;
     std::uint64_t next_=0,current_=0;
-    bool active_=true;
+    bool active_=true,writing_=false;
 };
 }

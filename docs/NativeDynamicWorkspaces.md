@@ -9,19 +9,17 @@ To restore verification, configure `build/` with
 `-DDREAMSCAPES_ENABLE_LICENSE_VERIFICATION=ON`, rebuild and reinstall the app.
 An already running process keeps its original launch configuration.
 
-When verification is enabled, the native app presents its workspace while iiAccountManager checks the
-Society license asynchronously. Exactly one automatic check is started for
-each app process. The first completed decision is kept as a runtime boolean
-until exit; later callbacks cannot revoke a successful session or open a
-repeating gate. A failed check displays iiLicenseManager's existing LVUI
-Society gate, and opening Society requires an explicit user action. With the
-single-check contract, a new check requires an app restart. The check never
-edits a canvas or stores a license grant inside an `.iisc` file.
-The Account settings category projects the current session's connection,
-license result and verified account identifier as read-only fields. Checking,
-an unavailable verifier and an explicit denial remain distinct states; no
-token or inferred account is displayed. Replacing or disconnecting a session
-stops the previous check and removes its projected values.
+검증을 켜면 작업 화면을 표시하되 Society의 첫 판정 전에는 열람 전용으로 둔다.
+기존 iiAccountManager `SocietySession`의 확인이 거부되거나 불가능해도 화면을
+잠그지 않고 열람 전용 상태와 알림을 유지한다. 성공 판정이 오면 쓰기 권한을
+복원하고, 후속 확인이 실패하면 열람 전용으로 돌아간다. 활성 세션에서 늦게 온
+확인 결과도 반영하며 종료된 세션의 응답은 무시한다. 확인은 캔버스를 수정하거나
+`.iisc`에 허가를 저장하지 않는다. Account 설정은 연결 상태와 라이선스 결과,
+확인된 계정 식별자를 읽기 전용으로 표시한다.
+
+이 경로는 기존 로컬 계정 토큰을 사용한다. 최신 SOC-4 서명 검증 결과와 7일 유예,
+30일 체험판은 아직 연결되지 않았으므로 완성된 출시 라이선스 정책이 아니다.
+과거 전체 차단 모드는 호환성 검사용 명시적 선택지로 남아 있다.
 
 ## Editor actions
 
@@ -696,16 +694,16 @@ the worker, not an independent playback test by Dreamscapes.
 Sequential video offload explicitly requests the SDK's `--low-vram` mode and
 requires CPU text encoding and VAE tiling, which that mode enforces. An older
 installed SDK without the flag reports a worker error instead of silently
-claiming low-VRAM execution. Video review currently has no native playback or
-poster provider, and the history projection does not yet restore the video
-worker's detailed sidecar metadata.
+claiming low-VRAM execution. The connected native playback provider can play
+video results, but a generated video need not contain a poster. The history
+projection does not yet restore the video worker's detailed sidecar metadata.
 The queue-to-review projection supplies the existing LVUI queue, Home queue,
 and result-selection models with actual session jobs and committed outputs.
 Progress-only updates do not replace the result list. Filtering a job changes
 the review projection, not the queue or the files.
-The generation review route uses the existing Figma queue, results, and
-inspector composition. Its controls must use the same session as the submitted
-job; the Society history route remains a separate result source.
+The generation progress route uses the same queue, result selection, and
+Quick Generate draft as the submitted job; the Society history route remains
+a separate result source.
 When a provider reports failure, the queue can open the existing selectable,
 copyable failure view with the submitted settings, observed stage, and original
 provider error. A provider error is evidence, not an inferred root cause or an
@@ -758,7 +756,88 @@ rejected edits, navigation and changes to view state. These tests do not launch
 the app, use real account credentials, upload content or prove visual parity or
 end-to-end device behavior. The other migrated view stubs remain static.
 
-시작 라이선스 검사는 기기 식별과 Society 로컬 채널을 포함해 900ms에 판정
-기한을 둔다. 지연 시 허가하지 않고, 이미 전달받은 결과와 종료된 세션의 늦은
-응답은 섞지 않는다. 정상 이벤트 루프와 OS 스케줄링이 전제이며, 별도 프로세스의
-합성 서명 토큰 검사는 설치된 데몬이나 실제 계정의 검증을 대신하지 않는다.
+시작 라이선스 검사는 기기 식별과 Society 로컬 채널을 포함해 900ms에 최초 판정
+기한을 둔다. 지연 시 열람 전용을 유지하고 활성 세션의 후속 결과로 권한을 갱신한다.
+정상 이벤트 루프와 OS 스케줄링이 전제이며, 합성 판정 검사는 설치된 데몬이나
+실제 계정의 검증을 대신하지 않는다.
+
+## 열람 전용 권한 기반과 남은 라이선스 연결
+
+`DocumentSession::setReadOnly()`는 창을 소유한 호출자가 소유 스레드에서
+전달하는 권한 상태이다. 열람 전용인 동안 기존 문서의 열기, 아트보드와 레이어
+선택, 타임라인 탐색은 허용한다. 문서 편집과 실행 취소·다시 실행은 거부하며
+문서의 변경 내용과 이력을 보존한다. 저장·다른 이름으로 저장, 아트보드 내보내기,
+결과 파일 저장, 게시 및 새 생성 요청은 허용하지 않는다. 생성 버튼과 저장·내보내기
+가능 상태도 이 권한을 반영한다. 권한이 복구되면 기존 이력과 작업 초안을 유지하면서
+사용 가능한 작업을 다시 제공한다. 저장하지 않은 문서는 다른 문서로 조용히 교체하지 않는다.
+
+권한이 제한되면 대기 중인 생성 작업과 내보내기·결과 저장을 취소하도록 요청하고,
+아직 응답하지 않은 내보내기 대화상자를 무효화한다. 이미 실행 중인 파일 쓰기와
+외부 게시는 협조적 취소 범위를 넘어 완료될 수 있으므로, 이 기반만으로 전환 시점의
+모든 부수 효과가 즉시 중단된다고 보장하지 않는다.
+
+이 권한 상태는 검증 ON 구성의 기존 Society 라이선스 판정에 연결되어 있다. 그러나
+이 변경만으로 Dreamscapes #13은 해결되지 않는다. 30일 체험판의 시작·영속성·만료와
+최신 SOC-4 서명 검증 결과·7일 유예 상태를 연결하고 실제 갱신 경로를 검증해야 한다.
+현재 라이선스 검사는 기본 OFF이다. Dreamscapes가 사용하는 iiAccountManager
+설치본은 최신 Society 검증 상태 API를 포함하지 않는다. 또한 현재 소스에서 서버의
+미보유 검증 응답은 `license: null`을 반환하지만 Society 디코더는 객체를 요구한다.
+`--iisaccson-stdin`은 셸 라이선스 초기화 이전에 실행되므로 이 열람 전용 권한의
+적용 범위 밖이다. 이들은 실제 서비스 실행 없이 소스를 대조해 확인한 연동 과제이다.
+
+2026-12-11 macOS arm64 `build/`에서 검증 ON과 OFF 전체 빌드가 통과했다. ON에서
+실제 창을 띄우는 세 검사를 제외한 자동 회귀 검사 172개와 관련 핵심 검사 8개가
+통과했고, 원래 OFF 설정으로 복원한 뒤 핵심 검사 4개도 통과했다. 검사는 주입된
+판정과 가짜 작업자를 사용했으며 실제 체험판, 계정, 갱신, 라이선스 서비스, GUI
+조작 또는 모델 추론을 검증하지 않았다.
+
+## 실제 생성 현황 화면
+
+[Figma 생성 현황](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1978-4099)을
+기준으로 `review` 경로를 LVUI와 iiGUI의 실제 생성 세션에 연결한다. 왼쪽은 실행·대기·
+완료 작업 수와 가로 폭을 채우는 결과 썸네일을 표시한다. 생성기가 현재 작업의 실제
+미리보기를 `QueueProgress::previewSource`로 보고할 때에만 그 미리보기를 목록과 중앙에
+표시하며, 보고하지 않은 프레임을 만들지 않는다. 포스터가 없는 영상이나 미리보기
+소스가 없는 결과는 선택 가능한 대체 타일로 남긴다. 중앙은 선택된 실제 이미지 또는
+영상을 표시하고, 재생 공급자가 연결된 영상에는 기존 재생 제어를 제공한다.
+
+명시적인 선택이 없으면 새로 확정된 결과를 따라가고, 사용자가 선택한 결과는 새 결과가
+도착하거나 Quick Generate로 다른 작업을 대기열에 추가해도 유지한다. Quick Generate는
+홈과 같은 초안과 생성 명령을 사용하며 활성 현황 화면을 다시 만들지 않는다. 기존 결과
+검토 화면은 `Review all`에서 열 수 있다. 좁은 창에서는 Results, Preview, Details를
+전환하며 결과를 고르면 미리보기로 돌아간다. 실패 상세와 실행 작업 취소도 실제 큐에
+전달한다. 별도 문서가 열린 상태에서도 이 경로는 생성 현황을 셸에 직접 마운트한다.
+
+인스펙터는 선택 결과가 제공한 생성 모델, 확인된 시드, 샘플링 설정과 프롬프트, 출력
+크기·비율 및 영상 길이·프레임 속도를 표시한다. 새 PNG의 색상 형식과 샘플 비트 깊이는
+검증된 PNG 헤더에서 읽는다. 미기록 항목은 `Not recorded`로 표시하고, 요청에 사용된
+임의 시드를 실제 결과의 확정 시드로 간주하지 않는다. 실행 미리보기의 진행 단계나
+작업 상태는 제공된 값만 사용한다.
+
+결과에 명시된 로컬 `linkedDocumentPath` 또는 로컬 `file://` `documentSource`가 있을 때만
+파일 작업자에서 `.iisc` 스냅샷을 읽어 형식, 캔버스, 레이어·에셋, 아트보드, 타임라인,
+생성 데이터와 저장 리비전을 투영한다. 생성된 PNG에 `.iisc`가 자동으로 만들어지거나
+연결된다고 가정하지 않는다. 선택이나 경로가 바뀐 뒤 도착한 이전 읽기 결과는 버리며,
+읽을 수 없는 문서는 `Unavailable`로 구분한다. 파일과 열린 편집 문서는 수정하지 않는다.
+현재 Dreamscapes 빌드가 연결한 iiSharedCanvas 설치본은 형식 1.22까지 지원하고 최신
+색상·픽셀 종횡비 API를 포함하지 않는다. 그 설치본이 읽지 못하는 최신 `.iisc` 정보는
+사용할 수 없으며, 최신 API가 연결되면 해당 문서의 색상 정보도 투영한다.
+
+2026-12-11 macOS arm64 `build/` 전체 빌드와 창을 직접 띄우지 않는 자동 회귀 검사
+171개가 통과했다. 검사에는 실제 임시 `.iisc` 읽기, 오래된 읽기 결과 폐기, URL 경로,
+실행 미리보기, 이미지·영상 타일 입력, 셸 마운트, 좁은 창, 기존 검토 화면 전환과
+Quick Generate 재요청이 포함된다. 실제 앱 창 조작, 모델 추론, 운영 서비스 연결과 다른
+플랫폼 실행은 수행하지 않았다.
+
+---
+수정: Codex (GPT-6) · 2026-12-11 12:27 KST · 열람 전용 권한 기반과 미연결된 라이선스 과제 기록
+수정: Codex (GPT-6) · 2026-12-11 12:48 KST · 기존 라이선스 판정과 열람 전용 경로의 연결 및 검증 범위 반영
+수정: Codex (GPT-6) · 2026-12-11 12:50 KST · 독립 에이전트 명령의 권한 적용 범위 기록
+수정: Codex (GPT-6) · 2026-12-11 21:10 KST · 생성 현황 화면의 실제 큐·미디어·문서 정보 연결과 검증 범위 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-11T12:27:58+09:00 | 열람 전용 권한 경계, 취소 범위와 검증 결과 기록
+- 변경: Codex | 2026-12-11T12:48:26+09:00 | 검증 ON 판정의 열람 전용 연결, 후속 상태 반영과 양쪽 빌드 검증 기록
+- 변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시
+- 변경: Codex | 2026-12-11T21:10:53+09:00 | 생성 현황 화면과 문서 메타데이터, 사용 가능한 SDK 범위 및 회귀 검사 기록

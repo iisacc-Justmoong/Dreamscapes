@@ -7,36 +7,26 @@ Configure `build/` with `-DDREAMSCAPES_ENABLE_LICENSE_VERIFICATION=ON` and
 rebuild and reinstall to restore the policy described below. Running processes
 must be restarted to use a changed build.
 
-When enabled, a signed, device-bound grant is checked in the background after the workspace becomes visible and remains
-valid for the lifetime of that application run. A later daemon disconnect or
-token expiry does not relock an already authorized workspace; each new launch
-must obtain and verify a new decision. The local broker is hosted by the Society
-background service and does not require the Society window to be open.
-If the default broker is unavailable, the native client starts the installed
-license-only daemon without a window and retries the local connection. On macOS
-it looks in the user's Applications folder and then `/Applications`; Linux uses
-the standard binary locations. `SOCIETY_DAEMON_EXECUTABLE` selects an absolute
-alternative. Starting a daemon never substitutes for verifying its signed reply.
+## 현재 네이티브 계정 경로
 
-Society owns the iisacc.com account, browser sign-in and online license lookup.
-Dreamscapes requests its license decision from Society through iiAccountManager
-Native `SocietySession` over the same-user local channel. Dreamscapes does not
-receive passwords, online cookies or bearer credentials. It verifies the signed
-response, device, product and expiry before granting access; signed denial,
-invalid responses and an unavailable Society fail closed. Each application run
-makes one license decision. After a denial or unavailable result, restart the
-application to request a new decision; opening Society does not alter the result
-of an already completed run. Sign-out is performed in
-Society and affects its account rather than a separate Dreamscapes session.
+검증 ON 구성에서 Dreamscapes는 동일 사용자의 로컬 채널과 iiAccountManager
+`SocietySession`으로 기존 서명된 계정 허가를 비동기 확인한다. 확인 중이거나
+확인에 실패하면 기존 프로젝트와 시작 화면을 열람할 수 있고, 생성·편집·저장·
+내보내기·게시를 제한한다. 이후 활성 세션에 성공 판정이 도착하면 쓰기 권한을
+복원하며, 후속 거부는 보존된 초안을 열람 전용으로 전환한다. 최초 900ms 기한이
+지나도 활성 세션의 후속 결과는 반영한다. 기존 데몬 경로, 계정 자격증명 소유권과
+로컬 계정 토큰 검증은 iiAccountManager와 Society가 담당한다.
 
-시작 시 작업 화면을 먼저 표시하고 이벤트 루프에 Society 라이선스의 비동기 확인을 예약한다.
-확인 중이라는 사실은 유효한 라이선스의 증거가 아니며, 생성 요청과 비시각적
-호출의 기존 권한 검사는 계속 유효하다. 검증 결과가 명시적 거부 또는 확인
-불가이면 iiLicenseManager의 안내 화면을 표시한다. 이 실행의 첫 확인이
-끝나면 성공 여부와 상태를 메모리에 고정하고 자동 확인, 포커스 변경 및
-명령으로 인한 재확인을 중단한다. Society에 로그인한 뒤 다시 확인하려면
-앱을 재시작한다. 성공한 결정은 대몬 연결 해제나 토큰 만료 이후에도 앱을
-종료할 때까지 유지되며 디스크에 영속화하지 않는다.
+이 구현은 아직 30일 체험판이나 최신 SOC-4 서명 응답의 만료·철회·7일 유예 판정을
+소비하지 않는다. 따라서 계정 허가의 성공만으로 최신 유료 라이선스가 유효하다고
+보장할 수 없고 Dreamscapes #13은 미해결이다. 검증 OFF에서는 라이선스 판정을
+생성하지 않으며 이 경로로 열람 전용 상태를 적용하지 않는다. 실제 계정·갱신·데몬과
+GUI 동작은 이번 자동 검사에서 실행하지 않았다. `--iisaccson-stdin`은 셸 초기화 전에
+실행되므로 이 열람 전용 권한 경계가 아직 적용되지 않는다.
+
+## 이전 전체 차단 경로의 기록
+
+아래는 이전 전체 차단 화면 및 당시 테스트의 기록이며 현재 앱의 기본 경로가 아니다.
 
 The macOS and Windows source configurations select iiLicenseManager's LVUI license gate
 and its independent `iiLicenseManager::Presentation` model. Dreamscapes
@@ -87,3 +77,12 @@ present, and a strict deep code-signature verification passed. This inspection
 does not establish visible-window or license-service behavior. The subsequently
 added C model-lease API was verified in a separate SDK staging package; this
 bundle has not been rebuilt to include that later C API revision.
+
+---
+수정: Codex (GPT-6) · 2026-12-11 12:48 KST · 현재 열람 전용 계정 경로와 과거 차단 기록 구분
+수정: Codex (GPT-6) · 2026-12-11 12:50 KST · 독립 에이전트 명령의 권한 공백 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-11T12:48:26+09:00 | 검증 ON의 후속 판정과 미완료 SOC-4·체험판 한계 기록
+- 변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시

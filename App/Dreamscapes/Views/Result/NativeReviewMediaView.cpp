@@ -18,6 +18,7 @@ std::string NativeReviewMediaBackend::previewMessage() const {
     if (model->showFrame.get()) return {};
     const auto source=model->previewSource.get();
     if (source.empty()) {
+        if (model->controlsVisible.get() && !model->canControl.get()) return model->strings.unavailable;
         if (model->controlsVisible.get() && !model->strings.videoReady.empty())
             return model->playing.get()?model->strings.loading:model->strings.videoReady;
         return model->strings.noResult;

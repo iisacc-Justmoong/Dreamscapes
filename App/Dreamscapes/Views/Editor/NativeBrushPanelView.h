@@ -29,6 +29,7 @@ class NativeBrushPanelBackend final {
     std::shared_ptr<dreamscapes::editor::BrushPanelLayout> layout;
     ii::core::Observable<double> &panelWidth,&panelHeight,&contentWidth,&size,&hardness,&opacity,&flow;
     ii::core::Observable<std::string> &colorText,&status,&availability;
+    ii::core::Observable<bool> &eraser;
     const dreamscapes::editor::BrushPanelSpec spec;
     const std::string sizeLabel,hardnessLabel,opacityLabel,flowLabel;
     const double sizeMin,sizeMax,sizeStep,hardnessMin,hardnessMax,hardnessStep,opacityMin,opacityMax,opacityStep,flowMin,flowMax,flowStep;

@@ -10,6 +10,28 @@ void good(ii::core::Result<void> value) {if (!value) throw std::runtime_error(va
 int main() {
     try {
         using namespace dreamscapes;
+        {
+            ii::runtime::EventLoop events;std::vector<std::function<void()>> pending;
+            auto shell=native::NativeApplicationShell::create(native::queueReadySvg);
+            good(shell->setGenerationModelCatalog({{"image-a","Image A",true,false}}));
+            good(shell->connectGenerationQueue(events,[&](auto task){pending.push_back(std::move(task));return true;},
+                [](const auto &,const auto &canceled,const auto &,const auto &) {
+                    return generation::QueueCompletion{canceled.load()?generation::QueueState::Canceled:
+                        generation::QueueState::Completed,{}};
+                },true,false));
+            good(shell->navigate("image"));good(shell->generation(false)->edit("prompt","Fixture"));
+            good(shell->generation(false)->submit());
+            good(shell->navigate("image"));good(shell->generation(false)->submit());
+            const auto jobs=shell->generationQueue()->jobs.get();
+            check(jobs.size()==2 && pending.size()==1 && jobs[1]->state.get()==generation::QueueState::Queued,
+                  "generation cancellation fixture was not queued");
+            good(shell->documentSession()->setReadOnly(true));
+            check(jobs[1]->state.get()==generation::QueueState::Canceled,
+                  "view-only access did not cancel queued generation");
+            auto work=std::move(pending.front());pending.clear();work();(void)events.poll();
+            check(jobs[0]->state.get()==generation::QueueState::Canceled,
+                  "view-only access did not cancel running generation");
+        }
         ii::runtime::EventLoop loop;std::vector<std::function<void()>> tasks;
         auto app=native::NativeApplicationShell::create(native::queueReadySvg);
         app->reportGenerationError(false,"Generator unavailable");
@@ -43,6 +65,12 @@ int main() {
         good(app->generation(false)->edit("width","768"));
         check(app->generation(false)->canGenerate.get() && !app->generation(true)->canGenerate.get(),
               "provider capabilities were not reflected in generation controls");
+        good(app->documentSession()->setReadOnly(true));
+        check(!app->generation(false)->canGenerate.get() && !app->generation(false)->submit() &&
+              app->generationQueue()->jobs.get().empty(),
+              "view-only access admitted a generation job");
+        good(app->navigate("home"));good(app->navigate("image"));
+        good(app->documentSession()->setReadOnly(false));
         good(app->generation(false)->submit());
         check(app->generationQueue()->jobs.get().size()==1 && tasks.size()==1 &&
               app->reviewQueue()->running.get()==1 && !app->atHome.get(),"advanced submission did not start the review session");
@@ -103,6 +131,12 @@ int main() {
         check(app->generationQueue()->jobs.get().size()==4 && tasks.size()==1 &&
               vm::text(vm::get(app->generationQueue()->jobs.get().back()->request.parameters,"prompt"))=="Quick prompt",
               "Home submission did not use the same queue");
+        const auto reviewPage=app->page.get();
+        good(app->composer()->dispatch(home::HomeComposerCommandKind::editPrompt,"Another quick prompt"));
+        good(app->composer()->dispatch(home::HomeComposerCommandKind::submit));
+        check(app->generationQueue()->jobs.get().size()==5 && app->page.get()==reviewPage &&
+              vm::text(vm::get(app->generationQueue()->jobs.get().back()->request.parameters,"prompt"))=="Another quick prompt",
+              "quick generation rebuilt the active review or failed to enqueue another job");
         const auto &quickParameters = app->generationQueue()->jobs.get().back()->request.parameters;
         check(vm::number(vm::get(quickParameters,"width"))==2304 && vm::number(vm::get(quickParameters,"height"))==4096,
               "the selected 4K dimensions did not reach the generation queue");

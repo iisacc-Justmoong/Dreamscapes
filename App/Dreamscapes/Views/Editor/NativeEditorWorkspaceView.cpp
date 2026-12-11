@@ -72,7 +72,7 @@ std::shared_ptr<PanelSource> PanelSource::create(const std::shared_ptr<Workspace
         if (auto self=weak.lock()) {
             self->brush_=brush?brushPanelSource(brush):nullptr;
             (void)self->brushSurface.set(brush?brushSurfaceSource(brush):nullptr);
-            if (auto value=workspace.lock();value && value->activePanel.get()=="brush")
+            if (auto value=workspace.lock();value && (value->activePanel.get()=="brush" || value->activePanel.get()=="eraser"))
                 (void)self->current.set(self->brush_?self->brush_:self->layer_);
         }
     },true);
@@ -81,7 +81,7 @@ std::shared_ptr<PanelSource> PanelSource::create(const std::shared_ptr<Workspace
             panel=="elements"?self->elements_:panel=="text"?self->text_:panel=="mask"?self->mask_:panel=="background-color" && self->color_?self->color_:
             panel=="audio" && self->audio_?self->audio_:panel=="light" && self->light_?self->light_:
             panel=="effects" && self->effects_?self->effects_:
-            panel=="brush" && self->brush_?self->brush_:self->layer_);
+            (panel=="brush" || panel=="eraser") && self->brush_?self->brush_:self->layer_);
     },true);
     return source;
 }

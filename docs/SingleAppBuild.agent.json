@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/SingleAppBuild.md",
-    "sha256": "86891e0dec55c5cbb780035f80ac3b08d71d31cd5077799636c2c9ba150bb5e2",
-    "bytes": 9797,
-    "line_count": 80,
+    "sha256": "39dd55ea6a01b41d92621dbc3fc8b8ffe34170f5e5226dd08ef2aaae1729bfab",
+    "bytes": 13724,
+    "line_count": 123,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -319,55 +319,213 @@
       "raw": "\n"
     },
     {
-      "kind": "thematic_break",
+      "kind": "heading",
       "start_line": 75,
       "end_line": 75,
-      "raw": "---\n",
+      "raw": "## Society 직접 관리 릴리스 준비\n",
+      "level": 2,
+      "title": "Society 직접 관리 릴리스 준비",
       "id": "b000042"
     },
     {
-      "kind": "paragraph",
+      "id": "b000043",
+      "kind": "blank",
       "start_line": 76,
       "end_line": 76,
-      "raw": "수정: Codex (OpenAI Codex) · 2026-12-09 16:01 KST · 0.2.1 빌드·배포와 검증 범위 기록\n",
-      "id": "b000043"
+      "raw": "\n"
     },
     {
-      "id": "b000044",
-      "kind": "blank",
+      "kind": "paragraph",
       "start_line": 77,
-      "end_line": 77,
+      "end_line": 80,
+      "raw": "macOS arm64의 서명된 0.2.1 앱 이미지를 최초 설치 기준으로 보존하고, 0.2.2 앱\n트리와 그 기준에만 적용되는 `iiapp1` 증분을 준비한다. Society가 앱을 직접 검증·적용하며\n설치 패키지를 실행하지 않는다. 이 항목은 준비 중인 계약이며 실제 배포와 적용 성공은\n별도의 확인 결과로 기록한다.\n",
+      "id": "b000044"
+    },
+    {
+      "id": "b000045",
+      "kind": "blank",
+      "start_line": 81,
+      "end_line": 81,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 82,
+      "end_line": 86,
+      "raw": "0.2.1의 서명된 기준본 사본에 0.2.2 변경분을 준비하고, 실행 잠금에 의한 교체 차단과\n해제 후 Society 트랜잭션 적용을 확인했다. 적용 사본의 이미지 SHA-256은\n`9403b9ad99b7e705c32dc3eda3677bcbc6f2c86b16d4d5eed9c1bc5b7115b4f4`이고,\n서명과 Gatekeeper 평가가 통과했다. 독립 작업자와 실제 설치된 앱은 이 시험에 사용하지\n않았으며, 실제 제거·재설치와 운영 업데이트 목록 등록은 미완료이다.\n",
+      "id": "b000046"
+    },
+    {
+      "id": "b000047",
+      "kind": "blank",
+      "start_line": 87,
+      "end_line": 87,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 88,
+      "end_line": 91,
+      "raw": "공개 HTTPS의 0.2.1 `iiapp1` 전체 해시를 확인하고 Society의 직접 설치 함수를 이용해\n격리된 비공개 디렉터리에 배치했다. 배치 전후 서명, 설치 결과 해시·Gatekeeper 평가,\n실행 잠금 생성과 기존 대상 덮어쓰기 거부가 통과했다. 다운로드는 별도 검증 도구가\n수행했으며 실제 Society 창과 사용자 설치 경로는 이 시험에 사용하지 않았다.\n",
+      "id": "b000048"
+    },
+    {
+      "id": "b000049",
+      "kind": "blank",
+      "start_line": 92,
+      "end_line": 92,
       "raw": "\n"
     },
     {
       "kind": "heading",
-      "start_line": 78,
-      "end_line": 78,
-      "raw": "## 작성·변경 기록\n",
+      "start_line": 93,
+      "end_line": 93,
+      "raw": "## 2026-12-11 Dreamscapes 0.3.2 macOS 배포\n",
       "level": 2,
-      "title": "작성·변경 기록",
-      "id": "b000045"
+      "title": "2026-12-11 Dreamscapes 0.3.2 macOS 배포",
+      "id": "b000050"
     },
     {
-      "id": "b000046",
+      "id": "b000051",
       "kind": "blank",
-      "start_line": 79,
-      "end_line": 79,
+      "start_line": 94,
+      "end_line": 94,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 95,
+      "end_line": 100,
+      "raw": "운영 중이던 0.2.2에서 0.1.0을 더해 0.3.2로 올렸다. Apple Silicon과\nmacOS 27.2 이상을 대상으로 하며, `resources/iiSDKBuilder/macos-release.json`은\n현재 제품이 사용하는 정적 SDK 연결을 명시적으로 허용한다. 실제 선택된 LVUI와\n연쇄 의존성을 분리된 앱 복사본에 모으고 호스트 전용 경로를 제거한 다음,\niiSDKBuilder의 앱 빌드·패키지·설치기 생성이 통과했다. 빌더의 애드혹 결과와\n별도로 최종 배포 앱 및 설치기를 Developer ID로 서명하고 Apple 공증을 받았다.\n",
+      "id": "b000052"
+    },
+    {
+      "id": "b000053",
+      "kind": "blank",
+      "start_line": 101,
+      "end_line": 101,
       "raw": "\n"
     },
     {
       "kind": "list",
-      "start_line": 80,
-      "end_line": 80,
-      "raw": "- 변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록\n",
+      "start_line": 102,
+      "end_line": 105,
+      "raw": "- 앱 이미지: [Dreamscapes 0.3.2 iiapp1](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/Dreamscapes-0.3.2.iiapp), 236,878,675바이트, SHA-256 `9cdd88bbb64f717124fc85139377bc3165f33fa24c6cd955fc2553905470cb53`.\n- 설치기: [Dreamscapes 0.3.2 pkg](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/iisacc-Dreamscapes-0.3.2-macos-arm64.pkg), 54,013,412바이트, SHA-256 `92691b90c0b9c27e557b0594a61f28afd3c584c05b17a2c02deca76736e1e42f`.\n- 0.2.1 및 0.2.2의 서명된 기준 앱 각각에 대한 `iiapp1` 변경분을 만들고, 복원한 앱의 대상 해시·서명·공증·Gatekeeper 평가를 확인했다.\n- 전체 공개 다운로드의 크기와 해시는 원본과 일치했다. 운영 업데이트 카탈로그와 공개 제품 목록은 0.3.2를 가리킨다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "앱 이미지: [Dreamscapes 0.3.2 iiapp1](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/Dreamscapes-0.3.2.iiapp), 236,878,675바이트, SHA-256 `9cdd88bbb64f717124fc85139377bc3165f33fa24c6cd955fc2553905470cb53`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "설치기: [Dreamscapes 0.3.2 pkg](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/iisacc-Dreamscapes-0.3.2-macos-arm64.pkg), 54,013,412바이트, SHA-256 `92691b90c0b9c27e557b0594a61f28afd3c584c05b17a2c02deca76736e1e42f`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "0.2.1 및 0.2.2의 서명된 기준 앱 각각에 대한 `iiapp1` 변경분을 만들고, 복원한 앱의 대상 해시·서명·공증·Gatekeeper 평가를 확인했다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "전체 공개 다운로드의 크기와 해시는 원본과 일치했다. 운영 업데이트 카탈로그와 공개 제품 목록은 0.3.2를 가리킨다.",
+          "checked": null
+        }
+      ],
+      "id": "b000054"
+    },
+    {
+      "id": "b000055",
+      "kind": "blank",
+      "start_line": 106,
+      "end_line": 106,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 107,
+      "end_line": 108,
+      "raw": "GUI 창과 실제 애플리케이션 실행이 필요한 4개 검사를 제외한 자동 검사 171개가\n통과했다. 실제 사용자 설치본의 업데이트, 앱 실행 및 모델 생성은 수행하지 않았다.\n",
+      "id": "b000056"
+    },
+    {
+      "id": "b000057",
+      "kind": "blank",
+      "start_line": 109,
+      "end_line": 109,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 110,
+      "end_line": 110,
+      "raw": "---\n",
+      "id": "b000058"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 111,
+      "end_line": 115,
+      "raw": "수정: Codex (OpenAI Codex) · 2026-12-09 16:01 KST · 0.2.1 빌드·배포와 검증 범위 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 00:55 KST · Society 증분 대상 릴리스의 준비 범위 명시\n수정: Codex (OpenAI Codex) · 2026-12-11 03:17 KST · 서명 사본의 증분 트랜잭션 결과와 실제 설치 검증 한계 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 03:25 KST · 공개 기준 이미지의 격리 직접 설치 결과 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 21:42 KST · Dreamscapes 0.3.2 유통과 검증 결과 기록\n",
+      "id": "b000059"
+    },
+    {
+      "id": "b000060",
+      "kind": "blank",
+      "start_line": 116,
+      "end_line": 116,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 117,
+      "end_line": 117,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000061"
+    },
+    {
+      "id": "b000062",
+      "kind": "blank",
+      "start_line": 118,
+      "end_line": 118,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 119,
+      "end_line": 123,
+      "raw": "- 변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록\n- 변경: Codex | 2026-12-11T00:55:00+09:00 | 0.2.1 기준과 0.2.2 증분 대상의 준비 계약 기록\n- 변경: Codex | 2026-12-11T03:17:18+09:00 | 격리된 0.2.1 → 0.2.2 서명 앱 트랜잭션 검증 결과 기록\n- 변경: Codex | 2026-12-11T03:25:28+09:00 | 공개 0.2.1 이미지의 격리 직접 설치와 검증 한계 기록\n- 변경: Codex | 2026-12-11T21:42:45+09:00 | Dreamscapes 0.3.2 유통과 검증 결과 기록\n",
       "items": [
         {
           "marker": "-",
           "text": "변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록",
           "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T00:55:00+09:00 | 0.2.1 기준과 0.2.2 증분 대상의 준비 계약 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T03:17:18+09:00 | 격리된 0.2.1 → 0.2.2 서명 앱 트랜잭션 검증 결과 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T03:25:28+09:00 | 공개 0.2.1 이미지의 격리 직접 설치와 검증 한계 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T21:42:45+09:00 | Dreamscapes 0.3.2 유통과 검증 결과 기록",
+          "checked": null
         }
       ],
-      "id": "b000047"
+      "id": "b000063"
     }
   ],
   "outline": [
@@ -396,12 +554,28 @@
       "start_line": 56
     },
     {
-      "block_id": "b000045",
+      "block_id": "b000042",
+      "parent_id": "b000032",
+      "level": 2,
+      "title": "Society 직접 관리 릴리스 준비",
+      "anchor": "society-직접-관리-릴리스-준비",
+      "start_line": 75
+    },
+    {
+      "block_id": "b000050",
+      "parent_id": "b000032",
+      "level": 2,
+      "title": "2026-12-11 Dreamscapes 0.3.2 macOS 배포",
+      "anchor": "2026-12-11-dreamscapes-032-macos-배포",
+      "start_line": 93
+    },
+    {
+      "block_id": "b000061",
       "parent_id": "b000032",
       "level": 2,
       "title": "작성·변경 기록",
       "anchor": "작성변경-기록",
-      "start_line": 78
+      "start_line": 117
     }
   ],
   "indexes": {
@@ -482,6 +656,13 @@
         "text": "수행하지 않았으며, 패키지 검증은 기능 전체 검증을 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000044",
+        "line": 79,
+        "text": "설치 패키지를 실행하지 않는다. 이 항목은 준비 중인 계약이며 실제 배포와 적용 성공은",
+        "basis": "lexical_match",
+        "context": "paragraph"
       }
     ],
     "commands": [
@@ -512,6 +693,20 @@
         "target": "../../../Service/iisacc.com/docs/INSTALLER_ARCHIVE.md",
         "kind": "relative",
         "line": 65
+      },
+      {
+        "block_id": "b000054",
+        "label": "Dreamscapes 0.3.2 iiapp1",
+        "target": "https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/Dreamscapes-0.3.2.iiapp",
+        "kind": "external",
+        "line": 102
+      },
+      {
+        "block_id": "b000054",
+        "label": "Dreamscapes 0.3.2 pkg",
+        "target": "https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/iisacc-Dreamscapes-0.3.2-macos-arm64.pkg",
+        "kind": "external",
+        "line": 103
       }
     ],
     "tables": []

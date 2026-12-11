@@ -101,7 +101,7 @@ ii::core::Result<void> DocumentSession::redo() {return restoreHistory(true);}
 
 ii::core::Result<void> DocumentSession::restoreHistory(bool reapply) {
     using ii::core::ErrorCode;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (editingStructure_ || selectingArtboard_)
         return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");

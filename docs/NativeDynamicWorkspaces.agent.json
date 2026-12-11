@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/NativeDynamicWorkspaces.md",
-    "sha256": "89896e621f95fe9b2aa02192178c110aed13a9bbf7cc03cd47c9db6fab30f0da",
-    "bytes": 51691,
-    "line_count": 764,
+    "sha256": "7cd95f872b8d9019b4a448f5ba714f12d7cb731537cb60e1a6ecb560d65b301d",
+    "bytes": 58710,
+    "line_count": 843,
     "encoding": "utf-8",
     "language": "en"
   },
@@ -64,898 +64,1143 @@
     {
       "id": "b000006",
       "kind": "blank",
-      "raw": "\n",
       "start_line": 11,
-      "end_line": 11
+      "end_line": 11,
+      "raw": "\n"
     },
     {
-      "id": "b000007",
       "kind": "paragraph",
       "start_line": 12,
-      "end_line": 24,
-      "raw": "When verification is enabled, the native app presents its workspace while iiAccountManager checks the\nSociety license asynchronously. Exactly one automatic check is started for\neach app process. The first completed decision is kept as a runtime boolean\nuntil exit; later callbacks cannot revoke a successful session or open a\nrepeating gate. A failed check displays iiLicenseManager's existing LVUI\nSociety gate, and opening Society requires an explicit user action. With the\nsingle-check contract, a new check requires an app restart. The check never\nedits a canvas or stores a license grant inside an `.iisc` file.\nThe Account settings category projects the current session's connection,\nlicense result and verified account identifier as read-only fields. Checking,\nan unavailable verifier and an explicit denial remain distinct states; no\ntoken or inferred account is displayed. Replacing or disconnecting a session\nstops the previous check and removes its projected values.\n"
+      "end_line": 18,
+      "raw": "검증을 켜면 작업 화면을 표시하되 Society의 첫 판정 전에는 열람 전용으로 둔다.\n기존 iiAccountManager `SocietySession`의 확인이 거부되거나 불가능해도 화면을\n잠그지 않고 열람 전용 상태와 알림을 유지한다. 성공 판정이 오면 쓰기 권한을\n복원하고, 후속 확인이 실패하면 열람 전용으로 돌아간다. 활성 세션에서 늦게 온\n확인 결과도 반영하며 종료된 세션의 응답은 무시한다. 확인은 캔버스를 수정하거나\n`.iisc`에 허가를 저장하지 않는다. Account 설정은 연결 상태와 라이선스 결과,\n확인된 계정 식별자를 읽기 전용으로 표시한다.\n",
+      "id": "b000007"
     },
     {
       "id": "b000008",
+      "kind": "blank",
+      "start_line": 19,
+      "end_line": 19,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 20,
+      "end_line": 22,
+      "raw": "이 경로는 기존 로컬 계정 토큰을 사용한다. 최신 SOC-4 서명 검증 결과와 7일 유예,\n30일 체험판은 아직 연결되지 않았으므로 완성된 출시 라이선스 정책이 아니다.\n과거 전체 차단 모드는 호환성 검사용 명시적 선택지로 남아 있다.\n",
+      "id": "b000009"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "heading",
+      "start_line": 24,
+      "end_line": 24,
+      "raw": "## Editor actions\n",
+      "level": 2,
+      "title": "Editor actions"
+    },
+    {
+      "id": "b000012",
       "kind": "blank",
       "start_line": 25,
       "end_line": 25,
       "raw": "\n"
     },
     {
-      "id": "b000009",
-      "kind": "heading",
-      "start_line": 26,
-      "end_line": 26,
-      "raw": "## Editor actions\n",
-      "level": 2,
-      "title": "Editor actions"
-    },
-    {
-      "id": "b000010",
-      "kind": "blank",
-      "start_line": 27,
-      "end_line": 27,
-      "raw": "\n"
-    },
-    {
-      "id": "b000011",
-      "kind": "paragraph",
-      "start_line": 28,
-      "end_line": 37,
-      "raw": "Timeline playback projects the current document's unmuted audio tracks to a\nnative float PCM output while the visual playhead advances. Audio is mixed in\nbounded blocks from the immutable document snapshot, with clip timing, source\noffsets, track/clip gain and mono/stereo sample rates respected. The audio\nworker starts at the current visual playback time and is canceled on pause,\nseek, document switch or editor exit. A missing output device reports a\ntimeline message without changing the document or preventing visual playback.\nThe output device's buffering latency is not measured, so this is clock-based\npreview synchronization rather than sample-accurate device-clock sync. Audio\nedits made during playback take effect on the next play from a fresh snapshot.\n"
-    },
-    {
-      "id": "b000012",
-      "kind": "blank",
-      "start_line": 38,
-      "end_line": 38,
-      "raw": "\n"
-    },
-    {
       "id": "b000013",
       "kind": "paragraph",
-      "start_line": 39,
-      "end_line": 50,
-      "raw": "The Brush tool connects its LVUI panel and pointer input to iiSharedCanvas\nbitmap editing. Color, size, hardness, opacity and flow affect the brush;\npointer pressure and tilt are passed to the paint engine. A gesture\nuses a captured document revision and a newly allocated raster asset for the\nselected bitmap layer. Static layers retain one source; a dynamic layer writes\nan exact-frame source key based on the frame's held image. Other layers, earlier\nframes, existing assets and files remain unchanged. The in-progress gesture is\nprivate to the editor; cancel, an invalid input or a changed document, selection\nor frame must discard it. Stroke processing and composited preview run away\nfrom the view thread, and only a completed, still-current stroke may commit.\nThe source file changes only when the user saves the document. Other brush\npresets and advanced controls are not yet connected.\n"
+      "start_line": 26,
+      "end_line": 35,
+      "raw": "Timeline playback projects the current document's unmuted audio tracks to a\nnative float PCM output while the visual playhead advances. Audio is mixed in\nbounded blocks from the immutable document snapshot, with clip timing, source\noffsets, track/clip gain and mono/stereo sample rates respected. The audio\nworker starts at the current visual playback time and is canceled on pause,\nseek, document switch or editor exit. A missing output device reports a\ntimeline message without changing the document or preventing visual playback.\nThe output device's buffering latency is not measured, so this is clock-based\npreview synchronization rather than sample-accurate device-clock sync. Audio\nedits made during playback take effect on the next play from a fresh snapshot.\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 51,
-      "end_line": 51,
+      "start_line": 36,
+      "end_line": 36,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "paragraph",
-      "start_line": 52,
-      "end_line": 63,
-      "raw": "The Light adjustment panel uses iiGraphicAdjust's rendered-sRGB light controls:\nexposure from -5 to 5 stops and contrast, highlights, shadows, whites and\nblacks from -100 to 100. Its target is the selected static bitmap layer. A\npreview is prepared from an immutable document snapshot on a worker and never\nedits the document; Apply commits only that preview to the same selected layer\nand frame if the document revision is still current. The changed raster gets a\nnew asset identity, preserving the original and any other layer sharing it.\nSelection, frame, viewport or document changes invalidate pending work. Auto\nanalyzes the selected bitmap on the worker and fills an uncommitted slider draft;\nit does not apply or save that draft. Transparent-only images and unavailable\nworkers report an error. The controls support static bitmap layers; other\nadjustment categories and unsupported layer types remain unavailable.\n"
+      "start_line": 37,
+      "end_line": 48,
+      "raw": "The Brush tool connects its LVUI panel and pointer input to iiSharedCanvas\nbitmap editing. Color, size, hardness, opacity and flow affect the brush;\npointer pressure and tilt are passed to the paint engine. A gesture\nuses a captured document revision and a newly allocated raster asset for the\nselected bitmap layer. Static layers retain one source; a dynamic layer writes\nan exact-frame source key based on the frame's held image. Other layers, earlier\nframes, existing assets and files remain unchanged. The in-progress gesture is\nprivate to the editor; cancel, an invalid input or a changed document, selection\nor frame must discard it. Stroke processing and composited preview run away\nfrom the view thread, and only a completed, still-current stroke may commit.\nThe source file changes only when the user saves the document. Other brush\npresets and advanced controls are not yet connected.\n"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 64,
-      "end_line": 64,
+      "start_line": 49,
+      "end_line": 49,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 65,
-      "end_line": 67,
-      "raw": "The Home sidebar's Tools action opens the same live editor workspace and\ndocument session as the Editor route. It does not mount a static tool catalog\nor replace an already open canvas.\n"
+      "start_line": 50,
+      "end_line": 61,
+      "raw": "The Light adjustment panel uses iiGraphicAdjust's rendered-sRGB light controls:\nexposure from -5 to 5 stops and contrast, highlights, shadows, whites and\nblacks from -100 to 100. Its target is the selected static bitmap layer. A\npreview is prepared from an immutable document snapshot on a worker and never\nedits the document; Apply commits only that preview to the same selected layer\nand frame if the document revision is still current. The changed raster gets a\nnew asset identity, preserving the original and any other layer sharing it.\nSelection, frame, viewport or document changes invalidate pending work. Auto\nanalyzes the selected bitmap on the worker and fills an uncommitted slider draft;\nit does not apply or save that draft. Transparent-only images and unavailable\nworkers report an error. The controls support static bitmap layers; other\nadjustment categories and unsupported layer types remain unavailable.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 68,
-      "end_line": 68,
+      "start_line": 62,
+      "end_line": 62,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "paragraph",
-      "start_line": 69,
-      "end_line": 74,
-      "raw": "The File, Layers, Elements, Background Mask, Color and Replace panel paths\nexposed through the native `--view` command open their corresponding panel\ninside that same editor session. They do not create a disconnected empty\ndocument. Color and Replace require their worker-backed provider; if it is\nunavailable the route reports that condition. Other migrated component paths\ncan still resolve to their simplified placeholder views.\n"
+      "start_line": 63,
+      "end_line": 65,
+      "raw": "The Home sidebar's Tools action opens the same live editor workspace and\ndocument session as the Editor route. It does not mount a static tool catalog\nor replace an already open canvas.\n"
     },
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 75,
-      "end_line": 75,
+      "start_line": 66,
+      "end_line": 66,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 76,
-      "end_line": 80,
-      "raw": "The Layers panel's Delete action removes the selected layer and its keyframes\nfrom the in-memory draft, preserves all assets and immutable rendering snapshots,\nand selects the closest remaining layer. It does not modify the source file until\nthe user saves. Invalid selection and reentrant document changes must not corrupt\nthe active document.\n"
+      "start_line": 67,
+      "end_line": 72,
+      "raw": "The File, Layers, Elements, Background Mask, Color and Replace panel paths\nexposed through the native `--view` command open their corresponding panel\ninside that same editor session. They do not create a disconnected empty\ndocument. Color and Replace require their worker-backed provider; if it is\nunavailable the route reports that condition. Other migrated component paths\ncan still resolve to their simplified placeholder views.\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 81,
-      "end_line": 81,
+      "start_line": 73,
+      "end_line": 73,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 82,
-      "end_line": 89,
-      "raw": "Timeline clips for static and keyframed bitmap/vector layers support transient\nmove and trim previews. Trimming changes the visible range without deleting\nsource or motion keys. Moving translates subsequent source keys and all motion\nkeys with the clip while retaining iiSharedCanvas's required frame-zero source\nowner. It clamps the move so even hidden keys remain within the document timeline. A\nrelease commits a single document edit; cancellation or a changed document\nleaves the source untouched. Audio and video clip editing have separate timing\nsemantics and are not provided by this operation.\n"
+      "start_line": 74,
+      "end_line": 78,
+      "raw": "The Layers panel's Delete action removes the selected layer and its keyframes\nfrom the in-memory draft, preserves all assets and immutable rendering snapshots,\nand selects the closest remaining layer. It does not modify the source file until\nthe user saves. Invalid selection and reentrant document changes must not corrupt\nthe active document.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 90,
-      "end_line": 90,
+      "start_line": 79,
+      "end_line": 79,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 91,
-      "end_line": 98,
-      "raw": "The Layers panel's new-layer menu creates a selected empty static or dynamic\nbitmap or vector layer in the current document. Infinite-canvas bitmap sources\nuse sparse chunks. The installed iiSharedCanvas requires finite-canvas bitmaps\nto have actual pixels, so those start transparent at the canvas extent and are\nlimited to 16 megapixels for interactive allocation. Vectors retain the\ndocument extent, and dynamic sources include their required frame-zero key.\nCreation is an in-memory edit until the existing save action commits it.\nExisting assets and renderer snapshots remain unchanged.\n"
+      "start_line": 80,
+      "end_line": 87,
+      "raw": "Timeline clips for static and keyframed bitmap/vector layers support transient\nmove and trim previews. Trimming changes the visible range without deleting\nsource or motion keys. Moving translates subsequent source keys and all motion\nkeys with the clip while retaining iiSharedCanvas's required frame-zero source\nowner. It clamps the move so even hidden keys remain within the document timeline. A\nrelease commits a single document edit; cancellation or a changed document\nleaves the source untouched. Audio and video clip editing have separate timing\nsemantics and are not provided by this operation.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 99,
-      "end_line": 99,
+      "start_line": 88,
+      "end_line": 88,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 100,
-      "end_line": 113,
-      "raw": "The Elements tool projects the selected static vector layer's actual path\ngeometry. Quadratic and cubic extrema determine the local bounds; stroke\nexpansion is excluded. Width and height reflect the layer's transform and are\ncommitted with Enter. Resizing changes the selected layer transform around its\nexisting local origin, preserving the source asset and other layers. The\nproportions toggle is session state. Uncommitted input is discarded when the\nselection or document changes. A hidden panel does not recalculate bounds.\nLayer selection is associated with the document generation so that replacing\nan open document cannot temporarily expose a same-named old selection to the\nElements or Layers inspector.\nEmpty or degenerate paths, singular transforms, bitmap and motion-bearing\nlayers are unavailable. A vector path does not imply a stored rectangle,\nellipse or polygon type, so shape-specific parameters for existing artwork\nremain unavailable. Shape creation and transform handles are described below.\n"
+      "start_line": 89,
+      "end_line": 96,
+      "raw": "The Layers panel's new-layer menu creates a selected empty static or dynamic\nbitmap or vector layer in the current document. Infinite-canvas bitmap sources\nuse sparse chunks. The installed iiSharedCanvas requires finite-canvas bitmaps\nto have actual pixels, so those start transparent at the canvas extent and are\nlimited to 16 megapixels for interactive allocation. Vectors retain the\ndocument extent, and dynamic sources include their required frame-zero key.\nCreation is an in-memory edit until the existing save action commits it.\nExisting assets and renderer snapshots remain unchanged.\n"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 114,
-      "end_line": 114,
+      "start_line": 97,
+      "end_line": 97,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 115,
-      "end_line": 125,
-      "raw": "The Figma Elements Fill field reads the selected static vector asset's actual\nsolid colors. A common color is displayed as hexadecimal; differing colors\nare shown as mixed, and paths without a fill cannot be edited by this field.\nSubmitting an RGB value preserves each path's existing alpha; an explicit\nRGBA value changes alpha too. An invalid input or a changed selection cannot\nedit the document. A shared vector asset is copied before changing its fill,\nso other layers and mask references keep their original content. An exclusively\nreferenced asset is edited in place unless an immutable document snapshot is\nstill borrowed; repeating the same color does not change the revision. The\nchange marks the document dirty and updates the rendered frame. A color-picker popup\nand gradient or image fills are not yet connected.\n"
+      "start_line": 98,
+      "end_line": 111,
+      "raw": "The Elements tool projects the selected static vector layer's actual path\ngeometry. Quadratic and cubic extrema determine the local bounds; stroke\nexpansion is excluded. Width and height reflect the layer's transform and are\ncommitted with Enter. Resizing changes the selected layer transform around its\nexisting local origin, preserving the source asset and other layers. The\nproportions toggle is session state. Uncommitted input is discarded when the\nselection or document changes. A hidden panel does not recalculate bounds.\nLayer selection is associated with the document generation so that replacing\nan open document cannot temporarily expose a same-named old selection to the\nElements or Layers inspector.\nEmpty or degenerate paths, singular transforms, bitmap and motion-bearing\nlayers are unavailable. A vector path does not imply a stored rectangle,\nellipse or polygon type, so shape-specific parameters for existing artwork\nremain unavailable. Shape creation and transform handles are described below.\n"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 126,
-      "end_line": 126,
+      "start_line": 112,
+      "end_line": 112,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 127,
-      "end_line": 143,
-      "raw": "The Background Color view uses iiColorManager for its nine picker modes and\ncolor-space conversions. Picker edits are a session draft. Applying a solid,\nlinear or radial multi-stop fill prepares a new finite-canvas background on a\nworker, and commits it only if the same document revision is still current.\nThe background is the `canvas.background.layer` layer, never the selected\nartwork layer. Existing background layer properties and other shared assets\nare preserved. Opening a different document, an intervening edit, invalid\ncolors, unsupported artboards or an infinite canvas cannot commit a stale or\npartial background. The original file changes only through Save.\nThe picker provides its current mode's channel controls as well as RGB, HSB,\nLab and generic CMYK fields; alpha and opacity are separate multipliers.\nGradient stops, angle, interpolation, catalog swatches and presets are draft\nsettings. Recent colors are kept only for this app session after an apply.\nAn intervening document edit cancels worker-side pixel generation where\npossible. The panel labels these inputs as a new fill: an existing raster\nbackground has no stored editable gradient parameters, so the view does not\npretend its initial draft reproduces those parameters.\n"
+      "start_line": 113,
+      "end_line": 123,
+      "raw": "The Figma Elements Fill field reads the selected static vector asset's actual\nsolid colors. A common color is displayed as hexadecimal; differing colors\nare shown as mixed, and paths without a fill cannot be edited by this field.\nSubmitting an RGB value preserves each path's existing alpha; an explicit\nRGBA value changes alpha too. An invalid input or a changed selection cannot\nedit the document. A shared vector asset is copied before changing its fill,\nso other layers and mask references keep their original content. An exclusively\nreferenced asset is edited in place unless an immutable document snapshot is\nstill borrowed; repeating the same color does not change the revision. The\nchange marks the document dirty and updates the rendered frame. A color-picker popup\nand gradient or image fills are not yet connected.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 144,
-      "end_line": 144,
+      "start_line": 124,
+      "end_line": 124,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 145,
-      "end_line": 155,
-      "raw": "Background Replace accepts a locally selected image or IISC file as a new\nbackground asset in the current IISC draft. An IISC source is rendered at its\nfirst frame; its layers and metadata are never copied into or edited by the\ndestination. Fill, Fit and Stretch describe the resulting image's placement on\nthe finite canvas. Decoding, source rendering and document preparation run on\na worker and commit only against the captured destination revision. Cancelled\nfile selection, a source that changes while being read, an intervening edit,\nan over-limit source and an unsupported canvas cannot partially change the\ndocument. Neither source nor destination file is written by Replace; the\ndestination file changes only on Save. Generative replacement, subject\nmatching and lighting remain unavailable until their providers are connected.\n"
+      "start_line": 125,
+      "end_line": 141,
+      "raw": "The Background Color view uses iiColorManager for its nine picker modes and\ncolor-space conversions. Picker edits are a session draft. Applying a solid,\nlinear or radial multi-stop fill prepares a new finite-canvas background on a\nworker, and commits it only if the same document revision is still current.\nThe background is the `canvas.background.layer` layer, never the selected\nartwork layer. Existing background layer properties and other shared assets\nare preserved. Opening a different document, an intervening edit, invalid\ncolors, unsupported artboards or an infinite canvas cannot commit a stale or\npartial background. The original file changes only through Save.\nThe picker provides its current mode's channel controls as well as RGB, HSB,\nLab and generic CMYK fields; alpha and opacity are separate multipliers.\nGradient stops, angle, interpolation, catalog swatches and presets are draft\nsettings. Recent colors are kept only for this app session after an apply.\nAn intervening document edit cancels worker-side pixel generation where\npossible. The panel labels these inputs as a new fill: an existing raster\nbackground has no stored editable gradient parameters, so the view does not\npretend its initial draft reproduces those parameters.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 156,
-      "end_line": 156,
+      "start_line": 142,
+      "end_line": 142,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 157,
-      "end_line": 170,
-      "raw": "The Background tool's Mask view manages the selected artwork layer's IISC\nmask stack. A new raster identity mask contains one white pixel and white\noutside coverage, so adding it initially leaves the rendered layer unchanged\nwithout allocating a full-canvas bitmap. Users can select, duplicate, delete,\nenable, invert and combine stack entries and adjust their density and feather;\nthe stack can also be bypassed. A duplicate owns a separate asset. Removing\nan entry preserves its asset because it may still be referenced elsewhere.\nMask edits update the document only when explicitly invoked; row selection is\nsession state, and retired rows cannot act on a replacement document. The\niiSharedCanvas editor upgrades older in-memory format metadata when an\nappearance operation requires it. Existing legacy raster, vector and filter\nmasks are preserved and reported but are not editable in this panel. Lasso\nselection can add vector masks as described below. Painting into the identity\nmask and the ML Remove Background view remain unconnected.\n"
+      "start_line": 143,
+      "end_line": 153,
+      "raw": "Background Replace accepts a locally selected image or IISC file as a new\nbackground asset in the current IISC draft. An IISC source is rendered at its\nfirst frame; its layers and metadata are never copied into or edited by the\ndestination. Fill, Fit and Stretch describe the resulting image's placement on\nthe finite canvas. Decoding, source rendering and document preparation run on\na worker and commit only against the captured destination revision. Cancelled\nfile selection, a source that changes while being read, an intervening edit,\nan over-limit source and an unsupported canvas cannot partially change the\ndocument. Neither source nor destination file is written by Replace; the\ndestination file changes only on Save. Generative replacement, subject\nmatching and lighting remain unavailable until their providers are connected.\n"
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 171,
-      "end_line": 171,
+      "start_line": 154,
+      "end_line": 154,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 172,
-      "end_line": 179,
-      "raw": "The layer Histogram view reads the actual displayed composite preview and\ncomputes RGB channel distributions and encoded-RGB luma statistics on a worker. The\nreadout is labeled as preview-sampled: it is not a claim about full-resolution\npixels. Fully transparent pixels are excluded; other pixels each contribute one\nsample regardless of alpha. RGB, red, green and blue are\nsession-only display choices. Requests coalesce to the newest rendered frame,\nand hiding the view or changing documents retires old results without editing\nthe canvas or blocking playback on the view thread.\n"
+      "start_line": 155,
+      "end_line": 168,
+      "raw": "The Background tool's Mask view manages the selected artwork layer's IISC\nmask stack. A new raster identity mask contains one white pixel and white\noutside coverage, so adding it initially leaves the rendered layer unchanged\nwithout allocating a full-canvas bitmap. Users can select, duplicate, delete,\nenable, invert and combine stack entries and adjust their density and feather;\nthe stack can also be bypassed. A duplicate owns a separate asset. Removing\nan entry preserves its asset because it may still be referenced elsewhere.\nMask edits update the document only when explicitly invoked; row selection is\nsession state, and retired rows cannot act on a replacement document. The\niiSharedCanvas editor upgrades older in-memory format metadata when an\nappearance operation requires it. Existing legacy raster, vector and filter\nmasks are preserved and reported but are not editable in this panel. Lasso\nselection can add vector masks as described below. Painting into the identity\nmask and the ML Remove Background view remain unconnected.\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 180,
-      "end_line": 180,
+      "start_line": 169,
+      "end_line": 169,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 181,
-      "end_line": 194,
-      "raw": "The Audio Track panel selects actual IISC audio tracks by stable track ID.\nCreating a track, changing its mute or gain, and importing an audio clip are\ndocument edits; changing the selected track is session state. PCM16 WAV input\nis read and decoded on a worker from the explicitly selected local file. Its\nsource sample rate, channels and samples are preserved without implicit\nresampling. Import places the entire clip at the current playhead and extends\nthe document timeline if necessary. Since IISC clip durations use whole\ntimeline frames, the source is padded with at most one frame of silence to\nretain a sub-frame tail. An overlapping clip, changed source file,\ninvalid audio, a changed document revision or an unavailable file picker is\nreported without partially changing the canvas. The imported sound remains in\nthe unsaved document until Save. Timeline playback resamples its unmuted clips\nto the output format. Fades, pan, ducking and sync analysis remain separate\ncapabilities and are not provided by this panel.\n"
+      "start_line": 170,
+      "end_line": 177,
+      "raw": "The layer Histogram view reads the actual displayed composite preview and\ncomputes RGB channel distributions and encoded-RGB luma statistics on a worker. The\nreadout is labeled as preview-sampled: it is not a claim about full-resolution\npixels. Fully transparent pixels are excluded; other pixels each contribute one\nsample regardless of alpha. RGB, red, green and blue are\nsession-only display choices. Requests coalesce to the newest rendered frame,\nand hiding the view or changing documents retires old results without editing\nthe canvas or blocking playback on the view thread.\n"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 195,
-      "end_line": 195,
+      "start_line": 178,
+      "end_line": 178,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 196,
-      "end_line": 203,
-      "raw": "The Trim segment chooses an existing clip on the selected audio track. Its\nrange is entered in timeline seconds and is rounded to the nearest timeline\nframe. Applying a valid subrange adjusts the clip's start, duration, and source\nsample offset without modifying the audio asset. Sample offsets are rounded\ndown to the nearest source sample; the fractional difference is less than one\nsample. The operation cannot expand a clip, cross a neighboring clip, or commit\nafter the source document changes. The selected track and clip and an uncommitted\nrange remain view state. Waveform display and fades are not yet connected.\n"
+      "start_line": 179,
+      "end_line": 192,
+      "raw": "The Audio Track panel selects actual IISC audio tracks by stable track ID.\nCreating a track, changing its mute or gain, and importing an audio clip are\ndocument edits; changing the selected track is session state. PCM16 WAV input\nis read and decoded on a worker from the explicitly selected local file. Its\nsource sample rate, channels and samples are preserved without implicit\nresampling. Import places the entire clip at the current playhead and extends\nthe document timeline if necessary. Since IISC clip durations use whole\ntimeline frames, the source is padded with at most one frame of silence to\nretain a sub-frame tail. An overlapping clip, changed source file,\ninvalid audio, a changed document revision or an unavailable file picker is\nreported without partially changing the canvas. The imported sound remains in\nthe unsaved document until Save. Timeline playback resamples its unmuted clips\nto the output format. Fades, pan, ducking and sync analysis remain separate\ncapabilities and are not provided by this panel.\n"
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 204,
-      "end_line": 204,
+      "start_line": 193,
+      "end_line": 193,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 205,
-      "end_line": 215,
-      "raw": "The Elements shape choices select a session-only drawing tool. A drag is mapped\nfrom the displayed, aspect-fitted canvas preview to document coordinates and\nshows a temporary outline. Only release creates a new static vector layer;\ncanceling the gesture, changing the document or leaving the tool creates no\nlayer. Rectangle, ellipse, polygon and line/arrow use the existing Elements\ncatalog's initial shape, solid fill, stroke color and width, rectangle radius,\npolygon sides and star setting, and line end arrow. The vector renderer applies\na centered stroke; the former inside/outside and cap options are not yet\nrepresented. The created vector is selected and can be resized and recolored by\nthe existing inspector and transformed using the selection handles. Editing\nshape-specific parameters on an existing vector remains separate work.\n"
+      "start_line": 194,
+      "end_line": 201,
+      "raw": "The Trim segment chooses an existing clip on the selected audio track. Its\nrange is entered in timeline seconds and is rounded to the nearest timeline\nframe. Applying a valid subrange adjusts the clip's start, duration, and source\nsample offset without modifying the audio asset. Sample offsets are rounded\ndown to the nearest source sample; the fractional difference is less than one\nsample. The operation cannot expand a clip, cross a neighboring clip, or commit\nafter the source document changes. The selected track and clip and an uncommitted\nrange remain view state. Waveform display and fades are not yet connected.\n"
     },
     {
       "id": "b000044",
+      "kind": "blank",
+      "start_line": 202,
+      "end_line": 202,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 203,
+      "end_line": 213,
+      "raw": "The Elements shape choices select a session-only drawing tool. A drag is mapped\nfrom the displayed, aspect-fitted canvas preview to document coordinates and\nshows a temporary outline. Only release creates a new static vector layer;\ncanceling the gesture, changing the document or leaving the tool creates no\nlayer. Rectangle, ellipse, polygon and line/arrow use the existing Elements\ncatalog's initial shape, solid fill, stroke color and width, rectangle radius,\npolygon sides and star setting, and line end arrow. The vector renderer applies\na centered stroke; the former inside/outside and cap options are not yet\nrepresented. The created vector is selected and can be resized and recolored by\nthe existing inspector and transformed using the selection handles. Editing\nshape-specific parameters on an existing vector remains separate work.\n"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 214,
+      "end_line": 214,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "heading",
+      "start_line": 215,
+      "end_line": 215,
+      "raw": "## Society storage provider contract\n",
+      "level": 2,
+      "title": "Society storage provider contract"
+    },
+    {
+      "id": "b000048",
       "kind": "blank",
       "start_line": 216,
       "end_line": 216,
       "raw": "\n"
     },
     {
-      "id": "b000045",
-      "kind": "heading",
-      "start_line": 217,
-      "end_line": 217,
-      "raw": "## Society storage provider contract\n",
-      "level": 2,
-      "title": "Society storage provider contract"
-    },
-    {
-      "id": "b000046",
-      "kind": "blank",
-      "start_line": 218,
-      "end_line": 218,
-      "raw": "\n"
-    },
-    {
-      "id": "b000047",
-      "kind": "paragraph",
-      "start_line": 219,
-      "end_line": 227,
-      "raw": "Local PNG, JPEG, BMP, WebP, TIFF and TGA files selected through Home,\nFiles or the native Open dialog are decoded with iiVisualCodec on the file\nworker into an unsaved iiSharedCanvas bitmap canvas. The codec applies its\norientation and working-color conversion. The still layer spans one second at the document's\ndefault frame rate. Opening an image never changes or associates the source as\nan `.iisc` working file: Save requires a new `.iisc` path, and the source is\nchecked for replacement while decoding. Animated or layered formats are not\nadvertised as flattened image imports. Existing unsaved canvases remain\nprotected and stale asynchronous completions cannot replace a newer document.\n"
-    },
-    {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 228,
-      "end_line": 228,
-      "raw": "\n"
-    },
-    {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 229,
-      "end_line": 234,
-      "raw": "Image import depends on the JPEG ABI used when the installed iiVisualCodec\narchive was built. The codec package must select a matching libjpeg; linking\nABI 80 to a codec built with ABI 62 fails at runtime even if the app links.\nThe file-model contract exercises JPEG and the other advertised image formats.\nOlder installed codec packages may not advertise their JPEG ABI and require\nthe matching JPEG headers and library to be selected at configuration time.\n"
+      "start_line": 217,
+      "end_line": 225,
+      "raw": "Local PNG, JPEG, BMP, WebP, TIFF and TGA files selected through Home,\nFiles or the native Open dialog are decoded with iiVisualCodec on the file\nworker into an unsaved iiSharedCanvas bitmap canvas. The codec applies its\norientation and working-color conversion. The still layer spans one second at the document's\ndefault frame rate. Opening an image never changes or associates the source as\nan `.iisc` working file: Save requires a new `.iisc` path, and the source is\nchecked for replacement while decoding. Animated or layered formats are not\nadvertised as flattened image imports. Existing unsaved canvases remain\nprotected and stale asynchronous completions cannot replace a newer document.\n"
     },
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 235,
-      "end_line": 235,
+      "start_line": 226,
+      "end_line": 226,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 236,
-      "end_line": 245,
-      "raw": "On desktop, Dreamscapes uses the Society daemon's same-user broker for Files,\nAssets, Generation History and Models. `SOCIETY_LOCAL_BROKER_DIR` can select a\nbroker. `SOCIETY_CONTAINER_PATH` can constrain the drive that broker announces.\nThe daemon supplies revision-pinned directory pages and prepares selected files.\nDreamscapes validates the selected manifest and the returned path before\nopening a file. Ordinary browsing reads one folder. Recursive searches have\ndepth and entry bounds. The broker budget is 20 seconds for a listing and five\nminutes to prepare a file. An unavailable daemon or a drive change is surfaced\nas an error. Only the newest worker request publishes its view model snapshot.\nMobile reads through its on-device storage provider.\n"
+      "start_line": 227,
+      "end_line": 232,
+      "raw": "Image import depends on the JPEG ABI used when the installed iiVisualCodec\narchive was built. The codec package must select a matching libjpeg; linking\nABI 80 to a codec built with ABI 62 fails at runtime even if the app links.\nThe file-model contract exercises JPEG and the other advertised image formats.\nOlder installed codec packages may not advertise their JPEG ABI and require\nthe matching JPEG headers and library to be selected at configuration time.\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 246,
-      "end_line": 246,
+      "start_line": 233,
+      "end_line": 233,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 247,
-      "end_line": 274,
-      "raw": "The Generation History route maintains a review session separate from the\ncurrent in-memory generation session. A worker reads the selected history\ndirectory from the storage provider. The initial order follows modification\ntime and later arrivals append to preserve review positions. Remote entries\ncarry a logical reference. Resident files supply their real paths and image\npreviews use the asynchronous native image loader.\nVideos without a known preview remain without an image. Selecting, filtering,\nor reviewing an item only changes the history session, never its source file.\nWhen one supported still image is focused or selected, the review gallery's\nEdit action prepares its referenced file through Society and imports it into\nan unsaved editor canvas.\nUnsupported files, video and multi-selection do not expose this action until\nthe corresponding editor import is available; no subset is silently edited.\nAn unsaved editor document is not replaced, and failed imports remain visible\nin the review status.\nThe review context menu can save one locally available original to a new file.\nThe native picker captures the menu's original target before focus can change;\ncanceling it changes nothing. The file worker captures a stable source snapshot\nand exclusively publishes it at the chosen path without transcoding or\noverwriting another file. The destination must retain the original extension.\nUnavailable sources, stale revisions, an already existing destination and\nworker failures are reported in the review status. Remote-only results and\nbatch export are not presented as supported by this single-file action.\nAn unavailable or changing container reports an error instead of an empty\nsuccessful history. Refreshes preserve session selection for surviving file\nidentities, and stale or post-close worker completions are ignored. The current\nstorage request is limited to 10,000 entries and reports an error if exceeded.\nThe desktop provider reads those entries in revision-checked daemon pages.\n"
+      "start_line": 234,
+      "end_line": 243,
+      "raw": "On desktop, Dreamscapes uses the Society daemon's same-user broker for Files,\nAssets, Generation History and Models. `SOCIETY_LOCAL_BROKER_DIR` can select a\nbroker. `SOCIETY_CONTAINER_PATH` can constrain the drive that broker announces.\nThe daemon supplies revision-pinned directory pages and prepares selected files.\nDreamscapes validates the selected manifest and the returned path before\nopening a file. Ordinary browsing reads one folder. Recursive searches have\ndepth and entry bounds. The broker budget is 20 seconds for a listing and five\nminutes to prepare a file. An unavailable daemon or a drive change is surfaced\nas an error. Only the newest worker request publishes its view model snapshot.\nMobile reads through its on-device storage provider.\n"
     },
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 275,
-      "end_line": 275,
+      "start_line": 244,
+      "end_line": 244,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 276,
-      "end_line": 299,
-      "raw": "The review workspace compares two to four selected still-image results in a\nretained overlay, leaving the gallery's selection, focus and scroll state in\nplace. Pan, zoom, fit and 100% operate on supplied preview pixels only; the\nview never changes the originals. Synchronized comparison uses one pixel scale\nand shared relative center, while unsynchronized panes can be adjusted\nindependently. An unavailable preview is reported per pane, and late image\nresults from a closed or replaced comparison are ignored.\nHome's recent-files projection reads the selected Society Files catalogue on a\nworker, including nested files, and shows up to twenty recently modified\nresident entries. Returning Home refreshes the catalogue. The displayed date\ncomes from the modification timestamp carried by the storage provider.\nThe selected-file panel follows the actual selected entry and uses the native\npreview provider when supported. Locally available `.iisc` files and supported\nstill images open through the asynchronous canvas file service; other file types remain\nnon-openable until a matching editor import service is connected. An unavailable\nstore is distinguishable from an available, empty store.\nIf a selection notification causes another Home refresh or selection, the\nselected-file projection reconciles to the latest requested file after the\ncurrent notification completes.\nHome requests only the newest twenty history records on startup and displays\ntheir actual names and available previews. Opening a recent record goes to\nhistory with that record focused; reviewing a selection goes to history with\nthose records selected. The full history is requested only when its view is\nopened. An empty available store and an unavailable store have distinct states.\n"
+      "start_line": 245,
+      "end_line": 272,
+      "raw": "The Generation History route maintains a review session separate from the\ncurrent in-memory generation session. A worker reads the selected history\ndirectory from the storage provider. The initial order follows modification\ntime and later arrivals append to preserve review positions. Remote entries\ncarry a logical reference. Resident files supply their real paths and image\npreviews use the asynchronous native image loader.\nVideos without a known preview remain without an image. Selecting, filtering,\nor reviewing an item only changes the history session, never its source file.\nWhen one supported still image is focused or selected, the review gallery's\nEdit action prepares its referenced file through Society and imports it into\nan unsaved editor canvas.\nUnsupported files, video and multi-selection do not expose this action until\nthe corresponding editor import is available; no subset is silently edited.\nAn unsaved editor document is not replaced, and failed imports remain visible\nin the review status.\nThe review context menu can save one locally available original to a new file.\nThe native picker captures the menu's original target before focus can change;\ncanceling it changes nothing. The file worker captures a stable source snapshot\nand exclusively publishes it at the chosen path without transcoding or\noverwriting another file. The destination must retain the original extension.\nUnavailable sources, stale revisions, an already existing destination and\nworker failures are reported in the review status. Remote-only results and\nbatch export are not presented as supported by this single-file action.\nAn unavailable or changing container reports an error instead of an empty\nsuccessful history. Refreshes preserve session selection for surviving file\nidentities, and stale or post-close worker completions are ignored. The current\nstorage request is limited to 10,000 entries and reports an error if exceeded.\nThe desktop provider reads those entries in revision-checked daemon pages.\n"
     },
     {
       "id": "b000056",
+      "kind": "blank",
+      "start_line": 273,
+      "end_line": 273,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 274,
+      "end_line": 297,
+      "raw": "The review workspace compares two to four selected still-image results in a\nretained overlay, leaving the gallery's selection, focus and scroll state in\nplace. Pan, zoom, fit and 100% operate on supplied preview pixels only; the\nview never changes the originals. Synchronized comparison uses one pixel scale\nand shared relative center, while unsynchronized panes can be adjusted\nindependently. An unavailable preview is reported per pane, and late image\nresults from a closed or replaced comparison are ignored.\nHome's recent-files projection reads the selected Society Files catalogue on a\nworker, including nested files, and shows up to twenty recently modified\nresident entries. Returning Home refreshes the catalogue. The displayed date\ncomes from the modification timestamp carried by the storage provider.\nThe selected-file panel follows the actual selected entry and uses the native\npreview provider when supported. Locally available `.iisc` files and supported\nstill images open through the asynchronous canvas file service; other file types remain\nnon-openable until a matching editor import service is connected. An unavailable\nstore is distinguishable from an available, empty store.\nIf a selection notification causes another Home refresh or selection, the\nselected-file projection reconciles to the latest requested file after the\ncurrent notification completes.\nHome requests only the newest twenty history records on startup and displays\ntheir actual names and available previews. Opening a recent record goes to\nhistory with that record focused; reviewing a selection goes to history with\nthose records selected. The full history is requested only when its view is\nopened. An empty available store and an unavailable store have distinct states.\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 298,
+      "end_line": 298,
+      "raw": "\n"
+    },
+    {
+      "id": "b000059",
+      "kind": "heading",
+      "start_line": 299,
+      "end_line": 299,
+      "raw": "## Layer inspector contract\n",
+      "level": 2,
+      "title": "Layer inspector contract"
+    },
+    {
+      "id": "b000060",
       "kind": "blank",
       "start_line": 300,
       "end_line": 300,
       "raw": "\n"
     },
     {
-      "id": "b000057",
-      "kind": "heading",
-      "start_line": 301,
-      "end_line": 301,
-      "raw": "## Layer inspector contract\n",
-      "level": 2,
-      "title": "Layer inspector contract"
-    },
-    {
-      "id": "b000058",
-      "kind": "blank",
-      "start_line": 302,
-      "end_line": 302,
-      "raw": "\n"
-    },
-    {
-      "id": "b000059",
+      "id": "b000061",
       "kind": "paragraph",
-      "start_line": 303,
-      "end_line": 318,
+      "start_line": 301,
+      "end_line": 316,
       "raw": "The Layers view projects the selected iiSharedCanvas layer, including its real\nkind, opacity and blend mode. Selection and an incomplete text edit are view\nstate: they cannot change the document. A valid opacity commit, slider move or\nblend selection edits only the selected layer through DocumentEditor, marks the\ndocument dirty, invalidates the frame renderer, and can be saved through the\nexisting canvas file model. Invalid percentages, unsupported blend modes and\ncommands without a selection leave the document untouched. Selecting another\nlayer discards an uncommitted opacity draft and displays that layer's values.\nThe opacity control and blend list use LVUI widgets and the panel's Figma\nreference; example layers in that reference are never used as document data.\nSelection notifications may cause a new selection; the layer list reconciles\nto the final selection without modifying the canvas or retaining stale rows.\nThe Information segment reads the selected layer's actual current-frame asset,\ndimensions and representation. Unknown color profile, bit depth or origin is\nshown as unavailable; seeking to a frame with another source updates the\ndisplay without modifying the document.\n"
     },
     {
-      "id": "b000060",
+      "id": "b000062",
+      "kind": "blank",
+      "start_line": 317,
+      "end_line": 317,
+      "raw": "\n"
+    },
+    {
+      "id": "b000063",
+      "kind": "heading",
+      "start_line": 318,
+      "end_line": 318,
+      "raw": "## Timeline projection contract\n",
+      "level": 2,
+      "title": "Timeline projection contract"
+    },
+    {
+      "id": "b000064",
       "kind": "blank",
       "start_line": 319,
       "end_line": 319,
       "raw": "\n"
     },
     {
-      "id": "b000061",
-      "kind": "heading",
-      "start_line": 320,
-      "end_line": 320,
-      "raw": "## Timeline projection contract\n",
-      "level": 2,
-      "title": "Timeline projection contract"
-    },
-    {
-      "id": "b000062",
-      "kind": "blank",
-      "start_line": 321,
-      "end_line": 321,
-      "raw": "\n"
-    },
-    {
-      "id": "b000063",
+      "id": "b000065",
       "kind": "paragraph",
-      "start_line": 322,
-      "end_line": 331,
+      "start_line": 320,
+      "end_line": 329,
       "raw": "The timeline's Figma `new-layer` action opens the LVUI creation menu. A user\nmay explicitly add a static or dynamic bitmap or vector layer, or an empty\naudio track, to the current document; opening the menu and navigating the view\nnever add tracks. An audio track is appended after visual layers and existing\naudio tracks, receives a unique document identity and a default name, and is\nsaved in the same `.iisc`. Creation marks the file dirty and refreshes the\ntimeline without invalidating an unchanged visual frame. A snapshot held by a\nworker remains unchanged. The timeline plays audio clips with the visual\nplayhead and allows moving or trimming a clip on its existing track. The Audio\nTrack panel provides import, trim, mute and gain editing.\n"
     },
     {
-      "id": "b000064",
+      "id": "b000066",
       "kind": "blank",
-      "start_line": 332,
-      "end_line": 332,
+      "start_line": 330,
+      "end_line": 330,
       "raw": "\n"
     },
     {
-      "id": "b000065",
+      "id": "b000067",
       "kind": "paragraph",
-      "start_line": 333,
-      "end_line": 352,
+      "start_line": 331,
+      "end_line": 350,
       "raw": "The timeline projects real visual layers, source and motion keyframes within\nits visible bounds from the attached iiSharedCanvas document. Layer frame ranges\nare inclusive in the document and half-open in the renderer. An absent range\nspans the document duration. Scrubbing changes the playhead without changing the\ndocument revision or unsaved state; the preceding rendered frame stays visible\nuntil the next frame arrives. Bitmap and vector layers, including dynamic and\nanimated layers, can be moved or trimmed under the key-preservation rules above.\nDragging shows a temporary range and translated key markers; cancel discards it,\nand release commits through iiSharedCanvas. A document or selection change\nduring the gesture cancels it. Visible source and motion keys can likewise be\ndragged inside their layer's visible range: preview is transient, release moves\nonly that key, and a conflicting destination is rejected. Source frame zero is\nthe required ownership anchor and cannot be moved. Real audio tracks and clip\nranges are projected after visual layers, including empty authored tracks.\nAudio dragging displays a transient preview, is bounded by the adjacent clips\nand timeline, and queues a document edit only on release. Trimming cannot\nextend the source; its start adjusts the source sample offset. The worker\npreserves the immutable snapshot and rejects an edit if the document changes\nbefore it commits. The same controls work when the Audio Track panel is hidden.\nTime-based tick rendering and direct video clip editing are not yet connected.\n"
     },
     {
-      "id": "b000066",
+      "id": "b000068",
+      "kind": "blank",
+      "start_line": 351,
+      "end_line": 351,
+      "raw": "\n"
+    },
+    {
+      "id": "b000069",
+      "kind": "heading",
+      "start_line": 352,
+      "end_line": 352,
+      "raw": "## Canvas size contract\n",
+      "level": 2,
+      "title": "Canvas size contract"
+    },
+    {
+      "id": "b000070",
       "kind": "blank",
       "start_line": 353,
       "end_line": 353,
       "raw": "\n"
     },
     {
-      "id": "b000067",
-      "kind": "heading",
-      "start_line": 354,
-      "end_line": 354,
-      "raw": "## Canvas size contract\n",
-      "level": 2,
-      "title": "Canvas size contract"
-    },
-    {
-      "id": "b000068",
-      "kind": "blank",
-      "start_line": 355,
-      "end_line": 355,
-      "raw": "\n"
-    },
-    {
-      "id": "b000069",
-      "kind": "paragraph",
-      "start_line": 356,
-      "end_line": 365,
-      "raw": "The native Canvas tool displays the open document's real pixel extent. Width\nand height are drafts until submitted; accepting them resizes a finite root\ncanvas around its center without modifying source pixels. Layer motion follows\nthe shifted base transform, and unlinked masks shift in canvas space while\nlinked masks remain layer-local. The first operation supports finite documents\nwithout artboards or Dissolve blending; unsupported canvas\nstructures are rejected without changing the document. The current native\ndocument does not expose persistent print resolution or resampling here, so\nthose controls must not pretend to save either property. A resize commits one\nvisual document revision and uses the existing file-save path.\n"
-    },
-    {
-      "id": "b000070",
-      "kind": "blank",
-      "start_line": 366,
-      "end_line": 366,
-      "raw": "\n"
-    },
-    {
       "id": "b000071",
       "kind": "paragraph",
-      "start_line": 367,
-      "end_line": 371,
-      "raw": "The Mirror segment reflects layer transforms horizontally or vertically within\nthe finite canvas and applies the same reflection to unlinked masks; linked\nmasks and motion stay in their local coordinates. It retains the source pixels.\nThe view-only mirror and text-preservation options remain unavailable until\ntheir respective native view and text semantics are connected.\n"
+      "start_line": 354,
+      "end_line": 363,
+      "raw": "The native Canvas tool displays the open document's real pixel extent. Width\nand height are drafts until submitted; accepting them resizes a finite root\ncanvas around its center without modifying source pixels. Layer motion follows\nthe shifted base transform, and unlinked masks shift in canvas space while\nlinked masks remain layer-local. The first operation supports finite documents\nwithout artboards or Dissolve blending; unsupported canvas\nstructures are rejected without changing the document. The current native\ndocument does not expose persistent print resolution or resampling here, so\nthose controls must not pretend to save either property. A resize commits one\nvisual document revision and uses the existing file-save path.\n"
     },
     {
       "id": "b000072",
       "kind": "blank",
-      "start_line": 372,
-      "end_line": 372,
+      "start_line": 364,
+      "end_line": 364,
       "raw": "\n"
     },
     {
       "id": "b000073",
       "kind": "paragraph",
-      "start_line": 373,
-      "end_line": 376,
-      "raw": "The Rotate segment applies quarter-turn presets plus a bounded custom angle to\nthe actual finite canvas, expands its bounds, and transforms layers and unlinked\nmasks without rewriting pixel assets. The layer-preserving mode is required;\nartboards and Dissolve remain unavailable under the same constraints as resize.\n"
+      "start_line": 365,
+      "end_line": 369,
+      "raw": "The Mirror segment reflects layer transforms horizontally or vertically within\nthe finite canvas and applies the same reflection to unlinked masks; linked\nmasks and motion stay in their local coordinates. It retains the source pixels.\nThe view-only mirror and text-preservation options remain unavailable until\ntheir respective native view and text semantics are connected.\n"
     },
     {
       "id": "b000074",
+      "kind": "blank",
+      "start_line": 370,
+      "end_line": 370,
+      "raw": "\n"
+    },
+    {
+      "id": "b000075",
+      "kind": "paragraph",
+      "start_line": 371,
+      "end_line": 374,
+      "raw": "The Rotate segment applies quarter-turn presets plus a bounded custom angle to\nthe actual finite canvas, expands its bounds, and transforms layers and unlinked\nmasks without rewriting pixel assets. The layer-preserving mode is required;\nartboards and Dissolve remain unavailable under the same constraints as resize.\n"
+    },
+    {
+      "id": "b000076",
+      "kind": "blank",
+      "start_line": 375,
+      "end_line": 375,
+      "raw": "\n"
+    },
+    {
+      "id": "b000077",
+      "kind": "heading",
+      "start_line": 376,
+      "end_line": 376,
+      "raw": "## Publishing review settings\n",
+      "level": 2,
+      "title": "Publishing review settings"
+    },
+    {
+      "id": "b000078",
       "kind": "blank",
       "start_line": 377,
       "end_line": 377,
       "raw": "\n"
     },
     {
-      "id": "b000075",
-      "kind": "heading",
-      "start_line": 378,
-      "end_line": 378,
-      "raw": "## Publishing review settings\n",
-      "level": 2,
-      "title": "Publishing review settings"
-    },
-    {
-      "id": "b000076",
-      "kind": "blank",
-      "start_line": 379,
-      "end_line": 379,
-      "raw": "\n"
-    },
-    {
-      "id": "b000077",
-      "kind": "paragraph",
-      "start_line": 380,
-      "end_line": 390,
-      "raw": "The native publishing action accepts user OAuth grants supplied for the\ncurrent process and sends each checked destination's independently prepared\nplan through iiSocialIntegration on a worker. Grants remain session-only and\nare never placed in the IISC document, view properties or result messages.\nBefore sending any destination, validate every selected plan and grant; then\nretain each destination's individual outcome, including partial or unknown\nresults, without automatically retrying. Retain the staged media for the\nduration of the worker request even if the document or visible view changes.\nThe Publish button is enabled only when media and grants for all selected\nsupported destinations are available. No network request occurs until the\nuser invokes Publish.\n"
-    },
-    {
-      "id": "b000078",
-      "kind": "blank",
-      "start_line": 391,
-      "end_line": 391,
-      "raw": "\n"
-    },
-    {
       "id": "b000079",
       "kind": "paragraph",
-      "start_line": 392,
-      "end_line": 403,
-      "raw": "The current native host can receive an already-authorized user grant through\nprocess environment variables. For each platform use the uppercase platform ID\nin `DREAMSCAPES_PUBLISH_<ID>_ACCESS_TOKEN` and provide its actual granted scopes\nin `DREAMSCAPES_PUBLISH_<ID>_SCOPES` (space or comma separated). Optional\n`TARGET_ID`, `INSTANCE_URL`, `API_VERSION`, `ALLOW_BILLABLE` and\n`ALLOW_THREAD_REPLIES` values use the same prefix. X billable access and thread\nreply entitlement are enabled only by an explicit `1`, `true` or `yes` value.\nThe host consumes and removes the access-token variables before creating its\nworkers. The provider validates scopes and destination requirements at\nsubmission. This interface does not acquire, refresh or persist OAuth grants;\ninteractive account linking remains unconnected. Providers requiring publicly\nreachable media cannot use the current local PNG staging by itself.\n"
+      "start_line": 378,
+      "end_line": 388,
+      "raw": "The native publishing action accepts user OAuth grants supplied for the\ncurrent process and sends each checked destination's independently prepared\nplan through iiSocialIntegration on a worker. Grants remain session-only and\nare never placed in the IISC document, view properties or result messages.\nBefore sending any destination, validate every selected plan and grant; then\nretain each destination's individual outcome, including partial or unknown\nresults, without automatically retrying. Retain the staged media for the\nduration of the worker request even if the document or visible view changes.\nThe Publish button is enabled only when media and grants for all selected\nsupported destinations are available. No network request occurs until the\nuser invokes Publish.\n"
     },
     {
       "id": "b000080",
       "kind": "blank",
-      "start_line": 404,
-      "end_line": 404,
+      "start_line": 389,
+      "end_line": 389,
       "raw": "\n"
     },
     {
       "id": "b000081",
       "kind": "paragraph",
-      "start_line": 405,
-      "end_line": 421,
-      "raw": "While the publishing view is visible, the current IISC frame is prepared as\ntemporary PNG media on a worker for the platform review plan. Publication\nmetadata orders canvases and supplies their captions and alternative text;\nwhen no explicit canvas list exists, its visible artboards or its root\ncanvas are used in document order. The staging files are temporary provider\ninputs: the IISC document and its shared metadata remain the source of truth.\nThe current frame is a still image, not a video export. Document replacement,\nvisual edits, frame changes, a changed canvas list or hiding the view retire\nthe prepared result. Older worker completions cannot replace newer state.\nChanging titles or platform options does not rerender pixels. Preparation\ndoes not authenticate or send any network request, and an unavailable\nrenderer, invalid canvas reference or exceeded limit is reported explicitly.\nEach image is checked against the codec's dimension and pixel-byte limits\nbefore rendering; configurable canvas-count, combined-pixel and encoded-byte\nlimits bound a preparation batch. Retiring the final lease removes its private\nstaging directory. Switching or detaching the media model during an observable\nupdate leaves the latest view state authoritative.\n"
+      "start_line": 390,
+      "end_line": 401,
+      "raw": "The current native host can receive an already-authorized user grant through\nprocess environment variables. For each platform use the uppercase platform ID\nin `DREAMSCAPES_PUBLISH_<ID>_ACCESS_TOKEN` and provide its actual granted scopes\nin `DREAMSCAPES_PUBLISH_<ID>_SCOPES` (space or comma separated). Optional\n`TARGET_ID`, `INSTANCE_URL`, `API_VERSION`, `ALLOW_BILLABLE` and\n`ALLOW_THREAD_REPLIES` values use the same prefix. X billable access and thread\nreply entitlement are enabled only by an explicit `1`, `true` or `yes` value.\nThe host consumes and removes the access-token variables before creating its\nworkers. The provider validates scopes and destination requirements at\nsubmission. This interface does not acquire, refresh or persist OAuth grants;\ninteractive account linking remains unconnected. Providers requiring publicly\nreachable media cannot use the current local PNG staging by itself.\n"
     },
     {
       "id": "b000082",
       "kind": "blank",
-      "start_line": 422,
-      "end_line": 422,
+      "start_line": 402,
+      "end_line": 402,
       "raw": "\n"
     },
     {
       "id": "b000083",
       "kind": "paragraph",
-      "start_line": 423,
-      "end_line": 460,
-      "raw": "The native Thread switch reads and writes the existing common\n`publish.destination.<platform>.sequence` IISC setting, using the legacy\n`Thread` and `Separate posts` values. Missing settings retain the provider's\nautomatic policy; opening a target does not write to the document. Metadata\nedits update the in-memory publication plan without discarding prepared media;\na visual edit, frame change or document replacement invalidates that media. Unknown settings\nand other platforms' settings are preserved. A plan is not an account connection\nor an upload; transmission requires a configured grant and an explicit Publish action.\nThe existing Save draft action delegates to the same canvas file service as\nthe editor. It is available only for an unsaved document when that service can\nsave its working `.iisc` or offer Save As. Publication metadata and the canvas\nare committed together; choosing Save draft never sends a social post.\nEach destination checkbox independently reads and writes the typed boolean\n`publish.destination.<platform>.selected` in the same `.iisc` metadata. An\nabsent setting is unselected; an unrecognized value is reported without\nbeing coerced. Opening a destination review changes only the active panel and\ndoes not silently select or deselect it. A destination selection does not\nimply an account connection or enable an upload.\nThe plan also reads the existing per-target sequence, attachment grouping,\ncaption, numbering, repeated-introduction and text-splitting settings. Shared\ntitle, description, credits, mentions, tags, link, visibility and content flags\nfeed the plan, with supported destination overrides taking precedence. Unknown\nor incorrectly typed saved review options are reported rather than silently\nused as defaults.\nThe destination review fields use the actual document's shared title,\ndescription, tags and link as inherited values and expose explicit per-target\noverrides. Sequence, attachment grouping and the caption, numbering,\nintroduction and text-splitting options are written in their existing typed\nIISC settings. Reset removes only the selected override and restores the\ninherited or automatic value. Opening or changing a target is view state;\nretired field callbacks cannot edit a different target or replacement document.\nThe available fields also follow the destination: X and Threads expose their\nreply rules, X exposes AI disclosure, Mastodon exposes sensitivity, content\nwarning and language, Pinterest exposes its video cover URL, and YouTube\nexposes video category, audience, synthetic-media and notification settings.\nThey affect the local plan only; credentials and account configuration are\nnot stored in the canvas.\nThese controls prepare a plan only and cannot connect an account or publish.\n"
+      "start_line": 403,
+      "end_line": 419,
+      "raw": "While the publishing view is visible, the current IISC frame is prepared as\ntemporary PNG media on a worker for the platform review plan. Publication\nmetadata orders canvases and supplies their captions and alternative text;\nwhen no explicit canvas list exists, its visible artboards or its root\ncanvas are used in document order. The staging files are temporary provider\ninputs: the IISC document and its shared metadata remain the source of truth.\nThe current frame is a still image, not a video export. Document replacement,\nvisual edits, frame changes, a changed canvas list or hiding the view retire\nthe prepared result. Older worker completions cannot replace newer state.\nChanging titles or platform options does not rerender pixels. Preparation\ndoes not authenticate or send any network request, and an unavailable\nrenderer, invalid canvas reference or exceeded limit is reported explicitly.\nEach image is checked against the codec's dimension and pixel-byte limits\nbefore rendering; configurable canvas-count, combined-pixel and encoded-byte\nlimits bound a preparation batch. Retiring the final lease removes its private\nstaging directory. Switching or detaching the media model during an observable\nupdate leaves the latest view state authoritative.\n"
     },
     {
       "id": "b000084",
+      "kind": "blank",
+      "start_line": 420,
+      "end_line": 420,
+      "raw": "\n"
+    },
+    {
+      "id": "b000085",
+      "kind": "paragraph",
+      "start_line": 421,
+      "end_line": 458,
+      "raw": "The native Thread switch reads and writes the existing common\n`publish.destination.<platform>.sequence` IISC setting, using the legacy\n`Thread` and `Separate posts` values. Missing settings retain the provider's\nautomatic policy; opening a target does not write to the document. Metadata\nedits update the in-memory publication plan without discarding prepared media;\na visual edit, frame change or document replacement invalidates that media. Unknown settings\nand other platforms' settings are preserved. A plan is not an account connection\nor an upload; transmission requires a configured grant and an explicit Publish action.\nThe existing Save draft action delegates to the same canvas file service as\nthe editor. It is available only for an unsaved document when that service can\nsave its working `.iisc` or offer Save As. Publication metadata and the canvas\nare committed together; choosing Save draft never sends a social post.\nEach destination checkbox independently reads and writes the typed boolean\n`publish.destination.<platform>.selected` in the same `.iisc` metadata. An\nabsent setting is unselected; an unrecognized value is reported without\nbeing coerced. Opening a destination review changes only the active panel and\ndoes not silently select or deselect it. A destination selection does not\nimply an account connection or enable an upload.\nThe plan also reads the existing per-target sequence, attachment grouping,\ncaption, numbering, repeated-introduction and text-splitting settings. Shared\ntitle, description, credits, mentions, tags, link, visibility and content flags\nfeed the plan, with supported destination overrides taking precedence. Unknown\nor incorrectly typed saved review options are reported rather than silently\nused as defaults.\nThe destination review fields use the actual document's shared title,\ndescription, tags and link as inherited values and expose explicit per-target\noverrides. Sequence, attachment grouping and the caption, numbering,\nintroduction and text-splitting options are written in their existing typed\nIISC settings. Reset removes only the selected override and restores the\ninherited or automatic value. Opening or changing a target is view state;\nretired field callbacks cannot edit a different target or replacement document.\nThe available fields also follow the destination: X and Threads expose their\nreply rules, X exposes AI disclosure, Mastodon exposes sensitivity, content\nwarning and language, Pinterest exposes its video cover URL, and YouTube\nexposes video category, audience, synthetic-media and notification settings.\nThey affect the local plan only; credentials and account configuration are\nnot stored in the canvas.\nThese controls prepare a plan only and cannot connect an account or publish.\n"
+    },
+    {
+      "id": "b000086",
+      "kind": "blank",
+      "start_line": 459,
+      "end_line": 459,
+      "raw": "\n"
+    },
+    {
+      "id": "b000087",
+      "kind": "heading",
+      "start_line": 460,
+      "end_line": 460,
+      "raw": "## Generation preference provider contract\n",
+      "level": 2,
+      "title": "Generation preference provider contract"
+    },
+    {
+      "id": "b000088",
       "kind": "blank",
       "start_line": 461,
       "end_line": 461,
       "raw": "\n"
     },
     {
-      "id": "b000085",
-      "kind": "heading",
-      "start_line": 462,
-      "end_line": 462,
-      "raw": "## Generation preference provider contract\n",
-      "level": 2,
-      "title": "Generation preference provider contract"
-    },
-    {
-      "id": "b000086",
-      "kind": "blank",
-      "start_line": 463,
-      "end_line": 463,
-      "raw": "\n"
-    },
-    {
-      "id": "b000087",
-      "kind": "paragraph",
-      "start_line": 464,
-      "end_line": 466,
-      "raw": "The About category displays the current CMake project version as read-only\napplication information. It is generated from the build configuration rather\nthan copied into a product-specific style or preference value.\n"
-    },
-    {
-      "id": "b000088",
-      "kind": "blank",
-      "start_line": 467,
-      "end_line": 467,
-      "raw": "\n"
-    },
-    {
       "id": "b000089",
       "kind": "paragraph",
-      "start_line": 468,
-      "end_line": 483,
-      "raw": "The Image, Video, Audio and Agents preferences project the existing native\n`generation-models.conf` values. The file is read and saved on a dedicated\nworker, using the existing UTF-8 quoted format, including legacy Windows CRLF\nfiles. Edits are serialized and coalesced; a failed write remains an unsaved\ndraft and reports the error. The provider preserves other categories and\nrefuses to overwrite a detected external file change. Reloading intentionally\ndiscards the unsaved settings draft; the model exposes that operation, while\nthe current view instructs the user to restart after a conflict. Image and\nVideo default-model selectors use the same Society catalogue as generation,\nrespect each model's eligible media types, and allow clearing the default.\nAn unavailable saved identifier is displayed without replacing it; the selector\nis disabled while the catalogue is unavailable. A successful selection is\nsaved through the same worker and updates non-overridden session defaults.\nA malformed file is never silently replaced. Accepted pending writes\nare drained on shutdown independently of canvas and storage work. An edit that\nwould exceed the format's one-megabyte read limit is rejected before writing.\n"
+      "start_line": 462,
+      "end_line": 464,
+      "raw": "The About category displays the current CMake project version as read-only\napplication information. It is generated from the build configuration rather\nthan copied into a product-specific style or preference value.\n"
     },
     {
       "id": "b000090",
       "kind": "blank",
-      "start_line": 484,
-      "end_line": 484,
+      "start_line": 465,
+      "end_line": 465,
       "raw": "\n"
     },
     {
       "id": "b000091",
       "kind": "paragraph",
-      "start_line": 485,
-      "end_line": 500,
-      "raw": "The Home and advanced generation selectors share one model-catalogue\nprojection. Image and Video retain separate selected model identities; a\nstored default is adopted only when it is present and eligible. Switching a\nselection changes the draft only and never begins inference. A missing catalogue\nkeeps model selection and generation unavailable. If catalogue publication is\nrejected during another snapshot notification, both the internal catalogue and\nits selections retain the last accepted state.\nThe desktop catalogue receives its Models inventory from the Society daemon.\nAn app worker uses iiLocalDiffusion's bounded metadata inspection for locally\nresident models and honors stored modality\noverrides; local Diffusers packages are listed once instead of listing their\ninternal weight files separately, and the Society VAE category is excluded from\nthe main model selector. Entries with no recognized modality retain the\nexisting image fallback. Classification is not a guarantee that an engine can\nload a model. Remote-only models are not connected to this catalogue. The\nnative image generation provider uses the captured local model identity.\n"
+      "start_line": 466,
+      "end_line": 481,
+      "raw": "The Image, Video, Audio and Agents preferences project the existing native\n`generation-models.conf` values. The file is read and saved on a dedicated\nworker, using the existing UTF-8 quoted format, including legacy Windows CRLF\nfiles. Edits are serialized and coalesced; a failed write remains an unsaved\ndraft and reports the error. The provider preserves other categories and\nrefuses to overwrite a detected external file change. Reloading intentionally\ndiscards the unsaved settings draft; the model exposes that operation, while\nthe current view instructs the user to restart after a conflict. Image and\nVideo default-model selectors use the same Society catalogue as generation,\nrespect each model's eligible media types, and allow clearing the default.\nAn unavailable saved identifier is displayed without replacing it; the selector\nis disabled while the catalogue is unavailable. A successful selection is\nsaved through the same worker and updates non-overridden session defaults.\nA malformed file is never silently replaced. Accepted pending writes\nare drained on shutdown independently of canvas and storage work. An edit that\nwould exceed the format's one-megabyte read limit is rejected before writing.\n"
     },
     {
       "id": "b000092",
       "kind": "blank",
-      "start_line": 501,
-      "end_line": 501,
+      "start_line": 482,
+      "end_line": 482,
       "raw": "\n"
     },
     {
       "id": "b000093",
       "kind": "paragraph",
-      "start_line": 502,
-      "end_line": 504,
-      "raw": "Preference field callbacks belong to the currently displayed projection. A\nretired field from an earlier category, provider snapshot or model-choice list\nmust not write a setting after the view has been rebuilt.\n"
+      "start_line": 483,
+      "end_line": 498,
+      "raw": "The Home and advanced generation selectors share one model-catalogue\nprojection. Image and Video retain separate selected model identities; a\nstored default is adopted only when it is present and eligible. Switching a\nselection changes the draft only and never begins inference. A missing catalogue\nkeeps model selection and generation unavailable. If catalogue publication is\nrejected during another snapshot notification, both the internal catalogue and\nits selections retain the last accepted state.\nThe desktop catalogue receives its Models inventory from the Society daemon.\nAn app worker uses iiLocalDiffusion's bounded metadata inspection for locally\nresident models and honors stored modality\noverrides; local Diffusers packages are listed once instead of listing their\ninternal weight files separately, and the Society VAE category is excluded from\nthe main model selector. Entries with no recognized modality retain the\nexisting image fallback. Classification is not a guarantee that an engine can\nload a model. Remote-only models are not connected to this catalogue. The\nnative image generation provider uses the captured local model identity.\n"
     },
     {
       "id": "b000094",
       "kind": "blank",
-      "start_line": 505,
-      "end_line": 505,
+      "start_line": 499,
+      "end_line": 499,
       "raw": "\n"
     },
     {
       "id": "b000095",
       "kind": "paragraph",
-      "start_line": 506,
-      "end_line": 509,
-      "raw": "Once values have been read or saved, the existing Home generation draft\nreceives the image and video prompt defaults. Switching media adopts the matching\ndefault only while that input still contains the previous default; a prompt the\nuser has edited stays unchanged. Applying a default does not start inference.\n"
+      "start_line": 500,
+      "end_line": 502,
+      "raw": "Preference field callbacks belong to the currently displayed projection. A\nretired field from an earlier category, provider snapshot or model-choice list\nmust not write a setting after the view has been rebuilt.\n"
     },
     {
       "id": "b000096",
       "kind": "blank",
-      "start_line": 510,
-      "end_line": 510,
+      "start_line": 503,
+      "end_line": 503,
       "raw": "\n"
     },
     {
       "id": "b000097",
       "kind": "paragraph",
-      "start_line": 511,
-      "end_line": 515,
-      "raw": "The editor, file browser, publishing and preferences routes use owner-thread\nnative C++ presentation models and LVUI controls. File and frame work is\ndispatched to a bounded native runtime; service failures are shown explicitly.\nThe models do not create placeholder files, simulate uploads or present\nunknown metadata as fact.\n"
+      "start_line": 504,
+      "end_line": 507,
+      "raw": "Once values have been read or saved, the existing Home generation draft\nreceives the image and video prompt defaults. Switching media adopts the matching\ndefault only while that input still contains the previous default; a prompt the\nuser has edited stays unchanged. Applying a default does not start inference.\n"
     },
     {
       "id": "b000098",
       "kind": "blank",
-      "start_line": 516,
-      "end_line": 516,
+      "start_line": 508,
+      "end_line": 508,
       "raw": "\n"
     },
     {
       "id": "b000099",
       "kind": "paragraph",
-      "start_line": 517,
-      "end_line": 524,
-      "raw": "The editor and publishing views share an iiSharedCanvas document session.\nAttaching a document validates a detached `.iisc` snapshot. Selection, timeline\nseek, active panel and view options are transient presentation state and do not\nwrite or change the document. An explicit layer or publication metadata edit\nupdates the in-memory document through iiSharedCanvas and marks it unsaved;\nit does not silently write the source file. Rejected edits preserve the last\naccepted state. Publishing retains unknown shared metadata and does not upload\nwithout an attached publishing and account service.\n"
+      "start_line": 509,
+      "end_line": 513,
+      "raw": "The editor, file browser, publishing and preferences routes use owner-thread\nnative C++ presentation models and LVUI controls. File and frame work is\ndispatched to a bounded native runtime; service failures are shown explicitly.\nThe models do not create placeholder files, simulate uploads or present\nunknown metadata as fact.\n"
     },
     {
       "id": "b000100",
       "kind": "blank",
-      "start_line": 525,
-      "end_line": 525,
+      "start_line": 514,
+      "end_line": 514,
       "raw": "\n"
     },
     {
       "id": "b000101",
       "kind": "paragraph",
-      "start_line": 526,
-      "end_line": 530,
-      "raw": "The editor's File tool has Information, Contents and Storage views backed by\nthe existing file-panel schema and active document/file session. The complete\nschema is visible; fields not supplied by the current native providers remain\nexplicitly unavailable. See [NativeFileInspector.md](NativeFileInspector.md)\nfor the current projection and repeated-record limit.\n"
+      "start_line": 515,
+      "end_line": 522,
+      "raw": "The editor and publishing views share an iiSharedCanvas document session.\nAttaching a document validates a detached `.iisc` snapshot. Selection, timeline\nseek, active panel and view options are transient presentation state and do not\nwrite or change the document. An explicit layer or publication metadata edit\nupdates the in-memory document through iiSharedCanvas and marks it unsaved;\nit does not silently write the source file. Rejected edits preserve the last\naccepted state. Publishing retains unknown shared metadata and does not upload\nwithout an attached publishing and account service.\n"
     },
     {
       "id": "b000102",
       "kind": "blank",
-      "start_line": 531,
-      "end_line": 531,
+      "start_line": 523,
+      "end_line": 523,
       "raw": "\n"
     },
     {
       "id": "b000103",
       "kind": "paragraph",
-      "start_line": 532,
-      "end_line": 536,
-      "raw": "Canvas rendering observes a separate visual revision. Publication title and\ndescription edits still mark the document dirty and increment its document\nrevision, but do not enqueue a new frame render. Attaching a document and\nchanging layer appearance, visibility, range or structure do advance the\nvisual revision; seeking a frame remains transient presentation state.\n"
+      "start_line": 524,
+      "end_line": 528,
+      "raw": "The editor's File tool has Information, Contents and Storage views backed by\nthe existing file-panel schema and active document/file session. The complete\nschema is visible; fields not supplied by the current native providers remain\nexplicitly unavailable. See [NativeFileInspector.md](NativeFileInspector.md)\nfor the current projection and repeated-record limit.\n"
     },
     {
       "id": "b000104",
       "kind": "blank",
-      "start_line": 537,
-      "end_line": 537,
+      "start_line": 529,
+      "end_line": 529,
       "raw": "\n"
     },
     {
       "id": "b000105",
       "kind": "paragraph",
-      "start_line": 538,
-      "end_line": 548,
-      "raw": "The Select tool uses the active canvas frame and the selected static vector's\nactual geometric bounds to present eight transform handles. Pointer movement\npreviews the outline of a move or resize without editing the document; the\nartwork frame updates after release commits one layer transform. Cancel,\nselection change, document replacement or\nleaving the tool discards the preview. Selection uses the uppermost visible\nvector whose transformed bounds contain the pointer. Layers with motion,\nartboard clipping, dynamic sources or unsupported geometry remain unchanged. Clicking empty\ncanvas space clears the selection without changing the file.\nCompleting a new shape activates Select; choosing a shape in Elements or\nreturning to the Elements tool resumes drawing with the last selected shape.\n"
+      "start_line": 530,
+      "end_line": 534,
+      "raw": "Canvas rendering observes a separate visual revision. Publication title and\ndescription edits still mark the document dirty and increment its document\nrevision, but do not enqueue a new frame render. Attaching a document and\nchanging layer appearance, visibility, range or structure do advance the\nvisual revision; seeking a frame remains transient presentation state.\n"
     },
     {
       "id": "b000106",
       "kind": "blank",
-      "start_line": 549,
-      "end_line": 549,
+      "start_line": 535,
+      "end_line": 535,
       "raw": "\n"
     },
     {
       "id": "b000107",
       "kind": "paragraph",
-      "start_line": 550,
-      "end_line": 556,
-      "raw": "The Background / Mask lasso creates a new vector mask on the selected static\nartwork layer. The temporary pointer path is presentation state; the closed\npath is committed as one mask-stack edit after release. New masks use the\nexisting Add / union mode, and users may change their combination afterwards.\nCancel, document replacement or leaving the tool discards the path. The first\nimplementation rejects animated, artboard-clipped or singularly transformed\nlayers instead of applying a mask in the wrong coordinate space.\n"
+      "start_line": 536,
+      "end_line": 546,
+      "raw": "The Select tool uses the active canvas frame and the selected static vector's\nactual geometric bounds to present eight transform handles. Pointer movement\npreviews the outline of a move or resize without editing the document; the\nartwork frame updates after release commits one layer transform. Cancel,\nselection change, document replacement or\nleaving the tool discards the preview. Selection uses the uppermost visible\nvector whose transformed bounds contain the pointer. Layers with motion,\nartboard clipping, dynamic sources or unsupported geometry remain unchanged. Clicking empty\ncanvas space clears the selection without changing the file.\nCompleting a new shape activates Select; choosing a shape in Elements or\nreturning to the Elements tool resumes drawing with the last selected shape.\n"
     },
     {
       "id": "b000108",
       "kind": "blank",
-      "start_line": 557,
-      "end_line": 557,
+      "start_line": 547,
+      "end_line": 547,
       "raw": "\n"
     },
     {
       "id": "b000109",
       "kind": "paragraph",
-      "start_line": 558,
-      "end_line": 563,
-      "raw": "Render and I/O workers borrow an immutable, shared document snapshot. Frame\nseeks and repeated reads do not copy raster data. Single-operation edits detach\nwhen a worker still holds the preceding snapshot; multi-object structural edits\nprepare a separate document candidate so they can be committed atomically.\nPreparing those candidates can copy large assets on the owner thread. A separate\ndocument generation distinguishes switching files from editing one document.\n"
+      "start_line": 548,
+      "end_line": 554,
+      "raw": "The Background / Mask lasso creates a new vector mask on the selected static\nartwork layer. The temporary pointer path is presentation state; the closed\npath is committed as one mask-stack edit after release. New masks use the\nexisting Add / union mode, and users may change their combination afterwards.\nCancel, document replacement or leaving the tool discards the path. The first\nimplementation rejects animated, artboard-clipped or singularly transformed\nlayers instead of applying a mask in the wrong coordinate space.\n"
     },
     {
       "id": "b000110",
       "kind": "blank",
-      "start_line": 564,
-      "end_line": 564,
+      "start_line": 555,
+      "end_line": 555,
       "raw": "\n"
     },
     {
       "id": "b000111",
       "kind": "paragraph",
-      "start_line": 565,
-      "end_line": 569,
-      "raw": "The editor frame presenter uses iiSharedCanvas' latest-request-wins render\nqueue. Render work is dispatched off the view thread, and completed pixels\nreach the LVUI image on the owner event loop. While another frame of the same\ndocument is rendering, the last completed image remains visible; changing\ndocuments clears it immediately. Stale render completions are discarded.\n"
+      "start_line": 556,
+      "end_line": 561,
+      "raw": "Render and I/O workers borrow an immutable, shared document snapshot. Frame\nseeks and repeated reads do not copy raster data. Single-operation edits detach\nwhen a worker still holds the preceding snapshot; multi-object structural edits\nprepare a separate document candidate so they can be committed atomically.\nPreparing those candidates can copy large assets on the owner thread. A separate\ndocument generation distinguishes switching files from editing one document.\n"
     },
     {
       "id": "b000112",
       "kind": "blank",
-      "start_line": 570,
-      "end_line": 570,
+      "start_line": 562,
+      "end_line": 562,
       "raw": "\n"
     },
     {
       "id": "b000113",
       "kind": "paragraph",
-      "start_line": 571,
-      "end_line": 589,
-      "raw": "The editor view derives canvas size, frame range and layer identities from the\nattached document, never the example imagery or tracks in Figma. Timeline\nplayback uses the document's rational frame rate and a monotonic clock; late\nticks skip to the current frame instead of queuing stale frames. Playback ends\non the last frame, pauses on a manual seek, document switch or editor exit, and\ndoes not modify the document. Rendering retains the preceding completed image\nwhile the newest frame is being prepared. Canvas pointer tools temporarily\ndecline input while a replacement frame is pending, so their coordinates never\nrefer to retained pixels from an older canvas revision. Some remaining editing\ntools are not yet connected. The publishing route derives its platform list and\nreview limits from iiSocialIntegration; its plan can split a supplied source,\nand a document revision invalidates prepared media. The plan does not grant\naccount access; the explicit Publish action invokes the native provider with\nconfigured session grants. Its canvas preview uses a separate,\nviewport-sized asynchronous iiSharedCanvas frame presenter for the active\ndocument and frame. The presenter is active only while the publishing route is\nvisible, retains the last completed frame during a render, and is canceled when\nthe user leaves. Its preview is separate from the frame media prepared for the\nplatform review plan and does not itself upload a post.\n"
+      "start_line": 563,
+      "end_line": 567,
+      "raw": "The editor frame presenter uses iiSharedCanvas' latest-request-wins render\nqueue. Render work is dispatched off the view thread, and completed pixels\nreach the LVUI image on the owner event loop. While another frame of the same\ndocument is rendering, the last completed image remains visible; changing\ndocuments clears it immediately. Stale render completions are discarded.\n"
     },
     {
       "id": "b000114",
       "kind": "blank",
-      "start_line": 590,
-      "end_line": 590,
+      "start_line": 568,
+      "end_line": 568,
       "raw": "\n"
     },
     {
       "id": "b000115",
       "kind": "paragraph",
-      "start_line": 591,
-      "end_line": 597,
-      "raw": "The desktop browser reads the selected drive through the Society daemon. Open\nasks it to prepare a supported `.iisc` or still-image file and hands the\nverified local path to the editor. The Storage preference shows the\ndaemon-selected path. Home's View all actions open Files or Generation History,\nwhich use the same provider. Generation prompt and Image/Video defaults use the\nlocal preferences file. Interactive social account authorization is outside\nthis storage connection.\n"
+      "start_line": 569,
+      "end_line": 587,
+      "raw": "The editor view derives canvas size, frame range and layer identities from the\nattached document, never the example imagery or tracks in Figma. Timeline\nplayback uses the document's rational frame rate and a monotonic clock; late\nticks skip to the current frame instead of queuing stale frames. Playback ends\non the last frame, pauses on a manual seek, document switch or editor exit, and\ndoes not modify the document. Rendering retains the preceding completed image\nwhile the newest frame is being prepared. Canvas pointer tools temporarily\ndecline input while a replacement frame is pending, so their coordinates never\nrefer to retained pixels from an older canvas revision. Some remaining editing\ntools are not yet connected. The publishing route derives its platform list and\nreview limits from iiSocialIntegration; its plan can split a supplied source,\nand a document revision invalidates prepared media. The plan does not grant\naccount access; the explicit Publish action invokes the native provider with\nconfigured session grants. Its canvas preview uses a separate,\nviewport-sized asynchronous iiSharedCanvas frame presenter for the active\ndocument and frame. The presenter is active only while the publishing route is\nvisible, retains the last completed frame during a render, and is canceled when\nthe user leaves. Its preview is separate from the frame media prepared for the\nplatform review plan and does not itself upload a post.\n"
     },
     {
       "id": "b000116",
       "kind": "blank",
-      "start_line": 598,
-      "end_line": 598,
+      "start_line": 588,
+      "end_line": 588,
       "raw": "\n"
     },
     {
       "id": "b000117",
       "kind": "paragraph",
-      "start_line": 599,
-      "end_line": 712,
-      "raw": "The native generation migration must keep a session-owned queue separate from\nthe views and from the Society files that completed jobs produce. A submission\ncaptures its parameters and model identity before it enters the queue. Jobs run\nin order on a worker, report only actual engine progress, and deliver completed\noutputs to the owner event loop without erasing earlier outputs if a later job\nfails or is cancelled. Cancelling a waiting job prevents it from starting;\ncancelling a running job requests cooperative cancellation. Late worker events\ncannot change a retired or replaced job. The queue must not invent a backend,\nsuccess, progress percentage, or output path when a provider is unavailable.\nCancellation exposes both an atomic flag for in-process SDK operations and a\nstop token for iiSDK process communication, so either backend receives the same\nrequest without polling the view thread.\nThe desktop SDK-worker adapter must pass one bounded JSON request without a\nshell and accept completion only from a matching `iild-worker-result-v1`\nmessage after `iild-worker-v1` readiness and a successful process exit.\nIt must parse chunked stdout and stderr without unbounded buffering, forward\nonly validated SDK progress events, retain a bounded diagnostic tail, and\nterminate the owned worker process on cancellation. A missing or malformed\nresult is a failure, not a completed generation. The protocol adapter does not\nresolve model identities, prepare outputs, or publish files; those remain\nseparate provider responsibilities. The worker runner invokes preparation,\ntransport and publication in that order on a worker. Only a successfully\ncommitted output is passed to the review session. If a later publication fails\nor the job is canceled, earlier committed outputs remain visible. Invalid UTF-8\nand embedded zero bytes in diagnostic output are replaced for the selectable\nfailure report; log retention is bounded to the latest 16 KiB. The queue also\npreserves the beginning and end of unusually long provider failures within its\n64 KiB limit, without cutting a UTF-8 sequence or dropping the last log event.\nThe native application discovers the installed iiLocalDiffusion worker in the\nbackground and connects image and video requests to it. Only parameters\nimplemented by these adapters are forwarded; other edited settings return an\nexplicit error. Social-media account connections and social publication still\nrequire providers. The worker and publication contracts are covered with\nsynthetic fixtures; those tests do not establish that a particular installed\nmodel or hardware can successfully generate an image or video.\nThe model catalogue captures the daemon-selected drive and local source file\nidentities on its worker. An image checkpoint or directory package resolves\nagainst the same selection before execution and result publication. A changed,\nremoved, redirected or newly added package member invalidates the captured\nreference; the application must not silently run a replacement model. These\nfilesystem identities detect ordinary replacement and edits, not deliberate\nforgery of filesystem metadata.\nAn image worker request is prepared on a worker from that captured reference.\nIt preserves the prompt, negative prompt, dimensions, batch count and seed as\nindividual arguments, and lets the SDK choose the model route. Quick generation\nretains SDK model defaults; an advanced request supplies its explicit sampling\nvalues. Any edited setting for which this adapter has no implementation must be\nrejected with its name before the worker starts. A private temporary directory\nis owned by the request and must not replace the user's model or existing output.\nBefore an image enters Society history, its worker record, path containment,\nSHA-256, decodability, dimensions and expected batch count are checked. The\ncaptured model and selected history section are revalidated before publication.\nEach destination is exclusive. The PNG preserves its existing chunks and gains\nthe generation recipe in `Dreamscapes.Parameters`; a seed is called resolved\nonly if the worker actually reported it. Once inference has produced files,\nfailure or cancellation retains the private output for recovery; a successful\npublication releases that staging directory. If the staging directory cannot\nbe inspected, its contents are conservatively retained and its location is\nincluded in the session report.\nIf cancellation leaves uncommitted generated files during a live session, the\ncanceled job exposes a Details action containing the recovery location. It\nremains a canceled job; already committed outputs remain visible independently.\nThe in-memory queue and its recovery report do not survive application exit.\nEach committed output also schedules a refresh of the Society history model,\nso the Home and history projections see the saved file without changing the\nreview session's selected results. In the current review session, the captured\nmodel label, prompt, validated dimensions and submitted settings accompany each\nresult. A seed is displayed only when the worker record supplies a valid\nresolved seed; device and elapsed time remain unavailable unless reported.\nAn image worker's nonnegative 64-bit reported seed remains valid even if a\nrandom batch crosses the 32-bit input limit.\nWorker discovery checks `IILD_GENERATOR_EXECUTABLE` first, then the explicit\n`DREAMSCAPES_DIFFUSION_EXECUTABLE` build setting. If neither is set, it prefers\nthe launcher in the build's iiLocalDiffusion package and uses the per-user SDK\nwhen that launcher is unavailable. A missing explicit launcher is reported.\nWindows script launchers require an absolute `IILD_PYTHON_EXECUTABLE`. The\nselected image worker must accept `--hires-fix` and `--no-hires-fix`. Discovery\nruns off the UI thread. The first generation request starts the worker.\nVideo requests must use the same captured Society model identity and worker\nprotocol. Each requested video is generated and published independently in\norder; cancellation or a later failure must retain earlier committed videos.\nWith an explicit seed, successive videos use that seed plus their zero-based\nbatch index, matching the existing generation contract. A batch that would\noverflow the unsigned 32-bit seed range is rejected before starting a worker;\nrandom-seed batches let the SDK resolve each video's seed separately.\nHome rejects an explicit seed that cannot cover its selected batch before\nqueueing a job, and clears the explanation when the user corrects the draft.\nThe Video viewmodel prevents submission while camera motions conflict, an\nexplicit seed cannot cover the requested batch, or sequential offload conflicts\nwith CPU text encoding or VAE tiling. It explains the constraint in the existing\ngeneration status area. Correcting the draft restores the\nGenerate action without altering the accepted settings of other fields.\nThe adapter must preserve every supported video setting or report an unsupported\nsetting before inference. It must validate the SDK's completion record, output\ndimensions, frame rate, frame count, file size and SHA-256 before an exclusive\nSociety history commit. The SDK's verified-decode field is evidence supplied by\nthe worker, not an independent playback test by Dreamscapes.\nSequential video offload explicitly requests the SDK's `--low-vram` mode and\nrequires CPU text encoding and VAE tiling, which that mode enforces. An older\ninstalled SDK without the flag reports a worker error instead of silently\nclaiming low-VRAM execution. Video review currently has no native playback or\nposter provider, and the history projection does not yet restore the video\nworker's detailed sidecar metadata.\nThe queue-to-review projection supplies the existing LVUI queue, Home queue,\nand result-selection models with actual session jobs and committed outputs.\nProgress-only updates do not replace the result list. Filtering a job changes\nthe review projection, not the queue or the files.\nThe generation review route uses the existing Figma queue, results, and\ninspector composition. Its controls must use the same session as the submitted\njob; the Society history route remains a separate result source.\nWhen a provider reports failure, the queue can open the existing selectable,\ncopyable failure view with the submitted settings, observed stage, and original\nprovider error. A provider error is evidence, not an inferred root cause or an\nagent analysis.\n"
+      "start_line": 589,
+      "end_line": 595,
+      "raw": "The desktop browser reads the selected drive through the Society daemon. Open\nasks it to prepare a supported `.iisc` or still-image file and hands the\nverified local path to the editor. The Storage preference shows the\ndaemon-selected path. Home's View all actions open Files or Generation History,\nwhich use the same provider. Generation prompt and Image/Video defaults use the\nlocal preferences file. Interactive social account authorization is outside\nthis storage connection.\n"
     },
     {
       "id": "b000118",
       "kind": "blank",
-      "start_line": 713,
-      "end_line": 713,
+      "start_line": 596,
+      "end_line": 596,
       "raw": "\n"
     },
     {
-      "id": "b000119",
       "kind": "paragraph",
-      "start_line": 714,
-      "end_line": 717,
-      "raw": "The review gallery receives the application's asynchronous native file-image\nresolver, so a supplied local result can display its preview without reading\nor decoding it on the view thread. A missing history provider remains an\nunavailable feed; attaching the resolver alone does not populate results.\n"
+      "start_line": 597,
+      "end_line": 710,
+      "raw": "The native generation migration must keep a session-owned queue separate from\nthe views and from the Society files that completed jobs produce. A submission\ncaptures its parameters and model identity before it enters the queue. Jobs run\nin order on a worker, report only actual engine progress, and deliver completed\noutputs to the owner event loop without erasing earlier outputs if a later job\nfails or is cancelled. Cancelling a waiting job prevents it from starting;\ncancelling a running job requests cooperative cancellation. Late worker events\ncannot change a retired or replaced job. The queue must not invent a backend,\nsuccess, progress percentage, or output path when a provider is unavailable.\nCancellation exposes both an atomic flag for in-process SDK operations and a\nstop token for iiSDK process communication, so either backend receives the same\nrequest without polling the view thread.\nThe desktop SDK-worker adapter must pass one bounded JSON request without a\nshell and accept completion only from a matching `iild-worker-result-v1`\nmessage after `iild-worker-v1` readiness and a successful process exit.\nIt must parse chunked stdout and stderr without unbounded buffering, forward\nonly validated SDK progress events, retain a bounded diagnostic tail, and\nterminate the owned worker process on cancellation. A missing or malformed\nresult is a failure, not a completed generation. The protocol adapter does not\nresolve model identities, prepare outputs, or publish files; those remain\nseparate provider responsibilities. The worker runner invokes preparation,\ntransport and publication in that order on a worker. Only a successfully\ncommitted output is passed to the review session. If a later publication fails\nor the job is canceled, earlier committed outputs remain visible. Invalid UTF-8\nand embedded zero bytes in diagnostic output are replaced for the selectable\nfailure report; log retention is bounded to the latest 16 KiB. The queue also\npreserves the beginning and end of unusually long provider failures within its\n64 KiB limit, without cutting a UTF-8 sequence or dropping the last log event.\nThe native application discovers the installed iiLocalDiffusion worker in the\nbackground and connects image and video requests to it. Only parameters\nimplemented by these adapters are forwarded; other edited settings return an\nexplicit error. Social-media account connections and social publication still\nrequire providers. The worker and publication contracts are covered with\nsynthetic fixtures; those tests do not establish that a particular installed\nmodel or hardware can successfully generate an image or video.\nThe model catalogue captures the daemon-selected drive and local source file\nidentities on its worker. An image checkpoint or directory package resolves\nagainst the same selection before execution and result publication. A changed,\nremoved, redirected or newly added package member invalidates the captured\nreference; the application must not silently run a replacement model. These\nfilesystem identities detect ordinary replacement and edits, not deliberate\nforgery of filesystem metadata.\nAn image worker request is prepared on a worker from that captured reference.\nIt preserves the prompt, negative prompt, dimensions, batch count and seed as\nindividual arguments, and lets the SDK choose the model route. Quick generation\nretains SDK model defaults; an advanced request supplies its explicit sampling\nvalues. Any edited setting for which this adapter has no implementation must be\nrejected with its name before the worker starts. A private temporary directory\nis owned by the request and must not replace the user's model or existing output.\nBefore an image enters Society history, its worker record, path containment,\nSHA-256, decodability, dimensions and expected batch count are checked. The\ncaptured model and selected history section are revalidated before publication.\nEach destination is exclusive. The PNG preserves its existing chunks and gains\nthe generation recipe in `Dreamscapes.Parameters`; a seed is called resolved\nonly if the worker actually reported it. Once inference has produced files,\nfailure or cancellation retains the private output for recovery; a successful\npublication releases that staging directory. If the staging directory cannot\nbe inspected, its contents are conservatively retained and its location is\nincluded in the session report.\nIf cancellation leaves uncommitted generated files during a live session, the\ncanceled job exposes a Details action containing the recovery location. It\nremains a canceled job; already committed outputs remain visible independently.\nThe in-memory queue and its recovery report do not survive application exit.\nEach committed output also schedules a refresh of the Society history model,\nso the Home and history projections see the saved file without changing the\nreview session's selected results. In the current review session, the captured\nmodel label, prompt, validated dimensions and submitted settings accompany each\nresult. A seed is displayed only when the worker record supplies a valid\nresolved seed; device and elapsed time remain unavailable unless reported.\nAn image worker's nonnegative 64-bit reported seed remains valid even if a\nrandom batch crosses the 32-bit input limit.\nWorker discovery checks `IILD_GENERATOR_EXECUTABLE` first, then the explicit\n`DREAMSCAPES_DIFFUSION_EXECUTABLE` build setting. If neither is set, it prefers\nthe launcher in the build's iiLocalDiffusion package and uses the per-user SDK\nwhen that launcher is unavailable. A missing explicit launcher is reported.\nWindows script launchers require an absolute `IILD_PYTHON_EXECUTABLE`. The\nselected image worker must accept `--hires-fix` and `--no-hires-fix`. Discovery\nruns off the UI thread. The first generation request starts the worker.\nVideo requests must use the same captured Society model identity and worker\nprotocol. Each requested video is generated and published independently in\norder; cancellation or a later failure must retain earlier committed videos.\nWith an explicit seed, successive videos use that seed plus their zero-based\nbatch index, matching the existing generation contract. A batch that would\noverflow the unsigned 32-bit seed range is rejected before starting a worker;\nrandom-seed batches let the SDK resolve each video's seed separately.\nHome rejects an explicit seed that cannot cover its selected batch before\nqueueing a job, and clears the explanation when the user corrects the draft.\nThe Video viewmodel prevents submission while camera motions conflict, an\nexplicit seed cannot cover the requested batch, or sequential offload conflicts\nwith CPU text encoding or VAE tiling. It explains the constraint in the existing\ngeneration status area. Correcting the draft restores the\nGenerate action without altering the accepted settings of other fields.\nThe adapter must preserve every supported video setting or report an unsupported\nsetting before inference. It must validate the SDK's completion record, output\ndimensions, frame rate, frame count, file size and SHA-256 before an exclusive\nSociety history commit. The SDK's verified-decode field is evidence supplied by\nthe worker, not an independent playback test by Dreamscapes.\nSequential video offload explicitly requests the SDK's `--low-vram` mode and\nrequires CPU text encoding and VAE tiling, which that mode enforces. An older\ninstalled SDK without the flag reports a worker error instead of silently\nclaiming low-VRAM execution. The connected native playback provider can play\nvideo results, but a generated video need not contain a poster. The history\nprojection does not yet restore the video worker's detailed sidecar metadata.\nThe queue-to-review projection supplies the existing LVUI queue, Home queue,\nand result-selection models with actual session jobs and committed outputs.\nProgress-only updates do not replace the result list. Filtering a job changes\nthe review projection, not the queue or the files.\nThe generation progress route uses the same queue, result selection, and\nQuick Generate draft as the submitted job; the Society history route remains\na separate result source.\nWhen a provider reports failure, the queue can open the existing selectable,\ncopyable failure view with the submitted settings, observed stage, and original\nprovider error. A provider error is evidence, not an inferred root cause or an\nagent analysis.\n",
+      "id": "b000119"
     },
     {
       "id": "b000120",
       "kind": "blank",
-      "start_line": 718,
-      "end_line": 718,
+      "start_line": 711,
+      "end_line": 711,
       "raw": "\n"
     },
     {
       "id": "b000121",
       "kind": "paragraph",
-      "start_line": 719,
-      "end_line": 730,
-      "raw": "Canvas file access uses iiSharedCanvas native working-file transactions and\niiFileProvider source identity. Reads preserve both native snapshots and\nworking files. Saving an existing working file rejects a changed identity or\nrevision; creating a destination is exclusive and never overwrites another\nfile. Legacy packed snapshots remain unchanged and require a new destination.\nAll file access is a worker-thread responsibility.\nThe file view model serializes open and save requests, then delivers their\nresults to the owner event loop. An edit made while a save is in flight stays\ndirty. A document replaced during a request must never receive that request's\nresult or file association. The application's native file dialog and editor\nOpen, Save and Save As actions use this model. The selected Society directory\ncan use the same open path. Unsaved work cannot be silently replaced.\n"
+      "start_line": 712,
+      "end_line": 715,
+      "raw": "The review gallery receives the application's asynchronous native file-image\nresolver, so a supplied local result can display its preview without reading\nor decoding it on the view thread. A missing history provider remains an\nunavailable feed; attaching the resolver alone does not populate results.\n"
     },
     {
       "id": "b000122",
       "kind": "blank",
-      "start_line": 731,
-      "end_line": 731,
+      "start_line": 716,
+      "end_line": 716,
       "raw": "\n"
     },
     {
       "id": "b000123",
       "kind": "paragraph",
-      "start_line": 732,
-      "end_line": 737,
-      "raw": "The New Canvas route uses the existing canvas preset catalogue and validation\nrules to create an unsaved in-memory iiSharedCanvas document. Creation must not\noverwrite another unsaved document or write a file. Unit conversion and\nbackground selection operate on the draft. Custom dimensions stays below the scrollable category list.\nThe catalogue is loaded on entry to New Canvas rather than at application\nstartup; changing a dimension does not rebuild an unchanged preset list.\n"
+      "start_line": 717,
+      "end_line": 728,
+      "raw": "Canvas file access uses iiSharedCanvas native working-file transactions and\niiFileProvider source identity. Reads preserve both native snapshots and\nworking files. Saving an existing working file rejects a changed identity or\nrevision; creating a destination is exclusive and never overwrites another\nfile. Legacy packed snapshots remain unchanged and require a new destination.\nAll file access is a worker-thread responsibility.\nThe file view model serializes open and save requests, then delivers their\nresults to the owner event loop. An edit made while a save is in flight stays\ndirty. A document replaced during a request must never receive that request's\nresult or file association. The application's native file dialog and editor\nOpen, Save and Save As actions use this model. The selected Society directory\ncan use the same open path. Unsaved work cannot be silently replaced.\n"
     },
     {
       "id": "b000124",
       "kind": "blank",
-      "start_line": 738,
-      "end_line": 738,
+      "start_line": 729,
+      "end_line": 729,
       "raw": "\n"
     },
     {
       "id": "b000125",
       "kind": "paragraph",
-      "start_line": 739,
-      "end_line": 749,
-      "raw": "The editor Text tool uses the catalogue defaults for content, font, size and\ncolor. Enter text, choose the typeface and color, then click the canvas to\ncreate a selected, saveable static vector layer. The canvas coordinates are\nmapped through the same fitted preview as the other editor tools. A document\nreplacement, view change, or intervening edit cancels an unfinished placement.\nOn macOS, Core Text shapes Unicode and supplies vector glyph outlines; missing\noutlines, a text box that does not fit, and more than 128 visible glyphs are\nreported instead of silently omitting content. Text is stored as vector paths,\nnot editable text metadata. Other platforms report that outlining is unavailable\nuntil a platform provider is connected. Text-role presets and the additional\nlayout and appearance options from the original panel are not yet implemented.\n"
+      "start_line": 730,
+      "end_line": 735,
+      "raw": "The New Canvas route uses the existing canvas preset catalogue and validation\nrules to create an unsaved in-memory iiSharedCanvas document. Creation must not\noverwrite another unsaved document or write a file. Unit conversion and\nbackground selection operate on the draft. Custom dimensions stays below the scrollable category list.\nThe catalogue is loaded on entry to New Canvas rather than at application\nstartup; changing a dimension does not rebuild an unchanged preset list.\n"
     },
     {
       "id": "b000126",
       "kind": "blank",
-      "start_line": 750,
-      "end_line": 750,
+      "start_line": 736,
+      "end_line": 736,
       "raw": "\n"
     },
     {
       "id": "b000127",
       "kind": "paragraph",
-      "start_line": 751,
-      "end_line": 754,
-      "raw": "The visual references are Dreamscapes editor `353:22614`, tool panel\n`353:22022`, publishing `1267:4554`, and preferences `353:5587`. The file's\n`Storage (Society mirror)` page had no frames when inspected; the existing\nproduct file-browser contract is the available reference for that route.\n"
+      "start_line": 737,
+      "end_line": 747,
+      "raw": "The editor Text tool uses the catalogue defaults for content, font, size and\ncolor. Enter text, choose the typeface and color, then click the canvas to\ncreate a selected, saveable static vector layer. The canvas coordinates are\nmapped through the same fitted preview as the other editor tools. A document\nreplacement, view change, or intervening edit cancels an unfinished placement.\nOn macOS, Core Text shapes Unicode and supplies vector glyph outlines; missing\noutlines, a text box that does not fit, and more than 128 visible glyphs are\nreported instead of silently omitting content. Text is stored as vector paths,\nnot editable text metadata. Other platforms report that outlining is unavailable\nuntil a platform provider is connected. Text-role presets and the additional\nlayout and appearance options from the original panel are not yet implemented.\n"
     },
     {
       "id": "b000128",
       "kind": "blank",
-      "start_line": 755,
-      "end_line": 755,
+      "start_line": 748,
+      "end_line": 748,
       "raw": "\n"
     },
     {
       "id": "b000129",
       "kind": "paragraph",
-      "start_line": 756,
-      "end_line": 759,
-      "raw": "Model and windowless iiGUI tests cover injected data binding, user commands,\nrejected edits, navigation and changes to view state. These tests do not launch\nthe app, use real account credentials, upload content or prove visual parity or\nend-to-end device behavior. The other migrated view stubs remain static.\n"
+      "start_line": 749,
+      "end_line": 752,
+      "raw": "The visual references are Dreamscapes editor `353:22614`, tool panel\n`353:22022`, publishing `1267:4554`, and preferences `353:5587`. The file's\n`Storage (Society mirror)` page had no frames when inspected; the existing\nproduct file-browser contract is the available reference for that route.\n"
     },
     {
       "id": "b000130",
       "kind": "blank",
-      "start_line": 760,
-      "end_line": 760,
+      "start_line": 753,
+      "end_line": 753,
       "raw": "\n"
     },
     {
       "id": "b000131",
       "kind": "paragraph",
-      "start_line": 761,
+      "start_line": 754,
+      "end_line": 757,
+      "raw": "Model and windowless iiGUI tests cover injected data binding, user commands,\nrejected edits, navigation and changes to view state. These tests do not launch\nthe app, use real account credentials, upload content or prove visual parity or\nend-to-end device behavior. The other migrated view stubs remain static.\n"
+    },
+    {
+      "id": "b000132",
+      "kind": "blank",
+      "start_line": 758,
+      "end_line": 758,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 759,
+      "end_line": 762,
+      "raw": "시작 라이선스 검사는 기기 식별과 Society 로컬 채널을 포함해 900ms에 최초 판정\n기한을 둔다. 지연 시 열람 전용을 유지하고 활성 세션의 후속 결과로 권한을 갱신한다.\n정상 이벤트 루프와 OS 스케줄링이 전제이며, 합성 판정 검사는 설치된 데몬이나\n실제 계정의 검증을 대신하지 않는다.\n",
+      "id": "b000133"
+    },
+    {
+      "id": "b000134",
+      "kind": "blank",
+      "start_line": 763,
+      "end_line": 763,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 764,
       "end_line": 764,
-      "raw": "시작 라이선스 검사는 기기 식별과 Society 로컬 채널을 포함해 900ms에 판정\n기한을 둔다. 지연 시 허가하지 않고, 이미 전달받은 결과와 종료된 세션의 늦은\n응답은 섞지 않는다. 정상 이벤트 루프와 OS 스케줄링이 전제이며, 별도 프로세스의\n합성 서명 토큰 검사는 설치된 데몬이나 실제 계정의 검증을 대신하지 않는다.\n"
+      "raw": "## 열람 전용 권한 기반과 남은 라이선스 연결\n",
+      "level": 2,
+      "title": "열람 전용 권한 기반과 남은 라이선스 연결",
+      "id": "b000135"
+    },
+    {
+      "id": "b000136",
+      "kind": "blank",
+      "start_line": 765,
+      "end_line": 765,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 766,
+      "end_line": 772,
+      "raw": "`DocumentSession::setReadOnly()`는 창을 소유한 호출자가 소유 스레드에서\n전달하는 권한 상태이다. 열람 전용인 동안 기존 문서의 열기, 아트보드와 레이어\n선택, 타임라인 탐색은 허용한다. 문서 편집과 실행 취소·다시 실행은 거부하며\n문서의 변경 내용과 이력을 보존한다. 저장·다른 이름으로 저장, 아트보드 내보내기,\n결과 파일 저장, 게시 및 새 생성 요청은 허용하지 않는다. 생성 버튼과 저장·내보내기\n가능 상태도 이 권한을 반영한다. 권한이 복구되면 기존 이력과 작업 초안을 유지하면서\n사용 가능한 작업을 다시 제공한다. 저장하지 않은 문서는 다른 문서로 조용히 교체하지 않는다.\n",
+      "id": "b000137"
+    },
+    {
+      "id": "b000138",
+      "kind": "blank",
+      "start_line": 773,
+      "end_line": 773,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 774,
+      "end_line": 777,
+      "raw": "권한이 제한되면 대기 중인 생성 작업과 내보내기·결과 저장을 취소하도록 요청하고,\n아직 응답하지 않은 내보내기 대화상자를 무효화한다. 이미 실행 중인 파일 쓰기와\n외부 게시는 협조적 취소 범위를 넘어 완료될 수 있으므로, 이 기반만으로 전환 시점의\n모든 부수 효과가 즉시 중단된다고 보장하지 않는다.\n",
+      "id": "b000139"
+    },
+    {
+      "id": "b000140",
+      "kind": "blank",
+      "start_line": 778,
+      "end_line": 778,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 779,
+      "end_line": 786,
+      "raw": "이 권한 상태는 검증 ON 구성의 기존 Society 라이선스 판정에 연결되어 있다. 그러나\n이 변경만으로 Dreamscapes #13은 해결되지 않는다. 30일 체험판의 시작·영속성·만료와\n최신 SOC-4 서명 검증 결과·7일 유예 상태를 연결하고 실제 갱신 경로를 검증해야 한다.\n현재 라이선스 검사는 기본 OFF이다. Dreamscapes가 사용하는 iiAccountManager\n설치본은 최신 Society 검증 상태 API를 포함하지 않는다. 또한 현재 소스에서 서버의\n미보유 검증 응답은 `license: null`을 반환하지만 Society 디코더는 객체를 요구한다.\n`--iisaccson-stdin`은 셸 라이선스 초기화 이전에 실행되므로 이 열람 전용 권한의\n적용 범위 밖이다. 이들은 실제 서비스 실행 없이 소스를 대조해 확인한 연동 과제이다.\n",
+      "id": "b000141"
+    },
+    {
+      "id": "b000142",
+      "kind": "blank",
+      "start_line": 787,
+      "end_line": 787,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 788,
+      "end_line": 792,
+      "raw": "2026-12-11 macOS arm64 `build/`에서 검증 ON과 OFF 전체 빌드가 통과했다. ON에서\n실제 창을 띄우는 세 검사를 제외한 자동 회귀 검사 172개와 관련 핵심 검사 8개가\n통과했고, 원래 OFF 설정으로 복원한 뒤 핵심 검사 4개도 통과했다. 검사는 주입된\n판정과 가짜 작업자를 사용했으며 실제 체험판, 계정, 갱신, 라이선스 서비스, GUI\n조작 또는 모델 추론을 검증하지 않았다.\n",
+      "id": "b000143"
+    },
+    {
+      "id": "b000144",
+      "kind": "blank",
+      "start_line": 793,
+      "end_line": 793,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 794,
+      "end_line": 794,
+      "raw": "## 실제 생성 현황 화면\n",
+      "level": 2,
+      "title": "실제 생성 현황 화면",
+      "id": "b000145"
+    },
+    {
+      "id": "b000146",
+      "kind": "blank",
+      "start_line": 795,
+      "end_line": 795,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 796,
+      "end_line": 802,
+      "raw": "[Figma 생성 현황](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1978-4099)을\n기준으로 `review` 경로를 LVUI와 iiGUI의 실제 생성 세션에 연결한다. 왼쪽은 실행·대기·\n완료 작업 수와 가로 폭을 채우는 결과 썸네일을 표시한다. 생성기가 현재 작업의 실제\n미리보기를 `QueueProgress::previewSource`로 보고할 때에만 그 미리보기를 목록과 중앙에\n표시하며, 보고하지 않은 프레임을 만들지 않는다. 포스터가 없는 영상이나 미리보기\n소스가 없는 결과는 선택 가능한 대체 타일로 남긴다. 중앙은 선택된 실제 이미지 또는\n영상을 표시하고, 재생 공급자가 연결된 영상에는 기존 재생 제어를 제공한다.\n",
+      "id": "b000147"
+    },
+    {
+      "id": "b000148",
+      "kind": "blank",
+      "start_line": 803,
+      "end_line": 803,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 804,
+      "end_line": 809,
+      "raw": "명시적인 선택이 없으면 새로 확정된 결과를 따라가고, 사용자가 선택한 결과는 새 결과가\n도착하거나 Quick Generate로 다른 작업을 대기열에 추가해도 유지한다. Quick Generate는\n홈과 같은 초안과 생성 명령을 사용하며 활성 현황 화면을 다시 만들지 않는다. 기존 결과\n검토 화면은 `Review all`에서 열 수 있다. 좁은 창에서는 Results, Preview, Details를\n전환하며 결과를 고르면 미리보기로 돌아간다. 실패 상세와 실행 작업 취소도 실제 큐에\n전달한다. 별도 문서가 열린 상태에서도 이 경로는 생성 현황을 셸에 직접 마운트한다.\n",
+      "id": "b000149"
+    },
+    {
+      "id": "b000150",
+      "kind": "blank",
+      "start_line": 810,
+      "end_line": 810,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 811,
+      "end_line": 815,
+      "raw": "인스펙터는 선택 결과가 제공한 생성 모델, 확인된 시드, 샘플링 설정과 프롬프트, 출력\n크기·비율 및 영상 길이·프레임 속도를 표시한다. 새 PNG의 색상 형식과 샘플 비트 깊이는\n검증된 PNG 헤더에서 읽는다. 미기록 항목은 `Not recorded`로 표시하고, 요청에 사용된\n임의 시드를 실제 결과의 확정 시드로 간주하지 않는다. 실행 미리보기의 진행 단계나\n작업 상태는 제공된 값만 사용한다.\n",
+      "id": "b000151"
+    },
+    {
+      "id": "b000152",
+      "kind": "blank",
+      "start_line": 816,
+      "end_line": 816,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 817,
+      "end_line": 824,
+      "raw": "결과에 명시된 로컬 `linkedDocumentPath` 또는 로컬 `file://` `documentSource`가 있을 때만\n파일 작업자에서 `.iisc` 스냅샷을 읽어 형식, 캔버스, 레이어·에셋, 아트보드, 타임라인,\n생성 데이터와 저장 리비전을 투영한다. 생성된 PNG에 `.iisc`가 자동으로 만들어지거나\n연결된다고 가정하지 않는다. 선택이나 경로가 바뀐 뒤 도착한 이전 읽기 결과는 버리며,\n읽을 수 없는 문서는 `Unavailable`로 구분한다. 파일과 열린 편집 문서는 수정하지 않는다.\n현재 Dreamscapes 빌드가 연결한 iiSharedCanvas 설치본은 형식 1.22까지 지원하고 최신\n색상·픽셀 종횡비 API를 포함하지 않는다. 그 설치본이 읽지 못하는 최신 `.iisc` 정보는\n사용할 수 없으며, 최신 API가 연결되면 해당 문서의 색상 정보도 투영한다.\n",
+      "id": "b000153"
+    },
+    {
+      "id": "b000154",
+      "kind": "blank",
+      "start_line": 825,
+      "end_line": 825,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 826,
+      "end_line": 830,
+      "raw": "2026-12-11 macOS arm64 `build/` 전체 빌드와 창을 직접 띄우지 않는 자동 회귀 검사\n171개가 통과했다. 검사에는 실제 임시 `.iisc` 읽기, 오래된 읽기 결과 폐기, URL 경로,\n실행 미리보기, 이미지·영상 타일 입력, 셸 마운트, 좁은 창, 기존 검토 화면 전환과\nQuick Generate 재요청이 포함된다. 실제 앱 창 조작, 모델 추론, 운영 서비스 연결과 다른\n플랫폼 실행은 수행하지 않았다.\n",
+      "id": "b000155"
+    },
+    {
+      "id": "b000156",
+      "kind": "blank",
+      "start_line": 831,
+      "end_line": 831,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 832,
+      "end_line": 832,
+      "raw": "---\n",
+      "id": "b000157"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 833,
+      "end_line": 836,
+      "raw": "수정: Codex (GPT-6) · 2026-12-11 12:27 KST · 열람 전용 권한 기반과 미연결된 라이선스 과제 기록\n수정: Codex (GPT-6) · 2026-12-11 12:48 KST · 기존 라이선스 판정과 열람 전용 경로의 연결 및 검증 범위 반영\n수정: Codex (GPT-6) · 2026-12-11 12:50 KST · 독립 에이전트 명령의 권한 적용 범위 기록\n수정: Codex (GPT-6) · 2026-12-11 21:10 KST · 생성 현황 화면의 실제 큐·미디어·문서 정보 연결과 검증 범위 기록\n",
+      "id": "b000158"
+    },
+    {
+      "id": "b000159",
+      "kind": "blank",
+      "start_line": 837,
+      "end_line": 837,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 838,
+      "end_line": 838,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000160"
+    },
+    {
+      "id": "b000161",
+      "kind": "blank",
+      "start_line": 839,
+      "end_line": 839,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 840,
+      "end_line": 843,
+      "raw": "- 변경: Codex | 2026-12-11T12:27:58+09:00 | 열람 전용 권한 경계, 취소 범위와 검증 결과 기록\n- 변경: Codex | 2026-12-11T12:48:26+09:00 | 검증 ON 판정의 열람 전용 연결, 후속 상태 반영과 양쪽 빌드 검증 기록\n- 변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시\n- 변경: Codex | 2026-12-11T21:10:53+09:00 | 생성 현황 화면과 문서 메타데이터, 사용 가능한 SDK 범위 및 회귀 검사 기록\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T12:27:58+09:00 | 열람 전용 권한 경계, 취소 범위와 검증 결과 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T12:48:26+09:00 | 검증 ON 판정의 열람 전용 연결, 후속 상태 반영과 양쪽 빌드 검증 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T21:10:53+09:00 | 생성 현황 화면과 문서 메타데이터, 사용 가능한 SDK 범위 및 회귀 검사 기록",
+          "checked": null
+        }
+      ],
+      "id": "b000162"
     }
   ],
   "outline": [
@@ -976,418 +1221,806 @@
       "start_line": 3
     },
     {
-      "block_id": "b000009",
+      "block_id": "b000011",
       "parent_id": "b000001",
       "level": 2,
       "title": "Editor actions",
       "anchor": "editor-actions",
-      "start_line": 26
+      "start_line": 24
     },
     {
-      "block_id": "b000045",
+      "block_id": "b000047",
       "parent_id": "b000001",
       "level": 2,
       "title": "Society storage provider contract",
       "anchor": "society-storage-provider-contract",
-      "start_line": 217
+      "start_line": 215
     },
     {
-      "block_id": "b000057",
+      "block_id": "b000059",
       "parent_id": "b000001",
       "level": 2,
       "title": "Layer inspector contract",
       "anchor": "layer-inspector-contract",
-      "start_line": 301
+      "start_line": 299
     },
     {
-      "block_id": "b000061",
+      "block_id": "b000063",
       "parent_id": "b000001",
       "level": 2,
       "title": "Timeline projection contract",
       "anchor": "timeline-projection-contract",
-      "start_line": 320
+      "start_line": 318
     },
     {
-      "block_id": "b000067",
+      "block_id": "b000069",
       "parent_id": "b000001",
       "level": 2,
       "title": "Canvas size contract",
       "anchor": "canvas-size-contract",
-      "start_line": 354
+      "start_line": 352
     },
     {
-      "block_id": "b000075",
+      "block_id": "b000077",
       "parent_id": "b000001",
       "level": 2,
       "title": "Publishing review settings",
       "anchor": "publishing-review-settings",
-      "start_line": 378
+      "start_line": 376
     },
     {
-      "block_id": "b000085",
+      "block_id": "b000087",
       "parent_id": "b000001",
       "level": 2,
       "title": "Generation preference provider contract",
       "anchor": "generation-preference-provider-contract",
-      "start_line": 462
+      "start_line": 460
+    },
+    {
+      "block_id": "b000135",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "열람 전용 권한 기반과 남은 라이선스 연결",
+      "anchor": "열람-전용-권한-기반과-남은-라이선스-연결",
+      "start_line": 764
+    },
+    {
+      "block_id": "b000145",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "실제 생성 현황 화면",
+      "anchor": "실제-생성-현황-화면",
+      "start_line": 794
+    },
+    {
+      "block_id": "b000160",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 838
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000007",
-        "line": 18,
-        "text": "single-check contract, a new check requires an app restart. The check never",
+        "line": 17,
+        "text": "`.iisc`에 허가를 저장하지 않는다. Account 설정은 연결 상태와 라이선스 결과,",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000013",
-        "line": 47,
+        "block_id": "b000015",
+        "line": 45,
         "text": "or frame must discard it. Stroke processing and composited preview run away",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000015",
-        "line": 55,
+        "line": 46,
+        "text": "from the view thread, and only a completed, still-current stroke may commit.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 47,
+        "text": "The source file changes only when the user saves the document. Other brush",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 53,
         "text": "preview is prepared from an immutable document snapshot on a worker and never",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000019",
-        "line": 71,
-        "text": "inside that same editor session. They do not create a disconnected empty",
+        "block_id": "b000017",
+        "line": 54,
+        "text": "edits the document; Apply commits only that preview to the same selected layer",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 59,
+        "text": "it does not apply or save that draft. Transparent-only images and unavailable",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000021",
-        "line": 79,
-        "text": "the user saves. Invalid selection and reentrant document changes must not corrupt",
+        "line": 69,
+        "text": "inside that same editor session. They do not create a disconnected empty",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000023",
-        "line": 85,
-        "text": "keys with the clip while retaining iiSharedCanvas's required frame-zero source",
+        "line": 77,
+        "text": "the user saves. Invalid selection and reentrant document changes must not corrupt",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000025",
-        "line": 96,
+        "line": 83,
+        "text": "keys with the clip while retaining iiSharedCanvas's required frame-zero source",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 94,
         "text": "document extent, and dynamic sources include their required frame-zero key.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000031",
-        "line": 131,
+        "block_id": "b000033",
+        "line": 128,
+        "text": "worker, and commits it only if the same document revision is still current.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 129,
         "text": "The background is the `canvas.background.layer` layer, never the selected",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000033",
-        "line": 147,
+        "line": 133,
+        "text": "partial background. The original file changes only through Save.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 137,
+        "text": "settings. Recent colors are kept only for this app session after an apply.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 145,
         "text": "first frame; its layers and metadata are never copied into or edited by the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000047",
-        "line": 223,
-        "text": "default frame rate. Opening an image never changes or associates the source as",
+        "block_id": "b000035",
+        "line": 148,
+        "text": "a worker and commit only against the captured destination revision. Cancelled",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 152,
+        "text": "destination file changes only on Save. Generative replacement, subject",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 162,
+        "text": "Mask edits update the document only when explicitly invoked; row selection is",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000039",
+        "line": 175,
+        "text": "session-only display choices. Requests coalesce to the newest rendered frame,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000045",
+        "line": 203,
+        "text": "The Elements shape choices select a session-only drawing tool. A drag is mapped",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000045",
+        "line": 205,
+        "text": "shows a temporary outline. Only release creates a new static vector layer;",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000049",
-        "line": 230,
+        "line": 221,
+        "text": "default frame rate. Opening an image never changes or associates the source as",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000051",
+        "line": 228,
         "text": "archive was built. The codec package must select a matching libjpeg; linking",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000053",
-        "line": 254,
+        "line": 242,
+        "text": "as an error. Only the newest worker request publishes its view model snapshot.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000055",
+        "line": 252,
         "text": "or reviewing an item only changes the history session, never its source file.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000053",
-        "line": 258,
+        "block_id": "b000055",
+        "line": 256,
         "text": "Unsupported files, video and multi-selection do not expose this action until",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000053",
-        "line": 266,
+        "block_id": "b000055",
+        "line": 264,
         "text": "overwriting another file. The destination must retain the original extension.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000055",
-        "line": 279,
+        "line": 266,
+        "text": "worker failures are reported in the review status. Remote-only results and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 276,
+        "text": "place. Pan, zoom, fit and 100% operate on supplied preview pixels only; the",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 277,
         "text": "view never changes the originals. Synchronized comparison uses one pixel scale",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000059",
-        "line": 312,
+        "block_id": "b000057",
+        "line": 293,
+        "text": "Home requests only the newest twenty history records on startup and displays",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 296,
+        "text": "those records selected. The full history is requested only when its view is",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000061",
+        "line": 304,
+        "text": "blend selection edits only the selected layer through DocumentEditor, marks the",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000061",
+        "line": 310,
         "text": "reference; example layers in that reference are never used as document data.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000063",
-        "line": 325,
+        "block_id": "b000065",
+        "line": 323,
         "text": "never add tracks. An audio track is appended after visual layers and existing",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000065",
-        "line": 345,
+        "block_id": "b000067",
+        "line": 342,
+        "text": "only that key, and a conflicting destination is rejected. Source frame zero is",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000067",
+        "line": 343,
         "text": "the required ownership anchor and cannot be moved. Real audio tracks and clip",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000069",
-        "line": 364,
+        "block_id": "b000067",
+        "line": 346,
+        "text": "and timeline, and queues a document edit only on release. Trimming cannot",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 362,
         "text": "those controls must not pretend to save either property. A resize commits one",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000073",
-        "line": 375,
+        "line": 368,
+        "text": "The view-only mirror and text-preservation options remain unavailable until",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000075",
+        "line": 373,
         "text": "masks without rewriting pixel assets. The layer-preserving mode is required;",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000077",
-        "line": 383,
+        "block_id": "b000079",
+        "line": 380,
+        "text": "plan through iiSocialIntegration on a worker. Grants remain session-only and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000079",
+        "line": 381,
         "text": "are never placed in the IISC document, view properties or result messages.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000083",
-        "line": 434,
+        "block_id": "b000079",
+        "line": 386,
+        "text": "The Publish button is enabled only when media and grants for all selected",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000081",
+        "line": 396,
+        "text": "reply entitlement are enabled only by an explicit `1`, `true` or `yes` value.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000085",
+        "line": 430,
+        "text": "the editor. It is available only for an unsaved document when that service can",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000085",
+        "line": 432,
         "text": "are committed together; choosing Save draft never sends a social post.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
+        "block_id": "b000085",
+        "line": 436,
+        "text": "being coerced. Opening a destination review changes only the active panel and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000085",
+        "line": 449,
+        "text": "IISC settings. Reset removes only the selected override and restores the",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000085",
+        "line": 456,
+        "text": "They affect the local plan only; credentials and account configuration are",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000085",
+        "line": 458,
+        "text": "These controls prepare a plan only and cannot connect an account or publish.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000089",
-        "line": 481,
-        "text": "A malformed file is never silently replaced. Accepted pending writes",
+        "line": 462,
+        "text": "The About category displays the current CMake project version as read-only",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000091",
-        "line": 488,
+        "line": 479,
+        "text": "A malformed file is never silently replaced. Accepted pending writes",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000093",
+        "line": 485,
+        "text": "stored default is adopted only when it is present and eligible. Switching a",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000093",
+        "line": 486,
         "text": "selection changes the draft only and never begins inference. A missing catalogue",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000093",
-        "line": 504,
+        "line": 497,
+        "text": "load a model. Remote-only models are not connected to this catalogue. The",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000095",
+        "line": 502,
         "text": "must not write a setting after the view has been rebuilt.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000097",
-        "line": 514,
-        "text": "The models do not create placeholder files, simulate uploads or present",
+        "line": 506,
+        "text": "default only while that input still contains the previous default; a prompt the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000099",
-        "line": 519,
+        "line": 512,
+        "text": "The models do not create placeholder files, simulate uploads or present",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000101",
+        "line": 517,
         "text": "seek, active panel and view options are transient presentation state and do not",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000103",
-        "line": 534,
+        "block_id": "b000105",
+        "line": 532,
         "text": "revision, but do not enqueue a new frame render. Attaching a document and",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000109",
-        "line": 559,
+        "block_id": "b000111",
+        "line": 557,
         "text": "seeks and repeated reads do not copy raster data. Single-operation edits detach",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000113",
-        "line": 572,
+        "block_id": "b000115",
+        "line": 570,
         "text": "attached document, never the example imagery or tracks in Figma. Timeline",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000113",
-        "line": 578,
+        "block_id": "b000115",
+        "line": 576,
         "text": "decline input while a replacement frame is pending, so their coordinates never",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 599,
+        "block_id": "b000115",
+        "line": 584,
+        "text": "document and frame. The presenter is active only while the publishing route is",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 597,
         "text": "The native generation migration must keep a session-owned queue separate from",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 606,
+        "block_id": "b000119",
+        "line": 600,
+        "text": "in order on a worker, report only actual engine progress, and deliver completed",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 604,
         "text": "cannot change a retired or replaced job. The queue must not invent a backend,",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 611,
+        "block_id": "b000119",
+        "line": 609,
         "text": "The desktop SDK-worker adapter must pass one bounded JSON request without a",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 614,
+        "block_id": "b000119",
+        "line": 610,
+        "text": "shell and accept completion only from a matching `iild-worker-result-v1`",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 612,
         "text": "It must parse chunked stdout and stderr without unbounded buffering, forward",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 632,
+        "block_id": "b000119",
+        "line": 613,
+        "text": "only validated SDK progress events, retain a bounded diagnostic tail, and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 618,
+        "text": "transport and publication in that order on a worker. Only a successfully",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 626,
+        "text": "background and connects image and video requests to it. Only parameters",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 630,
         "text": "synthetic fixtures; those tests do not establish that a particular installed",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 638,
+        "block_id": "b000119",
+        "line": 636,
         "text": "reference; the application must not silently run a replacement model. These",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 645,
+        "block_id": "b000119",
+        "line": 643,
         "text": "values. Any edited setting for which this adapter has no implementation must be",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 647,
+        "block_id": "b000119",
+        "line": 645,
         "text": "is owned by the request and must not replace the user's model or existing output.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 661,
+        "block_id": "b000119",
+        "line": 651,
+        "text": "only if the worker actually reported it. Once inference has produced files,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 659,
         "text": "The in-memory queue and its recovery report do not survive application exit.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 675,
+        "block_id": "b000119",
+        "line": 664,
+        "text": "result. A seed is displayed only when the worker record supplies a valid",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000119",
+        "line": 673,
         "text": "selected image worker must accept `--hires-fix` and `--no-hires-fix`. Discovery",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 677,
+        "block_id": "b000119",
+        "line": 675,
         "text": "Video requests must use the same captured Society model identity and worker",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 679,
+        "block_id": "b000119",
+        "line": 677,
         "text": "order; cancellation or a later failure must retain earlier committed videos.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 691,
+        "block_id": "b000119",
+        "line": 689,
         "text": "The adapter must preserve every supported video setting or report an unsupported",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 692,
+        "block_id": "b000119",
+        "line": 690,
         "text": "setting before inference. It must validate the SDK's completion record, output",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 704,
+        "block_id": "b000119",
+        "line": 702,
         "text": "Progress-only updates do not replace the result list. Filtering a job changes",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 707,
-        "text": "inspector composition. Its controls must use the same session as the submitted",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000121",
-        "line": 722,
+        "block_id": "b000123",
+        "line": 720,
         "text": "revision; creating a destination is exclusive and never overwrites another",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000121",
-        "line": 727,
+        "block_id": "b000123",
+        "line": 725,
         "text": "dirty. A document replaced during a request must never receive that request's",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000123",
-        "line": 733,
+        "block_id": "b000125",
+        "line": 731,
         "text": "rules to create an unsaved in-memory iiSharedCanvas document. Creation must not",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000129",
-        "line": 757,
+        "block_id": "b000131",
+        "line": 755,
         "text": "rejected edits, navigation and changes to view state. These tests do not launch",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000133",
+        "line": 762,
+        "text": "실제 계정의 검증을 대신하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000137",
+        "line": 769,
+        "text": "문서의 변경 내용과 이력을 보존한다. 저장·다른 이름으로 저장, 아트보드 내보내기,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000137",
+        "line": 770,
+        "text": "결과 파일 저장, 게시 및 새 생성 요청은 허용하지 않는다. 생성 버튼과 저장·내보내기",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000137",
+        "line": 772,
+        "text": "사용 가능한 작업을 다시 제공한다. 저장하지 않은 문서는 다른 문서로 조용히 교체하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000139",
+        "line": 777,
+        "text": "모든 부수 효과가 즉시 중단된다고 보장하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000141",
+        "line": 781,
+        "text": "최신 SOC-4 서명 검증 결과·7일 유예 상태를 연결하고 실제 갱신 경로를 검증해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000141",
+        "line": 783,
+        "text": "설치본은 최신 Society 검증 상태 API를 포함하지 않는다. 또한 현재 소스에서 서버의",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000151",
+        "line": 814,
+        "text": "임의 시드를 실제 결과의 확정 시드로 간주하지 않는다. 실행 미리보기의 진행 단계나",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000153",
+        "line": 820,
+        "text": "연결된다고 가정하지 않는다. 선택이나 경로가 바뀐 뒤 도착한 이전 읽기 결과는 버리며,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000153",
+        "line": 821,
+        "text": "읽을 수 없는 문서는 `Unavailable`로 구분한다. 파일과 열린 편집 문서는 수정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000153",
+        "line": 823,
+        "text": "색상·픽셀 종횡비 API를 포함하지 않는다. 그 설치본이 읽지 못하는 최신 `.iisc` 정보는",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -1395,17 +2028,24 @@
     "commands": [],
     "links": [
       {
-        "block_id": "b000101",
+        "block_id": "b000103",
         "label": "NativeFileInspector.md",
         "target": "NativeFileInspector.md",
         "kind": "relative",
-        "line": 529
+        "line": 527
+      },
+      {
+        "block_id": "b000147",
+        "label": "Figma 생성 현황",
+        "target": "https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=1978-4099",
+        "kind": "external",
+        "line": 796
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

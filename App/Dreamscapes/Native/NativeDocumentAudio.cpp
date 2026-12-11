@@ -6,7 +6,7 @@
 namespace dreamscapes::native {
 ii::core::Result<void> DocumentSession::commitAudioEdit(editor::PreparedAudioEdit prepared) {
     using ii::core::ErrorCode;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_ || !prepared.source || document_.get()!=prepared.source.get() ||
         documentGeneration.get()!=prepared.generation || revision.get()!=prepared.revision)
         return ii::core::fail(ErrorCode::cancelled,"The canvas changed while preparing the audio edit");

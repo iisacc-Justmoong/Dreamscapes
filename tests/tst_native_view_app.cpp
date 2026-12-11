@@ -334,6 +334,37 @@ int main() {
         }
         {
             using namespace iiSharedCanvas;
+            ii::runtime::EventLoop events;
+            auto shell=NativeApplicationShell::create(queueReadySvg);
+            auto probe=std::make_shared<TestLicenseProbe>();
+            auto license=LaunchLicense::create(events,probe,LicenseFailureMode::viewOnly);
+            shell->setLaunchLicense(license);
+            Document existing;existing.extent={2,2};
+            existing.assets.emplace_back(RasterAsset{"pixels",makeRasterLayer(2,2,0xff123456)});
+            existing.layers.emplace_back(StaticBitmapLayer{{"paint","Paint"},StaticSource{"pixels"}});
+            good(shell->documentSession()->attach(existing,"Existing.iisc"));
+            good(shell->navigate("editor"));good(license->start());
+            probe->completion({false,false,"society_unavailable",{}});(void)events.poll();
+            check(license->decided.get() && !license->gateVisible.get() && shell->documentSession()->readOnly.get() &&
+                  !shell->documentSession()->setLayerVisible("paint",false),
+                  "a denied application license did not retain a view-only document");
+            good(shell->documentSession()->selectLayer("paint"));
+            good(shell->navigate("home"));good(shell->navigate("editor"));
+            check(shell->notifications()->current().find("View-only")!=std::string::npos,
+                  "the application did not explain its view-only status");
+            probe->completion({true,true,"licensed","renewed"});(void)events.poll();
+            check(!shell->documentSession()->readOnly.get(),"a later grant did not restore editing");
+            good(shell->documentSession()->setLayerVisible("paint",false));
+            probe->completion({true,false,"license_not_owned","renewed"});(void)events.poll();
+            check(shell->documentSession()->readOnly.get() && shell->documentSession()->dirty.get() &&
+                  !shell->documentSession()->setLayerVisible("paint",true),
+                  "a later denial did not preserve the draft in view-only mode");
+            shell->setLaunchLicense({});
+            check(!shell->documentSession()->readOnly.get(),"removing the access policy left the document read-only");
+            good(shell->documentSession()->setLayerVisible("paint",true));
+        }
+        {
+            using namespace iiSharedCanvas;
             Document dynamic; dynamic.extent={2,2};dynamic.timeline={{24,1},24};
             dynamic.assets.emplace_back(RasterAsset{"one",makeRasterLayer(2,2,0xff000000)});
             dynamic.assets.emplace_back(RasterAsset{"two",makeRasterLayer(2,2,0xffffffff)});
@@ -1389,20 +1420,32 @@ int main() {
         check(generationTasks.size()==1 && generationShell->reviewQueue()->running.get()==1,
               "mounted generation button did not submit to the connected service");
         (void)take(generationState->drawing_snapshot({1440,868}));
-        bool mountedQueue=false,mountedInspector=false;std::string mountedReviewNodes;
+        bool mountedQueue=false,mountedInspector=false,mountedComposer=false;std::string mountedReviewNodes;
         for (const auto &node:take(generationState->snapshots())) {
             mountedQueue|=node.id.ends_with("/reviewQueue");
             mountedInspector|=node.id.ends_with("/reviewInspector");
+            mountedComposer|=node.id.ends_with("/homeComposerPanel");
             if (node.id.find("Review")!=std::string::npos || node.id.find("review")!=std::string::npos ||
                 node.id.find("Failure")!=std::string::npos || node.id.find("failure")!=std::string::npos)
                 mountedReviewNodes+=node.id+"["+std::to_string(node.bounds.width)+"x"+std::to_string(node.bounds.height)+"] ";
         }
-        if (!mountedQueue || !mountedInspector) throw std::runtime_error("generation review did not mount its queue and inspector views: "+mountedReviewNodes+
+        if (!mountedQueue || !mountedInspector || !mountedComposer) throw std::runtime_error("generation review did not mount its queue, inspector and composer views: "+mountedReviewNodes+
             " error="+generationShell->workspace()->error.get()+" status="+generationShell->pageStatus.get());
         auto generationTask=std::move(generationTasks.front());generationTasks.clear();generationTask();(void)events.poll();
         (void)take(generationState->drawing_snapshot({1440,868}));
         check(generationShell->reviewSession()->totalCount()==1 && generationShell->reviewQueue()->completed.get()==1,
               "mounted generation flow did not publish its completed result");
+        Widget reviewAll;
+        for (const auto &node:take(generationState->snapshots()))
+            if (node.id.ends_with("/generationReviewAll")) reviewAll=take(generationState->find(node.id));
+        check(!reviewAll.is_null(),"the mounted progress view did not expose existing result review");
+        good(reviewAll.activate());(void)take(generationState->drawing_snapshot({1440,868}));
+        bool mountedGallery=false;
+        for (const auto &node:take(generationState->snapshots())) mountedGallery|=node.id.ends_with("/reviewBody");
+        check(mountedGallery,"existing result review did not mount inside the application shell");
+        for (const auto &node:take(generationState->snapshots()))
+            if (node.id.ends_with("/generationReviewAll")) reviewAll=take(generationState->find(node.id));
+        good(reviewAll.activate());(void)take(generationState->drawing_snapshot({1440,868}));
         generationShell->reviewSession()->focusAt(0);(void)take(generationState->drawing_snapshot({1440,868}));
         check(bool(generationShell->generationQueue()->enqueue({"Image","bad",dreamscapes::vm::Value(dreamscapes::vm::Object{})})),
               "failure fixture could not be queued");

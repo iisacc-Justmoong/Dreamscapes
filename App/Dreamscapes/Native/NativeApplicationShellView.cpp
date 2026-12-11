@@ -17,6 +17,7 @@
 #include "Dreamscapes/Views/Home/NativeHomeWorkspaceView.h"
 #include "Dreamscapes/Views/Home/NativeHomeLandingView.h"
 #include "Dreamscapes/Views/Editor/NativeEditorWorkspaceView.h"
+#include "Dreamscapes/Views/Result/NativeGenerationReviewWorkspace.h"
 
 namespace dreamscapes::native {
 namespace {
@@ -237,6 +238,8 @@ ii::core::Result<void> buildApplicationShell(ii::gui::WidgetBuilder &builder,ii:
                     return buildRemakeStart(content,{},remakeStart,remakeEmptyCanvasSvg);
                 return home::buildHomeWorkspace(content,{},value->workspace());
             }
+            if (auto review=value->reviewWorkspace())
+                return dreamscapes::review::buildGenerationReviewWorkspace(content,{},std::move(review),value->homeImages());
             if (remake && value->documentSession()->hasDocument.get()) return buildDocumentShell(content,value);
             auto factories=lvui::native::BackendFactories{}.with<NativeApplicationShellBackend>([value] {return NativeApplicationShellBackend(value);});
             return lvui_generated::NativeApplicationShell::build(content,{},[](auto &) {},nullptr,factories);

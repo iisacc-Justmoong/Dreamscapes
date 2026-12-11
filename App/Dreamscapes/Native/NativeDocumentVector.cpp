@@ -14,7 +14,7 @@ ii::core::Result<void> DocumentSession::setVectorSolidFill(std::string_view requ
                                                           std::optional<std::uint8_t> alpha) {
     using namespace iiSharedCanvas;
     using ii::core::ErrorCode;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (rgb>0xffffffU) return ii::core::fail(ErrorCode::invalid_argument,"Fill color must be RGB");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another canvas operation is in progress");
@@ -80,7 +80,7 @@ ii::core::Result<void> DocumentSession::setVectorSolidFill(std::string_view requ
 ii::core::Result<std::string> DocumentSession::insertVectorDrawing(std::string name,
     std::vector<iiSharedCanvas::VectorPath> paths) {
     using namespace iiSharedCanvas;using ii::core::ErrorCode;
-    if (auto valid=writable();!valid) return std::unexpected(valid.error());
+    if (auto valid=editable();!valid) return std::unexpected(valid.error());
     if (!document_) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     if (name.empty() || name.size()>256 || paths.empty() || paths.size()>128)
         return ii::core::fail(ErrorCode::invalid_argument,"Invalid vector drawing");

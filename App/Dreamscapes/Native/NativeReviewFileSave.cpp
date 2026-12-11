@@ -39,7 +39,7 @@ std::string revision(const fs::path &path) {
 ii::core::Result<void> copyOriginal(const fs::path &source,const fs::path &destination,
                                    const std::string &expected,const std::shared_ptr<std::atomic_bool> &canceled) {
     try {
-        if (canceled->load()) return ii::core::fail(ErrorCode::closed,"Save was canceled");
+        if (canceled->load()) return ii::core::fail(ErrorCode::cancelled,"Save was canceled");
         const auto identity=iiFileProvider::ObjectSource::inspect(source);
         if (!expected.empty() && revision(source)!=expected)
             return ii::core::fail(ErrorCode::busy,"The result changed; refresh the history before saving");
@@ -48,11 +48,11 @@ ii::core::Result<void> copyOriginal(const fs::path &source,const fs::path &desti
         iiFileProvider::ObjectSource snapshot(source,temporary.path(),{},identity);
         if (!expected.empty() && revision(source)!=expected)
             return ii::core::fail(ErrorCode::busy,"The result changed while it was being saved");
-        if (canceled->load()) return ii::core::fail(ErrorCode::closed,"Save was canceled");
+        if (canceled->load()) return ii::core::fail(ErrorCode::cancelled,"Save was canceled");
         iiFileProvider::native::Device output(false);
         output.open(snapshot.path(),{.write=true,.existing=true,.noFollow=true});
         output.flush(true);output.close();
-        if (canceled->load()) return ii::core::fail(ErrorCode::closed,"Save was canceled");
+        if (canceled->load()) return ii::core::fail(ErrorCode::cancelled,"Save was canceled");
         const auto result=iiFileProvider::native::publishFile(snapshot.path(),destination,false);
         if (!result.succeeded) return ii::core::fail(ErrorCode::failed,
             result.message.empty()?"Cannot save the result; the destination may already exist":result.message);
@@ -71,12 +71,14 @@ struct ReviewFileSave::Bridge final {
     ii::runtime::TaskToken wake;
     bool closed=false;
 };
-ReviewFileSave::ReviewFileSave(ii::runtime::EventLoop::Sender sender,CanvasFileModel::Submit submit)
-    :sender_(std::move(sender)),submit_(std::move(submit)) {
+ReviewFileSave::ReviewFileSave(ii::runtime::EventLoop::Sender sender,CanvasFileModel::Submit submit,
+                               std::shared_ptr<DocumentSession> access)
+    :sender_(std::move(sender)),submit_(std::move(submit)),access_(std::move(access)) {
     if (!submit_) throw std::invalid_argument("Review file save requires a worker");
 }
-std::shared_ptr<ReviewFileSave> ReviewFileSave::create(ii::runtime::EventLoop &loop,CanvasFileModel::Submit submit) {
-    auto model=std::shared_ptr<ReviewFileSave>(new ReviewFileSave(loop.sender(),std::move(submit)));
+std::shared_ptr<ReviewFileSave> ReviewFileSave::create(ii::runtime::EventLoop &loop,CanvasFileModel::Submit submit,
+                                                       std::shared_ptr<DocumentSession> access) {
+    auto model=std::shared_ptr<ReviewFileSave>(new ReviewFileSave(loop.sender(),std::move(submit),std::move(access)));
     model->start();return model;
 }
 void ReviewFileSave::start() {
@@ -84,6 +86,12 @@ void ReviewFileSave::start() {
     auto admitted=sender_.on_signal([weak] {if (auto self=weak.lock()) self->deliver();});
     if (!admitted) throw std::runtime_error("Cannot register review save completion");
     wake_=admitted.token;bridge_=std::make_shared<Bridge>();bridge_->sender=sender_;bridge_->wake=wake_;
+    if (access_) accessObserver_=access_->readOnly.observe([weak](bool restricted,std::uint64_t) {
+        if (auto self=weak.lock(); self && self->active_ && restricted) {
+            if (self->canceled_) self->canceled_->store(true);
+            if (self->dialogPending_) self->finish("Saving is unavailable in view-only mode");
+        }
+    });
 }
 ReviewFileSave::~ReviewFileSave() {if (active_ && owner_==std::this_thread::get_id()) try {close();} catch (...) {}}
 void ReviewFileSave::setPicker(Picker value) {
@@ -96,7 +104,8 @@ void ReviewFileSave::setErrorHandler(std::function<void(const std::string &)> ha
     errorHandler_=std::move(handler);
 }
 bool ReviewFileSave::canSave(const vm::Value &entry) const {
-    if (owner_!=std::this_thread::get_id() || !active_ || !picker_ || busy.get()) return false;
+    if (owner_!=std::this_thread::get_id() || !active_ || !picker_ || busy.get() ||
+        (access_ && access_->readOnly.get())) return false;
     if (vm::has(entry,"societyReference") && !vm::boolean(vm::get(vm::get(entry,"societyReference"),"resident"))) return false;
     const auto value=vm::text(vm::get(entry,"path"));
     return !value.empty() && supported(pathFrom(value));
@@ -128,6 +137,7 @@ ii::core::Result<void> ReviewFileSave::save(const vm::Value &entry) {
 void ReviewFileSave::picked(std::uint64_t id,Request request,ii::core::Result<ii::gui::FileDialogSelection> selected) {
     if (owner_!=std::this_thread::get_id() || !active_ || current_!=id || !dialogPending_) return;
     dialogPending_=false;
+    if (access_ && access_->readOnly.get()) {finish("Saving is unavailable in view-only mode");return;}
     if (!selected) {finish(selected.error().message,selected.error().code!=ErrorCode::cancelled);return;}
     if (selected->canceled) {finish({});return;}
     if (selected->paths.size()!=1) {finish("Choose one destination file",true);return;}
@@ -166,7 +176,7 @@ void ReviewFileSave::finish(std::string message,bool failed) {
 void ReviewFileSave::close() {
     if (owner_!=std::this_thread::get_id()) throw std::logic_error("Review save requires its owner thread");
     if (!active_) return;
-    active_=false;current_=0;dialogPending_=false;picker_={};submit_={};errorHandler_={};
+    active_=false;current_=0;dialogPending_=false;picker_={};submit_={};errorHandler_={};accessObserver_={};
     if (canceled_) canceled_->store(true);
     if (bridge_) {
         std::lock_guard lock(bridge_->mutex);bridge_->closed=true;bridge_->completion.reset();

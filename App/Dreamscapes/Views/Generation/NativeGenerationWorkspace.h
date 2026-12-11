@@ -42,6 +42,9 @@ class GenerationWorkspaceModel final : public std::enable_shared_from_this<Gener
     [[nodiscard]] std::uint64_t referenceRevision() const;
     [[nodiscard]] ii::core::Result<void> adoptQuickSettings(const home::HomeComposerSnapshot &);
     void setSubmitHandler(std::function<ii::core::Result<void>(vm::Value)>);
+    // The window supplies write access on the owner thread; disabling it keeps
+    // the draft but prevents submission and updates the existing control state.
+    void setAccessAllowed(bool);
     [[nodiscard]] ii::core::Result<void> submit();
     void sizeChanged(double,double,double maximumPanel,double minimumPreview);
     const bool video;

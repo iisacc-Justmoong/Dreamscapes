@@ -210,6 +210,7 @@ ii::core::Result<void> QueueModel::setSnapshot(const QueueSnapshot &snapshot) {
         publish(item->detailsLabel,row.state=="cancelled"?strings_.details:strings_.failure,notificationFailure);
         publish(item->step, row.step, notificationFailure); publish(item->total, row.total, notificationFailure);
         publish(item->showProgress, row.progress, notificationFailure);
+        publish(item->isRunning, row.state == "running" || row.state == "connecting-host" || row.state == "downloading", notificationFailure);
         publish(item->isFailed, row.state == "failed", notificationFailure);
         publish(item->selected, !row.id.empty() && session_->jobFilter() == row.id, notificationFailure);
         publish(item->canCancel, !row.id.empty() && pending(row.state) && bool(cancel_), notificationFailure);

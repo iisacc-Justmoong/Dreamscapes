@@ -67,6 +67,10 @@ void GenerationReviewBridge::projectOutputs() {
         entries.emplace_back(std::move(value));
     }
     session_->replaceEntries(entries);
+    // Follow newly committed results until the user has explicitly selected
+    // one. This happens after the session's notification has completed.
+    if (!session_->selectedCount() && session_->visibleCount())
+        session_->focusAt(static_cast<int>(session_->visibleCount()-1));
 }
 void GenerationReviewBridge::refresh() {
     if (!active_ || owner_!=std::this_thread::get_id()) return;
@@ -79,7 +83,7 @@ void GenerationReviewBridge::refresh() {
             std::map<std::string,vm::Array,std::less<>> outputPaths;
             for (const auto &item:outputs) outputPaths[item.jobId].push_back(vm::get(item.entry,"path"));
             vm::Array rows;rows.reserve(jobs.size());
-            vm::Value inference(vm::Object{});std::string activeModel;
+            vm::Value inference(vm::Object{});std::string activeModel,previewJobId,previewSource;
             for (const auto &job:jobs) {
                 const auto state=job->state.get();
                 const auto label=job->request.modelLabel.empty()?job->request.model:job->request.modelLabel;
@@ -90,13 +94,14 @@ void GenerationReviewBridge::refresh() {
                 rows.emplace_back(std::move(row));
                 if (state==generation::QueueState::Running && activeModel.empty()) {
                     activeModel=label;const auto progress=job->progress.get();
+                    if (!progress.previewSource.empty()) {previewJobId=job->id;previewSource=progress.previewSource;}
                     inference=vm::Value(vm::Object{{"state",vm::Value(progress.stage)},
                         {"step",vm::Value(std::min<std::int64_t>(progress.completed,std::numeric_limits<int>::max()))},
                         {"total",vm::Value(std::min<std::int64_t>(progress.total,std::numeric_limits<int>::max()))}});
                 }
             }
             const auto values=vm::Value(std::move(rows));
-            (void)display_->setSnapshot({values,std::move(inference),{}, {}});
+            (void)display_->setSnapshot({values,std::move(inference),std::move(previewJobId),std::move(previewSource)});
             if (!active_) break;
             const bool pending=std::ranges::any_of(jobs,[](const auto &job) {
                 return job->state.get()==generation::QueueState::Running || job->state.get()==generation::QueueState::Queued;

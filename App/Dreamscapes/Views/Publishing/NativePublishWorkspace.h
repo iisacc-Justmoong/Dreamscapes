@@ -95,7 +95,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     [[nodiscard]] ii::core::Result<void> writable() const;
     const std::thread::id owner_=std::this_thread::get_id();
     std::shared_ptr<native::DocumentSession> document_;
-    ii::core::ObservableSubscription documentRevision_,documentVisual_,documentGeneration_,documentFrame_;
+    ii::core::ObservableSubscription documentRevision_,documentVisual_,documentGeneration_,documentFrame_,documentAccess_;
     ii::core::ObservableSubscription imageObserver_,statusObserver_;
     ii::core::ObservableSubscription mediaObserver_,mediaStatusObserver_;
     ii::core::ObservableSubscription publicationAccounts_,publicationBusy_,publicationStatus_,publicationOutcomes_;

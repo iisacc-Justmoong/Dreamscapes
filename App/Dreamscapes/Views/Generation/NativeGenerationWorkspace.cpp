@@ -89,6 +89,7 @@ struct GenerationWorkspaceModel::Impl final {
     home::HomeComposerChoiceList modelChoices;
     std::string selectedModel, sharedModelLabel;
     bool sharedMediaIsVideo = false;
+    bool accessAllowed = true;
     std::optional<home::HomeComposerSnapshot> adoptedQuick;
     std::function<ii::core::Result<void>(vm::Value)> submit;
     std::function<ii::core::Result<void>(std::string_view)> referencePicker;
@@ -206,7 +207,15 @@ void GenerationWorkspaceModel::syncShared(const home::HomeComposerSnapshot &stat
 void GenerationWorkspaceModel::setSubmitHandler(std::function<ii::core::Result<void>(vm::Value)> handler) {
     if (std::this_thread::get_id()!=impl_->owner) return;
     impl_->submit=std::move(handler);
-    (void)serviceStatus.set(impl_->submit?std::string{}:"Generation service unavailable");
+    (void)serviceStatus.set(!impl_->accessAllowed?"Generation unavailable in view-only mode":
+                            impl_->submit?std::string{}:"Generation service unavailable");
+    updateCanGenerate();
+}
+void GenerationWorkspaceModel::setAccessAllowed(bool allowed) {
+    if (std::this_thread::get_id()!=impl_->owner) return;
+    impl_->accessAllowed=allowed;
+    (void)serviceStatus.set(!allowed?"Generation unavailable in view-only mode":
+                            impl_->submit?std::string{}:"Generation service unavailable");
     updateCanGenerate();
 }
 void GenerationWorkspaceModel::updateCanGenerate() {
@@ -219,7 +228,7 @@ void GenerationWorkspaceModel::updateCanGenerate() {
         else if (!vm::videoExecutionValid(values)) issue="Sequential offload requires CPU text encoding and VAE tiling";
     }
     (void)validationStatus.set(std::move(issue));
-    const bool valid=bool(impl_->submit) && state.video==video && !impl_->selectedModel.empty() &&
+    const bool valid=impl_->accessAllowed && bool(impl_->submit) && state.video==video && !impl_->selectedModel.empty() &&
         !vm::trim(state.prompt).empty() && (!video || !impl_->videoDraft.invalid()) &&
         std::ranges::none_of(fields.get(),[](const auto &row){return row->invalid.get();});
     (void)canGenerate.set(valid);

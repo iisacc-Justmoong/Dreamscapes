@@ -21,6 +21,9 @@ class BrushToolModel final : public std::enable_shared_from_this<BrushToolModel>
     void setViewport(double,double);
     void setFrame(std::shared_ptr<const ii::gui::RasterImage>);
     [[nodiscard]] ii::core::Result<void> setBrush(const iiSharedCanvas::BitmapBrush &);
+    // Switches paint/erase for future gestures and cancels any unfinished
+    // gesture. The document and existing history remain untouched.
+    [[nodiscard]] ii::core::Result<void> setEraserMode(bool);
     [[nodiscard]] ii::core::Result<void> setSize(double);
     [[nodiscard]] ii::core::Result<void> setHardness(double);
     [[nodiscard]] ii::core::Result<void> setOpacity(double);
@@ -36,7 +39,9 @@ class BrushToolModel final : public std::enable_shared_from_this<BrushToolModel>
     void acknowledgeFrame();
     void cancel();
     void close();
-    ii::core::Observable<bool> available{false},busy{false},drawing{false};
+    // The selected mode belongs to this editor session; changing it never
+    // edits a document until a completed pointer gesture is committed.
+    ii::core::Observable<bool> available{false},busy{false},drawing{false},eraser{false};
     ii::core::Observable<double> size{8},hardness{100},opacity{100},flow{100},width{1},height{1};
     ii::core::Observable<std::string> colorText{"#000000"},status,availability;
     ii::core::Observable<BrushCursor> cursor;

@@ -84,8 +84,14 @@ ii::core::Result<void> BrushToolModel::setBrush(const BitmapBrush &brush) {
         else std::snprintf(color,sizeof color,"#%06X%02X",brush.argb&0xffffffU,brush.argb>>24);
         (void)colorText.set(color);
     }
-    brush_=brush;(void)size.set(brush.size);(void)hardness.set(brush.hardness*100);
+    brush_=brush;(void)eraser.set(brush.eraser);(void)size.set(brush.size);(void)hardness.set(brush.hardness*100);
     (void)opacity.set(brush.opacity*100);(void)flow.set(brush.flow*100);return {};
+}
+ii::core::Result<void> BrushToolModel::setEraserMode(bool value) {
+    if (auto valid=writable();!valid) return valid;
+    if (brush_.eraser==value) return {};
+    cancel();
+    auto next=brush_;next.eraser=value;return setBrush(next);
 }
 ii::core::Result<void> BrushToolModel::setSize(double value) {auto next=brush_;next.size=value;return setBrush(next);}
 ii::core::Result<void> BrushToolModel::setHardness(double value) {auto next=brush_;next.hardness=value/100;return setBrush(next);}

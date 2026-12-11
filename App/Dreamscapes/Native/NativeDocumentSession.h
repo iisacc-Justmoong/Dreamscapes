@@ -48,6 +48,11 @@ class DocumentSession final : public std::enable_shared_from_this<DocumentSessio
   public:
     static std::shared_ptr<DocumentSession> create();
     [[nodiscard]] ii::core::Result<void> attach(iiSharedCanvas::Document,std::string name,bool isNew=false);
+    // The window owns this access decision and changes it on the session's
+    // owner thread. Read-only sessions still admit document opening, selection
+    // and timeline seeking; edits and history changes return an error without
+    // changing the existing draft, revision or its externally owned files.
+    [[nodiscard]] ii::core::Result<void> setReadOnly(bool);
     // Revert or reapply one completed document edit on the owner thread.
     // The session retains bounded immutable snapshots; opening another
     // document clears both branches. No file is written by these methods.
@@ -122,7 +127,7 @@ class DocumentSession final : public std::enable_shared_from_this<DocumentSessio
     // Immutable snapshots keep the exact prior document alive on workers.
     // Only the owner thread may acquire a new snapshot.
     [[nodiscard]] std::shared_ptr<const iiSharedCanvas::Document> snapshot() const;
-    ii::core::Observable<bool> hasDocument{false},dirty{false};
+    ii::core::Observable<bool> hasDocument{false},dirty{false},readOnly{false};
     ii::core::Observable<bool> canUndo{false},canRedo{false};
     ii::core::Observable<std::string> historyStatus;
     ii::core::Observable<std::string> title,dimensions,selectedLayer,publicationTitle,publicationDescription;
@@ -134,6 +139,7 @@ class DocumentSession final : public std::enable_shared_from_this<DocumentSessio
   private:
     DocumentSession()=default;
     [[nodiscard]] ii::core::Result<void> writable() const;
+    [[nodiscard]] ii::core::Result<void> editable() const;
     [[nodiscard]] ii::core::Result<void> detachForEdit(bool visual=true);
     [[nodiscard]] ii::core::Result<void> changed(std::uint64_t generation,bool visual=true);
     // Record only committed edits. The previous snapshot also forces

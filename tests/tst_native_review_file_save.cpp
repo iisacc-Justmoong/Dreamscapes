@@ -27,12 +27,29 @@ int main() {
         iiFileProvider::native::File::write(source,"original-png-bytes");
         const auto original=entry(source);
         ii::runtime::EventLoop loop; std::vector<ii::runtime::Task> jobs;
-        auto model=ReviewFileSave::create(loop,[&](ii::runtime::Task job) {jobs.push_back(std::move(job));return true;});
+        auto access=DocumentSession::create();
+        auto model=ReviewFileSave::create(loop,[&](ii::runtime::Task job) {jobs.push_back(std::move(job));return true;},access);
         std::vector<std::string> errors;
         model->setErrorHandler([&](const std::string &message) {errors.push_back(message);});
         ii::gui::FileDialogOptions options; ii::gui::FileDialogCompletion complete;
         model->setPicker([&](auto value,auto callback) {options=std::move(value);complete=std::move(callback);return ii::core::Result<void>{};});
         auto run=[&] {check(jobs.size()==1,"expected one worker job");auto job=std::move(jobs.front());jobs.clear();job();(void)loop.poll();};
+        {
+            good(access->setReadOnly(true));
+            check(!model->canSave(original) && !model->save(original),"view-only access allowed review export");
+            good(access->setReadOnly(false));
+            good(model->save(original));
+            good(access->setReadOnly(true));
+            complete(ii::gui::FileDialogSelection{.paths={(temp.path()/"pending.png").string()}});
+            check(!model->busy.get() && jobs.empty(),"a pending review export survived view-only access");
+            good(access->setReadOnly(false));
+            good(model->save(original));
+            const auto queued=temp.path()/"queued.png";
+            complete(ii::gui::FileDialogSelection{.paths={queued.string()}});
+            good(access->setReadOnly(true));run();
+            check(!fs::exists(queued),"a queued review export ran after access became view-only");
+            good(access->setReadOnly(false));
+        }
         check(model->canSave(original),"a local original was not eligible");
         check(!model->canSave(vm::Value(vm::Object{{"imageSource",vm::Value("https://example.org/preview.png")}})),
               "a remote preview was treated as an original");

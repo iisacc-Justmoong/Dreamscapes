@@ -126,7 +126,8 @@ void Queue::pump() {
             const QueueProgressCallback progress=[publish](QueueProgress value) {
                 if (value.stage.empty() || value.stage.size()>128 || !ii::core::valid_utf8(value.stage) ||
                     std::ranges::any_of(value.stage,[](unsigned char c){return c<0x20 || c==0x7f;}) || value.completed<0 || value.total<0 ||
-                    (value.total && value.completed>value.total)) return;
+                    (value.total && value.completed>value.total) || value.previewSource.size()>8192 ||
+                    value.previewSource.find('\0')!=std::string::npos || !ii::core::valid_utf8(value.previewSource)) return;
                 Bridge::Event event;event.kind=Bridge::Event::Kind::Progress;event.progress=std::move(value);publish(std::move(event));
             };
             const QueueOutputCallback output=[publish](vm::Value value) {

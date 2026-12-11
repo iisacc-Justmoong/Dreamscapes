@@ -7,7 +7,7 @@
 namespace dreamscapes::native {
 ii::core::Result<void> DocumentSession::commitBackgroundFill(editor::PreparedBackgroundFill prepared) {
     using ii::core::ErrorCode;
-    if (auto valid=writable();!valid) return valid;
+    if (auto valid=editable();!valid) return valid;
     if (!document_ || !prepared.source || !prepared.candidate || document_.get()!=prepared.source.get() ||
         documentGeneration.get()!=prepared.generation || revision.get()!=prepared.revision ||
         selectedArtboard.get()!=prepared.artboardId)

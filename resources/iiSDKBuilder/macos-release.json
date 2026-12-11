@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "mode": "application",
+  "project": {
+    "name": "Dreamscapes",
+    "source": "../..",
+    "targets": ["Dreamscapes"],
+    "cache": {
+      "IISDKBUILDER_ALLOW_STATIC_MODULES": "ON"
+    }
+  },
+  "sdkRoot": "../../../../SDK",
+  "projectBuildDirectory": true,
+  "configuration": "Release"
+}

@@ -49,7 +49,7 @@ class NativeEditorWorkspaceBackend final {
           canvasPanelActive(model->canvasPanelActive),elementsPanelActive(model->elementsPanelActive),textPanelActive(model->textPanelActive),maskPanelActive(model->maskPanelActive),backgroundPanelActive(model->backgroundPanelActive),
           audioPanelActive(model->audioPanelActive),audioAvailable(model->audioAvailable),lightPanelActive(model->lightPanelActive),lightAvailable(model->lightAvailable),
           effectsPanelActive(model->effectsPanelActive),effectsAvailable(model->effectsAvailable),
-          brushPanelActive(model->brushPanelActive),brushAvailable(model->brushAvailable),
+          brushPanelActive(model->brushPanelActive),eraserPanelActive(model->eraserPanelActive),brushAvailable(model->brushAvailable),
           panelBinding(dreamscapes::editor::PanelSource::create(model)),panelView(panelBinding->current),
           brushView(panelBinding->brushSurface),
           timelineView(dreamscapes::editor::timelinePanelSource(model->timelinePanel())),
@@ -83,6 +83,7 @@ class NativeEditorWorkspaceBackend final {
     void showLightPanel() {model->showLightPanel();}
     void showEffectsPanel() {model->showEffectsPanel();}
     void showBrushPanel() {model->showBrushPanel();}
+    void showEraserPanel() {model->showEraserPanel();}
     void createStaticBitmap() {model->createTimelineLayer(iiSharedCanvas::LayerKind::StaticBitmap);}
     void createStaticVector() {model->createTimelineLayer(iiSharedCanvas::LayerKind::StaticVector);}
     void createDynamicBitmap() {model->createTimelineLayer(iiSharedCanvas::LayerKind::DynamicBitmap);}
@@ -110,7 +111,7 @@ class NativeEditorWorkspaceBackend final {
     ii::core::Observable<std::string> &playText;
     ii::core::Observable<double> &timelineWidth,&timelineHeight;
     ii::core::Observable<std::string> &timelineStatus;
-    ii::core::Observable<bool> &filePanelActive,&layerPanelActive,&canvasPanelActive,&elementsPanelActive,&textPanelActive,&maskPanelActive,&backgroundPanelActive,&audioPanelActive,&audioAvailable,&lightPanelActive,&lightAvailable,&effectsPanelActive,&effectsAvailable,&brushPanelActive,&brushAvailable;
+    ii::core::Observable<bool> &filePanelActive,&layerPanelActive,&canvasPanelActive,&elementsPanelActive,&textPanelActive,&maskPanelActive,&backgroundPanelActive,&audioPanelActive,&audioAvailable,&lightPanelActive,&lightAvailable,&effectsPanelActive,&effectsAvailable,&brushPanelActive,&eraserPanelActive,&brushAvailable;
     std::shared_ptr<dreamscapes::editor::PanelSource> panelBinding;
     ii::core::Observable<std::shared_ptr<ii::gui::NativeViewSource>> &panelView;
     ii::core::Observable<std::shared_ptr<ii::gui::NativeViewSource>> &brushView;

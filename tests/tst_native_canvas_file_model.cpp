@@ -46,6 +46,20 @@ int main() {
         run();
         check(coherentCompletion && session->hasDocument.get() && !session->dirty.get() && model->path.get()==path.string(),
               "opened file did not reach the editor session");
+        {
+            const auto denied=temporary.path()/"view-only.iisc";
+            good(session->setReadOnly(true));
+            check(!model->canSave.get() && !model->canSaveAs.get() && !model->save() && !model->saveAs(denied),
+                  "view-only access allowed a canvas save");
+            good(session->selectLayer("paint"));good(session->seek(4));
+            good(session->setReadOnly(false));
+            check(model->canSaveAs.get(),"restoring access did not restore Save As");
+            good(model->saveAs(denied));
+            good(session->setReadOnly(true));
+            run();
+            check(!std::filesystem::exists(denied),"a queued save ran after access became view-only");
+            good(session->setReadOnly(false));
+        }
         const auto schema=iiFileProvider::native::File::read(
             std::filesystem::path(DREAMSCAPES_TEST_RESOURCES)/"viewmodels/file.json",1024*1024);
         auto filePanel=dreamscapes::editor::FilePanelModel::create(session,schema);

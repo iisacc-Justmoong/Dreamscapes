@@ -10,6 +10,10 @@ struct LicenseDecision final {
     bool connected=false,licensed=false;
     std::string code,subject;
 };
+// The caller chooses whether a failed launch check blocks navigation or keeps
+// the existing workspace available without write authority. This does not
+// infer a grant, create a trial, or change the probe's lifetime.
+enum class LicenseFailureMode { block, viewOnly };
 class LicenseProbe {
   public:
     using Completion=std::function<void(LicenseDecision)>;
@@ -18,30 +22,36 @@ class LicenseProbe {
     virtual void stop() noexcept=0;
 };
 
-// A single immutable per-process decision; completion is always marshalled to
-// the owner event loop, including when a probe completes synchronously.
+// Completion is always marshalled to the owner event loop, including a
+// synchronous probe. Blocking sessions retain their first decision; view-only
+// sessions retain the probe and admit later decisions until explicitly closed.
 class LaunchLicense final : public std::enable_shared_from_this<LaunchLicense> {
   public:
-    static std::shared_ptr<LaunchLicense> create(ii::runtime::EventLoop &,std::shared_ptr<LicenseProbe>);
+    static std::shared_ptr<LaunchLicense> create(ii::runtime::EventLoop &,std::shared_ptr<LicenseProbe>,
+                                                  LicenseFailureMode=LicenseFailureMode::block);
     // The disabled path does not even construct a probe or create a false grant.
     static std::shared_ptr<LaunchLicense> createIfEnabled(ii::runtime::EventLoop &,bool,
-        const std::function<std::shared_ptr<LicenseProbe>()> &);
+        const std::function<std::shared_ptr<LicenseProbe>()> &,LicenseFailureMode=LicenseFailureMode::block);
     static std::shared_ptr<LaunchLicense> createForApplication(ii::runtime::EventLoop &,
         const std::function<std::shared_ptr<LicenseProbe>()> &);
     ~LaunchLicense();
     [[nodiscard]] ii::core::Result<void> start();
     void close();
-    ii::core::Observable<bool> checking{false},decided{false},connected{false},licensed{false},gateVisible{false};
+    // In view-only mode this starts true and becomes false only for a grant.
+    // The observable is owned and published on the session's owner thread.
+    ii::core::Observable<bool> checking{false},decided{false},connected{false},licensed{false},gateVisible{false},restricted{false};
     ii::core::Observable<std::string> code,subject;
+    [[nodiscard]] bool usesViewOnlyMode() const noexcept {return mode_==LicenseFailureMode::viewOnly;}
   private:
     struct Bridge;
-    LaunchLicense(ii::runtime::EventLoop::Sender,std::shared_ptr<LicenseProbe>);
+    LaunchLicense(ii::runtime::EventLoop::Sender,std::shared_ptr<LicenseProbe>,LicenseFailureMode);
     void complete(LicenseDecision);
     void deliver();
     void retireBridge() noexcept;
     const std::thread::id owner_=std::this_thread::get_id();
     ii::runtime::EventLoop::Sender sender_;
     std::shared_ptr<LicenseProbe> probe_;
+    const LicenseFailureMode mode_;
     std::shared_ptr<Bridge> bridge_;
     ii::runtime::TaskToken wake_,deadline_;
     bool active_=true,started_=false,decisionMade_=false;

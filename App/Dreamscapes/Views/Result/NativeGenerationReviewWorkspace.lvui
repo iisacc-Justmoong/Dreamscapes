@@ -1,31 +1,118 @@
 import vm NativeGenerationReviewWorkspaceBackend
-@Static let resizeReview: (Double, Double) -> Void = vm.sizeHandler(Metric.size256, Metric.size280, Metric.size400, Metric.space12)
+@Static let resizeReview: (Double, Double) -> Void = vm.sizeHandler(Metric.size256, Metric.size280 + Metric.space36 + Metric.space4, Metric.size400, Metric.space12, Metric.space12)
 EventListener(id: "generationReviewSurface", width: 0, height: 0, flex: 1, onSizeChanged: resizeReview) {
   ZStack(width: vm.width, height: vm.height, alignment: .stretch) {
     VStack(id: "generationReviewWorkspace", width: vm.width, height: vm.height, spacing: Metric.space8, alignment: .stretch) {
-        HStack(id: "generationReviewHeader", height: Metric.size22, spacing: Metric.space8, alignment: .center) {
-            LabelButton(id: "generationReviewBack", text: "Back", tone: .default, onClick: vm.back)
-            Label(text: "Generation review", style: .body, flex: 1)
+      HStack(id: "generationReviewHeader", height: Metric.size22, spacing: Metric.space8, alignment: .center) {
+        LabelButton(id: "generationReviewBack", text: "Back", tone: .default, onClick: vm.back)
+        Label(text: "Generation", style: .body, flex: 1)
+        if (vm.compact) {
+          HStack(spacing: Metric.space4) {
+            LabelButton(id: "generationCompactResults", text: "Results", tone: .default, onClick: vm.showResults)
+            LabelButton(id: "generationCompactPreview", text: "Preview", tone: .default, onClick: vm.showPreview)
+            LabelButton(id: "generationCompactDetails", text: "Details", tone: .default, onClick: vm.showDetails)
+          }
         }
-        HStack(id: "generationReviewBody", height: 0, flex: 1, spacing: Metric.space12, alignment: .stretch) {
-            if (vm.showQueue) {
-                VStack(id: "generationReviewQueueSlot", width: vm.queueWidth, alignment: .stretch) {
-                    NativeView(id: "generationReviewQueueView", source: vm.queueView, width: vm.queueWidth, height: 0, flex: 1)
-                }
+        LabelButton(id: "generationReviewAll", text: vm.viewModeLabel, tone: .default,
+                    enabled: vm.hasResults || vm.reviewingAll, onClick: vm.toggleGallery)
+        Label(id: "generationResultCount", text: vm.resultCount, style: .caption, color: Color.text.description)
+      }
+      ZStack(id: "generationReviewBodyContainer", height: vm.bodyHeight, alignment: .stretch) {
+      if (vm.reviewingAll) {
+        NativeView(id: "generationReviewGallery", source: vm.galleryView, width: vm.width, height: vm.bodyHeight)
+      } else {
+      HStack(id: "generationReviewBody", width: vm.width, height: vm.bodyHeight, spacing: Metric.space12, alignment: .stretch) {
+        if (vm.showQueue) {
+          VStack(id: "reviewQueue", width: vm.queueWidth, height: vm.bodyHeight, padding: Metric.space12, spacing: Metric.space8,
+                 alignment: .stretch, backgroundColor: Color.surfaceSolid) {
+            Label(text: "GENERATION", style: .body, selectable: false)
+            HStack(spacing: Metric.space4, alignment: .center) {
+              Label(id: "generationRunning", text: vm.runningSummary, style: .caption, selectable: false)
+              Label(text: "·", style: .caption, selectable: false)
+              Label(id: "generationQueued", text: vm.queuedSummary, style: .caption, selectable: false)
+              Label(text: "·", style: .caption, selectable: false)
+              Label(id: "generationComplete", text: vm.completedSummary, style: .caption, selectable: false)
             }
-            VStack(id: "generationReviewResultsSlot", width: vm.galleryWidth, alignment: .stretch) {
-                if (!vm.showInspector && vm.hasMedia) {
-                    NativeView(id: "generationReviewCompactMedia", source: vm.mediaView,
-                               width: vm.galleryWidth, height: Metric.size140)
+            for (item in vm.thumbnails, key: item.token, id: "generationThumbnails", itemHeight: vm.thumbnailHeight,
+                 itemWidth: vm.queueContentWidth, height: 0, flex: 1, spacing: Metric.space8, overscan: 1) {
+              EventListener(id: "generationThumbnailSelect", width: vm.queueContentWidth, height: vm.thumbnailHeight, onClick: item.select) {
+                ZStack(id: "generationThumbnail", width: vm.queueContentWidth, height: vm.thumbnailHeight,
+                       alignment: .center, cornerRadius: Metric.radius8, borderColor: Color.blue,
+                       borderWidth: item.selected ? Metric.stroke1 * 2 : 0) {
+                  Image(id: "generationThumbnailImage", source: item.source, width: vm.queueContentWidth,
+                        height: vm.thumbnailHeight, fit: .Cover, cornerRadius: Metric.radius8)
+                  if (!item.hasImage) {
+                    EventListener(id: "generationPlaceholderSelect", width: vm.queueContentWidth, height: vm.thumbnailHeight, onClick: item.select) {
+                      ZStack(width: vm.queueContentWidth, height: vm.thumbnailHeight, alignment: .center) {
+                        Label(id: "generationThumbnailPlaceholder", text: item.placeholder, style: .caption, selectable: false)
+                      }
+                    }
+                  }
                 }
-                NativeView(id: "generationReviewResultsView", source: vm.galleryView, width: vm.galleryWidth, height: 0, flex: 1)
+              }
             }
-            if (vm.showInspector) {
-                VStack(id: "generationReviewInspectorSlot", width: vm.inspectorWidth, alignment: .stretch) {
-                    NativeView(id: "generationReviewInspectorView", source: vm.inspectorView, width: vm.inspectorWidth, height: 0, flex: 1)
-                }
-            }
+          }
         }
+        if (vm.showCenter) {
+        VStack(id: "generationReviewResultsSlot", width: vm.galleryWidth, height: vm.bodyHeight, padding: Metric.space12,
+               spacing: Metric.space12, alignment: .stretch, backgroundColor: Color.surfaceSolid) {
+          HStack(height: Metric.size22, spacing: Metric.space8, alignment: .center) {
+            Label(id: "generationPreviewTitle", text: vm.title, style: .body, elideRight: true, flex: 1)
+            Label(id: "generationPreviewStatus", text: vm.status, style: .caption, color: Color.text.description)
+            if (vm.canCancel) { LabelButton(id: "generationCancel", text: "Cancel", tone: .default, onClick: vm.cancelRunning) }
+            if (vm.hasFailure) { LabelButton(id: "failureDetails", text: "Failure details", tone: .default, onClick: vm.inspectFailure) }
+          }
+          ZStack(id: "generationPreviewStage", width: vm.centerContentWidth, height: vm.stageHeight,
+                 alignment: .center, backgroundColor: Color.surfacePanel) {
+            if (vm.showMedia) {
+              NativeView(id: "generationReviewMedia", source: vm.mediaView, width: vm.centerContentWidth, height: vm.stageHeight)
+            } else {
+              VStack(alignment: .center, spacing: Metric.space8) {
+                Label(id: "generationEmptyStatus", text: vm.emptyStatus, style: .body, selectable: false)
+                if (vm.hasFailure) { LabelButton(id: "generationFailureDetails", text: "Failure details", tone: .default, onClick: vm.inspectFailure) }
+              }
+            }
+          }
+          HStack(height: Metric.size22, spacing: Metric.space8, alignment: .center) {
+            Label(id: "generationPreviewFooter", text: vm.footer, style: .caption, color: Color.text.description, flex: 1)
+            Label(id: "generationPreviewPosition", text: vm.position, style: .caption, color: Color.text.description)
+          }
+        }
+        }
+        if (vm.showInspector) {
+          VStack(id: "reviewInspector", width: vm.inspectorWidth, height: vm.bodyHeight, padding: Metric.space12, spacing: Metric.space8,
+                 alignment: .stretch, backgroundColor: Color.surfaceSolid) {
+            HStack(height: Metric.size22, spacing: Metric.space8, alignment: .center) {
+              Label(text: "DETAILS", style: .body, flex: 1)
+              Label(id: "generationAssetType", text: vm.assetType, style: .caption, color: Color.text.description)
+            }
+            for (item in vm.details, key: item.key, id: "generationDetails", itemHeight: Metric.size22,
+                 measureHeight: true, height: 0, flex: 1, spacing: Metric.space2, overscan: 1) {
+              if (item.section) {
+                Label(id: "generationDetailSection", text: item.label, style: .body, selectable: false)
+              } else {
+                if (item.multiline) {
+                  VStack(spacing: Metric.space2, alignment: .stretch) {
+                    Label(text: item.label, style: .caption, color: Color.text.description, selectable: false)
+                    TextEditor(id: "generationDetailText", text: item.value, readOnly: true, wrapEnabled: true,
+                               width: vm.inspectorContentWidth, height: Metric.size44 + Metric.space16, accessibilityName: item.label)
+                  }
+                } else {
+                  HStack(spacing: Metric.space8, alignment: .center) {
+                    Label(id: "generationDetailLabel", text: item.label, style: .caption, color: Color.text.description, flex: 1)
+                    Label(id: "generationDetailValue", text: item.value, style: .caption, flex: 1, elideRight: true)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      }
+      }
+      if (vm.showComposer) {
+        NativeView(id: "generationQuickGenerate", source: vm.composerView, width: vm.width, height: vm.composerHeight, clip: false)
+      }
     }
     NativeView(id: "generationFailureView", source: vm.failureView, width: vm.width, height: vm.height,
                enabled: vm.failureOpen, clip: false)

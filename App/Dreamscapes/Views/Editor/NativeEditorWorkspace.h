@@ -62,6 +62,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     void showLightPanel();
     void showEffectsPanel();
     void showBrushPanel();
+    void showEraserPanel();
     void createTimelineLayer(iiSharedCanvas::LayerKind);
     void createTimelineAudioTrack();
     void previous();
@@ -91,7 +92,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     ii::core::Observable<std::shared_ptr<LightPanelModel>> lightPanel;
     ii::core::Observable<bool> effectsPanelActive{false},effectsAvailable{false};
     ii::core::Observable<std::shared_ptr<EffectsInspectorModel>> effectsPanel;
-    ii::core::Observable<bool> brushPanelActive{false},brushAvailable{false};
+    ii::core::Observable<bool> brushPanelActive{false},eraserPanelActive{false},brushAvailable{false};
     ii::core::Observable<std::shared_ptr<BrushToolModel>> brushPanel;
     ii::core::Observable<std::string> activePanel{"layers"};
     ii::core::Observable<std::string> frameText{"No timeline"},renderStatus{"Canvas renderer unavailable"},fileMessage;

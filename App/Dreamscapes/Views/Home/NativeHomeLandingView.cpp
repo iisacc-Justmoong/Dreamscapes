@@ -21,14 +21,20 @@ NativeHomeLandingBackend::NativeHomeLandingBackend(std::shared_ptr<dreamscapes::
       windowWidth(workspace->windowWidth),windowHeight(workspace->windowHeight),sidebarWidth(workspace->sidebarWidth),
       viewportWidth(workspace->viewportWidth),contentWidth(workspace->contentWidth),inset(workspace->inset),composerHeight(workspace->composerHeight),
       cardWidth(model->cardWidth),cardHeight(model->cardHeight),heroImageWidth(model->heroImageWidth),heroHeight(model->heroHeight),
-      hasLatest(model->hasLatest),hasPrompt(model->hasPrompt),hasMetadata(model->hasMetadata),showGenerationsEmpty(model->showGenerationsEmpty),
+      hasLatest(model->hasLatest),hasPrompt(model->hasPrompt),hasMetadata(model->hasMetadata),hasModel(model->hasModel),
+      hasResolution(model->hasResolution),hasAspectRatio(model->hasAspectRatio),hasSeed(model->hasSeed),hasModified(model->hasModified),
+      showGenerationsEmpty(model->showGenerationsEmpty),
       showFilesEmpty(model->showFilesEmpty),canUseSettings(model->canUseSettings),heroWide(model->heroWide),hasError(workspace->hasError),
       latestName(model->latestName),latestPreview(model->latestPreview),latestPrompt(model->latestPrompt),latestMetadata(model->latestMetadata),
-      generationsEmpty(model->generationsEmpty),filesEmpty(model->filesEmpty),error(workspace->error),generations(model->generations),files(model->files) {}
-std::function<void(double,double)> NativeHomeLandingBackend::sizeHandler(double gap,double insetValue,double cardGap) {
-    return [workspace=std::weak_ptr(workspace),model=std::weak_ptr(model),gap,insetValue,cardGap](double w,double h) {
+      generationsEmpty(model->generationsEmpty),filesEmpty(model->filesEmpty),error(workspace->error),
+      latestStatus(model->latestStatus),latestModel(model->latestModel),latestResolution(model->latestResolution),
+      latestAspectRatio(model->latestAspectRatio),latestSeed(model->latestSeed),latestModified(model->latestModified),
+      generations(model->generations),files(model->files) {}
+std::function<void(double,double)> NativeHomeLandingBackend::sizeHandler(double gap,double insetValue,double cardGap,double heroInset,double heroGap) {
+    return [workspace=std::weak_ptr(workspace),model=std::weak_ptr(model),gap,insetValue,cardGap,heroInset,heroGap](double w,double h) {
         auto layout=workspace.lock(); auto landing=model.lock();
-        if (layout && landing && layout->setViewport(w,h,gap,insetValue)) landing->resize(layout->contentWidth.get(),cardGap);
+        if (layout && landing && layout->setViewport(w,h,gap,insetValue))
+            landing->resize(layout->contentWidth.get(),cardGap,heroInset,heroGap);
     };
 }
 std::function<void()> NativeHomeLandingBackend::openGeneration(std::string token) {

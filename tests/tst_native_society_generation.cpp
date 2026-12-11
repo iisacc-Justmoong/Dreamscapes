@@ -187,7 +187,9 @@ int main() {
             savedBytes.find("\"resolvedSeed\":42")!=std::string::npos &&
             vm::text(vm::get(published.front(),"containerId"))==id && vm::text(vm::get(published.front(),"modelName"))=="Model" &&
             vm::text(vm::get(published.front(),"prompt"))=="한글 $(not a shell)" && vm::number(vm::get(published.front(),"seed"),-1)==42 &&
-            vm::number(vm::get(published.front(),"width"))==512 && vm::number(vm::get(published.front(),"height"))==768,
+              vm::number(vm::get(published.front(),"width"))==512 && vm::number(vm::get(published.front(),"height"))==768 &&
+              vm::text(vm::get(published.front(),"colorModel"))=="RGB + Alpha" &&
+              vm::text(vm::get(published.front(),"bitDepth"))=="8-bit",
             "published image lost its proven metadata or Society identity");
         auto decoded=ii::visual::image::decode(std::span(reinterpret_cast<const std::uint8_t *>(savedBytes.data()),savedBytes.size()));
         check(decoded && decoded->width==512 && decoded->height==768,"published image is not a readable image of the requested size");

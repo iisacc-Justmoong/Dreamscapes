@@ -46,6 +46,12 @@ void CanvasFileModel::start() {
     });
     auto changed=[weak](const auto &,std::uint64_t){if (auto value=weak.lock()) value->refresh();};
     dirtyObserver_=document_->dirty.observe(changed); documentObserver_=document_->hasDocument.observe(changed);
+    accessObserver_=document_->readOnly.observe([weak](bool restricted,std::uint64_t) {
+        if (auto value=weak.lock()) {
+            if (restricted && value->writing_) value->openStop_.request_stop();
+            value->refresh();
+        }
+    });
     refresh();
 }
 CanvasFileModel::~CanvasFileModel() {if (active_ && owner_==std::this_thread::get_id()) try {close();} catch (...) {}}
@@ -58,7 +64,7 @@ ii::core::Result<void> CanvasFileModel::writable() const {
     return {};
 }
 void CanvasFileModel::refresh() {
-    const bool available=active_ && !busy.get() && document_->hasDocument.get();
+    const bool available=active_ && !busy.get() && document_->hasDocument.get() && !document_->readOnly.get();
     (void)canSaveAs.set(available);
     (void)canSave.set(available && document_->dirty.get() && version_ && version_->working);
 }
@@ -108,6 +114,7 @@ ii::core::Result<void> CanvasFileModel::applyArtboardVideo(std::filesystem::path
 }
 ii::core::Result<void> CanvasFileModel::save() {
     if (auto valid=writable(); !valid) return valid;
+    if (document_->readOnly.get()) return ii::core::fail(ErrorCode::unsupported,"This canvas is open in view-only mode");
     if (!version_ || !version_->working || !document_->hasDocument.get())
         return ii::core::fail(ErrorCode::unsupported,"Choose a new file for this canvas");
     Request request; request.action=Request::Action::Save; request.version=version_;
@@ -115,6 +122,7 @@ ii::core::Result<void> CanvasFileModel::save() {
 }
 ii::core::Result<void> CanvasFileModel::saveAs(std::filesystem::path pathValue) {
     if (auto valid=writable(); !valid) return valid;
+    if (document_->readOnly.get()) return ii::core::fail(ErrorCode::unsupported,"This canvas is open in view-only mode");
     if (!document_->hasDocument.get()) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
     Request request; request.action=Request::Action::SaveAs; request.path=std::move(pathValue);
     return submit(std::move(request));
@@ -126,12 +134,13 @@ ii::core::Result<void> CanvasFileModel::submit(Request request) {
     request.id=++next_; request.generation=request.targetGeneration.value_or(document_->documentGeneration.get()); request.revision=document_->revision.get();
     const bool reading=request.action==Request::Action::Open || request.action==Request::Action::Import || request.action==Request::Action::ImportVideo ||
         request.action==Request::Action::ImportArtboard || request.action==Request::Action::ImportArtboardVideo;
+    if (!reading && document_->readOnly.get()) return ii::core::fail(ErrorCode::unsupported,"This canvas is open in view-only mode");
     if (!reading) request.snapshot=document_->snapshot();
+    openStop_=std::stop_source{};writing_=!reading;
     current_=request.id; (void)busy.set(true); (void)error.set({});
     (void)status.set(request.action==Request::Action::ImportArtboard?"Applying generated image…":
         request.action==Request::Action::ImportArtboardVideo?"Applying generated video…":reading?"Opening canvas…":"Saving canvas…"); refresh();
     auto bridge=bridge_;
-    openStop_=std::stop_source{};
     bool accepted=false;
     try {
         accepted=submit_([bridge,request=std::move(request),stop=openStop_.get_token()]() mutable {
@@ -148,7 +157,8 @@ ii::core::Result<void> CanvasFileModel::submit(Request request) {
                     }
                     request.resolve={};
                 }
-                if (prepared) switch (request.action) {
+                if (prepared && stop.stop_requested()) result=ii::core::fail(ErrorCode::cancelled,"Canvas file operation was canceled");
+                else if (prepared) switch (request.action) {
                 case Request::Action::Open: result=openCanvasFile(request.path); break;
                 case Request::Action::Import: result=importCanvasImage(request.path); break;
                 case Request::Action::ImportVideo: result=importCanvasVideo(request.path,stop); break;
@@ -167,7 +177,7 @@ ii::core::Result<void> CanvasFileModel::submit(Request request) {
         });
     } catch (...) {accepted=false;}
     if (!accepted) {
-        current_=0; (void)busy.set(false); (void)status.set({});
+        current_=0; writing_=false; (void)busy.set(false); (void)status.set({});
         (void)error.set("Canvas file worker is unavailable"); refresh();
         return ii::core::fail(ErrorCode::busy,error.get());
     }
@@ -178,7 +188,7 @@ void CanvasFileModel::deliver() {
     std::optional<Bridge::Completion> completed;
     {std::lock_guard lock(bridge_->mutex); completed=std::move(bridge_->completion); bridge_->completion.reset();}
     if (!completed || completed->request.id!=current_) return;
-    current_=0;
+    current_=0;writing_=false;
     const auto finish=[this] {
         if (!active_) return;
         (void)busy.set(false);
@@ -262,7 +272,7 @@ void CanvasFileModel::close() {
     if (!active_) return;
     active_=false; current_=0; submit_={}; opened_={};
     openStop_.request_stop();
-    identityObserver_={}; dirtyObserver_={}; documentObserver_={};
+    identityObserver_={}; dirtyObserver_={}; documentObserver_={}; accessObserver_={};
     if (bridge_) {std::lock_guard lock(bridge_->mutex); bridge_->closed=true; bridge_->completion.reset();}
     (void)sender_.cancel(wake_); (void)busy.set(false); (void)canSave.set(false); (void)canSaveAs.set(false);
 }

@@ -413,7 +413,7 @@
       "document_id": "urn:iisacc:document:65cd8f883e731adcb069ba71fc56d644cd1308038a2660a6513355236e16ff8d",
       "source": "docs/NativeDynamicWorkspaces.md",
       "agent_json": "docs/NativeDynamicWorkspaces.agent.json",
-      "source_sha256": "89896e621f95fe9b2aa02192178c110aed13a9bbf7cc03cd47c9db6fab30f0da",
+      "source_sha256": "7cd95f872b8d9019b4a448f5ba714f12d7cb731537cb60e1a6ecb560d65b301d",
       "role": "guide"
     },
     {
@@ -497,14 +497,14 @@
       "document_id": "urn:iisacc:document:de62f0b4fc5c542600a8c4b5cd38281185c0e5670aa3e4ed8e5c2fd09d9f0948",
       "source": "docs/NativeHomeWorkspace.md",
       "agent_json": "docs/NativeHomeWorkspace.agent.json",
-      "source_sha256": "7eaf61eaaa627d6643755b8bcc685d30066857b865dae9a881b94f76f7af3725",
+      "source_sha256": "d66dccf74309e72a9424189a9f2ab92fd225df9b4a6327abe7c3ad83529e1021",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:5f662fa8e186405eb7e17c9fd60db59674ef924b4e2a83346a2dcc984421fe62",
       "source": "docs/NativeLicenseOverlay.md",
       "agent_json": "docs/NativeLicenseOverlay.agent.json",
-      "source_sha256": "37bcb0e09ccdda01190ad76eef2b5503c0affe72e9ded0725001f40a3411953c",
+      "source_sha256": "b16a6be9c6e32ac5932a08e42324a39b82e5a4e949ac1839417f234c82e77172",
       "role": "guide"
     },
     {
@@ -679,7 +679,7 @@
       "document_id": "urn:iisacc:document:6d367f0cd2378a7896f02b6243214a9a7087647dd3eb7f718f14d051299d4a0c",
       "source": "docs/SingleAppBuild.md",
       "agent_json": "docs/SingleAppBuild.agent.json",
-      "source_sha256": "86891e0dec55c5cbb780035f80ac3b08d71d31cd5077799636c2c9ba150bb5e2",
+      "source_sha256": "39dd55ea6a01b41d92621dbc3fc8b8ffe34170f5e5226dd08ef2aaae1729bfab",
       "role": "guide"
     },
     {
@@ -693,7 +693,7 @@
       "document_id": "urn:iisacc:document:a0b24bdce66a30ea973a8d5f96011b5e784ba0537ece18af63b4187fab1fa339",
       "source": "docs/SocietyAccount.md",
       "agent_json": "docs/SocietyAccount.agent.json",
-      "source_sha256": "8ba16d81cc5f0a6d3431f2a65e3a263b098c4ff6369a7660fab1e1c4ec202699",
+      "source_sha256": "63b05bc67ddb7011f3058f9904c33a68d78eae07c758aef9df804769ab4bb614",
       "role": "guide"
     },
     {

@@ -34,6 +34,9 @@ struct QueueRequest final {
 struct QueueProgress final {
     std::string stage;
     std::int64_t completed=0,total=0; // zero total means unknown
+    // Optional provider-owned local preview address. An empty value means no
+    // preview was reported; this never implies that an output was committed.
+    std::string previewSource;
     bool operator==(const QueueProgress &) const = default;
 };
 struct QueueDiagnosticEvidence final {

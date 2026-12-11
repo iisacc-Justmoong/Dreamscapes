@@ -98,12 +98,23 @@ void WorkspaceModel::showReplacePanel() {
 void WorkspaceModel::showAudioPanel() {if (audioPanel.get()) selectPanel("audio");}
 void WorkspaceModel::showLightPanel() {if (lightPanel.get()) selectPanel("light");}
 void WorkspaceModel::showEffectsPanel() {if (effectsPanel.get()) selectPanel("effects");}
-void WorkspaceModel::showBrushPanel() {if (brushPanel.get()) selectPanel("brush");}
+void WorkspaceModel::showBrushPanel() {
+    if (auto panel=brushPanel.get()) {
+        if (auto changed=panel->setEraserMode(false);changed) selectPanel("brush");
+        else (void)panel->status.set(changed.error().message);
+    }
+}
+void WorkspaceModel::showEraserPanel() {
+    if (auto panel=brushPanel.get()) {
+        if (auto changed=panel->setEraserMode(true);changed) selectPanel("eraser");
+        else (void)panel->status.set(changed.error().message);
+    }
+}
 void WorkspaceModel::setBrushPanel(std::shared_ptr<BrushToolModel> panel) {
     brushPreviewObserver_={};
     if (auto previous=brushPanel.get()) previous->setVisible(false);
     (void)brushPanel.set(panel);(void)brushAvailable.set(bool(panel));
-    if (!panel && activePanel.get()=="brush") selectPanel("layers");
+    if (!panel && (activePanel.get()=="brush" || activePanel.get()=="eraser")) selectPanel("layers");
     else if (panel) {
         const std::weak_ptr<WorkspaceModel> weak=shared_from_this();
         const std::weak_ptr<BrushToolModel> expected=panel;
@@ -113,7 +124,7 @@ void WorkspaceModel::setBrushPanel(std::shared_ptr<BrushToolModel> panel) {
         });
         panel->setViewport(previewWidth.get(),previewHeight.get());
         if (framePresenter_ && framePresenter_->current.get()) panel->setFrame(framePresenter_->image.get());
-        panel->setVisible(visible_ && activePanel.get()=="brush");
+        panel->setVisible(visible_ && (activePanel.get()=="brush" || activePanel.get()=="eraser"));
     }
     synchronizeDisplayedFrame();
 }
@@ -220,7 +231,8 @@ void WorkspaceModel::selectPanel(std::string panel) {
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             (void)effectsPanelActive.set(active=="effects");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
-            (void)brushPanelActive.set(active=="brush");
+            (void)brushPanelActive.set(active=="brush" || active=="eraser");
+            (void)eraserPanelActive.set(active=="eraser");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             layerPanel_->setVisible(visible_ && active=="layers");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
@@ -236,7 +248,7 @@ void WorkspaceModel::selectPanel(std::string panel) {
             if (auto audio=audioPanel.get()) audio->setVisible(visible_ && active=="audio");
             if (auto light=lightPanel.get()) light->setVisible(visible_ && active=="light");
             if (auto effects=effectsPanel.get()) effects->setVisible(visible_ && active=="effects");
-            if (auto brush=brushPanel.get()) brush->setVisible(visible_ && active=="brush");
+            if (auto brush=brushPanel.get()) brush->setVisible(visible_ && (active=="brush" || active=="eraser"));
             synchronizeDisplayedFrame();
             if (activePanel.get()!=active) panelPending_=true;
         } while (panelPending_);

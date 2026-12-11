@@ -61,6 +61,26 @@ int main() {
               document->dirty.get(),"redo did not restore the brush stroke");
         model->acknowledgeFrame();
         check(!model->busy.get() && !model->previewImage.get(),"completed preview was not retired after the new frame");
+        // Erasing is a real bitmap edit, not merely a different toolbar icon.
+        // The prior asset remains immutable and the stroke participates in history.
+        const auto painted=document->snapshot();
+        const auto *paintedLayer=findStaticBitmapLayer(*painted,"paint");
+        const auto paintedPixel=findRasterAsset(*painted,paintedLayer->content.assetId)->pixels.pixels[4*16+4];
+        brush.eraser=true;good(model->setBrush(brush));
+        check(model->eraser.get(),"eraser mode was not exposed to the editor");
+        check(take(model->input(pointer(ii::gui::WidgetInputKind::pointer_down,60,50,4))),"eraser press failed");drain();
+        check(document->snapshot()==painted,"eraser preview changed the document before release");
+        check(take(model->input(pointer(ii::gui::WidgetInputKind::pointer_up,60,50,5))),"eraser release failed");drain();
+        const auto *erasedLayer=findStaticBitmapLayer(*document->document(),"paint");
+        const auto *erased=erasedLayer?findRasterAsset(*document->document(),erasedLayer->content.assetId):nullptr;
+        check(erased && (erased->pixels.pixels[4*16+4]>>24)<(paintedPixel>>24),
+              "eraser did not reduce the selected bitmap's alpha");
+        good(document->undo());
+        const auto *restoredLayer=findStaticBitmapLayer(*document->document(),"paint");
+        check(restoredLayer && findRasterAsset(*document->document(),restoredLayer->content.assetId)->pixels.pixels[4*16+4]==paintedPixel,
+              "undo did not restore the erased pixels");
+        model->acknowledgeFrame();brush.eraser=false;good(model->setBrush(brush));
+        check(!model->eraser.get(),"returning to brush retained eraser mode");
         const auto current=document->snapshot();
         check(take(model->input(pointer(ii::gui::WidgetInputKind::pointer_down,60,70,4))),"second brush press failed");
         good(document->selectLayer("other"));drain();

@@ -23,6 +23,9 @@ class NativeHomeLocalDraft final : public std::enable_shared_from_this<NativeHom
     [[nodiscard]] std::shared_ptr<HomeComposerModel> model() const {return model_;}
     void setAdvancedHandler(std::function<ii::core::Result<void>(bool)>);
     void setSubmitHandler(std::function<ii::core::Result<void>(const HomeComposerSnapshot &)>,bool image,bool video);
+    // Disabling access preserves the draft while removing generation authority.
+    // The caller changes this only on the draft's owner thread.
+    void setAccessAllowed(bool);
     [[nodiscard]] ii::core::Result<void> setDefaultPrompts(const ModelPreferences &);
     [[nodiscard]] ii::core::Result<void> setModelCatalog(std::vector<GenerationModelOption>,std::string error={});
     [[nodiscard]] vm::Value modelSource(std::string_view id) const;
@@ -50,6 +53,6 @@ class NativeHomeLocalDraft final : public std::enable_shared_from_this<NativeHom
     std::shared_ptr<HomeComposerModel> model_;
     std::function<ii::core::Result<void>(bool)> advanced_;
     std::function<ii::core::Result<void>(const HomeComposerSnapshot &)> submit_;
-    bool imageAvailable_=false,videoAvailable_=false;
+    bool imageAvailable_=false,videoAvailable_=false,accessAllowed_=true;
 };
 }

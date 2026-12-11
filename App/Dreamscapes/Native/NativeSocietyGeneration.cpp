@@ -256,6 +256,17 @@ ii::core::Result<void> publishSocietyGeneration(const generation::WorkerJobPlan 
                 {"modelName",vm::get(plan.context,"modelLabel")},{"prompt",vm::get(parameters,"prompt")},
                 {"negativePrompt",vm::get(parameters,"negativePrompt")},{"width",vm::Value(*width)},{"height",vm::Value(*height)},
                 {"advancedParameters",vm::Value(std::move(submitted))}};
+            // The validated PNG IHDR records the encoded sample depth and
+            // color type. Do not infer a working or preview color profile.
+            if (decorated->size()>=33) {
+                const auto depth=(*decorated)[24],type=(*decorated)[25];
+                const char *color=type==0?"Gray":type==2?"RGB":type==3?"Indexed":
+                                  type==4?"Gray + Alpha":type==6?"RGB + Alpha":nullptr;
+                if (color) {
+                    fields["colorModel"]=vm::Value(color);
+                    fields["bitDepth"]=vm::Value(std::to_string(depth)+"-bit");
+                }
+            }
             if (input.seed) fields["seed"]=vm::Value(*input.seed);
             if (!vm::boolean(vm::get(parameters,"quick")) && vm::has(parameters,"steps")) fields["steps"]=vm::get(parameters,"steps");
             vm::Value entry(std::move(fields));
