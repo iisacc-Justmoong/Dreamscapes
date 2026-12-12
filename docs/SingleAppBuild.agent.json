@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/SingleAppBuild.md",
-    "sha256": "39dd55ea6a01b41d92621dbc3fc8b8ffe34170f5e5226dd08ef2aaae1729bfab",
-    "bytes": 13724,
-    "line_count": 123,
+    "sha256": "5602200b33e607b7f5520438f0ceb2d684a9a127825ebe9ec3cc81bad29012a6",
+    "bytes": 16247,
+    "line_count": 146,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -53,11 +53,13 @@
       "raw": "\n"
     },
     {
-      "id": "b000005",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 5,
       "end_line": 5,
-      "raw": "macOS Release는 [성능 및 런타임 구성](Performance.md)의 Apple 추론 프로필과 compact 배포를 사용한다. `python3 scripts/build-macos-runtime.py --jobs 8`로 제품 전용 iiLocalDiffusion을 준비한 뒤 앱을 빌드한다. 미사용 Qt 모듈·스타일·디버그 자료 및 중복 LVRS 자산을 제외하고, 실제 실행 파일과 플러그인·헬퍼의 의존 관계에 필요한 런타임을 포함한다. 아키텍처 축소와 로컬 심볼 제거 후 전체 번들을 다시 서명한다.\n"
+      "raw": "## 설치 이름\n",
+      "level": 2,
+      "title": "설치 이름",
+      "id": "b000005"
     },
     {
       "id": "b000006",
@@ -67,67 +69,67 @@
       "raw": "\n"
     },
     {
-      "id": "b000007",
       "kind": "paragraph",
       "start_line": 7,
-      "end_line": 10,
-      "raw": "제품 전용 추론 패키지는 ONNX를 포함하지 않는다. 자동 Pose와 그 모델 선택은\n제거하였다. 설치 갱신은 구형 ONNX 런타임을 정리하고, Python 비디오 엔진은\n외부 `DYLD_*` 검색 경로 없이 직접 로딩되어야 한다. 네이티브 로딩 검사와 모델\n추론 완료 검증은 구분한다. 공통 배포 정책은 폐기된 런타임의 재포함을 거부한다.\n"
+      "end_line": 7,
+      "raw": "새 macOS 설치 앱은 `iisacc Dreamscapes.app`이며 번들 식별자와 내부 실행 파일명은 유지한다. `install.py`의 기본 입력은 정식 `build/Dreamscapes.app`, 기본 설치 대상은 `/Applications/iisacc Dreamscapes.app`이다. 같은 위치에 이전 `Dreamscapes.app`이 있으면 자동으로 중복 설치하거나 이전 파일을 바꾸지 않고 중단한다. iiSDKBuilder의 macOS 제품 패키징도 새 이름을 사용한다. Linux 데스크톱 항목과 Android 앱 표시 이름에도 접두사를 반영했으나 해당 플랫폼에서의 실제 설치는 검증하지 않았다.\n",
+      "id": "b000007"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 11,
-      "end_line": 11,
+      "start_line": 8,
+      "end_line": 8,
       "raw": "\n"
     },
     {
       "id": "b000009",
       "kind": "paragraph",
-      "start_line": 12,
-      "end_line": 17,
-      "raw": "OpenSSL은 CMake가 선택한 Crypto/SSL 동적 라이브러리를 배포 인벤토리에 명시한다.\nFindOpenSSL의 UNKNOWN_LIBRARY 대상이 공유 라이브러리 목록에서 누락되더라도,\nSDK가 보존한 공급자의 설치 이름을 현재 설정의 런타임으로 해석해야 한다.\n실제 의존 관계에 필요한 라이브러리만 포함하며, 이전 앱 번들의 Frameworks나\n이미 제거된 Homebrew 설치 경로에 의존하지 않는다. 배포 회귀 검사는 이전 번들이\n없는 상태에서 없어진 설치 이름을 재현하고 선택된 런타임으로 해결되는지 확인한다.\n"
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "macOS Release는 [성능 및 런타임 구성](Performance.md)의 Apple 추론 프로필과 compact 배포를 사용한다. `python3 scripts/build-macos-runtime.py --jobs 8`로 제품 전용 iiLocalDiffusion을 준비한 뒤 앱을 빌드한다. 미사용 Qt 모듈·스타일·디버그 자료 및 중복 LVRS 자산을 제외하고, 실제 실행 파일과 플러그인·헬퍼의 의존 관계에 필요한 런타임을 포함한다. 아키텍처 축소와 로컬 심볼 제거 후 전체 번들을 다시 서명한다.\n"
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 18,
-      "end_line": 18,
+      "start_line": 10,
+      "end_line": 10,
       "raw": "\n"
     },
     {
       "id": "b000011",
       "kind": "paragraph",
-      "start_line": 19,
-      "end_line": 22,
-      "raw": "Qt 미디어 플러그인의 FFmpeg 등 네이티브 의존 파일은 compact 정리보다 먼저\n수집한다. 파일이 없는 상태에서 의존 관계를 검사하여 배포가 중단되거나, 이전\n번들에 우연히 남아 있던 파일에 기대지 않아야 한다. 공통 배포 정책의 미디어\n회귀 검사가 새 번들에서 이 순서와 플러그인 중복 복사 방지를 검사한다.\n"
+      "start_line": 11,
+      "end_line": 14,
+      "raw": "제품 전용 추론 패키지는 ONNX를 포함하지 않는다. 자동 Pose와 그 모델 선택은\n제거하였다. 설치 갱신은 구형 ONNX 런타임을 정리하고, Python 비디오 엔진은\n외부 `DYLD_*` 검색 경로 없이 직접 로딩되어야 한다. 네이티브 로딩 검사와 모델\n추론 완료 검증은 구분한다. 공통 배포 정책은 폐기된 런타임의 재포함을 거부한다.\n"
     },
     {
       "id": "b000012",
       "kind": "blank",
-      "start_line": 23,
-      "end_line": 23,
+      "start_line": 15,
+      "end_line": 15,
       "raw": "\n"
     },
     {
       "id": "b000013",
       "kind": "paragraph",
-      "start_line": 24,
-      "end_line": 24,
-      "raw": "에디터 빌드는 iiSharedCanvas 0.31.2, iiPaintEngine 0.5.1 및 iiSocietyHelper 0.9.5 패키지를 사용한다. 앱과 Helper가 동일한 캔버스 헤더·라이브러리를 사용해야 한다. iiSharedCanvas 0.29.0의 iiPaintEngine 0.1 계열 의존 계약과 iiPaintEngine 0.4 계열 설치본을 혼용하지 않는다. 기존 macOS platform 설치 경로를 사용하는 소비자도 같은 iiPaintEngine 버전으로 갱신해야 한다. SDK 릴리스 검증 중에는 `build/runtime-sdk/<SDK>`에 설치한 패키지를 `iiSharedCanvas_DIR`와 `iiSocietyHelper_DIR`로 명시할 수 있다. 앱 번들은 선택된 패키지의 런타임을 함께 포함한다.\n"
+      "start_line": 16,
+      "end_line": 21,
+      "raw": "OpenSSL은 CMake가 선택한 Crypto/SSL 동적 라이브러리를 배포 인벤토리에 명시한다.\nFindOpenSSL의 UNKNOWN_LIBRARY 대상이 공유 라이브러리 목록에서 누락되더라도,\nSDK가 보존한 공급자의 설치 이름을 현재 설정의 런타임으로 해석해야 한다.\n실제 의존 관계에 필요한 라이브러리만 포함하며, 이전 앱 번들의 Frameworks나\n이미 제거된 Homebrew 설치 경로에 의존하지 않는다. 배포 회귀 검사는 이전 번들이\n없는 상태에서 없어진 설치 이름을 재현하고 선택된 런타임으로 해결되는지 확인한다.\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 25,
-      "end_line": 25,
+      "start_line": 22,
+      "end_line": 22,
       "raw": "\n"
     },
     {
       "id": "b000015",
       "kind": "paragraph",
-      "start_line": 26,
+      "start_line": 23,
       "end_line": 26,
-      "raw": "제품은 [워크스페이스 단일 앱 정책](../../build-policy/README.md)를 사용합니다. `build/` 아래에 오직 정통 애플리케이션 번들이 생성됩니다. 테스트와 헬퍼는 일반 실행 파일이며, 런타임 배포 및 패키징은 원위치로 작동합니다. 정통 경로, 플랫폼 전환 및 검증 명령에 대한 정책을 참조하십시오.\n"
+      "raw": "Qt 미디어 플러그인의 FFmpeg 등 네이티브 의존 파일은 compact 정리보다 먼저\n수집한다. 파일이 없는 상태에서 의존 관계를 검사하여 배포가 중단되거나, 이전\n번들에 우연히 남아 있던 파일에 기대지 않아야 한다. 공통 배포 정책의 미디어\n회귀 검사가 새 번들에서 이 순서와 플러그인 중복 복사 방지를 검사한다.\n"
     },
     {
       "id": "b000016",
@@ -141,7 +143,7 @@
       "kind": "paragraph",
       "start_line": 28,
       "end_line": 28,
-      "raw": "macOS의 `cmake/single-app/deploy_macos.py`는 앱의 canonical 경로를 기준으로 배포 전체를 프로세스 간 `fcntl.flock`으로 직렬화한다. 예를 들어 `build/bin/Dreamscapes.app`의 잠금 파일은 번들 밖의 `build/bin/.Dreamscapes.app.deploy.lock`이다. 다른 이름의 symlink가 같은 앱을 가리켜도 같은 잠금을 사용한다. 같은 앱을 대상으로 하는 배포는 dylib relocation, QML 삭제·복사, framework·plugin 갱신, 전체 서명과 최종 서명 검증이 끝날 때까지 기다린다. 다른 앱 경로의 배포는 병렬로 실행할 수 있다.\n"
+      "raw": "에디터 빌드는 iiSharedCanvas 0.31.2, iiPaintEngine 0.5.1 및 iiSocietyHelper 0.9.5 패키지를 사용한다. 앱과 Helper가 동일한 캔버스 헤더·라이브러리를 사용해야 한다. iiSharedCanvas 0.29.0의 iiPaintEngine 0.1 계열 의존 계약과 iiPaintEngine 0.4 계열 설치본을 혼용하지 않는다. 기존 macOS platform 설치 경로를 사용하는 소비자도 같은 iiPaintEngine 버전으로 갱신해야 한다. SDK 릴리스 검증 중에는 `build/runtime-sdk/<SDK>`에 설치한 패키지를 `iiSharedCanvas_DIR`와 `iiSocietyHelper_DIR`로 명시할 수 있다. 앱 번들은 선택된 패키지의 런타임을 함께 포함한다.\n"
     },
     {
       "id": "b000018",
@@ -155,7 +157,7 @@
       "kind": "paragraph",
       "start_line": 30,
       "end_line": 30,
-      "raw": "잠금 파일은 종료나 실패 후에도 삭제하지 않는다. 이미 기다리는 프로세스와 이후 프로세스가 같은 inode를 사용해야 하기 때문이다. 배포 본문이 예외를 발생시켜도 잠금은 해제되며 다음 프로세스가 다시 획득할 수 있다. 이 잠금은 갱신된 배포 스크립트를 통해 진입한 bundle writer에 적용된다. 이미 구버전 스크립트로 실행 중인 배포와 별도 컴파일러·외부 번들 writer의 변경은 이 잠금에 참여하지 않는다.\n"
+      "raw": "제품은 [워크스페이스 단일 앱 정책](../../build-policy/README.md)를 사용합니다. `build/` 아래에 오직 정통 애플리케이션 번들이 생성됩니다. 테스트와 헬퍼는 일반 실행 파일이며, 런타임 배포 및 패키징은 원위치로 작동합니다. 정통 경로, 플랫폼 전환 및 검증 명령에 대한 정책을 참조하십시오.\n"
     },
     {
       "id": "b000020",
@@ -169,7 +171,7 @@
       "kind": "paragraph",
       "start_line": 32,
       "end_line": 32,
-      "raw": "잠금 계약은 다음 명령으로 검증한다. 임시 앱, marker, log는 모두 `build/` 아래에 생성하고 테스트가 정리한다. 테스트는 실제 subprocess와 파일 잠금을 사용하지만 `macdeployqt`, `install_name_tool`, `codesign`을 실행하지 않는다. 따라서 실제 배포·서명 완료 증거와 구분한다.\n"
+      "raw": "macOS의 `cmake/single-app/deploy_macos.py`는 앱의 canonical 경로를 기준으로 배포 전체를 프로세스 간 `fcntl.flock`으로 직렬화한다. 예를 들어 `build/bin/Dreamscapes.app`의 잠금 파일은 번들 밖의 `build/bin/.Dreamscapes.app.deploy.lock`이다. 다른 이름의 symlink가 같은 앱을 가리켜도 같은 잠금을 사용한다. 같은 앱을 대상으로 하는 배포는 dylib relocation, QML 삭제·복사, framework·plugin 갱신, 전체 서명과 최종 서명 검증이 끝날 때까지 기다린다. 다른 앱 경로의 배포는 병렬로 실행할 수 있다.\n"
     },
     {
       "id": "b000022",
@@ -180,41 +182,41 @@
     },
     {
       "id": "b000023",
-      "kind": "fenced_code",
+      "kind": "paragraph",
       "start_line": 34,
-      "end_line": 36,
-      "raw": "```sh\npython3 -B -m unittest discover -s tests -p test_deploy_macos_lock.py -v\n```\n",
-      "language": "sh",
-      "code": "python3 -B -m unittest discover -s tests -p test_deploy_macos_lock.py -v\n",
-      "closed": true
+      "end_line": 34,
+      "raw": "잠금 파일은 종료나 실패 후에도 삭제하지 않는다. 이미 기다리는 프로세스와 이후 프로세스가 같은 inode를 사용해야 하기 때문이다. 배포 본문이 예외를 발생시켜도 잠금은 해제되며 다음 프로세스가 다시 획득할 수 있다. 이 잠금은 갱신된 배포 스크립트를 통해 진입한 bundle writer에 적용된다. 이미 구버전 스크립트로 실행 중인 배포와 별도 컴파일러·외부 번들 writer의 변경은 이 잠금에 참여하지 않는다.\n"
     },
     {
       "id": "b000024",
+      "kind": "blank",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "잠금 계약은 다음 명령으로 검증한다. 임시 앱, marker, log는 모두 `build/` 아래에 생성하고 테스트가 정리한다. 테스트는 실제 subprocess와 파일 잠금을 사용하지만 `macdeployqt`, `install_name_tool`, `codesign`을 실행하지 않는다. 따라서 실제 배포·서명 완료 증거와 구분한다.\n"
+    },
+    {
+      "id": "b000026",
       "kind": "blank",
       "start_line": 37,
       "end_line": 37,
       "raw": "\n"
     },
     {
-      "id": "b000025",
-      "kind": "paragraph",
-      "start_line": 38,
-      "end_line": 38,
-      "raw": "선택적 `DREAMSCAPES_LOCAL_RUNTIME_PROBE` 빌드는 Documents/society-models-verification.json 에 실행 중인 생성 컨트롤러의 모델 메타데이터 및 저장 상태를 기록하기 위해 `--inspect-society-models` 를 허용합니다. 이 읽기 전용 검사 모드는 절대 생성을 대기열에 추가하거나 모델을 선택하거나 모델 다운로드를 요청하지 않습니다. observedAt 를 확인하여 구식 장치 보고서를 거부합니다.\n"
-    },
-    {
-      "id": "b000026",
-      "kind": "blank",
-      "start_line": 39,
-      "end_line": 39,
-      "raw": "\n"
-    },
-    {
       "id": "b000027",
-      "kind": "paragraph",
-      "start_line": 40,
+      "kind": "fenced_code",
+      "start_line": 38,
       "end_line": 40,
-      "raw": "`DreamscapesPackagedApplicationTests packagedApplicationStarts`는 `resources/` 아래에 실제 `.societycontainer` 임시 fixture를 생성하고 그 패키지의 `.society-runtime` 안에 Helper 관찰 디렉터리와 소유자만 접근할 수 있는 앱 endpoint 디렉터리를 준비한다. 자식 프로세스에는 `SOCIETY_CONTAINER_PATH`, `SOCIETY_HELPER_DIRECTORY`, `IILOCALLLM_APP_ENDPOINTS`와 `--society-container`를 같은 fixture 기준으로 전달한다. Helper의 디렉터리 override는 선택된 패키지의 runtime 안에 있어야 하므로 bare 임시 디렉터리는 사용하지 않는다. 관찰자도 실제 선택된 저장소를 검색하지 않도록 지연 초기화하며 QML과 그래픽스 파이프라인 디스크 캐시는 끈다. 이 검증은 QML 로딩, 단일 창, 두 프로세스의 Helper 발견을 확인하며 fixture는 종료 후 정리한다. `DREAMSCAPES_TEST_APP_PATH`에 설치된 실행 파일을 지정하면 같은 계약으로 설치본을 검증한다. macOS에서 `DREAMSCAPES_TEST_NATIVE_QUIT=1`을 추가하면 네이티브 창을 띄우고 대상 자식 PID에 일반 종료 요청을 보내 시작과 정상 종료 시간을 측정하고, Helper와 앱 endpoint가 정리되었는지도 확인한다. 이 옵션은 실제 창 서버가 있는 세션에서 실행한다.\n"
+      "raw": "```sh\npython3 -B -m unittest discover -s tests -p test_deploy_macos_lock.py -v\n```\n",
+      "language": "sh",
+      "code": "python3 -B -m unittest discover -s tests -p test_deploy_macos_lock.py -v\n",
+      "closed": true
     },
     {
       "id": "b000028",
@@ -228,7 +230,7 @@
       "kind": "paragraph",
       "start_line": 42,
       "end_line": 42,
-      "raw": "같은 환경 변수로 `DreamscapesMcpTests nativeQuitReapsActiveGeneration`을 실행하면 격리된 테스트 모델과 대기 중인 생성 프로세스를 사용한다. 실제 추론을 실행하지 않으며, 생성 중 일반 종료가 요청된 뒤 자식 프로세스와 로컬 endpoint가 정리되는지 확인한다. 생성에 필요한 Society 라이선스 세션이 없으면 생성 중 종료 검사는 건너뛰고 그 사실을 보고한다. 설치본 대상 지정도 위와 동일하다.\n"
+      "raw": "선택적 `DREAMSCAPES_LOCAL_RUNTIME_PROBE` 빌드는 Documents/society-models-verification.json 에 실행 중인 생성 컨트롤러의 모델 메타데이터 및 저장 상태를 기록하기 위해 `--inspect-society-models` 를 허용합니다. 이 읽기 전용 검사 모드는 절대 생성을 대기열에 추가하거나 모델을 선택하거나 모델 다운로드를 요청하지 않습니다. observedAt 를 확인하여 구식 장치 보고서를 거부합니다.\n"
     },
     {
       "id": "b000030",
@@ -242,174 +244,202 @@
       "kind": "paragraph",
       "start_line": 44,
       "end_line": 44,
-      "raw": "File 패널 빌드 검증은 iiSharedCanvas 0.30.2와 이를 정확히 참조하는 iiSocietyHelper 0.8.2를 `build/runtime-sdk`에 설치해 사용한다. iiGraphicAdjust는 앱의 기존 0.4.0 계약에 맞는 `SDK/iiGraphicAdjust/build/stage` 패키지를 사용한다. 별도 설치본의 더 최신 패키지로 자동 교체하지 않는다.\n"
+      "raw": "`DreamscapesPackagedApplicationTests packagedApplicationStarts`는 `resources/` 아래에 실제 `.societycontainer` 임시 fixture를 생성하고 그 패키지의 `.society-runtime` 안에 Helper 관찰 디렉터리와 소유자만 접근할 수 있는 앱 endpoint 디렉터리를 준비한다. 자식 프로세스에는 `SOCIETY_CONTAINER_PATH`, `SOCIETY_HELPER_DIRECTORY`, `IILOCALLLM_APP_ENDPOINTS`와 `--society-container`를 같은 fixture 기준으로 전달한다. Helper의 디렉터리 override는 선택된 패키지의 runtime 안에 있어야 하므로 bare 임시 디렉터리는 사용하지 않는다. 관찰자도 실제 선택된 저장소를 검색하지 않도록 지연 초기화하며 QML과 그래픽스 파이프라인 디스크 캐시는 끈다. 이 검증은 QML 로딩, 단일 창, 두 프로세스의 Helper 발견을 확인하며 fixture는 종료 후 정리한다. `DREAMSCAPES_TEST_APP_PATH`에 설치된 실행 파일을 지정하면 같은 계약으로 설치본을 검증한다. macOS에서 `DREAMSCAPES_TEST_NATIVE_QUIT=1`을 추가하면 네이티브 창을 띄우고 대상 자식 PID에 일반 종료 요청을 보내 시작과 정상 종료 시간을 측정하고, Helper와 앱 endpoint가 정리되었는지도 확인한다. 이 옵션은 실제 창 서버가 있는 세션에서 실행한다.\n"
     },
     {
       "id": "b000032",
-      "kind": "heading",
+      "kind": "blank",
       "start_line": 45,
       "end_line": 45,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "paragraph",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "같은 환경 변수로 `DreamscapesMcpTests nativeQuitReapsActiveGeneration`을 실행하면 격리된 테스트 모델과 대기 중인 생성 프로세스를 사용한다. 실제 추론을 실행하지 않으며, 생성 중 일반 종료가 요청된 뒤 자식 프로세스와 로컬 endpoint가 정리되는지 확인한다. 생성에 필요한 Society 라이선스 세션이 없으면 생성 중 종료 검사는 건너뛰고 그 사실을 보고한다. 설치본 대상 지정도 위와 동일하다.\n"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "paragraph",
+      "start_line": 48,
+      "end_line": 48,
+      "raw": "File 패널 빌드 검증은 iiSharedCanvas 0.30.2와 이를 정확히 참조하는 iiSocietyHelper 0.8.2를 `build/runtime-sdk`에 설치해 사용한다. iiGraphicAdjust는 앱의 기존 0.4.0 계약에 맞는 `SDK/iiGraphicAdjust/build/stage` 패키지를 사용한다. 별도 설치본의 더 최신 패키지로 자동 교체하지 않는다.\n"
+    },
+    {
+      "id": "b000036",
+      "kind": "heading",
+      "start_line": 49,
+      "end_line": 49,
       "raw": "# Inference SDK header precedence\n",
       "level": 1,
       "title": "Inference SDK header precedence"
     },
     {
-      "id": "b000033",
-      "kind": "blank",
-      "start_line": 46,
-      "end_line": 46,
-      "raw": "\n"
-    },
-    {
-      "id": "b000034",
-      "kind": "paragraph",
-      "start_line": 47,
-      "end_line": 54,
-      "raw": "The desktop MCP integration receives iiLocalDiffusion types through the\niiMultimodalAgent image-type interface. Both interfaces must use the explicitly\nselected iiLocalDiffusion package as a normal include directory. Otherwise an\nolder header in the environment's `CPATH` can precede the selected package's\nsystem include directory and make the headers disagree with the linked SDK.\nWhen compile commands are exported, `Dreamscapes.SelectedInferenceHeaders`\nchecks the real product compile command with a conflicting temporary `CPATH`\nheader. It performs syntax checking only and does not launch the application.\n"
-    },
-    {
-      "id": "b000035",
-      "kind": "blank",
-      "start_line": 55,
-      "end_line": 55,
-      "raw": "\n"
-    },
-    {
-      "kind": "heading",
-      "start_line": 56,
-      "end_line": 56,
-      "raw": "## 2026-12-09 Dreamscapes 0.2.1 macOS 설치기\n",
-      "level": 2,
-      "title": "2026-12-09 Dreamscapes 0.2.1 macOS 설치기",
-      "id": "b000036"
-    },
-    {
       "id": "b000037",
       "kind": "blank",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 50,
+      "end_line": 50,
       "raw": "\n"
     },
     {
+      "id": "b000038",
       "kind": "paragraph",
-      "start_line": 58,
-      "end_line": 65,
-      "raw": "프로젝트 버전을 0.1.1에서 0.2.1로 올리고 iiSDKBuilder로 macOS arm64 앱을 빌드했다.\n서명 전 별도의 배포 복사본에 누락된 FFmpeg 의존성을 포함하고 런타임 경로를 번들\n내부로 정리했다. 38개 Mach-O 이미지의 의존 경로와 아키텍처, Developer ID 서명을\n검사했다. 설치기에서 복원한 앱의 123개 파일·심볼릭 링크가 서명된 복사본과 일치한다.\nApple 공증과 스테이플 및 Gatekeeper 설치 평가를 통과한 패키지는 64,786,186바이트이고\nSHA-256은 `ad45258f0e20edaf6e5caa02a017d31581fcbcc818d501426bdd8d43e3923edd`이다.\n공개 설치기와 버전 관리된 비공개 보관본의 배포 결과는\n[iisacc.com 설치기 아카이브](../../../Service/iisacc.com/docs/INSTALLER_ARCHIVE.md)를 따른다.\n",
-      "id": "b000038"
+      "start_line": 51,
+      "end_line": 58,
+      "raw": "The desktop MCP integration receives iiLocalDiffusion types through the\niiMultimodalAgent image-type interface. Both interfaces must use the explicitly\nselected iiLocalDiffusion package as a normal include directory. Otherwise an\nolder header in the environment's `CPATH` can precede the selected package's\nsystem include directory and make the headers disagree with the linked SDK.\nWhen compile commands are exported, `Dreamscapes.SelectedInferenceHeaders`\nchecks the real product compile command with a conflicting temporary `CPATH`\nheader. It performs syntax checking only and does not launch the application.\n"
     },
     {
       "id": "b000039",
       "kind": "blank",
-      "start_line": 66,
-      "end_line": 66,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "\n"
     },
     {
-      "kind": "paragraph",
-      "start_line": 67,
-      "end_line": 73,
-      "raw": "전체 CTest 173개 중 최초 실행은 171개 통과, 2개 실패였다.\n`Dreamscapes.NativeSocietyDaemon`은 단독 재실행 세 번 모두 통과했다.\n`Dreamscapes.NativeHomeSidebarWidget`은 프로그래밍 방식의 포커스를 키보드 포커스로\n가정하는 기존 검사에서 실패했다. Tab·Shift-Tab 입력을 사용하는 별도 진단은 통과했지만\n원래 실패를 통과로 바꾸지 않는다. 테스트에는 빌드가 선택한 iiSharedCanvas 런타임을\n`DYLD_LIBRARY_PATH`로 명시했다. 기존 설치 앱을 교체하거나 실제 설치·앱 실행을\n수행하지 않았으며, 패키지 검증은 기능 전체 검증을 뜻하지 않는다.\n",
+      "kind": "heading",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "## 2026-12-09 Dreamscapes 0.2.1 macOS 설치기\n",
+      "level": 2,
+      "title": "2026-12-09 Dreamscapes 0.2.1 macOS 설치기",
       "id": "b000040"
     },
     {
       "id": "b000041",
       "kind": "blank",
-      "start_line": 74,
-      "end_line": 74,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
-      "kind": "heading",
-      "start_line": 75,
-      "end_line": 75,
-      "raw": "## Society 직접 관리 릴리스 준비\n",
-      "level": 2,
-      "title": "Society 직접 관리 릴리스 준비",
+      "kind": "paragraph",
+      "start_line": 62,
+      "end_line": 69,
+      "raw": "프로젝트 버전을 0.1.1에서 0.2.1로 올리고 iiSDKBuilder로 macOS arm64 앱을 빌드했다.\n서명 전 별도의 배포 복사본에 누락된 FFmpeg 의존성을 포함하고 런타임 경로를 번들\n내부로 정리했다. 38개 Mach-O 이미지의 의존 경로와 아키텍처, Developer ID 서명을\n검사했다. 설치기에서 복원한 앱의 123개 파일·심볼릭 링크가 서명된 복사본과 일치한다.\nApple 공증과 스테이플 및 Gatekeeper 설치 평가를 통과한 패키지는 64,786,186바이트이고\nSHA-256은 `ad45258f0e20edaf6e5caa02a017d31581fcbcc818d501426bdd8d43e3923edd`이다.\n공개 설치기와 버전 관리된 비공개 보관본의 배포 결과는\n[iisacc.com 설치기 아카이브](../../../Service/iisacc.com/docs/INSTALLER_ARCHIVE.md)를 따른다.\n",
       "id": "b000042"
     },
     {
       "id": "b000043",
       "kind": "blank",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 70,
+      "end_line": 70,
       "raw": "\n"
     },
     {
       "kind": "paragraph",
-      "start_line": 77,
-      "end_line": 80,
-      "raw": "macOS arm64의 서명된 0.2.1 앱 이미지를 최초 설치 기준으로 보존하고, 0.2.2 앱\n트리와 그 기준에만 적용되는 `iiapp1` 증분을 준비한다. Society가 앱을 직접 검증·적용하며\n설치 패키지를 실행하지 않는다. 이 항목은 준비 중인 계약이며 실제 배포와 적용 성공은\n별도의 확인 결과로 기록한다.\n",
+      "start_line": 71,
+      "end_line": 77,
+      "raw": "전체 CTest 173개 중 최초 실행은 171개 통과, 2개 실패였다.\n`Dreamscapes.NativeSocietyDaemon`은 단독 재실행 세 번 모두 통과했다.\n`Dreamscapes.NativeHomeSidebarWidget`은 프로그래밍 방식의 포커스를 키보드 포커스로\n가정하는 기존 검사에서 실패했다. Tab·Shift-Tab 입력을 사용하는 별도 진단은 통과했지만\n원래 실패를 통과로 바꾸지 않는다. 테스트에는 빌드가 선택한 iiSharedCanvas 런타임을\n`DYLD_LIBRARY_PATH`로 명시했다. 기존 설치 앱을 교체하거나 실제 설치·앱 실행을\n수행하지 않았으며, 패키지 검증은 기능 전체 검증을 뜻하지 않는다.\n",
       "id": "b000044"
     },
     {
       "id": "b000045",
       "kind": "blank",
-      "start_line": 81,
-      "end_line": 81,
+      "start_line": 78,
+      "end_line": 78,
       "raw": "\n"
     },
     {
-      "kind": "paragraph",
-      "start_line": 82,
-      "end_line": 86,
-      "raw": "0.2.1의 서명된 기준본 사본에 0.2.2 변경분을 준비하고, 실행 잠금에 의한 교체 차단과\n해제 후 Society 트랜잭션 적용을 확인했다. 적용 사본의 이미지 SHA-256은\n`9403b9ad99b7e705c32dc3eda3677bcbc6f2c86b16d4d5eed9c1bc5b7115b4f4`이고,\n서명과 Gatekeeper 평가가 통과했다. 독립 작업자와 실제 설치된 앱은 이 시험에 사용하지\n않았으며, 실제 제거·재설치와 운영 업데이트 목록 등록은 미완료이다.\n",
+      "kind": "heading",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "## Society 직접 관리 릴리스 준비\n",
+      "level": 2,
+      "title": "Society 직접 관리 릴리스 준비",
       "id": "b000046"
     },
     {
       "id": "b000047",
       "kind": "blank",
-      "start_line": 87,
-      "end_line": 87,
+      "start_line": 80,
+      "end_line": 80,
       "raw": "\n"
     },
     {
       "kind": "paragraph",
-      "start_line": 88,
-      "end_line": 91,
-      "raw": "공개 HTTPS의 0.2.1 `iiapp1` 전체 해시를 확인하고 Society의 직접 설치 함수를 이용해\n격리된 비공개 디렉터리에 배치했다. 배치 전후 서명, 설치 결과 해시·Gatekeeper 평가,\n실행 잠금 생성과 기존 대상 덮어쓰기 거부가 통과했다. 다운로드는 별도 검증 도구가\n수행했으며 실제 Society 창과 사용자 설치 경로는 이 시험에 사용하지 않았다.\n",
+      "start_line": 81,
+      "end_line": 84,
+      "raw": "macOS arm64의 서명된 0.2.1 앱 이미지를 최초 설치 기준으로 보존하고, 0.2.2 앱\n트리와 그 기준에만 적용되는 `iiapp1` 증분을 준비한다. Society가 앱을 직접 검증·적용하며\n설치 패키지를 실행하지 않는다. 이 항목은 준비 중인 계약이며 실제 배포와 적용 성공은\n별도의 확인 결과로 기록한다.\n",
       "id": "b000048"
     },
     {
       "id": "b000049",
       "kind": "blank",
-      "start_line": 92,
-      "end_line": 92,
+      "start_line": 85,
+      "end_line": 85,
       "raw": "\n"
     },
     {
-      "kind": "heading",
-      "start_line": 93,
-      "end_line": 93,
-      "raw": "## 2026-12-11 Dreamscapes 0.3.2 macOS 배포\n",
-      "level": 2,
-      "title": "2026-12-11 Dreamscapes 0.3.2 macOS 배포",
+      "kind": "paragraph",
+      "start_line": 86,
+      "end_line": 90,
+      "raw": "0.2.1의 서명된 기준본 사본에 0.2.2 변경분을 준비하고, 실행 잠금에 의한 교체 차단과\n해제 후 Society 트랜잭션 적용을 확인했다. 적용 사본의 이미지 SHA-256은\n`9403b9ad99b7e705c32dc3eda3677bcbc6f2c86b16d4d5eed9c1bc5b7115b4f4`이고,\n서명과 Gatekeeper 평가가 통과했다. 독립 작업자와 실제 설치된 앱은 이 시험에 사용하지\n않았으며, 실제 제거·재설치와 운영 업데이트 목록 등록은 미완료이다.\n",
       "id": "b000050"
     },
     {
       "id": "b000051",
       "kind": "blank",
-      "start_line": 94,
-      "end_line": 94,
+      "start_line": 91,
+      "end_line": 91,
       "raw": "\n"
     },
     {
       "kind": "paragraph",
-      "start_line": 95,
-      "end_line": 100,
-      "raw": "운영 중이던 0.2.2에서 0.1.0을 더해 0.3.2로 올렸다. Apple Silicon과\nmacOS 27.2 이상을 대상으로 하며, `resources/iiSDKBuilder/macos-release.json`은\n현재 제품이 사용하는 정적 SDK 연결을 명시적으로 허용한다. 실제 선택된 LVUI와\n연쇄 의존성을 분리된 앱 복사본에 모으고 호스트 전용 경로를 제거한 다음,\niiSDKBuilder의 앱 빌드·패키지·설치기 생성이 통과했다. 빌더의 애드혹 결과와\n별도로 최종 배포 앱 및 설치기를 Developer ID로 서명하고 Apple 공증을 받았다.\n",
+      "start_line": 92,
+      "end_line": 95,
+      "raw": "공개 HTTPS의 0.2.1 `iiapp1` 전체 해시를 확인하고 Society의 직접 설치 함수를 이용해\n격리된 비공개 디렉터리에 배치했다. 배치 전후 서명, 설치 결과 해시·Gatekeeper 평가,\n실행 잠금 생성과 기존 대상 덮어쓰기 거부가 통과했다. 다운로드는 별도 검증 도구가\n수행했으며 실제 Society 창과 사용자 설치 경로는 이 시험에 사용하지 않았다.\n",
       "id": "b000052"
     },
     {
       "id": "b000053",
       "kind": "blank",
-      "start_line": 101,
-      "end_line": 101,
+      "start_line": 96,
+      "end_line": 96,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 97,
+      "end_line": 97,
+      "raw": "## 2026-12-11 Dreamscapes 0.3.2 macOS 배포\n",
+      "level": 2,
+      "title": "2026-12-11 Dreamscapes 0.3.2 macOS 배포",
+      "id": "b000054"
+    },
+    {
+      "id": "b000055",
+      "kind": "blank",
+      "start_line": 98,
+      "end_line": 98,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 99,
+      "end_line": 104,
+      "raw": "운영 중이던 0.2.2에서 0.1.0을 더해 0.3.2로 올렸다. Apple Silicon과\nmacOS 27.2 이상을 대상으로 하며, `resources/iiSDKBuilder/macos-release.json`은\n현재 제품이 사용하는 정적 SDK 연결을 명시적으로 허용한다. 실제 선택된 LVUI와\n연쇄 의존성을 분리된 앱 복사본에 모으고 호스트 전용 경로를 제거한 다음,\niiSDKBuilder의 앱 빌드·패키지·설치기 생성이 통과했다. 빌더의 애드혹 결과와\n별도로 최종 배포 앱 및 설치기를 Developer ID로 서명하고 Apple 공증을 받았다.\n",
+      "id": "b000056"
+    },
+    {
+      "id": "b000057",
+      "kind": "blank",
+      "start_line": 105,
+      "end_line": 105,
       "raw": "\n"
     },
     {
       "kind": "list",
-      "start_line": 102,
-      "end_line": 105,
+      "start_line": 106,
+      "end_line": 109,
       "raw": "- 앱 이미지: [Dreamscapes 0.3.2 iiapp1](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/Dreamscapes-0.3.2.iiapp), 236,878,675바이트, SHA-256 `9cdd88bbb64f717124fc85139377bc3165f33fa24c6cd955fc2553905470cb53`.\n- 설치기: [Dreamscapes 0.3.2 pkg](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/iisacc-Dreamscapes-0.3.2-macos-arm64.pkg), 54,013,412바이트, SHA-256 `92691b90c0b9c27e557b0594a61f28afd3c584c05b17a2c02deca76736e1e42f`.\n- 0.2.1 및 0.2.2의 서명된 기준 앱 각각에 대한 `iiapp1` 변경분을 만들고, 복원한 앱의 대상 해시·서명·공증·Gatekeeper 평가를 확인했다.\n- 전체 공개 다운로드의 크기와 해시는 원본과 일치했다. 운영 업데이트 카탈로그와 공개 제품 목록은 0.3.2를 가리킨다.\n",
       "items": [
         {
@@ -433,71 +463,165 @@
           "checked": null
         }
       ],
-      "id": "b000054"
+      "id": "b000058"
     },
     {
-      "id": "b000055",
+      "id": "b000059",
       "kind": "blank",
-      "start_line": 106,
-      "end_line": 106,
-      "raw": "\n"
-    },
-    {
-      "kind": "paragraph",
-      "start_line": 107,
-      "end_line": 108,
-      "raw": "GUI 창과 실제 애플리케이션 실행이 필요한 4개 검사를 제외한 자동 검사 171개가\n통과했다. 실제 사용자 설치본의 업데이트, 앱 실행 및 모델 생성은 수행하지 않았다.\n",
-      "id": "b000056"
-    },
-    {
-      "id": "b000057",
-      "kind": "blank",
-      "start_line": 109,
-      "end_line": 109,
-      "raw": "\n"
-    },
-    {
-      "kind": "thematic_break",
       "start_line": 110,
       "end_line": 110,
-      "raw": "---\n",
-      "id": "b000058"
+      "raw": "\n"
     },
     {
       "kind": "paragraph",
       "start_line": 111,
-      "end_line": 115,
-      "raw": "수정: Codex (OpenAI Codex) · 2026-12-09 16:01 KST · 0.2.1 빌드·배포와 검증 범위 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 00:55 KST · Society 증분 대상 릴리스의 준비 범위 명시\n수정: Codex (OpenAI Codex) · 2026-12-11 03:17 KST · 서명 사본의 증분 트랜잭션 결과와 실제 설치 검증 한계 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 03:25 KST · 공개 기준 이미지의 격리 직접 설치 결과 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 21:42 KST · Dreamscapes 0.3.2 유통과 검증 결과 기록\n",
-      "id": "b000059"
+      "end_line": 112,
+      "raw": "GUI 창과 실제 애플리케이션 실행이 필요한 4개 검사를 제외한 자동 검사 171개가\n통과했다. 실제 사용자 설치본의 업데이트, 앱 실행 및 모델 생성은 수행하지 않았다.\n",
+      "id": "b000060"
     },
     {
-      "id": "b000060",
+      "id": "b000061",
       "kind": "blank",
-      "start_line": 116,
-      "end_line": 116,
+      "start_line": 113,
+      "end_line": 113,
       "raw": "\n"
     },
     {
       "kind": "heading",
-      "start_line": 117,
-      "end_line": 117,
-      "raw": "## 작성·변경 기록\n",
+      "start_line": 114,
+      "end_line": 114,
+      "raw": "## 2026-12-12 Dreamscapes 0.3.3 macOS 배포\n",
       "level": 2,
-      "title": "작성·변경 기록",
-      "id": "b000061"
+      "title": "2026-12-12 Dreamscapes 0.3.3 macOS 배포",
+      "id": "b000062"
     },
     {
-      "id": "b000062",
+      "id": "b000063",
       "kind": "blank",
-      "start_line": 118,
-      "end_line": 118,
+      "start_line": 115,
+      "end_line": 115,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 116,
+      "end_line": 116,
+      "raw": "Dreamscapes 버전을 0.3.2에서 0.3.3으로 높여 Apple Silicon과 macOS 27.2 이상을 대상으로 게시했다. 앱과 설치기는 Developer ID로 서명하고 Apple 공증 및 Gatekeeper 검사를 통과했다. 배포 앱의 연쇄 라이브러리를 정리한 복사본으로 iiSDKBuilder 앱 빌드·패키징·설치기 생성도 통과했다.\n",
+      "id": "b000064"
+    },
+    {
+      "id": "b000065",
+      "kind": "blank",
+      "start_line": 117,
+      "end_line": 117,
       "raw": "\n"
     },
     {
       "kind": "list",
-      "start_line": 119,
+      "start_line": 118,
+      "end_line": 121,
+      "raw": "- [Society용 앱 이미지](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/Dreamscapes-0.3.3.iiapp): 248,314,995바이트, SHA-256 `f4856c8fb83dcf61b032f0454a92525c07846acb5c1b56886ac1eb9b57fa8892`.\n- [설치기](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/iisacc-Dreamscapes-0.3.3-macos-arm64.pkg): 55,497,427바이트, SHA-256 `25197cf966391f0d4c6d78b4bfb07efc0c937db4091b67aa1f40821f8314958d`.\n- 0.2.1·0.2.2·0.3.2 기준 `iiapp1` 변경분을 각각 복원해 대상 이미지 식별자와 서명, 공증, Gatekeeper 평가를 확인했다. 공개 HTTPS 다운로드의 전체 크기와 해시도 일치했다.\n- 창 실행이 필요한 세 검사를 제외한 Dreamscapes 자동 검사 174개와 Society의 설치·업데이트 관련 검사 7개가 통과했다. 실제 사용자의 설치본 교체와 앱 GUI 실행은 수행하지 않았다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "[Society용 앱 이미지](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/Dreamscapes-0.3.3.iiapp): 248,314,995바이트, SHA-256 `f4856c8fb83dcf61b032f0454a92525c07846acb5c1b56886ac1eb9b57fa8892`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[설치기](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/iisacc-Dreamscapes-0.3.3-macos-arm64.pkg): 55,497,427바이트, SHA-256 `25197cf966391f0d4c6d78b4bfb07efc0c937db4091b67aa1f40821f8314958d`.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "0.2.1·0.2.2·0.3.2 기준 `iiapp1` 변경분을 각각 복원해 대상 이미지 식별자와 서명, 공증, Gatekeeper 평가를 확인했다. 공개 HTTPS 다운로드의 전체 크기와 해시도 일치했다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "창 실행이 필요한 세 검사를 제외한 Dreamscapes 자동 검사 174개와 Society의 설치·업데이트 관련 검사 7개가 통과했다. 실제 사용자의 설치본 교체와 앱 GUI 실행은 수행하지 않았다.",
+          "checked": null
+        }
+      ],
+      "id": "b000066"
+    },
+    {
+      "id": "b000067",
+      "kind": "blank",
+      "start_line": 122,
+      "end_line": 122,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 123,
       "end_line": 123,
-      "raw": "- 변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록\n- 변경: Codex | 2026-12-11T00:55:00+09:00 | 0.2.1 기준과 0.2.2 증분 대상의 준비 계약 기록\n- 변경: Codex | 2026-12-11T03:17:18+09:00 | 격리된 0.2.1 → 0.2.2 서명 앱 트랜잭션 검증 결과 기록\n- 변경: Codex | 2026-12-11T03:25:28+09:00 | 공개 0.2.1 이미지의 격리 직접 설치와 검증 한계 기록\n- 변경: Codex | 2026-12-11T21:42:45+09:00 | Dreamscapes 0.3.2 유통과 검증 결과 기록\n",
+      "raw": "이 빌드의 `DREAMSCAPES_ENABLE_LICENSE_VERIFICATION`은 `OFF`이며 라이선스 검증을 활성화한 배포본이 아니다.\n",
+      "id": "b000068"
+    },
+    {
+      "id": "b000069",
+      "kind": "blank",
+      "start_line": 124,
+      "end_line": 124,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 125,
+      "end_line": 125,
+      "raw": "---\n",
+      "id": "b000070"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 126,
+      "end_line": 130,
+      "raw": "수정: Codex (OpenAI Codex) · 2026-12-09 16:01 KST · 0.2.1 빌드·배포와 검증 범위 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 00:55 KST · Society 증분 대상 릴리스의 준비 범위 명시\n수정: Codex (OpenAI Codex) · 2026-12-11 03:17 KST · 서명 사본의 증분 트랜잭션 결과와 실제 설치 검증 한계 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 03:25 KST · 공개 기준 이미지의 격리 직접 설치 결과 기록\n수정: Codex (OpenAI Codex) · 2026-12-11 21:42 KST · Dreamscapes 0.3.2 유통과 검증 결과 기록\n",
+      "id": "b000071"
+    },
+    {
+      "id": "b000072",
+      "kind": "blank",
+      "start_line": 131,
+      "end_line": 131,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 132,
+      "end_line": 132,
+      "raw": "수정: Codex (OpenAI Codex) · 2026-12-12 03:16 KST · Dreamscapes 0.3.3 배포와 검증 기록\n",
+      "id": "b000073"
+    },
+    {
+      "id": "b000074",
+      "kind": "blank",
+      "start_line": 133,
+      "end_line": 133,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 134,
+      "end_line": 134,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000075"
+    },
+    {
+      "id": "b000076",
+      "kind": "blank",
+      "start_line": 135,
+      "end_line": 135,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 136,
+      "end_line": 141,
+      "raw": "- 변경: Codex | 2026-12-09T16:01:48+09:00 | 0.2.1 빌드·배포와 검증 범위 기록\n- 변경: Codex | 2026-12-11T00:55:00+09:00 | 0.2.1 기준과 0.2.2 증분 대상의 준비 계약 기록\n- 변경: Codex | 2026-12-11T03:17:18+09:00 | 격리된 0.2.1 → 0.2.2 서명 앱 트랜잭션 검증 결과 기록\n- 변경: Codex | 2026-12-11T03:25:28+09:00 | 공개 0.2.1 이미지의 격리 직접 설치와 검증 한계 기록\n- 변경: Codex | 2026-12-11T21:42:45+09:00 | Dreamscapes 0.3.2 유통과 검증 결과 기록\n- 변경: Codex | 2026-12-12T03:16:26+09:00 | Dreamscapes 0.3.3 배포와 검증 결과 기록\n",
       "items": [
         {
           "marker": "-",
@@ -523,9 +647,56 @@
           "marker": "-",
           "text": "변경: Codex | 2026-12-11T21:42:45+09:00 | Dreamscapes 0.3.2 유통과 검증 결과 기록",
           "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-12T03:16:26+09:00 | Dreamscapes 0.3.3 배포와 검증 결과 기록",
+          "checked": null
         }
       ],
-      "id": "b000063"
+      "id": "b000077"
+    },
+    {
+      "id": "b000078",
+      "kind": "blank",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "---\n",
+      "id": "b000079"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "수정: Codex (OpenAI Codex) · 2026-12-12 07:55 KST · 설치 이름과 기존 설치 보호, 빌드 입력 경로를 기록한다.\n",
+      "id": "b000080"
+    },
+    {
+      "id": "b000081",
+      "kind": "blank",
+      "start_line": 145,
+      "end_line": 145,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 146,
+      "end_line": 146,
+      "raw": "- 변경: Codex | 2026-12-12T07:55:52+09:00 | 설치 이름과 기존 설치 보호, 빌드 입력 경로를 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-12T07:55:52+09:00 | 설치 이름과 기존 설치 보호, 빌드 입력 경로를 기록한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000082"
     }
   ],
   "outline": [
@@ -538,128 +709,144 @@
       "start_line": 3
     },
     {
-      "block_id": "b000032",
+      "block_id": "b000005",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "설치 이름",
+      "anchor": "설치-이름",
+      "start_line": 5
+    },
+    {
+      "block_id": "b000036",
       "parent_id": null,
       "level": 1,
       "title": "Inference SDK header precedence",
       "anchor": "inference-sdk-header-precedence",
-      "start_line": 45
+      "start_line": 49
     },
     {
-      "block_id": "b000036",
-      "parent_id": "b000032",
+      "block_id": "b000040",
+      "parent_id": "b000036",
       "level": 2,
       "title": "2026-12-09 Dreamscapes 0.2.1 macOS 설치기",
       "anchor": "2026-12-09-dreamscapes-021-macos-설치기",
-      "start_line": 56
+      "start_line": 60
     },
     {
-      "block_id": "b000042",
-      "parent_id": "b000032",
+      "block_id": "b000046",
+      "parent_id": "b000036",
       "level": 2,
       "title": "Society 직접 관리 릴리스 준비",
       "anchor": "society-직접-관리-릴리스-준비",
-      "start_line": 75
+      "start_line": 79
     },
     {
-      "block_id": "b000050",
-      "parent_id": "b000032",
+      "block_id": "b000054",
+      "parent_id": "b000036",
       "level": 2,
       "title": "2026-12-11 Dreamscapes 0.3.2 macOS 배포",
       "anchor": "2026-12-11-dreamscapes-032-macos-배포",
-      "start_line": 93
+      "start_line": 97
     },
     {
-      "block_id": "b000061",
-      "parent_id": "b000032",
+      "block_id": "b000062",
+      "parent_id": "b000036",
+      "level": 2,
+      "title": "2026-12-12 Dreamscapes 0.3.3 macOS 배포",
+      "anchor": "2026-12-12-dreamscapes-033-macos-배포",
+      "start_line": 114
+    },
+    {
+      "block_id": "b000075",
+      "parent_id": "b000036",
       "level": 2,
       "title": "작성·변경 기록",
       "anchor": "작성변경-기록",
-      "start_line": 117
+      "start_line": 134
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000007",
-        "line": 7,
+        "block_id": "b000011",
+        "line": 11,
         "text": "제품 전용 추론 패키지는 ONNX를 포함하지 않는다. 자동 Pose와 그 모델 선택은",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000009",
-        "line": 14,
+        "block_id": "b000013",
+        "line": 18,
         "text": "SDK가 보존한 공급자의 설치 이름을 현재 설정의 런타임으로 해석해야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000009",
-        "line": 16,
+        "block_id": "b000013",
+        "line": 20,
         "text": "이미 제거된 Homebrew 설치 경로에 의존하지 않는다. 배포 회귀 검사는 이전 번들이",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000013",
-        "line": 24,
+        "block_id": "b000017",
+        "line": 28,
         "text": "에디터 빌드는 iiSharedCanvas 0.31.2, iiPaintEngine 0.5.1 및 iiSocietyHelper 0.9.5 패키지를 사용한다. 앱과 Helper가 동일한 캔버스 헤더·라이브러리를 사용해야 한다. iiSharedCanvas 0.29.0의 iiPaintEngine 0.1 계열 의존 계약과 iiPaintEngine 0.4 계열 설치본을 혼용하지 않는다. 기존 macOS platform 설치 경로를 사용하는 소비자도 같은 iiPaintEngine 버전으로 갱신해야 한다. SDK 릴리스 검증 중에는 `build/runtime-sdk/<SDK>`에 설치한 패키지를 `iiSharedCanvas_DIR`와 `iiSocietyHelper_DIR`로 명시할 수 있다. 앱 번들은 선택된 패키지의 런타임을 함께 포함한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000019",
-        "line": 30,
+        "block_id": "b000023",
+        "line": 34,
         "text": "잠금 파일은 종료나 실패 후에도 삭제하지 않는다. 이미 기다리는 프로세스와 이후 프로세스가 같은 inode를 사용해야 하기 때문이다. 배포 본문이 예외를 발생시켜도 잠금은 해제되며 다음 프로세스가 다시 획득할 수 있다. 이 잠금은 갱신된 배포 스크립트를 통해 진입한 bundle writer에 적용된다. 이미 구버전 스크립트로 실행 중인 배포와 별도 컴파일러·외부 번들 writer의 변경은 이 잠금에 참여하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000021",
-        "line": 32,
+        "block_id": "b000025",
+        "line": 36,
         "text": "잠금 계약은 다음 명령으로 검증한다. 임시 앱, marker, log는 모두 `build/` 아래에 생성하고 테스트가 정리한다. 테스트는 실제 subprocess와 파일 잠금을 사용하지만 `macdeployqt`, `install_name_tool`, `codesign`을 실행하지 않는다. 따라서 실제 배포·서명 완료 증거와 구분한다.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000027",
-        "line": 40,
-        "text": "`DreamscapesPackagedApplicationTests packagedApplicationStarts`는 `resources/` 아래에 실제 `.societycontainer` 임시 fixture를 생성하고 그 패키지의 `.society-runtime` 안에 Helper 관찰 디렉터리와 소유자만 접근할 수 있는 앱 endpoint 디렉터리를 준비한다. 자식 프로세스에는 `SOCIETY_CONTAINER_PATH`, `SOCIETY_HELPER_DIRECTORY`, `IILOCALLLM_APP_ENDPOINTS`와 `--society-container`를 같은 fixture 기준으로 전달한다. Helper의 디렉터리 override는 선택된 패키지의 runtime 안에 있어야 하므로 bare 임시 디렉터리는 사용하지 않는다. 관찰자도 실제 선택된 저장소를 검색하지 않도록 지연 초기화하며 QML과 그래픽스 파이프라인 디스크 캐시는 끈다. 이 검증은 QML 로딩, 단일 창, 두 프로세스의 Helper 발견을 확인하며 fixture는 종료 후 정리한다. `DREAMSCAPES_TEST_APP_PATH`에 설치된 실행 파일을 지정하면 같은 계약으로 설치본을 검증한다. macOS에서 `DREAMSCAPES_TEST_NATIVE_QUIT=1`을 추가하면 네이티브 창을 띄우고 대상 자식 PID에 일반 종료 요청을 보내 시작과 정상 종료 시간을 측정하고, Helper와 앱 endpoint가 정리되었는지도 확인한다. 이 옵션은 실제 창 서버가 있는 세션에서 실행한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
         "line": 44,
+        "text": "`DreamscapesPackagedApplicationTests packagedApplicationStarts`는 `resources/` 아래에 실제 `.societycontainer` 임시 fixture를 생성하고 그 패키지의 `.society-runtime` 안에 Helper 관찰 디렉터리와 소유자만 접근할 수 있는 앱 endpoint 디렉터리를 준비한다. 자식 프로세스에는 `SOCIETY_CONTAINER_PATH`, `SOCIETY_HELPER_DIRECTORY`, `IILOCALLLM_APP_ENDPOINTS`와 `--society-container`를 같은 fixture 기준으로 전달한다. Helper의 디렉터리 override는 선택된 패키지의 runtime 안에 있어야 하므로 bare 임시 디렉터리는 사용하지 않는다. 관찰자도 실제 선택된 저장소를 검색하지 않도록 지연 초기화하며 QML과 그래픽스 파이프라인 디스크 캐시는 끈다. 이 검증은 QML 로딩, 단일 창, 두 프로세스의 Helper 발견을 확인하며 fixture는 종료 후 정리한다. `DREAMSCAPES_TEST_APP_PATH`에 설치된 실행 파일을 지정하면 같은 계약으로 설치본을 검증한다. macOS에서 `DREAMSCAPES_TEST_NATIVE_QUIT=1`을 추가하면 네이티브 창을 띄우고 대상 자식 PID에 일반 종료 요청을 보내 시작과 정상 종료 시간을 측정하고, Helper와 앱 endpoint가 정리되었는지도 확인한다. 이 옵션은 실제 창 서버가 있는 세션에서 실행한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 48,
         "text": "File 패널 빌드 검증은 iiSharedCanvas 0.30.2와 이를 정확히 참조하는 iiSocietyHelper 0.8.2를 `build/runtime-sdk`에 설치해 사용한다. iiGraphicAdjust는 앱의 기존 0.4.0 계약에 맞는 `SDK/iiGraphicAdjust/build/stage` 패키지를 사용한다. 별도 설치본의 더 최신 패키지로 자동 교체하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000034",
-        "line": 48,
+        "block_id": "b000038",
+        "line": 52,
         "text": "iiMultimodalAgent image-type interface. Both interfaces must use the explicitly",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000034",
-        "line": 54,
+        "block_id": "b000038",
+        "line": 58,
         "text": "header. It performs syntax checking only and does not launch the application.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000040",
-        "line": 73,
+        "block_id": "b000044",
+        "line": 77,
         "text": "수행하지 않았으며, 패키지 검증은 기능 전체 검증을 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000044",
-        "line": 79,
+        "block_id": "b000048",
+        "line": 83,
         "text": "설치 패키지를 실행하지 않는다. 이 항목은 준비 중인 계약이며 실제 배포와 적용 성공은",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -667,46 +854,60 @@
     ],
     "commands": [
       {
-        "block_id": "b000023",
+        "block_id": "b000027",
         "language": "sh",
         "code": "python3 -B -m unittest discover -s tests -p test_deploy_macos_lock.py -v\n"
       }
     ],
     "links": [
       {
-        "block_id": "b000005",
+        "block_id": "b000009",
         "label": "성능 및 런타임 구성",
         "target": "Performance.md",
         "kind": "relative",
-        "line": 5
+        "line": 9
       },
       {
-        "block_id": "b000015",
+        "block_id": "b000019",
         "label": "워크스페이스 단일 앱 정책",
         "target": "../../build-policy/README.md",
         "kind": "relative",
-        "line": 26
+        "line": 30
       },
       {
-        "block_id": "b000038",
+        "block_id": "b000042",
         "label": "iisacc.com 설치기 아카이브",
         "target": "../../../Service/iisacc.com/docs/INSTALLER_ARCHIVE.md",
         "kind": "relative",
-        "line": 65
+        "line": 69
       },
       {
-        "block_id": "b000054",
+        "block_id": "b000058",
         "label": "Dreamscapes 0.3.2 iiapp1",
         "target": "https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/Dreamscapes-0.3.2.iiapp",
         "kind": "external",
-        "line": 102
+        "line": 106
       },
       {
-        "block_id": "b000054",
+        "block_id": "b000058",
         "label": "Dreamscapes 0.3.2 pkg",
         "target": "https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.2/iisacc-Dreamscapes-0.3.2-macos-arm64.pkg",
         "kind": "external",
-        "line": 103
+        "line": 107
+      },
+      {
+        "block_id": "b000066",
+        "label": "Society용 앱 이미지",
+        "target": "https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/Dreamscapes-0.3.3.iiapp",
+        "kind": "external",
+        "line": 118
+      },
+      {
+        "block_id": "b000066",
+        "label": "설치기",
+        "target": "https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/iisacc-Dreamscapes-0.3.3-macos-arm64.pkg",
+        "kind": "external",
+        "line": 119
       }
     ],
     "tables": []

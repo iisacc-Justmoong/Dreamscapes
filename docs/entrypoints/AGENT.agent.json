@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "AGENT.md",
-    "sha256": "3a7a75da330932f201c45a31b0e53ce0f2f119f3a9bdd4d3230843293b27e8ea",
-    "bytes": 973,
-    "line_count": 13,
+    "sha256": "d86cac08bd5a473cc46404e72547c9ebb0b5c6332aff5af5ba65b8bb022ba69a",
+    "bytes": 1442,
+    "line_count": 17,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -41,8 +41,8 @@
     {
       "kind": "list",
       "start_line": 3,
-      "end_line": 6,
-      "raw": "- 프로젝트와 Workspace의 적용 지침은 [AGENTS.md](AGENTS.md)에서 확인한다.\n- 실제 애플리케이션 소스는 `App/Dreamscapes/`에 있으며, 네이티브 화면은 LVUI와 iiGUI를 사용한다. 기존 사용자 변경과 진행 중인 작업을 보존한다.\n- 현재 메인 홈의 구성, Society 데이터 연결, 설정 복원과 검증 범위는 [네이티브 홈 문서](docs/NativeHomeWorkspace.md)를 따른다. 관련 문서와 에이전트용 JSON은 [문서 색인](docs/agent-index.json)에서 찾는다.\n- 빌드와 자동 검사는 프로젝트의 `build/`를 사용한다. 실제 앱 실행, 수동 GUI 조작과 서비스 환경 검증은 사용자 요청이 있을 때만 수행한다.\n",
+      "end_line": 7,
+      "raw": "- 프로젝트와 Workspace의 적용 지침은 [AGENTS.md](AGENTS.md)에서 확인한다.\n- 실제 애플리케이션 소스는 `App/Dreamscapes/`에 있으며, 네이티브 화면은 LVUI와 iiGUI를 사용한다. 기존 사용자 변경과 진행 중인 작업을 보존한다.\n- 플랫폼 선택은 로컬 파일 내보내기이며 Society 게시 화면은 커뮤니티 서비스가 연결될 때까지 초안만 저장한다. 현행 계약은 [네이티브 작업 공간](docs/NativeDynamicWorkspaces.md)을 따른다.\n- 현재 메인 홈의 구성, Society 데이터 연결, 설정 복원과 검증 범위는 [네이티브 홈 문서](docs/NativeHomeWorkspace.md)를 따른다. 관련 문서와 에이전트용 JSON은 [문서 색인](docs/agent-index.json)에서 찾는다.\n- 빌드와 자동 검사는 프로젝트의 `build/`를 사용한다. 실제 앱 실행, 수동 GUI 조작과 서비스 환경 검증은 사용자 요청이 있을 때만 수행한다.\n",
       "items": [
         {
           "marker": "-",
@@ -52,6 +52,11 @@
         {
           "marker": "-",
           "text": "실제 애플리케이션 소스는 `App/Dreamscapes/`에 있으며, 네이티브 화면은 LVUI와 iiGUI를 사용한다. 기존 사용자 변경과 진행 중인 작업을 보존한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "플랫폼 선택은 로컬 파일 내보내기이며 Society 게시 화면은 커뮤니티 서비스가 연결될 때까지 초안만 저장한다. 현행 계약은 [네이티브 작업 공간](docs/NativeDynamicWorkspaces.md)을 따른다.",
           "checked": null
         },
         {
@@ -70,60 +75,79 @@
     {
       "id": "b000004",
       "kind": "blank",
-      "start_line": 7,
-      "end_line": 7,
+      "start_line": 8,
+      "end_line": 8,
       "raw": "\n"
     },
     {
       "kind": "thematic_break",
-      "start_line": 8,
-      "end_line": 8,
+      "start_line": 9,
+      "end_line": 9,
       "raw": "---\n",
       "id": "b000005"
     },
     {
       "kind": "paragraph",
-      "start_line": 9,
-      "end_line": 9,
+      "start_line": 10,
+      "end_line": 10,
       "raw": "작성: Codex (GPT-6) · 2026-12-10 21:42 KST\n",
       "id": "b000006"
     },
     {
       "id": "b000007",
       "kind": "blank",
-      "start_line": 10,
-      "end_line": 10,
+      "start_line": 11,
+      "end_line": 11,
       "raw": "\n"
     },
     {
-      "kind": "heading",
-      "start_line": 11,
-      "end_line": 11,
-      "raw": "## 작성·변경 기록\n",
-      "level": 2,
-      "title": "작성·변경 기록",
+      "kind": "paragraph",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "수정: Codex (GPT-6) · 2026-12-12 10:40 KST · 플랫폼 내보내기와 미연결 Society 게시 경계 추가\n",
       "id": "b000008"
     },
     {
       "id": "b000009",
       "kind": "blank",
-      "start_line": 12,
-      "end_line": 12,
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000010"
+    },
+    {
+      "id": "b000011",
+      "kind": "blank",
+      "start_line": 15,
+      "end_line": 15,
       "raw": "\n"
     },
     {
       "kind": "list",
-      "start_line": 13,
-      "end_line": 13,
-      "raw": "- 작성: Codex | 2026-12-10T21:42:06+09:00 | 프로젝트 지침과 현재 홈 문서를 연결하는 에이전트 진입점 추가\n",
+      "start_line": 16,
+      "end_line": 17,
+      "raw": "- 작성: Codex | 2026-12-10T21:42:06+09:00 | 프로젝트 지침과 현재 홈 문서를 연결하는 에이전트 진입점 추가\n- 변경: Codex | 2026-12-12T10:40:58+09:00 | 플랫폼 내보내기와 미연결 Society 게시 경계 추가\n",
       "items": [
         {
           "marker": "-",
           "text": "작성: Codex | 2026-12-10T21:42:06+09:00 | 프로젝트 지침과 현재 홈 문서를 연결하는 에이전트 진입점 추가",
           "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-12T10:40:58+09:00 | 플랫폼 내보내기와 미연결 Society 게시 경계 추가",
+          "checked": null
         }
       ],
-      "id": "b000010"
+      "id": "b000012"
     }
   ],
   "outline": [
@@ -136,12 +160,12 @@
       "start_line": 1
     },
     {
-      "block_id": "b000008",
+      "block_id": "b000010",
       "parent_id": "b000001",
       "level": 2,
       "title": "작성·변경 기록",
       "anchor": "작성변경-기록",
-      "start_line": 11
+      "start_line": 14
     }
   ],
   "indexes": {
@@ -165,17 +189,24 @@
       },
       {
         "block_id": "b000003",
+        "label": "네이티브 작업 공간",
+        "target": "docs/NativeDynamicWorkspaces.md",
+        "kind": "relative",
+        "line": 5
+      },
+      {
+        "block_id": "b000003",
         "label": "네이티브 홈 문서",
         "target": "docs/NativeHomeWorkspace.md",
         "kind": "relative",
-        "line": 5
+        "line": 6
       },
       {
         "block_id": "b000003",
         "label": "문서 색인",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 5
+        "line": 6
       }
     ],
     "tables": []

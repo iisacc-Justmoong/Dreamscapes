@@ -11,6 +11,9 @@ resources/
 # Keep the remake design inventory and its source icon with the application.
 !/resources/
 /resources/*
+!/resources/migration/
+/resources/migration/*
+!/resources/migration/view-manifest.json
 !/resources/design/
 /resources/design/*
 !/resources/design/remake/
@@ -24,8 +27,14 @@ resources/
 !/resources/test/video/
 /resources/test/video/*
 !/resources/test/video/display-subtitle-only.mkv
+!/resources/test/buffer-image.png
+!/resources/Buffer/
+/resources/Buffer/*
+!/resources/Buffer/oauth-callback.html
+!/resources/Buffer/public-client.json
 
 # Keep the macOS release build contract with the application.
 !/resources/iiSDKBuilder/
 /resources/iiSDKBuilder/*
 !/resources/iiSDKBuilder/macos-release.json
+!/resources/iiSDKBuilder/windows-x64.json

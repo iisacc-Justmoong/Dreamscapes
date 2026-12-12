@@ -27,6 +27,8 @@ if sys.platform == "darwin":
             if not line[:1].isspace():
                 continue  # A universal library has an additional architecture heading.
             dependency = line.strip().split(" (compatibility version", 1)[0]
+            if "iiSocialIntegration" in dependency:
+                raise SystemExit(f"native application still links a retired social publishing library: {dependency}")
             crypto = re.search(r"libcrypto\.(\d+)\.dylib$", dependency)
             if crypto:
                 crypto_versions.add(crypto.group(1))
@@ -48,6 +50,8 @@ if sys.platform == "darwin":
 
     inspect(executable, [])
     symbols = subprocess.run(["nm", "-g", str(executable)], check=True, text=True, capture_output=True).stdout
+    if re.search(r"(?:iiSocialIntegration|BufferIntegration|PublicationService)", symbols):
+        raise SystemExit("native application still exposes a retired social publishing service")
     if re.search(r"(?:QQml|QQuick|QJSEngine|qmlRegister)", symbols):
         raise SystemExit("native application contains QML or Qt Quick runtime symbols")
     if len(crypto_versions) > 1:
@@ -67,9 +71,9 @@ if sys.platform == "darwin":
     frameworks = bundle / "Contents/Frameworks"
     if frameworks.is_dir():
         obsolete = [path.name for path in frameworks.iterdir()
-                    if qt_library.match(path.name) or "LVRS" in path.name]
+                    if qt_library.match(path.name) or "LVRS" in path.name or "iiSocialIntegration" in path.name]
         if obsolete:
-            raise SystemExit(f"native app bundle contains a retired Qt or LVRS runtime: {obsolete[0]}")
+            raise SystemExit(f"native app bundle contains a retired runtime: {obsolete[0]}")
     if (bundle / "Contents/Resources/qml").exists():
         raise SystemExit("native app bundle contains a retired QML module directory")
     signed = subprocess.run(["codesign", "--verify", "--strict", str(bundle)], text=True, capture_output=True)

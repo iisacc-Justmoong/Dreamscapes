@@ -29,9 +29,12 @@ struct RemakeDocumentLifetime final {
     std::weak_ptr<RemakeDocumentModel> view;
     ii::core::ObservableSubscription rows,exportAvailability;
 };
+// A shell may outlive its host. Retired hosts must not receive navigation or
+// license updates, and retiring an old host must not affect a replacement.
+struct ApplicationViewLifetime final {bool active=true;};
 
 ii::core::Result<void> buildDocumentShell(ii::gui::WidgetBuilder &builder,
-                                         const std::shared_ptr<NativeApplicationShell> &shell) {
+                                         const std::shared_ptr<NativeApplicationShell> &shell,bool precisionEditor=false) {
     auto lifetime=std::make_shared<RemakeDocumentLifetime>();
     lifetime->document=shell->documentSession();
     const std::weak_ptr<DocumentSession> document=lifetime->document;
@@ -178,6 +181,35 @@ ii::core::Result<void> buildDocumentShell(ii::gui::WidgetBuilder &builder,
             if (auto view=weakView.lock()) (void)view->canExport.set(value);
         },true);
     }
+    if (precisionEditor) {
+        // Keep the existing document, generation and export controllers alive,
+        // but present their inspector inside the precision editor itself.
+        auto workspace=shell->editorWorkspace();
+        auto actions=std::make_shared<editor::WorkspaceModel::HostActions>();
+        actions->home=[model]{return model->dispatch(RemakeDocumentAction::home);};
+        actions->artboards=[model]() -> ii::core::Result<void> {model->showInspectorView(model->navigator);return {};};
+        actions->exportArtboards=[model]{return model->dispatch(RemakeDocumentAction::exportArtboards);};
+        actions->generateImage=[model]{return model->dispatch(RemakeDocumentAction::generateImage);};
+        actions->generateVideo=[model]{return model->dispatch(RemakeDocumentAction::generateVideo);};
+        workspace->setHostActions(actions);
+        const std::weak_ptr<editor::WorkspaceModel> weakWorkspace=workspace;
+        const std::weak_ptr<RemakeDocumentModel> weakView=model;
+        actions->inspector=model->inspector.observe([weakWorkspace](const auto &view,std::uint64_t) {
+            if (auto owner=weakWorkspace.lock()) owner->setExternalPanel(view);
+        },true);
+        actions->selection=workspace->activePanel.observe([weakView](const std::string &panel,std::uint64_t) {
+            if (panel!="external") if (auto view=weakView.lock();view && view->inspector.get()) view->showInspectorView({});
+        });
+        actions->exportAvailability=model->canExport.observe([weakWorkspace](bool available,std::uint64_t) {
+            if (auto owner=weakWorkspace.lock()) (void)owner->hostCanExport.set(available);
+        },true);
+        workspace->showElementsPanel();
+        if (auto retire=builder.on_retire([weakWorkspace,weakActions=std::weak_ptr(actions)] {
+            if (auto owner=weakWorkspace.lock()) if (auto expected=weakActions.lock()) owner->clearHostActions(expected);
+        });!retire) {workspace->clearHostActions(actions);return retire;}
+        if (auto built=editor::buildWorkspace(builder,{},workspace);!built) {workspace->clearHostActions(actions);return built;}
+        return {};
+    }
     return buildRemakeDocument(builder,{},std::move(model));
 }
 
@@ -228,7 +260,13 @@ ii::core::Result<void> buildApplicationShell(ii::gui::WidgetBuilder &builder,ii:
         if (action==RemakeStartAction::openDocument) return owner->requestCanvasOpen();
         return owner->navigate("canvas");
     });
-    auto mount=[host=*host,weak,remake,remakeStart,landing]() -> ii::core::Result<void> {
+    auto lifetime=std::make_shared<ApplicationViewLifetime>();
+    const std::weak_ptr<ApplicationViewLifetime> weakLifetime=lifetime;
+    if (auto retained=builder.retain(lifetime);!retained) return retained;
+    if (auto retired=builder.on_retire([weakLifetime] {if (auto state=weakLifetime.lock()) state->active=false;});!retired) return retired;
+    auto mount=[host=*host,weak,weakLifetime,remake,remakeStart,landing]() -> ii::core::Result<void> {
+        const auto state=weakLifetime.lock();
+        if (!state || !state->active) return {};
         auto value=weak.lock();
         if (!value) return ii::core::fail(ii::core::ErrorCode::closed,"Native shell has closed");
         return host.set_content([value,remake,remakeStart,landing](ii::gui::WidgetBuilder &content) {
@@ -240,13 +278,16 @@ ii::core::Result<void> buildApplicationShell(ii::gui::WidgetBuilder &builder,ii:
             }
             if (auto review=value->reviewWorkspace())
                 return dreamscapes::review::buildGenerationReviewWorkspace(content,{},std::move(review),value->homeImages());
-            if (remake && value->documentSession()->hasDocument.get()) return buildDocumentShell(content,value);
+            if (remake && value->documentSession()->hasDocument.get())
+                return buildDocumentShell(content,value,landing && value->editorRoute());
             auto factories=lvui::native::BackendFactories{}.with<NativeApplicationShellBackend>([value] {return NativeApplicationShellBackend(value);});
             return lvui_generated::NativeApplicationShell::build(content,{},[](auto &) {},nullptr,factories);
         });
     };
     // Give the popup its own lifetime so a license decision cannot replace the workspace generation.
-    auto mountGate=[host=*gateHost,weak]() -> ii::core::Result<void> {
+    auto mountGate=[host=*gateHost,weak,weakLifetime]() -> ii::core::Result<void> {
+        const auto state=weakLifetime.lock();
+        if (!state || !state->active) return {};
         auto value=weak.lock();
         if (!value) return ii::core::fail(ii::core::ErrorCode::closed,"Native shell has closed");
         const auto license=value->launchLicense();

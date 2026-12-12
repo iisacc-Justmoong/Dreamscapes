@@ -20,6 +20,8 @@ int main() {
         {
             auto result=preparePublicationMedia(doc,0,fixture.path());
             check(bool(result),"valid IISC publication media could not be prepared");
+            check(result->thumbnails.size()==2 && result->thumbnails[0] && result->thumbnails[1],
+                  "prepared canvases did not produce ordered bounded previews");
             check(result->source.post.media.size()==2 && result->source.captions==std::vector<std::string>({"Green caption","Red caption"}) &&
                   result->source.post.media[0].altText=="Green alternative" && result->source.post.media[1].altText=="Red alternative",
                   "publication canvas ordering, captions or alternative text was lost");
@@ -62,6 +64,7 @@ int main() {
         }
         auto staged=preparePublicationMedia(many,0,fixture.path());
         check(bool(staged),"twenty publication canvases could not be prepared");
+        check(staged->thumbnails.size()==20 && staged->thumbnails[4],"a later canvas preview was lost");
         auto plan=iiSocialIntegration::planPublication(iiSocialIntegration::Platform::X,staged->source);
         check(plan.ready() && plan.posts.size()==5,"twenty rendered canvases were not planned as five X posts");
         for (std::size_t i=0;i<plan.posts.size();++i) {

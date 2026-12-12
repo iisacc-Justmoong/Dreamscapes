@@ -191,5 +191,35 @@ int main() {
         good(colorSession->attach(noFill,"no-fill.iisc"));good(colorSession->selectLayer("selected"));
         check(!colors->fillEditable.get() && !colors->applyFill() && !colorSession->dirty.get(),
               "a partially unfilled vector was offered as a solid fill edit");
+
+        // The precision inspector edits the shape's local-origin position,
+        // orientation and opacity through document history, never draft text.
+        auto precisionSession=native::DocumentSession::create();
+        auto precision=editor::ElementsPanelModel::create(precisionSession);precision->setVisible(true);
+        good(precisionSession->attach(document,"precision.iisc"));good(precisionSession->selectLayer("element"));
+        check(precision->xText.get()=="10" && precision->yText.get()=="20" && precision->rotationText.get()=="0" &&
+              precision->opacityText.get()=="100","precision properties did not reflect the selected shape");
+        good(precision->editX("30"));check(!precisionSession->dirty.get(),"a position draft edited the document");
+        good(precision->applyProperty());
+        check(precision->xText.get()=="30" && precision->yText.get()=="20", "X did not move the shape origin");
+        good(precision->editY("-5"));good(precision->applyProperty());
+        check(precision->yText.get()=="-5", "Y did not move the shape origin");
+        good(precision->editRotation("90"));good(precision->applyProperty());
+        const auto rotated=layerProperties(*findLayer(*precisionSession->document(),"element")).transform;
+        check(std::abs(rotated.m11)<1e-6 && std::abs(rotated.m12-1)<1e-6 &&
+              precision->xText.get()=="30" && precision->yText.get()=="-5",
+              "rotation changed the shape origin or did not update its matrix");
+        good(precision->editOpacity("25"));good(precision->applyProperty());
+        check(std::abs(layerProperties(*findLayer(*precisionSession->document(),"element")).opacity-.25)<1e-6,
+              "opacity did not update the selected layer");
+        good(precisionSession->undo());
+        check(std::abs(layerProperties(*findLayer(*precisionSession->document(),"element")).opacity-1)<1e-6,
+              "undo did not restore opacity");
+        const auto beforeInvalidProperty=precisionSession->revision.get();
+        good(precision->editOpacity("101"));check(!precision->applyProperty() && precisionSession->revision.get()==beforeInvalidProperty,
+              "out-of-range opacity modified the canvas");
+        good(precision->editX("50"));good(precisionSession->selectLayer("pixels"));
+        check(!precision->applyProperty() && precisionSession->revision.get()==beforeInvalidProperty,
+              "a stale precision draft changed another layer");
     } catch (const std::exception &error) {std::cerr<<error.what()<<'\n';return 1;}
 }

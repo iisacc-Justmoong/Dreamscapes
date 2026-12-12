@@ -18,12 +18,19 @@ class ElementsPanelModel final : public std::enable_shared_from_this<ElementsPan
     [[nodiscard]] ii::core::Result<void> apply();
     [[nodiscard]] ii::core::Result<void> editFill(std::string);
     [[nodiscard]] ii::core::Result<void> applyFill();
+    // Position, rotation and opacity drafts are committed only to the current
+    // static vector selection. A changed document or selection invalidates them.
+    [[nodiscard]] ii::core::Result<void> editX(std::string);
+    [[nodiscard]] ii::core::Result<void> editY(std::string);
+    [[nodiscard]] ii::core::Result<void> editRotation(std::string);
+    [[nodiscard]] ii::core::Result<void> editOpacity(std::string);
+    [[nodiscard]] ii::core::Result<void> applyProperty();
     void setVisible(bool);
     void sizeChanged(double,double,double,double);
     std::shared_ptr<ShapeToolModel> shapeTool() const {return shapeTool_;}
     ii::core::Observable<bool> editable{false},constrained{true},fillEditable{false};
     ii::core::Observable<double> elementWidth{0},elementHeight{0},width{1},height{1},contentWidth{1},fieldWidth{1};
-    ii::core::Observable<std::string> widthText,heightText,fillText,selectedName,status;
+    ii::core::Observable<std::string> widthText,heightText,fillText,xText,yText,rotationText,opacityText,selectedName,status;
   private:
     explicit ElementsPanelModel(std::shared_ptr<native::DocumentSession>);
     void start();
@@ -36,6 +43,7 @@ class ElementsPanelModel final : public std::enable_shared_from_this<ElementsPan
     std::string currentId_;
     std::uint64_t currentGeneration_=0;
     enum class Edited {none,width,height} edited_=Edited::none;
+    enum class Property {none,x,y,rotation,opacity} property_=Property::none;
     bool visible_=false,synchronizing_=false,pending_=false,fillEdited_=false;
 };
 }

@@ -5,6 +5,10 @@
 #include "NativeApplicationCommand.h"
 #include "NativeHelloWorld.h"
 #include "NativeSocietyLicense.h"
+#include "NativeTrialLicense.h"
+#include "NativeTrialStorage.h"
+#include <iiAccountManager/NativeAccount.h>
+#include <iiGUI/Desktop.h>
 #include "NativeAssets.h"
 #include "NativeGenerationRuntime.h"
 #include "NativeSocietyGeneration.h"
@@ -18,21 +22,35 @@
 #endif
 #include <iiSocietyHelper>
 #include <iiSDKCore>
+#include <algorithm>
 #include <cstdlib>
+#include <chrono>
 #include <exception>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <utility>
 #include <vector>
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <wincred.h>
+#endif
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
+#include <crt_externs.h>
 #if !TARGET_OS_IPHONE
 #include <iiUpdateManager/ApplicationLifecycle.h>
 #include <mach-o/dyld.h>
 #include <optional>
 #endif
+#endif
+#if !defined(__APPLE__) && !defined(_WIN32)
+extern char **environ;
 #endif
 
 namespace {
@@ -60,7 +78,6 @@ ii::core::Result<void> registerShellShutdown(ApplicationResources &resources,
         });
     };
     if (auto result=add("license",[](auto &owner) {if (auto license=owner.launchLicense()) license->close();}); !result) return result;
-    if (auto result=add("publication",[](auto &owner) {owner.disconnectPublication();}); !result) return result;
     if (auto result=add("generation",[](auto &owner) {owner.disconnectGenerationQueue();}); !result) return result;
     if (auto result=add("preferences",[](auto &owner) {owner.disconnectGenerationPreferences();}); !result) return result;
     if (auto result=add("society",[](auto &owner) {owner.disconnectSocietyStorage();}); !result) return result;
@@ -73,6 +90,97 @@ std::filesystem::path environmentPath(const char *name) {
     if (!value || !*value) return {};
     auto decoded=ii::core::path_from_utf8(value);
     return decoded?decoded->lexically_normal():std::filesystem::path("invalid-environment-path");
+}
+iisacc::accounts::native::SessionPersistence trialPersistence() {
+#if defined(__linux__)
+    auto root=environmentPath("XDG_STATE_HOME");
+    if (root.empty()) {auto home=environmentPath("HOME");if (!home.empty()) root=home/".local"/"state";}
+    return dreamscapes::native::trialFilePersistence(root/"iisacc"/"dreamscapes",DREAMSCAPES_VERSION_MAJOR);
+#else
+    using namespace iisacc::accounts::native;
+    auto store=std::make_shared<SecureStore>("com.iisacc.license.trial",
+        "dreamscapes:"+std::to_string(DREAMSCAPES_VERSION_MAJOR));
+    return {.read=[store] {return store->supported()?store->read():SecretResult{SecretResult::Status::error,{}};},
+            .write=[store](std::string_view bytes) {return store->supported() && store->write(bytes);}};
+#endif
+}
+std::int64_t licenseWallTime() {
+    return std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
+#ifdef DREAMSCAPES_NATIVE_RESIDENT_CLIENT
+// The CLI may generate content without opening a window, so it uses the same
+// trial and signed paid decision as the GUI before dispatching the request.
+bool residentAccessAllowed() {
+    using namespace dreamscapes::native;
+    ii::runtime::EventLoop loop;
+    std::vector<std::jthread> jobs;
+    auto worker=[&jobs](ii::runtime::Task task) {
+        try {jobs.emplace_back([task=std::move(task)]() mutable {task();});return true;}
+        catch (...) {return false;}
+    };
+    auto factory=[&loop,worker](std::optional<iisacc::accounts::native::SocietyTrialEvidence> evidence) {
+        return societyLicenseProbe(loop,worker,applicationVersion,std::move(evidence));
+    };
+    auto combined=trialAndPaidLicenseProbe(loop,worker,std::move(factory),DREAMSCAPES_VERSION_MAJOR,trialPersistence(),licenseWallTime);
+    auto license=LaunchLicense::create(loop,std::move(combined),LicenseFailureMode::viewOnly);
+    (void)license->start();
+    const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(2);
+    while (!license->licensed.get() && std::chrono::steady_clock::now()<deadline) {
+        (void)loop.poll();std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    (void)loop.poll();const bool allowed=license->licensed.get();
+    license->close();jobs.clear();return allowed;
+}
+#endif
+// The previous integrations accepted bearer tokens through the process
+// environment. Retire them before starting any worker or child process, while
+// leaving device-local credentials untouched until the user removes them.
+bool clearLegacyPublicationEnvironment() noexcept {
+    try {
+#if defined(_WIN32)
+        char **entries=_environ;
+#elif defined(__APPLE__)
+        char **entries=*_NSGetEnviron();
+#else
+        char **entries=::environ;
+#endif
+        std::vector<std::string> names;
+        for (auto cursor=entries;cursor && *cursor;++cursor) {
+            const std::string_view item(*cursor);const auto end=item.find('=');
+            const auto name=item.substr(0,end);
+            if (end!=item.npos && name.starts_with("DREAMSCAPES_PUBLISH_") && name.ends_with("_ACCESS_TOKEN"))
+                names.emplace_back(name);
+        }
+        for (const auto &name:names) {
+#if defined(_WIN32)
+            if (_putenv_s(name.c_str(),"")!=0) return false;
+#else
+            if (unsetenv(name.c_str())!=0) return false;
+#endif
+        }
+        return true;
+    } catch (...) {return false;}
+}
+// iiAccountManager's general Windows store permits roaming credentials.
+// Publishing grants instead need device-local persistence; the adapter is
+// supplied explicitly to the account manager and never writes plaintext.
+bool localPublishingStorageAvailable() {
+#if defined(_WIN32)
+    return true;
+#else
+    return iisacc::accounts::native::SecureStore("com.iisacc.dreamscapes","publishing-probe").supported();
+#endif
+}
+bool removeLocalPublishingGrant(std::string_view provider) {
+    const auto key="publishing-grant-"+std::string(provider);
+#if defined(_WIN32)
+    const auto target=key+"@com.iisacc.dreamscapes";
+    return CredDeleteA(target.c_str(),CRED_TYPE_GENERIC,0)!=0 || GetLastError()==ERROR_NOT_FOUND;
+#else
+    iisacc::accounts::native::SecureStore store("com.iisacc.dreamscapes",key);
+    return store.supported() && store.remove();
+#endif
 }
 }
 int main(int argc,char **argv) {
@@ -91,8 +199,25 @@ int main(int argc,char **argv) {
 #endif
     std::vector<std::string_view> arguments;
     for (int i=1;i<argc;++i) arguments.emplace_back(argv[i]);
+    // Retain an explicit local cleanup path for credentials from old versions.
+    // Removing a stored grant does not revoke it at the provider.
+    if (arguments.size()==2 && arguments[0]=="--publishing-forget") {
+        const auto provider=arguments[1];
+        const bool valid=!provider.empty() && provider.size()<=64 &&
+            std::ranges::all_of(provider,[](unsigned char c) {
+                return (c>='a' && c<='z') || (c>='0' && c<='9') || c=='-' || c=='_';
+            });
+        if (!valid) {std::cerr << "Invalid stored grant name.\n";return 2;}
+        if (!localPublishingStorageAvailable() || !removeLocalPublishingGrant(provider)) {
+            std::cerr << "Could not remove the local grant.\n";return 1;
+        }
+        std::cout << "Local grant removed. Revoke provider access separately.\n";return 0;
+    }
 #ifdef DREAMSCAPES_NATIVE_RESIDENT_CLIENT
     if (arguments.size()==1 && arguments[0]=="--iisaccson-stdin") {
+        if (!residentAccessAllowed()) {
+            std::cerr << "Dreamscapes is in view-only mode. Verify your license or trial.\n";return 1;
+        }
         std::string prompt(256*1024+1,'\0');
         std::cin.read(prompt.data(),std::streamsize(prompt.size())); prompt.resize(std::size_t(std::cin.gcount()));
         const auto result=residentCommand(prompt);
@@ -110,6 +235,11 @@ int main(int argc,char **argv) {
         }
         if (command->initialView) initialView=std::move(*command->initialView);
     }
+    // Do not inherit deprecated publishing tokens into worker processes. Only
+    // The removed integrations must not leak old grants into child processes.
+    if (!clearLegacyPublicationEnvironment()) {
+        std::cerr << "Dreamscapes: cannot clear deprecated publishing credentials\n"; return 1;
+    }
     std::vector<std::string> coreArguments;
     for (int i=0;i<argc;++i) coreArguments.emplace_back(argv[i]);
     ii::runtime::Application application(std::move(coreArguments),{.workers={.workers=4,.capacity=64}});
@@ -126,7 +256,6 @@ int main(int argc,char **argv) {
     if (auto attached=resources->runtime->attach(); !attached) {
         std::cerr << "Dreamscapes: " << describeApplicationError(attached.error()) << '\n'; return 1;
     }
-    auto publicationAccounts=dreamscapes::publishing::publicationAccountsFromEnvironment();
     ii::gui::HostOptions options;
     options.title="Dreamscapes";
     // Preserve the former desktop window geometry while the views are moved.
@@ -138,7 +267,7 @@ int main(int argc,char **argv) {
         ii::gui::host_capabilities().backend==ii::gui::HostBackend::cocoa;
     if (nativeTitleControls) options.chrome=ii::gui::WindowChrome::custom;
     auto windowLink=std::make_shared<std::weak_ptr<NativeApplicationWindow>>();
-    auto window=NativeApplicationWindow::create(std::move(options),[initialView=std::move(initialView),windowLink,resources,nativeTitleControls,publicationAccounts=std::move(publicationAccounts)](ii::runtime::EventLoop &loop) mutable
+    auto window=NativeApplicationWindow::create(std::move(options),[initialView=std::move(initialView),windowLink,resources,nativeTitleControls](ii::runtime::EventLoop &loop) mutable
             -> ii::core::Result<NativeApplicationWindow::Content> {
         if (&loop!=&resources->runtime->eventLoop())
             return ii::core::fail(ii::core::ErrorCode::failed,"Native window did not use the Core application event loop");
@@ -160,15 +289,15 @@ int main(int argc,char **argv) {
                 if (auto owner=weakResources.lock()) return owner->runtime->post(RuntimeLane::audio,std::move(task));
                 return false;
             }); !connected) return std::unexpected(connected.error());
-        if (auto connected=shell->connectPublication(loop,[weakResources](ii::runtime::Task task) {
-                if (auto owner=weakResources.lock()) return owner->runtime->post(RuntimeLane::publication,std::move(task));
-                return false;
-            },std::move(publicationAccounts)); !connected) return std::unexpected(connected.error());
         auto license=LaunchLicense::createForApplication(loop,[&] {
-            return societyLicenseProbe(loop,[weakResources](ii::runtime::Task task) {
+            auto worker=[weakResources](ii::runtime::Task task) {
                 if (auto owner=weakResources.lock()) return owner->runtime->post(RuntimeLane::general,std::move(task));
                 return false;
-            },applicationVersion);
+            };
+            auto factory=[&loop,worker](std::optional<iisacc::accounts::native::SocietyTrialEvidence> evidence) {
+                return societyLicenseProbe(loop,worker,applicationVersion,std::move(evidence));
+            };
+            return trialAndPaidLicenseProbe(loop,std::move(worker),std::move(factory),DREAMSCAPES_VERSION_MAJOR,trialPersistence(),licenseWallTime);
         });
         if (license) {
             shell->setLaunchLicense(license);

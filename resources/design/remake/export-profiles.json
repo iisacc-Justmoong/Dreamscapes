@@ -6,6 +6,8 @@
     {"id":"instagram","label":"Instagram","layout":"Square","width":1080,"height":1080,"format":"png","node":"1880:36236"},
     {"id":"threads","label":"Threads","layout":"Portrait","width":1080,"height":1350,"format":"png","node":"1880:36828"},
     {"id":"pinterest","label":"Pinterest","layout":"Portrait","width":1000,"height":1500,"format":"png","node":"1880:36921"},
+    {"id":"pixiv","label":"Pixiv","layout":"Original","width":0,"height":0,"format":"png"},
+    {"id":"artstation","label":"ArtStation","layout":"Original","width":0,"height":0,"format":"png"},
     {"id":"tumblr","label":"Tumblr","layout":"Portrait","width":1280,"height":1920,"format":"png","node":"1880:37014"},
     {"id":"mastodon","label":"Mastodon","layout":"Landscape","width":1600,"height":900,"format":"png","node":"1880:37107"},
     {"id":"linkedin","label":"LinkedIn","layout":"Landscape","width":1200,"height":627,"format":"png","node":"1880:37704"},

@@ -4,89 +4,209 @@ EventListener(id: "publishSurface", width: 0, height: 0, flex: 1, onSizeChanged:
     VStack(width: vm.width, height: vm.height, spacing: Metric.space8, padding: Metric.space8, alignment: .stretch) {
         HStack(spacing: Metric.space8, alignment: .center) {
             Label(text: "Publish", style: .header2, flex: 1)
+            LabelButton(id: "publishManageAccounts", text: "Manage accounts", tone: .borderless, onClick: vm.manageAccounts)
             LabelButton(id: "publishSaveDraft", text: "Save draft", tone: .default, enabled: vm.canSaveDraft, onClick: vm.saveDraft)
-            LabelButton(id: "publishAction", text: "Publish", tone: .default, enabled: vm.canPublish, onClick: vm.publish)
+        }
+        HStack(spacing: Metric.space8, alignment: .center) {
+            LabelButton(id: "publishStepSource", text: "1  Society post", tone: .borderless, onClick: vm.showSource)
+            LabelButton(id: "publishStepTargets", text: "2  Targets", tone: .borderless, onClick: vm.showTargets)
+            LabelButton(id: "publishStepOptions", text: "3  Platform options", tone: .borderless, onClick: vm.showOptions)
+            LabelButton(id: "publishStepReview", text: "4  Review", tone: .borderless, onClick: vm.showReview)
         }
         if (vm.draftMessage != "") { Label(id: "publishDraftMessage", text: vm.draftMessage, style: .caption) }
         if (vm.publicationStatus != "") { Label(id: "publicationStatus", text: vm.publicationStatus, style: .caption) }
-        HStack(height: 0, flex: 1, spacing: Metric.space8, alignment: .stretch) {
-            VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .stretch) {
-                Label(text: "Title", style: .caption)
-                InputField(id: "publishTitle", text: vm.title, enabled: vm.hasDocument,
-                           accessibilityName: "Title", onEdited: vm.editTitle)
-                Label(text: "Description", style: .caption)
-                InputField(id: "publishDescription", text: vm.description, enabled: vm.hasDocument,
-                           accessibilityName: "Description", onEdited: vm.editDescription)
-                Label(text: "Canvas preview", style: .caption)
-                EventListener(id: "publishPreviewSurface", width: 0, height: 0, flex: 1,
-                              onSizeChanged: vm.previewSizeChanged) {
-                    ZStack(width: vm.previewWidth, height: vm.previewHeight, alignment: .center) {
-                        if (vm.hasFrame) {
-                            Image(id: "publishCanvasPreview", source: vm.renderedFrame,
-                                  width: vm.previewWidth, height: vm.previewHeight, fit: .Contain)
-                        }
-                        if (vm.renderStatus != "") {
-                            Label(id: "publishRenderStatus", text: vm.renderStatus, style: .caption)
+        if (vm.manualStatus != "") { Label(id: "manualPublicationStatus", text: vm.manualStatus, style: .caption) }
+        if (vm.bufferStatus != "") { Label(id: "bufferPublicationStatus", text: vm.bufferStatus, style: .caption) }
+        EventListener(id: "publishBodySurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.listSizeChanged) {
+        ZStack(width: vm.listWidth, height: vm.listHeight, alignment: .center) {
+          if (vm.stage == 0) {
+            HStack(width: vm.listWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .stretch) {
+                    Label(text: "Society post", style: .header2)
+                    Label(text: "Title", style: .caption)
+                    InputField(id: "publishTitle", text: vm.title, enabled: vm.hasDocument,
+                               accessibilityName: "Title", onEdited: vm.editTitle)
+                    Label(text: "Description", style: .caption)
+                    InputField(id: "publishDescription", text: vm.description, enabled: vm.hasDocument,
+                               accessibilityName: "Description", onEdited: vm.editDescription)
+                    Label(text: "Current canvas", style: .body)
+                    EventListener(id: "publishPreviewSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.previewSizeChanged) {
+                        ZStack(width: vm.previewWidth, height: vm.previewHeight, alignment: .center) {
+                            if (vm.hasFrame) {
+                                Image(id: "publishCanvasPreview", source: vm.renderedFrame,
+                                      width: vm.previewWidth, height: vm.previewHeight, fit: .Contain)
+                            }
+                            if (vm.renderStatus != "") { Label(id: "publishRenderStatus", text: vm.renderStatus, style: .caption) }
                         }
                     }
                 }
-                Label(id: "publishPlan", text: vm.planText, style: .caption)
-            }
-            VStack(width: vm.panelWidth, spacing: Metric.space4, alignment: .stretch) {
-                Label(text: "Publishing targets", style: .body)
-                Label(id: "publishPlatform", text: vm.platformName, style: .caption)
-                Label(id: "publishPolicy", text: vm.policyText, style: .caption)
-                HStack(spacing: Metric.space4) {
-                    Label(text: "Thread", style: .caption, flex: 1)
-                    ToggleSwitch(id: "publishThread", checked: vm.threaded, enabled: vm.canThread, onToggled: vm.setThreaded)
+                VStack(width: vm.panelWidth, spacing: Metric.space8, alignment: .stretch) {
+                    Label(text: "Source post", style: .body)
+                    Label(text: "The title and description are shared with the selected destinations. Each destination can override them.", style: .caption)
+                    LabelButton(id: "publishChooseTargets", text: "Choose targets", tone: .default, onClick: vm.showTargets)
                 }
-                EventListener(id: "publishListSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.listSizeChanged) {
-                    if (vm.reviewOpen) {
-                        VStack(width: vm.listWidth, height: vm.listHeight, spacing: Metric.space4, alignment: .stretch) {
-                            LabelButton(id: "publishReviewBack", text: "Targets", tone: .default, onClick: vm.closeReview)
-                            for (item in vm.reviewFields, key: item.id, id: "publishReviewFields", itemHeight: Metric.size44,
-                                 measureHeight: true, width: vm.listWidth, height: 0, flex: 1, overscan: 1) {
-                                VStack(spacing: Metric.space2, alignment: .stretch) {
-                                    HStack(spacing: Metric.space4, alignment: .center) {
-                                        Label(text: item.label, style: .caption, flex: 1)
-                                        Label(text: item.origin, style: .caption)
-                                        LabelButton(id: "publishReviewReset", text: "Reset", tone: .borderless,
-                                                    enabled: item.editable && item.overridden, onClick: item.resetOverride)
-                                    }
-                                    if (item.isToggle) {
-                                        ToggleSwitch(id: "publishReviewToggle", checked: item.checked, enabled: item.editable,
-                                                     onToggled: item.toggled)
-                                    } else if (item.isChoice) {
-                                        ListItemSelector(id: "publishReviewChoice", options: item.options, currentIndex: item.index,
-                                                         enabled: item.editable, accessibilityName: item.label,
-                                                         onCurrentIndexChanged: item.selected)
-                                    } else {
-                                        InputField(id: "publishReviewInput", text: item.text, enabled: item.editable,
-                                                   accessibilityName: item.label, onEdited: item.edited)
-                                    }
-                                    if (item.status != "") { Label(text: item.status, style: .caption) }
-                                }
-                            }
+            }
+
+          }
+          if (vm.stage == 1) {
+            HStack(width: vm.listWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .stretch) {
+                    Label(text: "Society post", style: .header2)
+                    Label(text: vm.title, style: .body)
+                    Label(text: vm.description, style: .caption)
+                    EventListener(id: "publishTargetPreviewSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.previewSizeChanged) {
+                        ZStack(width: vm.previewWidth, height: vm.previewHeight, alignment: .center) {
+                            if (vm.hasFrame) { Image(source: vm.renderedFrame, width: vm.previewWidth, height: vm.previewHeight, fit: .Contain) }
+                            if (vm.renderStatus != "") { Label(text: vm.renderStatus, style: .caption) }
                         }
-                    } else {
-                        VStack(width: vm.listWidth, height: vm.listHeight, spacing: 0, alignment: .stretch) {
-                            for (item in vm.targets, key: item.id, id: "publishTargets", itemHeight: Metric.size44, measureHeight: true,
-                                 width: vm.listWidth, height: 0, flex: 1, overscan: 1) {
-                                VStack(spacing: Metric.space2, alignment: .stretch) {
-                                    HStack(spacing: Metric.space4, alignment: .center) {
-                                        CheckBox(id: "publishInclude", text: item.name, checked: item.included,
-                                                 enabled: vm.hasDocument, onToggled: item.setIncluded, flex: 1)
-                                        LabelButton(id: "publishTarget", text: "Review", tone: .default, onClick: item.choose)
-                                    }
-                                    if (item.selectionStatus != "") { Label(text: item.selectionStatus, style: .caption) }
-                                    if (item.accountStatus != "") { Label(text: item.accountStatus, style: .caption) }
-                                    if (item.resultStatus != "") { Label(text: item.resultStatus, style: .caption) }
-                                }
+                    }
+                }
+                VStack(width: vm.panelWidth, spacing: Metric.space8, alignment: .stretch) {
+                    Label(text: "Publishing targets", style: .body)
+                    Label(text: "Select destinations and review their individual settings.", style: .caption)
+                    for (item in vm.targets, key: item.id, id: "publishTargets", itemHeight: Metric.size44, measureHeight: true,
+                         width: vm.panelWidth, height: 0, flex: 1, overscan: 1) {
+                        VStack(spacing: Metric.space2, alignment: .stretch) {
+                            HStack(spacing: Metric.space4, alignment: .center) {
+                                CheckBox(id: "publishInclude", text: item.name, checked: item.included,
+                                         enabled: vm.hasDocument, onToggled: item.setIncluded, flex: 1)
+                                LabelButton(id: "publishTarget", text: "Options", tone: .borderless, onClick: item.choose)
+                            }
+                            if (item.accountStatus != "") { Label(text: item.accountStatus, style: .caption) }
+                            if (item.selectionStatus != "") { Label(text: item.selectionStatus, style: .caption) }
+                        }
+                    }
+                    LabelButton(id: "publishContinueOptions", text: "Platform options", tone: .default, onClick: vm.showOptions)
+                }
+            }
+
+          }
+          if (vm.stage == 2) {
+            HStack(width: vm.listWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                VStack(width: vm.railWidth, height: vm.listHeight, spacing: Metric.space4, alignment: .stretch) {
+                    Label(text: "Targets", style: .body)
+                    for (item in vm.targets, key: item.id, id: "publishTargetRail", itemHeight: Metric.size44, measureHeight: true,
+                         width: vm.railWidth, height: 0, flex: 1, overscan: 1) {
+                        VStack(spacing: Metric.space2, alignment: .stretch) {
+                            LabelButton(id: "publishRailTarget", text: item.name, tone: .borderless, onClick: item.choose)
+                            if (item.selected) { Label(text: "Selected", style: .caption) }
+                            if (item.included) { Label(text: "Included in publication", style: .caption) }
+                            if (item.resultStatus != "") { Label(text: item.resultStatus, style: .caption) }
+                            if (item.needsConfirmation) {
+                                LabelButton(id: "publishConfirmChecked", text: "I checked the platform", tone: .default, onClick: item.confirmChecked)
                             }
                         }
                     }
                 }
+
+                  HStack(width: vm.contentWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                    VStack(width: vm.editorWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                        Label(id: "publishPlatform", text: vm.platformName, style: .header2)
+                        Label(id: "publishPolicy", text: vm.policyText, style: .caption)
+                        Label(text: "Changes below apply only to this destination. Reset restores the shared source.", style: .caption)
+                        HStack(spacing: Metric.space4, alignment: .center) {
+                            LabelButton(id: "publishReviewBack", text: "Targets", tone: .borderless, onClick: vm.closeReview)
+                            Label(text: "Thread", style: .caption, flex: 1)
+                            ToggleSwitch(id: "publishThread", checked: vm.threaded, enabled: vm.canThread, onToggled: vm.setThreaded)
+                        }
+                        for (item in vm.reviewFields, key: item.id, id: "publishReviewFields", itemHeight: Metric.size44,
+                             measureHeight: true, width: vm.editorWidth, height: 0, flex: 1, overscan: 1) {
+                            VStack(spacing: Metric.space4, alignment: .stretch) {
+                                if (item.heading != "") { Label(text: item.heading, style: .body) }
+                                HStack(spacing: Metric.space4, alignment: .center) {
+                                    Label(text: item.label, style: .caption, flex: 1)
+                                    Label(text: item.origin, style: .caption)
+                                    LabelButton(id: "publishReviewReset", text: "Reset", tone: .borderless,
+                                                enabled: item.editable && item.overridden, onClick: item.resetOverride)
+                                }
+                                if (item.isToggle) {
+                                    ToggleSwitch(id: "publishReviewToggle", checked: item.checked, enabled: item.editable, onToggled: item.toggled)
+                                } else if (item.isChoice) {
+                                    ListItemSelector(id: "publishReviewChoice", options: item.options, currentIndex: item.index,
+                                                     enabled: item.editable, accessibilityName: item.label, onCurrentIndexChanged: item.selected)
+                                } else {
+                                    InputField(id: "publishReviewInput", text: item.text, enabled: item.editable,
+                                               accessibilityName: item.label, onEdited: item.edited)
+                                }
+                                if (item.status != "") { Label(text: item.status, style: .caption) }
+                            }
+                        }
+                        Label(text: "Direct publishing is immediate. Buffer uses the selected channel's queue.", style: .caption)
+                        LabelButton(id: "publishReviewNext", text: "Review", tone: .default, onClick: vm.showReview)
+                    }
+                    if (vm.showDetail) {
+                        VStack(width: vm.detailWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                            Label(text: "Preview", style: .header2)
+                            Label(id: "publishPlan", text: vm.planText, style: .body)
+                            if (vm.previewIssues != "") { Label(text: vm.previewIssues, style: .caption) }
+                            Label(text: "Delivery plan · order and captions follow the prepared source.", style: .caption)
+                            for (item in vm.plannedPostViews, key: item.id, id: "publishPreviewPosts", itemHeight: Metric.size44,
+                                 measureHeight: true, width: vm.detailWidth, height: 0, flex: 1, overscan: 1) {
+                                VStack(spacing: Metric.space4, alignment: .stretch) {
+                                    Label(text: item.heading, style: .body)
+                                    if (item.hasThumbnail) { Image(source: item.thumbnail, width: Metric.size280, height: Metric.size280, fit: .Contain) }
+                                    if (item.reply != "") { Label(text: item.reply, style: .caption) }
+                                    if (item.text != "") { Label(text: item.text, style: .caption) }
+                                    if (item.media != "") { Label(text: item.media, style: .caption) }
+                                    if (item.alternatives != "") { Label(text: item.alternatives, style: .caption) }
+                                    LabelButton(id: "publishCopyPost", text: "Copy post text", tone: .borderless, enabled: item.canCopy, onClick: item.copy)
+                                }
+                            }
+                        }
+                    }
+                  }
+
             }
+          }
+          if (vm.stage == 3) {
+            HStack(width: vm.listWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                VStack(width: vm.railWidth, height: vm.listHeight, spacing: Metric.space4, alignment: .stretch) {
+                    Label(text: "Targets", style: .body)
+                    for (item in vm.targets, key: item.id, id: "publishReviewTargetRail", itemHeight: Metric.size44, measureHeight: true,
+                         width: vm.railWidth, height: 0, flex: 1, overscan: 1) {
+                        VStack(spacing: Metric.space2, alignment: .stretch) {
+                            LabelButton(id: "publishReviewRailTarget", text: item.name, tone: .borderless, onClick: item.choose)
+                            if (item.selected) { Label(text: "Selected", style: .caption) }
+                            if (item.included) { Label(text: "Included in publication", style: .caption) }
+                            if (item.resultStatus != "") { Label(text: item.resultStatus, style: .caption) }
+                            if (item.needsConfirmation) {
+                                LabelButton(id: "publishReviewConfirmChecked", text: "I checked the platform", tone: .default, onClick: item.confirmChecked)
+                            }
+                        }
+                    }
+                }
+
+                    VStack(width: vm.contentWidth, height: vm.listHeight, spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "Review", style: .header2)
+                        Label(text: vm.platformName, style: .body)
+                        Label(text: vm.planText, style: .caption)
+                        Label(text: "Review each included target. For Pinterest, choose each Pin you want to publish.", style: .caption)
+                        if (vm.previewIssues != "") { Label(text: vm.previewIssues, style: .caption) }
+                        for (item in vm.plannedPostViews, key: item.id, id: "publishReviewPosts", itemHeight: Metric.size44,
+                             measureHeight: true, width: vm.contentWidth, height: 0, flex: 1, overscan: 1) {
+                            VStack(spacing: Metric.space4, alignment: .stretch) {
+                                Label(text: item.heading, style: .body)
+                                if (item.isPin) { CheckBox(id: "publishSelectPin", text: "Publish this Pin", checked: item.pinSelected, onToggled: item.choose) }
+                                if (item.hasThumbnail) { Image(source: item.thumbnail, width: Metric.size280, height: Metric.size280, fit: .Contain) }
+                                if (item.reply != "") { Label(text: item.reply, style: .caption) }
+                                if (item.text != "") { Label(text: item.text, style: .caption) }
+                                if (item.media != "") { Label(text: item.media, style: .caption) }
+                                if (item.alternatives != "") { Label(text: item.alternatives, style: .caption) }
+                                LabelButton(id: "publishReviewCopyPost", text: "Copy post text", tone: .borderless, enabled: item.canCopy, onClick: item.copy)
+                            }
+                        }
+                        HStack(spacing: Metric.space4, alignment: .center) {
+                            LabelButton(id: "publishExportMedia", text: "Export media", tone: .default, enabled: vm.canExportManual, onClick: vm.exportManualMedia)
+                            LabelButton(id: "publishCopyCaption", text: "Copy caption", tone: .default, enabled: vm.canCopyCaption, onClick: vm.copyManualCaption)
+                            LabelButton(id: "publishOpenPlatform", text: vm.openPlatformText, tone: .default, enabled: vm.canOpenPlatform, onClick: vm.openManualPlatform)
+                            LabelButton(id: "publishToBuffer", text: "Send to Buffer", tone: .default, enabled: vm.canPublishToBuffer, onClick: vm.publishToBuffer)
+                            LabelButton(id: "publishAction", text: "Publish selected", tone: .default, enabled: vm.canPublish, onClick: vm.publish)
+                        }
+                    }
+
+            }
+          }
+        }
         }
     }
 }

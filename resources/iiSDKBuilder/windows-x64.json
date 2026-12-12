@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "mode": "application",
+  "project": {
+    "name": "Dreamscapes",
+    "source": "../..",
+    "targets": ["Dreamscapes"],
+    "cache": {
+      "BUILD_TESTING": "OFF",
+      "IISDKBUILDER_PACKAGE": "OFF",
+      "IISDKBUILDER_INSTALL_NAME": "iisacc Dreamscapes",
+      "DREAMSCAPES_NATIVE_VIEW_APP": "ON",
+      "DREAMSCAPES_NATIVE_FOUNDATION_ONLY": "OFF"
+    }
+  },
+  "sdkRoot": "../../../../SDK",
+  "configuration": "Release",
+  "jobs": 3,
+  "timeoutSeconds": 9000,
+  "kits": [
+    {
+      "id": "windows-x64",
+      "platform": "windows",
+      "generator": "Ninja"
+    }
+  ]
+}

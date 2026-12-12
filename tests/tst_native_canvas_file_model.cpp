@@ -301,7 +301,9 @@ int main() {
               "editor save did not commit to the chosen working file");
         good(shell->navigate("publish"));
         good(shell->publishingWorkspace()->editTitle("Saved from publish"));
-        good(shell->publishingWorkspace()->setTargetIncluded("x",true));
+        // Legacy destination metadata remains user-owned document data even
+        // though the application no longer offers social publishing.
+        good(shell->documentSession()->editPublicationSetting("publish.destination.x.selected",true));
         check(shell->publishingWorkspace()->canSaveDraft.get(),"the publish draft did not use the canvas save service");
         good(shell->publishingWorkspace()->saveDraft());run();
         const auto publishedDraft=take(openCanvasFile(path)).document.publicationMetadata;

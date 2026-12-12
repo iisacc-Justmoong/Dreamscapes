@@ -6,6 +6,7 @@
 #include <iiVisualCodec>
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 #include <set>
 
@@ -19,13 +20,19 @@ ii::core::Result<std::vector<RemakeExportProfile>> parseRemakeExportProfiles(std
     for (const auto &value:vm::array(vm::get(*parsed,"profiles"))) {
         RemakeExportProfile profile{vm::text(vm::get(value,"id")),vm::text(vm::get(value,"label")),
             vm::text(vm::get(value,"layout")),vm::text(vm::get(value,"format")),{}};
-        const double w=vm::number(vm::get(value,"width")),h=vm::number(vm::get(value,"height"));
-        if (profile.id.empty() || profile.label.empty() || profile.layout.empty() ||
+        const auto invalid=std::numeric_limits<double>::quiet_NaN();
+        const double w=vm::number(vm::get(value,"width"),invalid),h=vm::number(vm::get(value,"height"),invalid);
+        const bool originalSize=w==0 && h==0;
+        if (profile.id.empty() || profile.label.empty() || profile.layout.empty() || !vm::has(value,"width") || !vm::has(value,"height") ||
             (profile.format!="png" && profile.format!="mp4") || !identifiers.insert(profile.id).second ||
-            !std::isfinite(w) || !std::isfinite(h) || w<1 || h<1 || std::trunc(w)!=w || std::trunc(h)!=h ||
+            !std::isfinite(w) || !std::isfinite(h) || (!originalSize && (w<1 || h<1)) || std::trunc(w)!=w || std::trunc(h)!=h ||
             w>limits.dimension || h>limits.dimension || w*h>double(limits.pixel_bytes/4))
             return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Invalid export profile");
-        profile.extent={static_cast<decltype(profile.extent.width)>(w),static_cast<decltype(profile.extent.height)>(h)};
+        if (!originalSize) {
+            iiSharedCanvas::CanvasExtent extent;
+            extent.width=static_cast<decltype(extent.width)>(w);extent.height=static_cast<decltype(extent.height)>(h);
+            profile.extent=extent;
+        }
         result.push_back(std::move(profile));
     }
     if (result.empty()) return ii::core::fail(ii::core::ErrorCode::invalid_argument,"No export profiles are available");
@@ -86,7 +93,7 @@ ii::core::Result<void> RemakeExportModel::selectProfile(int index) {
         return ii::core::fail(ii::core::ErrorCode::out_of_range,"Export profile is unavailable");
     (void)profileIndex.set(index);
     const auto *profile=index?&profiles_[std::size_t(index)-1]:nullptr;
-    (void)outputLabel.set(profile?std::to_string(profile->extent.width)+" × "+std::to_string(profile->extent.height):"Original size");
+    (void)outputLabel.set(profile && profile->extent?std::to_string(profile->extent->width)+" × "+std::to_string(profile->extent->height):"Original size");
     (void)formatLabel.set(profile && profile->format=="mp4"?"MP4":"PNG");
     (void)layoutLabel.set(profile?profile->layout:std::string{});
     selectionChanged();return {};

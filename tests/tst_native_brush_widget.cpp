@@ -60,6 +60,25 @@ int main() {
         good(state->input({.kind=ii::gui::WidgetInputKind::pointer_up,.x=x,.y=y}));drain();
         check(document->snapshot()!=original && document->dirty.get() && presenter->current.get() &&
               workspace->renderedFrame.get()==presenter->image.get(),"brush release did not update the canvas");
+        const auto painted=document->snapshot();
+        const auto *paintedLayer=findStaticBitmapLayer(*painted,"paint");
+        const auto paintedPixel=findRasterAsset(*painted,paintedLayer->content.assetId)->pixels.pixels[8*16+8];
+        good(find(state,"editorEraserTool").activate());
+        (void)take(state->drawing_snapshot({1200,900}));drain();
+        check(workspace->activePanel.get()=="eraser" && brush->eraser.get(),"eraser tool did not select the bitmap eraser");
+        const auto eraserSurface=take(find(state,"editorBrushSurface").snapshot()).bounds;
+        const auto ex=eraserSurface.x+eraserSurface.width*.5,ey=eraserSurface.y+eraserSurface.height*.5;
+        good(state->input({.kind=ii::gui::WidgetInputKind::pointer_down,.x=ex,.y=ey,.buttons=1}));drain();
+        good(state->input({.kind=ii::gui::WidgetInputKind::pointer_up,.x=ex,.y=ey}));drain();
+        const auto *erasedLayer=findStaticBitmapLayer(*document->document(),"paint");
+        const auto *erased=findRasterAsset(*document->document(),erasedLayer->content.assetId);
+        check((erased->pixels.pixels[8*16+8]>>24)<(paintedPixel>>24),"eraser toolbar gesture did not erase the painted pixel");
+        good(document->undo());
+        const auto *restored=findStaticBitmapLayer(*document->document(),"paint");
+        check(findRasterAsset(*document->document(),restored->content.assetId)->pixels.pixels[8*16+8]==paintedPixel,
+              "eraser gesture did not participate in document undo");
+        good(find(state,"editorBrushTool").activate());
+        check(!brush->eraser.get(),"selecting Brush did not restore paint mode");
         state->close();workspace->setBrushPanel({});workspace->setFramePresenter({});brush->close();presenter->close();
     } catch (const std::exception &error) {std::cerr<<error.what()<<'\n';return 1;}
 }

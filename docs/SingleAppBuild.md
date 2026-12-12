@@ -2,6 +2,10 @@
 
 # 단일 앱 빌드 계약
 
+## 설치 이름
+
+새 macOS 설치 앱은 `iisacc Dreamscapes.app`이며 번들 식별자와 내부 실행 파일명은 유지한다. `install.py`의 기본 입력은 정식 `build/Dreamscapes.app`, 기본 설치 대상은 `/Applications/iisacc Dreamscapes.app`이다. 같은 위치에 이전 `Dreamscapes.app`이 있으면 자동으로 중복 설치하거나 이전 파일을 바꾸지 않고 중단한다. iiSDKBuilder의 macOS 제품 패키징도 새 이름을 사용한다. Linux 데스크톱 항목과 Android 앱 표시 이름에도 접두사를 반영했으나 해당 플랫폼에서의 실제 설치는 검증하지 않았다.
+
 macOS Release는 [성능 및 런타임 구성](Performance.md)의 Apple 추론 프로필과 compact 배포를 사용한다. `python3 scripts/build-macos-runtime.py --jobs 8`로 제품 전용 iiLocalDiffusion을 준비한 뒤 앱을 빌드한다. 미사용 Qt 모듈·스타일·디버그 자료 및 중복 LVRS 자산을 제외하고, 실제 실행 파일과 플러그인·헬퍼의 의존 관계에 필요한 런타임을 포함한다. 아키텍처 축소와 로컬 심볼 제거 후 전체 번들을 다시 서명한다.
 
 제품 전용 추론 패키지는 ONNX를 포함하지 않는다. 자동 Pose와 그 모델 선택은
@@ -107,12 +111,25 @@ iiSDKBuilder의 앱 빌드·패키지·설치기 생성이 통과했다. 빌더�
 GUI 창과 실제 애플리케이션 실행이 필요한 4개 검사를 제외한 자동 검사 171개가
 통과했다. 실제 사용자 설치본의 업데이트, 앱 실행 및 모델 생성은 수행하지 않았다.
 
+## 2026-12-12 Dreamscapes 0.3.3 macOS 배포
+
+Dreamscapes 버전을 0.3.2에서 0.3.3으로 높여 Apple Silicon과 macOS 27.2 이상을 대상으로 게시했다. 앱과 설치기는 Developer ID로 서명하고 Apple 공증 및 Gatekeeper 검사를 통과했다. 배포 앱의 연쇄 라이브러리를 정리한 복사본으로 iiSDKBuilder 앱 빌드·패키징·설치기 생성도 통과했다.
+
+- [Society용 앱 이미지](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/Dreamscapes-0.3.3.iiapp): 248,314,995바이트, SHA-256 `f4856c8fb83dcf61b032f0454a92525c07846acb5c1b56886ac1eb9b57fa8892`.
+- [설치기](https://downloads.iisacc.com/archive/dreamscapes/macos-arm64/0.3.3/iisacc-Dreamscapes-0.3.3-macos-arm64.pkg): 55,497,427바이트, SHA-256 `25197cf966391f0d4c6d78b4bfb07efc0c937db4091b67aa1f40821f8314958d`.
+- 0.2.1·0.2.2·0.3.2 기준 `iiapp1` 변경분을 각각 복원해 대상 이미지 식별자와 서명, 공증, Gatekeeper 평가를 확인했다. 공개 HTTPS 다운로드의 전체 크기와 해시도 일치했다.
+- 창 실행이 필요한 세 검사를 제외한 Dreamscapes 자동 검사 174개와 Society의 설치·업데이트 관련 검사 7개가 통과했다. 실제 사용자의 설치본 교체와 앱 GUI 실행은 수행하지 않았다.
+
+이 빌드의 `DREAMSCAPES_ENABLE_LICENSE_VERIFICATION`은 `OFF`이며 라이선스 검증을 활성화한 배포본이 아니다.
+
 ---
 수정: Codex (OpenAI Codex) · 2026-12-09 16:01 KST · 0.2.1 빌드·배포와 검증 범위 기록
 수정: Codex (OpenAI Codex) · 2026-12-11 00:55 KST · Society 증분 대상 릴리스의 준비 범위 명시
 수정: Codex (OpenAI Codex) · 2026-12-11 03:17 KST · 서명 사본의 증분 트랜잭션 결과와 실제 설치 검증 한계 기록
 수정: Codex (OpenAI Codex) · 2026-12-11 03:25 KST · 공개 기준 이미지의 격리 직접 설치 결과 기록
 수정: Codex (OpenAI Codex) · 2026-12-11 21:42 KST · Dreamscapes 0.3.2 유통과 검증 결과 기록
+
+수정: Codex (OpenAI Codex) · 2026-12-12 03:16 KST · Dreamscapes 0.3.3 배포와 검증 기록
 
 ## 작성·변경 기록
 
@@ -121,3 +138,9 @@ GUI 창과 실제 애플리케이션 실행이 필요한 4개 검사를 제외�
 - 변경: Codex | 2026-12-11T03:17:18+09:00 | 격리된 0.2.1 → 0.2.2 서명 앱 트랜잭션 검증 결과 기록
 - 변경: Codex | 2026-12-11T03:25:28+09:00 | 공개 0.2.1 이미지의 격리 직접 설치와 검증 한계 기록
 - 변경: Codex | 2026-12-11T21:42:45+09:00 | Dreamscapes 0.3.2 유통과 검증 결과 기록
+- 변경: Codex | 2026-12-12T03:16:26+09:00 | Dreamscapes 0.3.3 배포와 검증 결과 기록
+
+---
+수정: Codex (OpenAI Codex) · 2026-12-12 07:55 KST · 설치 이름과 기존 설치 보호, 빌드 입력 경로를 기록한다.
+
+- 변경: Codex | 2026-12-12T07:55:52+09:00 | 설치 이름과 기존 설치 보호, 빌드 입력 경로를 기록한다.

@@ -63,28 +63,22 @@ int main() {
         using namespace dreamscapes::native;
         using namespace ii::gui;
         {
-            ii::runtime::EventLoop loop;
             auto shell=NativeApplicationShell::create(queueReadySvg);
-            good(shell->connectPublication(loop,[](ii::runtime::Task) {return true;},{}));
-            using Outcome=dreamscapes::publishing::PublicationOutcome;
-            auto service=shell->publicationService();
-            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
-                std::vector<Outcome>{{.id="ok",.message="Published",.published=true},
-                                     {.id="cancel",.message="Cancelled",.canceled=true}}));
-            check(shell->notifications()->empty(),"published or canceled result generated an error notification");
-            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
-                std::vector<Outcome>{{.id="x",.message="Provider unavailable"}}));
-            check(shell->notifications()->current()=="x: Provider unavailable",
-                  "publication failure did not reach the notification");
-            shell->notifications()->dismiss();
-            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
-                std::vector<Outcome>{{.id="x",.message="Outcome unknown",.needsReconciliation=true,.canceled=true}}));
-            check(shell->notifications()->current().find("Check the provider")!=std::string::npos,
-                  "uncertain cancellation omitted provider verification");
-            shell->disconnectPublication();shell->notifications()->dismiss();
-            (void)service->outcomes.set(std::make_shared<const std::vector<Outcome>>(
-                std::vector<Outcome>{{.id="old",.message="Retired service"}}));
-            check(shell->notifications()->empty(),"retired publication service reported an error");
+            auto community=shell->publishingWorkspace();
+            check(!community->canPublish.get() && !community->publish(),
+                  "an unavailable Society service appeared to publish");
+            auto prefs=shell->preferencesWorkspace();good(prefs->select("Integration"));
+            check(prefs->integrations.get().empty() && prefs->manualIntegrations.get().empty() &&
+                  prefs->status.get().find("Society Community")!=std::string::npos,
+                  "retired social account integrations remained available");
+            const std::vector<std::string_view> retired{"--publishing-import","mastodon"};
+            const auto command=applicationCommand(retired);
+            check(command && command->code!=0,"retired publishing import remained an application command");
+            const std::vector<std::string_view> listViews{"--list-views"};
+            const auto listed=applicationCommand(listViews);
+            check(listed && listed->text.find("PublishDestinationReview.lvui")==std::string::npos &&
+                  listed->text.find("PublishInspector.lvui")==std::string::npos,
+                  "retired social publishing views remained discoverable");
         }
         {
             int dragCalls=0, accountCalls=0;
@@ -939,7 +933,7 @@ int main() {
         for (const auto &node : draw()) if (node.id.ends_with("/editorPublish")) publish=take(state->find(node.id));
         good(publish.activate());
         check(shell->editorWorkspace()->playText.get()=="Play","timeline did not pause on editor exit");
-        check(hasText("Publishing targets"),"editor did not navigate to the publish workspace");
+        check(hasText("Society post"),"editor did not navigate to the publish workspace");
         (void)draw(); frameExecutor->drain(); (void)events.poll();
         bool publishPreviewMounted=false;
         for (const auto &node:draw()) if (node.id.ends_with("/publishCanvasPreview") &&
@@ -959,51 +953,14 @@ int main() {
         check(dialogMode==ii::gui::FileDialogMode::save && bool(dialogCompletion),
               "publish draft button did not invoke the native Save As service");
         dialogCompletion(ii::gui::FileDialogSelection{.canceled=true});
-        Widget targetX,includeX,threadSwitch;std::string targetPrefix;bool foundInclude=false,foundReview=false;
+        bool societyButton=false,oldPublishControls=false;
         for (const auto &node:draw()) {
-            if (node.id.ends_with("/publishInclude") && node.text=="X") {
-                includeX=take(state->find(node.id));foundInclude=true;
-                targetPrefix=node.id.substr(0,node.id.size()-std::string("publishInclude").size());
-            }
-            if (node.id.ends_with("/publishThread")) threadSwitch=take(state->find(node.id));
+            if (node.id.ends_with("/societyPublish")) societyButton=!node.enabled;
+            if (node.id.ends_with("/publishStepTargets") || node.id.ends_with("/publishToBuffer") ||
+                node.id.ends_with("/publishAction")) oldPublishControls=true;
         }
-        for (const auto &node:draw()) if (node.id==targetPrefix+"publishTarget") {targetX=take(state->find(node.id));foundReview=true;}
-        check(foundInclude && foundReview,"X destination controls were not mounted");
-        good(includeX.activate());
-        check(std::get<bool>(shell->documentSession()->document()->publicationMetadata->settings.at("publish.destination.x.selected")) &&
-              shell->publishingWorkspace()->platformName.get().empty(),
-              "destination checkbox did not independently update IISC settings");
-        const auto beforeReview=shell->documentSession()->revision.get();
-        good(targetX.activate());
-        check(shell->publishingWorkspace()->reviewOpen.get() && shell->documentSession()->revision.get()==beforeReview,
-              "opening the destination review modified the IISC document");
-        (void)draw();
-        check(shell->documentSession()->revision.get()==beforeReview,
-              "mounting destination controls created publication overrides");
-        check(take(threadSwitch.snapshot()).enabled && take(threadSwitch.snapshot()).checked,
-              "the native publication target did not restore its automatic thread setting");
-        good(threadSwitch.activate());
-        check(!shell->publishingWorkspace()->threaded.get() &&
-              std::get<std::string>(shell->documentSession()->document()->publicationMetadata->settings.at("publish.destination.x.sequence"))=="Separate posts",
-              "the native publication switch did not update the shared document");
-        Widget reviewTitle;bool foundReviewTitle=false;
-        for (const auto &node:draw()) if (node.id.ends_with("/publishReviewInput") && node.accessibility_name=="Title") {
-            reviewTitle=take(state->find(node.id));foundReviewTitle=true;
-        }
-        check(foundReviewTitle,"destination review did not mount the inherited title field");
-        good(reviewTitle.focus());good(state->input({.kind=WidgetInputKind::key_down,.key=WidgetKey::select_all}));
-        good(state->input({.kind=WidgetInputKind::text,.text="X version"}));
-        check(std::get<std::string>(shell->documentSession()->document()->publicationMetadata->settings.at("publish.destination.x.title"))=="X version" &&
-              shell->documentSession()->publicationTitle.get()=="A post",
-              "native destination input did not write an independent IISC override");
-        Widget reviewBack;bool foundReviewBack=false;
-        for (const auto &node:draw()) if (node.id.ends_with("/publishReviewBack")) {reviewBack=take(state->find(node.id));foundReviewBack=true;}
-        check(foundReviewBack,"destination review has no return action");
-        const auto beforeBack=shell->documentSession()->revision.get();good(reviewBack.activate());
-        bool xRestored=false;
-        for (const auto &node:draw()) if (node.id.ends_with("/publishInclude") && node.text=="X" && node.checked) xRestored=true;
-        check(!shell->publishingWorkspace()->reviewOpen.get() && xRestored && shell->documentSession()->revision.get()==beforeBack,
-              "returning to destinations lost selection or edited the document");
+        check(societyButton && !oldPublishControls && hasText("Society Community is not connected yet."),
+              "unavailable Society publishing or retired social actions were misrepresented");
         good(shell->navigate("editor"));
         Widget canvasTool;
         for (const auto &node:draw()) if (node.id.ends_with("/editorCanvasTool")) canvasTool=take(state->find(node.id));

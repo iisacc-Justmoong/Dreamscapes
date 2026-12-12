@@ -1,5 +1,6 @@
 #pragma once
 #include <iiSDKCore>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
@@ -9,6 +10,12 @@ namespace dreamscapes::native {
 struct LicenseDecision final {
     bool connected=false,licensed=false;
     std::string code,subject;
+    // A local trial is an explicit, time-limited grant even when Society is
+    // offline. Definitive paid denials must not fall back to a local trial.
+    bool trial=false,definitiveDenial=false;
+    std::int64_t expiresAt=0;
+    // For account trials this may be later than the signed verification lease.
+    std::int64_t trialEndsAt=0;
 };
 // The caller chooses whether a failed launch check blocks navigation or keeps
 // the existing workspace available without write authority. This does not

@@ -5,10 +5,6 @@
 #include <stdexcept>
 #include <utility>
 
-#ifndef DREAMSCAPES_ENABLE_LICENSE_VERIFICATION
-#define DREAMSCAPES_ENABLE_LICENSE_VERIFICATION 1
-#endif
-
 namespace dreamscapes::native {
 using ii::core::ErrorCode;
 struct LaunchLicense::Bridge final {
@@ -16,7 +12,7 @@ struct LaunchLicense::Bridge final {
     std::optional<LicenseDecision> decision;
     ii::runtime::EventLoop::Sender sender;
     ii::runtime::TaskToken wake;
-    bool closed=false;
+    bool closed=false,latestWins=false;
 };
 LaunchLicense::LaunchLicense(ii::runtime::EventLoop::Sender sender,std::shared_ptr<LicenseProbe> probe,LicenseFailureMode mode)
     :sender_(std::move(sender)),probe_(std::move(probe)),mode_(mode) {
@@ -34,7 +30,7 @@ std::shared_ptr<LaunchLicense> LaunchLicense::createIfEnabled(ii::runtime::Event
 }
 std::shared_ptr<LaunchLicense> LaunchLicense::createForApplication(ii::runtime::EventLoop &loop,
     const std::function<std::shared_ptr<LicenseProbe>()> &factory) {
-    return createIfEnabled(loop,DREAMSCAPES_ENABLE_LICENSE_VERIFICATION != 0,factory,LicenseFailureMode::viewOnly);
+    return createIfEnabled(loop,true,factory,LicenseFailureMode::viewOnly);
 }
 LaunchLicense::~LaunchLicense() {retireBridge();if (probe_) probe_->stop();}
 ii::core::Result<void> LaunchLicense::start() {
@@ -50,6 +46,7 @@ ii::core::Result<void> LaunchLicense::start() {
         return ii::core::fail(ErrorCode::busy,"Cannot receive the Society license decision");
     }
     wake_=admitted.token;bridge_=std::make_shared<Bridge>();bridge_->sender=sender_;bridge_->wake=wake_;
+    bridge_->latestWins=usesViewOnlyMode();
     // Include device detection and queue admission in the launch decision's
     // deadline, rather than bounding only the later socket exchange.
     auto deadline=sender_.after(std::chrono::milliseconds(900),[weak] {
@@ -66,7 +63,7 @@ ii::core::Result<void> LaunchLicense::start() {
     auto deliver=[bridge=bridge_](LicenseDecision result) {
         {
             std::lock_guard lock(bridge->mutex);
-            if (bridge->closed || bridge->decision) return;
+            if (bridge->closed || (bridge->decision && !bridge->latestWins)) return;
             bridge->decision=std::move(result);
         }
         (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
@@ -98,7 +95,7 @@ void LaunchLicense::complete(LicenseDecision value) {
     const auto keep=shared_from_this();decisionMade_=true;
     if (usesViewOnlyMode()) (void)sender_.cancel(deadline_);
     else {retireBridge();auto probe=std::exchange(probe_,{});if (probe) probe->stop();}
-    const bool granted=value.connected && value.licensed;
+    const bool granted=(value.connected && value.licensed) || value.trial;
     // Withdraw write authority before publishing any other denial fields;
     // grant it only after the verified decision has been fully projected.
     if (usesViewOnlyMode() && !granted) {(void)restricted.set(true);if (!active_) return;}

@@ -1,28 +1,51 @@
 # Dreamscapes account and licensing
 
-The native Dreamscapes app temporarily defaults to
-`DREAMSCAPES_ENABLE_LICENSE_VERIFICATION=OFF`. In this mode it does not start
-a Society license check, display the license gate, or claim a verified grant.
-Configure `build/` with `-DDREAMSCAPES_ENABLE_LICENSE_VERIFICATION=ON` and
-rebuild and reinstall to restore the policy described below. Running processes
-must be restarted to use a changed build.
+현재 네이티브 앱 소스는 Society의 SOC-4 서명 판정과 계정에 동기화된 30일
+체험판을 항상 확인한다. 유효한 유료 권한이나 체험 기간이 없으면 기존 화면은 열람 전용이며,
+권한이 다시 유효해지면 열려 있는 세션에서 쓰기를 복구한다.
 
 ## 현재 네이티브 계정 경로
 
-검증 ON 구성에서 Dreamscapes는 동일 사용자의 로컬 채널과 iiAccountManager
-`SocietySession`으로 기존 서명된 계정 허가를 비동기 확인한다. 확인 중이거나
-확인에 실패하면 기존 프로젝트와 시작 화면을 열람할 수 있고, 생성·편집·저장·
-내보내기·게시를 제한한다. 이후 활성 세션에 성공 판정이 도착하면 쓰기 권한을
-복원하며, 후속 거부는 보존된 초안을 열람 전용으로 전환한다. 최초 900ms 기한이
-지나도 활성 세션의 후속 결과는 반영한다. 기존 데몬 경로, 계정 자격증명 소유권과
-로컬 계정 토큰 검증은 iiAccountManager와 Society가 담당한다.
+Dreamscapes는 동일 사용자 로컬 채널의 iiAccountManager `SocietySession`으로
+Society 데몬에 비동기 확인을 요청하고, 전달받은 SOC-4 토큰의 서명·기기·제품·배포판·
+실제 앱 버전과 유효기간을 검사한다. 연간 권한은 서명된 결제 기한부터 제한되며
+7일 재검증 유예가 그 기한을 늘리지 않는다. 서버가 서명한 `past_due` 재결제 상태는
+기존 정책대로 유효하게 처리한다. 만료·폐기·검증 불가 시 생성·편집·저장·내보내기를
+제한하고 프로젝트 열람은 유지한다. `--iisaccson-stdin`의 생성 요청도 같은 판정을 쓴다.
 
-이 구현은 아직 30일 체험판이나 최신 SOC-4 서명 응답의 만료·철회·7일 유예 판정을
-소비하지 않는다. 따라서 계정 허가의 성공만으로 최신 유료 라이선스가 유효하다고
-보장할 수 없고 Dreamscapes #13은 미해결이다. 검증 OFF에서는 라이선스 판정을
-생성하지 않으며 이 경로로 열람 전용 상태를 적용하지 않는다. 실제 계정·갱신·데몬과
-GUI 동작은 이번 자동 검사에서 실행하지 않았다. `--iisaccson-stdin`은 셸 초기화 전에
-실행되므로 이 열람 전용 권한 경계가 아직 적용되지 않는다.
+서버는 같은 계정·제품·메이저 버전에 하나의 체험 종료 시각을 유지한다. 첫 유효
+계정 확인에서 시작한 30일 뒤가 기본 만료이며, 기존 로컬 체험 기록이 더 이르면 그
+시각을 채택한다. 종료 상태는 되돌릴 수 없고 다른 계정에 결합된 기록은 가져오지 않는다.
+Dreamscapes는 SOC-4 응답의 서명된 계정 주체·메이저 버전·만료·종료 상태를 다시
+검증한다. 새 기기에는 최초의 유효한 계정 증명이 필요하며, 먼저 오프라인이면 열람
+전용이다. 확인된 증명의 수명은 최장 7일이지만 체험 만료를 넘기지 않으며 계정 세션과
+로컬 증명 상태 때문에 더 일찍 제한될 수 있다.
+
+한 기기에만 남아 있던 과거 기록이 나중에 서버에 이관되면 다음 확인부터 모든 기기가
+더 이른 만료를 따른다. 이관 전에 발급된 증명을 쓰는 오프라인 기기는 그 증명의 남은
+수명 또는 기존 만료 중 이른 시각까지 변경을 알 수 없다. 계정 서버와 클라이언트의 변경은
+소스에 반영했으며 운영 서비스나 설치본에는 배포하지 않았다.
+
+iOS와 Android에는 이 Society 데몬의 제품 검증 중개 경로가 없으므로 체험 시작과 계정
+동기화가 완성되지 않았다. Android의 현재 iiAccountManager 기본 보안 저장소도 미지원이다.
+모바일에서는 검증 불가 시 열람 전용이며, 모든 플랫폼에서의 사용 가능성을 뜻하지 않는다.
+
+Windows Store판의 실제 PFN이 미정이므로 Society의
+`SOCIETY_DREAMSCAPES_STORE_PACKAGE_FAMILY`에 확정값을 넣기 전에는 Store판 유료
+검증을 완결할 수 없다. 현재 앱 버전 0.3.3은 1.x 라이선스 범위 밖이다. 자동 검사는
+가짜 시계·서명과 작업자를 사용했으며 실제 설치본, 계정, 갱신, 데몬, GUI 또는 운영
+서비스를 실행하지 않았다.
+
+## 2026-12-12 자동 검증
+
+macOS arm64에서 iiSDKBuilder의 Dreamscapes 앱과 Society 앱·데몬 컴파일 및 링크가
+통과했다. 계정·라이선스 SDK, Society 검증, Dreamscapes 라이선스 정책·시작·문서
+읽기 전용·셸 검사가 통과했으며 계정 서버의 합성 장부 및 HTTP 전달 검사와 서비스
+프로덕션 빌드도 통과했다. 셸 검사는 주입된 체험·만료·갱신 판정을 사용한다. 이 셸 검사는 표시할 창이나 운영 계정을 사용하지 않는다.
+기존 `Dreamscapes.NativeViewApp` 통합 검사는 다른 작업의 제거 대상 소셜 게시 화면이
+목록에 남아 있다는 오류로 라이선스 검사 부분에 도달하기 전에 실패했다. 설치용 패키징도
+서명 정규화 후 서로 다른 `libLVUINative.dylib` 사본이 발견되어 실패했다. 따라서 전체
+회귀 검사와 설치·배포가 성공한 것으로 취급하지 않는다.
 
 ## 이전 전체 차단 경로의 기록
 
@@ -46,8 +69,8 @@ then verifies that the authorized workspace remains open for the current run.
 The GUI entry fixtures use temporary containers rather than the user's shared
 storage. A separate signed-token fixture also checks the account policy.
 
-The native channel currently supports macOS and Linux; Windows and mobile need
-platform-specific local transport before this flow can work there. A previously
+In that historical implementation the native channel supported macOS and Linux;
+Windows and mobile had no platform-specific local transport. A previously
 saved direct-browser Dreamscapes credential is no longer read by this account
 model, but is not automatically deleted by this change. Network revocation and
 durable removal of Society's own session remain Society's responsibility.
@@ -81,8 +104,15 @@ bundle has not been rebuilt to include that later C API revision.
 ---
 수정: Codex (GPT-6) · 2026-12-11 12:48 KST · 현재 열람 전용 계정 경로와 과거 차단 기록 구분
 수정: Codex (GPT-6) · 2026-12-11 12:50 KST · 독립 에이전트 명령의 권한 공백 기록
+수정: Codex (GPT-6) · 2026-12-12 10:14 KST · Dreamscapes 체험·만료 판정과 검증 범위 반영
+수정: Codex (GPT-6) · 2026-12-12 10:28 KST · 자동 검증과 패키징 제한 기록
+
+수정: Codex (GPT-6) · 2026-12-12 11:16 KST · 계정별 체험 이력 동기화와 검증 범위 반영
 
 ## 작성·변경 기록
 
 - 변경: Codex | 2026-12-11T12:48:26+09:00 | 검증 ON의 후속 판정과 미완료 SOC-4·체험판 한계 기록
 - 변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시
+- 변경: Codex | 2026-12-12T10:14:50+09:00 | Dreamscapes 체험·만료 판정과 검증 범위 반영
+- 변경: Codex | 2026-12-12T10:28:38+09:00 | 라이선스 자동 검사와 미완료 통합 검사·패키징 결과 기록
+- 변경: Codex | 2026-12-12T11:16:41+09:00 | 계정별 체험 이력 동기화와 검증 범위 반영

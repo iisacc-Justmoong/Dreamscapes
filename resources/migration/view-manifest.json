@@ -1,0 +1,521 @@
+{
+  "schema": 1,
+  "views": [
+    {
+      "source": "src/App/Main.qml",
+      "replacement": "src/App/Main.lvui",
+      "sha256": "49be7b77412dbd732b3261a73ca71a3ae3dcfded2a1d4caf3a94fa2fe14299ce",
+      "name": "MigratedView000",
+      "textCount": 14
+    },
+    {
+      "source": "src/App/Views/ColorPicker.qml",
+      "replacement": "src/App/Views/ColorPicker.lvui",
+      "sha256": "69f9ff9005f1d04e1059c91e27605caba031019cc9d69eab3bb93c4e3d144f38",
+      "name": "MigratedView001",
+      "textCount": 4
+    },
+    {
+      "source": "src/App/Views/Editor/CanvasEditor.qml",
+      "replacement": "src/App/Views/Editor/CanvasEditor.lvui",
+      "sha256": "fc07b76f20fafe29a533b49bb046965a7ce3e92eca93a672e990ab5a7315864d",
+      "name": "MigratedView002",
+      "textCount": 9
+    },
+    {
+      "source": "src/App/Views/Editor/EditorBackgroundColorPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorBackgroundColorPanel.lvui",
+      "sha256": "66cdfdd0c0be51cd5f875045bed0eb31481ae4ac95114c3dc58a66e708710e39",
+      "name": "MigratedView003",
+      "textCount": 20
+    },
+    {
+      "source": "src/App/Views/Editor/EditorBackgroundGradient.qml",
+      "replacement": "src/App/Views/Editor/EditorBackgroundGradient.lvui",
+      "sha256": "a6f9326b9a02dc276e1f338f865616cb0f23cc332ba50d2c1a4b5770912c6b67",
+      "name": "MigratedView004",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorBackgroundPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorBackgroundPanel.lvui",
+      "sha256": "b5c0c456521a9960e9c4f7f587ef9fb136b4de4f46cd303d5f07dbd4cf186ec4",
+      "name": "NativeMaskPanel",
+      "backend": "NativeMaskPanelBackend",
+      "textCount": 41
+    },
+    {
+      "source": "src/App/Views/Editor/EditorBackgroundParameter.qml",
+      "replacement": "src/App/Views/Editor/EditorBackgroundParameter.lvui",
+      "sha256": "67a3c0c32cedd3e5bd8328f58fb2e62b772fac264dd72282288b39eedbc1e0a7",
+      "name": "MigratedView006",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorBackgroundRemovePanel.qml",
+      "replacement": "src/App/Views/Editor/EditorBackgroundRemovePanel.lvui",
+      "sha256": "eedbb2932f828439d1231edd1c2fb92819257508c5b418e783a4dd9aaefd1c0d",
+      "name": "MigratedView007",
+      "textCount": 28
+    },
+    {
+      "source": "src/App/Views/Editor/EditorBackgroundReplacePanel.qml",
+      "replacement": "src/App/Views/Editor/EditorBackgroundReplacePanel.lvui",
+      "sha256": "6fdf081c586dff95010d3ecb1d890125e0d8f35b341dc19d6a59b828f8010417",
+      "name": "MigratedView008",
+      "textCount": 26
+    },
+    {
+      "source": "src/App/Views/Editor/EditorBackgroundSection.qml",
+      "replacement": "src/App/Views/Editor/EditorBackgroundSection.lvui",
+      "sha256": "a5913362671731a4fb4037897d4606e24fe78035cd8fa2751927cb1c5beda23a",
+      "name": "MigratedView009",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorButtonState.qml",
+      "replacement": "src/App/Views/Editor/EditorButtonState.lvui",
+      "sha256": "0d1b5b06e3c201faa029d0de8839a086954461925ef8b925154b551960f1680e",
+      "name": "MigratedView010",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorCameraPhotoPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorCameraPhotoPanel.lvui",
+      "sha256": "57daa8a3c1fc7c497342b38a2b41fc91b1f54b6a55ee44db1353015e4107abac",
+      "name": "MigratedView011",
+      "textCount": 20
+    },
+    {
+      "source": "src/App/Views/Editor/EditorCanvasRulers.qml",
+      "replacement": "src/App/Views/Editor/EditorCanvasRulers.lvui",
+      "sha256": "81b4ebbe4787720b03b7568d8bc7599df2b4982152353b1f881560ac99b864e3",
+      "name": "MigratedView012",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorCaptureRegion.qml",
+      "replacement": "src/App/Views/Editor/EditorCaptureRegion.lvui",
+      "sha256": "1c63dfcfa5e93c210c9566000f7d5ebf68128dc3cfd17c5c4d3428570e252caf",
+      "name": "MigratedView013",
+      "textCount": 2
+    },
+    {
+      "source": "src/App/Views/Editor/EditorCompactPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorCompactPanel.lvui",
+      "sha256": "870b8cb458df3b0a58fd4ee00a99c8755f0e783316df0300b4ac2ff708cfff05",
+      "name": "MigratedView014",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorDesktopPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorDesktopPanel.lvui",
+      "sha256": "02db3fd51493efc1d95ea50aa788e1a0bb25451c37a8c06e336a6e4a3f9c44dc",
+      "name": "MigratedView015",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorDocumentControls.qml",
+      "replacement": "src/App/Views/Editor/EditorDocumentControls.lvui",
+      "sha256": "2bbc97935468f46404fa8065b5e6fec7451156226fb4f735ea02e60d09c4dc93",
+      "name": "MigratedView016",
+      "textCount": 19
+    },
+    {
+      "source": "src/App/Views/Editor/EditorElementTransform.qml",
+      "replacement": "src/App/Views/Editor/EditorElementTransform.lvui",
+      "sha256": "1b62cf26ed29c4e5791c833864d46ec728c17138d6da09314643c2940b76f8cc",
+      "name": "MigratedView017",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorElementsPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorElementsPanel.lvui",
+      "sha256": "d739ec5b746fb767d57b1d8d66306069206fd6ef2e861493a85a63d702217961",
+      "name": "NativeElementsPanel",
+      "backend": "NativeElementsPanelBackend",
+      "textCount": 12
+    },
+    {
+      "source": "src/App/Views/Editor/EditorFilePanel.qml",
+      "replacement": "src/App/Views/Editor/EditorFilePanel.lvui",
+      "sha256": "0f562a08c83e5240a2770d0fa3e91666ebf54ae17a19ab9ff52cd11d49adf281",
+      "name": "NativeFilePanel",
+      "backend": "NativeFilePanelBackend",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorGraphicPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorGraphicPanel.lvui",
+      "sha256": "b34a22acd4844f8a18b29a96aadc3714eb05d6ce2a61e9e01bb34efd67700bb5",
+      "name": "MigratedView020",
+      "textCount": 12
+    },
+    {
+      "source": "src/App/Views/Editor/EditorGraphicRow.qml",
+      "replacement": "src/App/Views/Editor/EditorGraphicRow.lvui",
+      "sha256": "098128157eb07510d03932dbbd3fa3fbcb02d5d44ed66d88f8538add4ebade14",
+      "name": "MigratedView021",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/Editor/EditorLayersPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorLayersPanel.lvui",
+      "sha256": "ca4c2bc57c02380e072dcd9d572966837e06701fb7c6b602a1fba5851f357513",
+      "name": "NativeLayerPanel",
+      "backend": "NativeLayerPanelBackend",
+      "textCount": 50
+    },
+    {
+      "source": "src/App/Views/Editor/EditorPageDeck.qml",
+      "replacement": "src/App/Views/Editor/EditorPageDeck.lvui",
+      "sha256": "e213bd791e26eebc558dbe1864c5cdbc20f6e6a71e5f6addd32db2650f8e3eb2",
+      "name": "MigratedView023",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorPageStrip.qml",
+      "replacement": "src/App/Views/Editor/EditorPageStrip.lvui",
+      "sha256": "d9f328827eec6ee58099ca62cc9d841083a76f084c6c671736b22bd757f946e0",
+      "name": "MigratedView024",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorTextPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorTextPanel.lvui",
+      "sha256": "d2efe381a618a9640bdf01f7cd2f8967abf3c215d06c8cc9a510f1b50435b6b0",
+      "name": "NativeTextPanel",
+      "backend": "NativeTextPanelBackend",
+      "textCount": 12
+    },
+    {
+      "source": "src/App/Views/Editor/EditorTimeline.qml",
+      "replacement": "src/App/Views/Editor/EditorTimeline.lvui",
+      "sha256": "911e9cb36ca6c62ea158408105d4b0fbd2ae073caf1d330e76c0d05606766a1f",
+      "name": "MigratedView026",
+      "textCount": 31
+    },
+    {
+      "source": "src/App/Views/Editor/EditorToolControl.qml",
+      "replacement": "src/App/Views/Editor/EditorToolControl.lvui",
+      "sha256": "8bf1c7fa8c9ba2ed4a081e63b9862b34db2cfd98787f31d4cacda494b0d3d074",
+      "name": "MigratedView027",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/Editor/EditorToolPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorToolPanel.lvui",
+      "sha256": "f328c9457b444e4d4d5bdcbcc0c0be721fc2bc284ebd185bb1004a3c1fbbe728",
+      "name": "MigratedView028",
+      "textCount": 2
+    },
+    {
+      "source": "src/App/Views/Editor/EditorToolSheet.qml",
+      "replacement": "src/App/Views/Editor/EditorToolSheet.lvui",
+      "sha256": "69fbcca2726282657b195e9c48cffa4bdc149bee564091f3a10cfa49ba9686c7",
+      "name": "MigratedView029",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/Editor/EditorToolbar.qml",
+      "replacement": "src/App/Views/Editor/EditorToolbar.lvui",
+      "sha256": "e84252e9de91a27d8a2cbf6d14eb96f92ba9003529f476bea8ebafd26377f56f",
+      "name": "MigratedView030",
+      "textCount": 18
+    },
+    {
+      "source": "src/App/Views/Editor/EditorViewBar.qml",
+      "replacement": "src/App/Views/Editor/EditorViewBar.lvui",
+      "sha256": "d54ce3c8ae5c4a2e4361a807b35945f3f02ae6197e176a7f90ca20aece540c53",
+      "name": "MigratedView031",
+      "textCount": 13
+    },
+    {
+      "source": "src/App/Views/Editor/EditorViewOptionRow.qml",
+      "replacement": "src/App/Views/Editor/EditorViewOptionRow.lvui",
+      "sha256": "dffb02cd9d60eafd36c4a57f238153ecff369a20daf4fdfca6023c31bc68b4ea",
+      "name": "MigratedView032",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Editor/EditorViewOptionsPanel.qml",
+      "replacement": "src/App/Views/Editor/EditorViewOptionsPanel.lvui",
+      "sha256": "d30b09adb79ca487e2d442f713b53ea86b444cfec7e647a184721787ced209da",
+      "name": "MigratedView033",
+      "textCount": 2
+    },
+    {
+      "source": "src/App/Views/FailureDetails.qml",
+      "replacement": "src/App/Views/FailureDetails.lvui",
+      "sha256": "17fbaf97164f0a0548fdd1acc9fe434076a1cf1146e8197ef6b49174445da09c",
+      "name": "MigratedView034",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/Home/AdvancedGenerate.qml",
+      "replacement": "src/App/Views/Home/AdvancedGenerate.lvui",
+      "sha256": "e10ba8afad94c8a39c539e34d1ab7b10172ee207c032eb063de77fec28566e7b",
+      "name": "MigratedView035",
+      "textCount": 75
+    },
+    {
+      "source": "src/App/Views/Home/CanvasSizePreview.qml",
+      "replacement": "src/App/Views/Home/CanvasSizePreview.lvui",
+      "sha256": "26714aef56a3257679402a3237f98ab2fc75e62f0059352c3a0c8867e845dda4",
+      "name": "MigratedView036",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Home/DesktopGenerationComposer.qml",
+      "replacement": "src/App/Views/Home/DesktopGenerationComposer.lvui",
+      "sha256": "7c0b0d7cd39b3cc368c9fcdb0deaff911f6e6925b8c21bba988136d9b7df7cc5",
+      "name": "MigratedView037",
+      "textCount": 20
+    },
+    {
+      "source": "src/App/Views/Home/DesktopHome.qml",
+      "replacement": "src/App/Views/Home/DesktopHome.lvui",
+      "sha256": "77c2a147e43a37d85bb0b854bdea1f9169e2dae0a69361255fa4a40b948ad2a6",
+      "name": "MigratedView038",
+      "textCount": 6
+    },
+    {
+      "source": "src/App/Views/Home/DesktopHomeSidebar.qml",
+      "replacement": "src/App/Views/Home/DesktopHomeSidebar.lvui",
+      "sha256": "3576b0be9d16e07d74b26591043a44c8a3eae8a2d8f499d171f2ca7985f5bd29",
+      "name": "MigratedView039",
+      "textCount": 10
+    },
+    {
+      "source": "src/App/Views/Home/DesktopHomeToolbar.qml",
+      "replacement": "src/App/Views/Home/DesktopHomeToolbar.lvui",
+      "sha256": "33502f567921f5367f6091736680b5d1a6d4eb98c1021f8e3f9cf77ad1a4d56f",
+      "name": "MigratedView040",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/Home/FileCarousel.qml",
+      "replacement": "src/App/Views/Home/FileCarousel.lvui",
+      "sha256": "b6ffccd5d1e5211fcfc9192737405cad2d49cbaccec00212d1a0ce494bd884e8",
+      "name": "MigratedView041",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/Home/HomePaintCanvas.qml",
+      "replacement": "src/App/Views/Home/HomePaintCanvas.lvui",
+      "sha256": "23a46f1f1cd3292552c3e7818aca2ca2bfec445baa8c131145b3edb3cd0d8344",
+      "name": "MigratedView042",
+      "textCount": 2
+    },
+    {
+      "source": "src/App/Views/Home/HomeQueueBar.qml",
+      "replacement": "src/App/Views/Home/HomeQueueBar.lvui",
+      "sha256": "91722c5d53c3ca250d9c1e68e6cca1800a3ad55a3abfbf1812c06e1dd6b01869",
+      "name": "MigratedView043",
+      "textCount": 6
+    },
+    {
+      "source": "src/App/Views/Home/HomeRecentFiles.qml",
+      "replacement": "src/App/Views/Home/HomeRecentFiles.lvui",
+      "sha256": "814def50a4595fbc64714437cb7bdd7150d0be9fe37ddbef7991e0490c8b5911",
+      "name": "MigratedView044",
+      "textCount": 6
+    },
+    {
+      "source": "src/App/Views/Home/HomeRecentGenerations.qml",
+      "replacement": "src/App/Views/Home/HomeRecentGenerations.lvui",
+      "sha256": "352a24410a1003ebde2c3486648d3622091c0dc3ce4808b78279bd8296522c46",
+      "name": "MigratedView045",
+      "textCount": 2
+    },
+    {
+      "source": "src/App/Views/Home/HomeSelectedFile.qml",
+      "replacement": "src/App/Views/Home/HomeSelectedFile.lvui",
+      "sha256": "7463ae19b82346ce5dde17ee5a83e48ed14f7f43f179633f5a59289f59a6a9af",
+      "name": "MigratedView046",
+      "textCount": 4
+    },
+    {
+      "source": "src/App/Views/Home/ImageGenerationWorkspace.qml",
+      "replacement": "src/App/Views/Home/ImageGenerationWorkspace.lvui",
+      "sha256": "ff972140cbfb88502a510ab9b2885a790c98e8b6a824ee662dd65c264cf35fbd",
+      "name": "MigratedView047",
+      "textCount": 4
+    },
+    {
+      "source": "src/App/Views/Home/ImageSelectionBar.qml",
+      "replacement": "src/App/Views/Home/ImageSelectionBar.lvui",
+      "sha256": "7b57a22737c6fd77859703623002d27bf39d8d3573dcd47aeb266e1c82d5f566",
+      "name": "MigratedView048",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Home/MobileHome.qml",
+      "replacement": "src/App/Views/Home/MobileHome.lvui",
+      "sha256": "63e495a91e2bd8e1f9208e3f506f9acfa95dff1b2bab7567e1998606b8f432a0",
+      "name": "MigratedView049",
+      "textCount": 10
+    },
+    {
+      "source": "src/App/Views/Home/NewCanvasDialog.qml",
+      "replacement": "src/App/Views/Home/NewCanvasDialog.lvui",
+      "sha256": "2850b94f62109f462454c5dc956fc1d7e62bd33c6db8c4e3fd5cd7480a3c6acc",
+      "name": "MigratedView050",
+      "textCount": 25
+    },
+    {
+      "source": "src/App/Views/Home/PromptField.qml",
+      "replacement": "src/App/Views/Home/PromptField.lvui",
+      "sha256": "086bff1c702b72600f2e48c248cfaea85781dbebc467c551cf67589186666f7d",
+      "name": "MigratedView051",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Home/PublishedList.qml",
+      "replacement": "src/App/Views/Home/PublishedList.lvui",
+      "sha256": "9d135cf3951427bcfd03229c0e559e4949cae7353aeff7d7588735a754393c48",
+      "name": "MigratedView052",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Home/QuickActionCard.qml",
+      "replacement": "src/App/Views/Home/QuickActionCard.lvui",
+      "sha256": "34c2ac0f12fa55741098159bbf05db2ef6ddab734f14abd7b78d5c10179f941c",
+      "name": "MigratedView053",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Home/QuickGenerate.qml",
+      "replacement": "src/App/Views/Home/QuickGenerate.lvui",
+      "sha256": "20adfbbebba9bc06ab3f2f3590045404ef31fa9796a0ff637b0d99bc0c9a3c54",
+      "name": "MigratedView054",
+      "textCount": 4
+    },
+    {
+      "source": "src/App/Views/Home/StorageBrowser.qml",
+      "replacement": "src/App/Views/Home/StorageBrowser.lvui",
+      "sha256": "3ab56608288abad5733e2b0be0cc848397b7e585938a3e10e1500e22ea0d62d1",
+      "name": "MigratedView055",
+      "textCount": 9
+    },
+    {
+      "source": "src/App/Views/PanelFrame.qml",
+      "replacement": "src/App/Views/PanelFrame.lvui",
+      "sha256": "5f93e95052c45f2a5a1298a1210caa506f0436f8912fb0a8c2698ca55a1f9e23",
+      "name": "MigratedView056",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/PanelRow.qml",
+      "replacement": "src/App/Views/PanelRow.lvui",
+      "sha256": "52ec9667e81ec4165893c3c935ae3cbe2c29ba537a562d0e820ec2b6352fa737",
+      "name": "MigratedView057",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/PanelSheet.qml",
+      "replacement": "src/App/Views/PanelSheet.lvui",
+      "sha256": "5c4c8b1494e5cdd86faa7d98f07aab7a82972b3fd07538d30f3b0699df01ad3e",
+      "name": "MigratedView058",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Preferences/ModelPreferenceCombo.qml",
+      "replacement": "src/App/Views/Preferences/ModelPreferenceCombo.lvui",
+      "sha256": "278d457108e82f5fd53f5ae533f9ad70563e44b9552152670f21850fdb9fc869",
+      "name": "MigratedView059",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Preferences/PreferenceList.qml",
+      "replacement": "src/App/Views/Preferences/PreferenceList.lvui",
+      "sha256": "8be9d8dfde0586eb4f340312bf9da8a1f6908da701552fc125815bf85305a0e1",
+      "name": "MigratedView060",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Preferences/PreferencesWindow.qml",
+      "replacement": "src/App/Views/Preferences/PreferencesWindow.lvui",
+      "sha256": "d7cdcb8378c398a4e8afe3c393b9617e40a6ecda747e1dbef12e14ffebf3124d",
+      "name": "MigratedView061",
+      "textCount": 29
+    },
+    {
+      "source": "src/App/Views/Preferences/SocietyFolderPicker.qml",
+      "replacement": "src/App/Views/Preferences/SocietyFolderPicker.lvui",
+      "sha256": "4445d88e5bd12563648b86ef9256f98a57ebe59930ab1e361ef3df7729f3f429",
+      "name": "MigratedView062",
+      "textCount": 2
+    },
+    {
+      "source": "src/App/Views/Publishing/PublishWorkspace.qml",
+      "replacement": "src/App/Views/Publishing/PublishWorkspace.lvui",
+      "sha256": "77cc2deaffceb47d68abfde5fec025c23eb1a7c8337652d179d9d98ac1a567a9",
+      "name": "MigratedView068",
+      "textCount": 14
+    },
+    {
+      "source": "src/App/Views/Result/GenerationResult.qml",
+      "replacement": "src/App/Views/Result/GenerationResult.lvui",
+      "sha256": "1fbc9a9e9abeb946b3f00e49220c61a41e29c76626a20679bdc52b1dddb42c9c",
+      "name": "MigratedView069",
+      "textCount": 19
+    },
+    {
+      "source": "src/App/Views/Result/ReviewCompare.qml",
+      "replacement": "src/App/Views/Result/ReviewCompare.lvui",
+      "sha256": "a09086e7018b24a0a701643e56733ad452e753011718ce564d691ab8a1861b5e",
+      "name": "MigratedView070",
+      "textCount": 4
+    },
+    {
+      "source": "src/App/Views/Result/ReviewInspector.qml",
+      "replacement": "src/App/Views/Result/ReviewInspector.lvui",
+      "sha256": "8f93202e28fde090b0f0d43f00e48522c2f39eef8aedf449a771d258370817ed",
+      "name": "MigratedView071",
+      "textCount": 4
+    },
+    {
+      "source": "src/App/Views/Result/ReviewMediaView.qml",
+      "replacement": "src/App/Views/Result/ReviewMediaView.lvui",
+      "sha256": "d90daec4e1b871bd6535d5f35e1a8ca0daf55a8ba3fb723406e326d50f9cf48b",
+      "name": "MigratedView072",
+      "textCount": 1
+    },
+    {
+      "source": "src/App/Views/Result/ReviewQueue.qml",
+      "replacement": "src/App/Views/Result/ReviewQueue.lvui",
+      "sha256": "08087f2d3277a73600d23ee376dd54aaf704b1231fc78fd36a3c708263b17b2d",
+      "name": "MigratedView073",
+      "textCount": 6
+    },
+    {
+      "source": "src/App/Views/TimelinePlayhead.qml",
+      "replacement": "src/App/Views/TimelinePlayhead.lvui",
+      "sha256": "41543ad14911cf9955f257f9221c9049c8ca8f385e1b88daf3537cf1a0e32858",
+      "name": "MigratedView074",
+      "textCount": 0
+    },
+    {
+      "source": "src/App/Views/Video/VideoGenerationWorkspace.qml",
+      "replacement": "src/App/Views/Video/VideoGenerationWorkspace.lvui",
+      "sha256": "598d30f3de35a657119cd0d458c535b6599d97d2544021f9f99479ffa47d85f0",
+      "name": "MigratedView075",
+      "textCount": 8
+    },
+    {
+      "source": "src/App/Views/Video/VideoParameterPanel.qml",
+      "replacement": "src/App/Views/Video/VideoParameterPanel.lvui",
+      "sha256": "34de2aae8daa9313197c499980a7eb3a93244c1bb4e0fc3985c3b88905e40cd8",
+      "name": "MigratedView076",
+      "textCount": 60
+    },
+    {
+      "source": "src/App/Views/Video/VideoTimeline.qml",
+      "replacement": "src/App/Views/Video/VideoTimeline.lvui",
+      "sha256": "7136388fc022f79847cab30554bad09a4e99b2b13d3ce12ac85058aab5c48ea3",
+      "name": "MigratedView077",
+      "textCount": 36
+    }
+  ]
+}

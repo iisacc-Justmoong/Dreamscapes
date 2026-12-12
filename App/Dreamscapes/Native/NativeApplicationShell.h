@@ -22,7 +22,7 @@
 #include "Dreamscapes/Views/Result/NativeReviewSession.h"
 #include "Dreamscapes/Views/Editor/NativeEditorWorkspace.h"
 #include "Dreamscapes/Views/Editor/NativeTimelineAudio.h"
-#include "Dreamscapes/Views/Publishing/NativePublishWorkspace.h"
+#include "Dreamscapes/Views/Community/NativeSocietyPost.h"
 #include "Dreamscapes/Views/Preferences/NativePreferencesWorkspace.h"
 #include "Dreamscapes/Views/Preferences/NativeGenerationPreferences.h"
 #include <iiGUI>
@@ -69,10 +69,6 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     [[nodiscard]] ii::core::Result<void> applyGenerationResult(const vm::Value &entry);
     // Preserve the generation status while enqueueing each explicit failure.
     void reportGenerationError(bool video,std::string message);
-    [[nodiscard]] ii::core::Result<void> connectPublication(ii::runtime::EventLoop &,CanvasFileModel::Submit,
-        std::map<std::string,iiSocialIntegration::Account,std::less<>> accounts={},
-        std::shared_ptr<iiSocialIntegration::Transport> transport={});
-    void disconnectPublication();
     void setLaunchLicense(std::shared_ptr<LaunchLicense>);
     std::shared_ptr<LaunchLicense> launchLicense() const {return license_;}
     void setLicenseGateBridge(std::shared_ptr<NativeLicenseBridge> value) {licenseGateBridge_=std::move(value);}
@@ -119,13 +115,13 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<ArtboardExportService> artboardExport() const {return artboardExport_;}
     std::shared_ptr<ReviewFileSave> reviewFileSave() const {return reviewFileSave_;}
     std::shared_ptr<editor::WorkspaceModel> editorWorkspace() const {return editorWorkspace_;}
+    [[nodiscard]] bool editorRoute() const noexcept {return editorRoute_;}
     // Shortcuts belong to the visible editor, never to a review page or a
     // blocking license gate. This reads only this shell's owner-thread state.
     [[nodiscard]] bool editorActive() const noexcept {
         return editorRoute_ && !(license_ && license_->gateVisible.get());
     }
-    std::shared_ptr<publishing::WorkspaceModel> publishingWorkspace() const {return publishingWorkspace_;}
-    std::shared_ptr<publishing::PublicationService> publicationService() const {return publicationService_;}
+    std::shared_ptr<community::WorkspaceModel> publishingWorkspace() const {return publishingWorkspace_;}
     std::shared_ptr<storage::WorkspaceModel> storageWorkspace() const {return storageWorkspace_;}
     std::shared_ptr<preferences::WorkspaceModel> preferencesWorkspace() const {return preferencesWorkspace_;}
     std::shared_ptr<NativeTitleBarModel> titleBar() const {return titleBar_;}
@@ -211,10 +207,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<editor::TimelinePlayback> playback_;
     std::shared_ptr<editor::TimelineAudio> timelineAudio_;
     ii::core::ObservableSubscription timelineAudioStatus_;
-    std::shared_ptr<publishing::WorkspaceModel> publishingWorkspace_;
-    std::shared_ptr<publishing::PublicationMediaModel> publicationMedia_;
-    std::shared_ptr<publishing::PublicationService> publicationService_;
-    ii::core::ObservableSubscription publicationErrorObserver_;
+    std::shared_ptr<community::WorkspaceModel> publishingWorkspace_;
     ii::core::ObservableSubscription publishSaveObserver_,publishSaveMessageObserver_;
     std::shared_ptr<storage::WorkspaceModel> storageWorkspace_;
     std::shared_ptr<SocietyStorageModel> societyStorage_;
@@ -233,7 +226,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<preferences::GenerationPreferences> generationPreferences_;
     std::shared_ptr<LaunchLicense> license_;
     ii::core::ObservableSubscription licenseGateObserver_,licenseCheckingObserver_,licenseDecidedObserver_,licenseAccessObserver_;
-    ii::core::ObservableSubscription licenseConnectedObserver_,licenseGrantObserver_,licenseSubjectObserver_;
+    ii::core::ObservableSubscription licenseConnectedObserver_,licenseGrantObserver_,licenseSubjectObserver_,licenseCodeObserver_;
     std::shared_ptr<NativeLicenseBridge> licenseGateBridge_;
     bool editorRoute_=false,publishRoute_=false,reviewRoute_=false;
     std::shared_ptr<canvas::WorkspaceModel> canvasWorkspace_;

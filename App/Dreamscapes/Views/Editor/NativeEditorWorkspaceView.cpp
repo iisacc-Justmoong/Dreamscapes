@@ -5,6 +5,9 @@ std::function<void(double,double)> NativeEditorWorkspaceBackend::sizeHandler(dou
     const std::weak_ptr<dreamscapes::editor::WorkspaceModel> weak=model;
     return [weak,maximumPanel,toolbarWidth,gaps](double width,double height) {if (auto value=weak.lock()) value->sizeChanged(width,height,maximumPanel,toolbarWidth,gaps);};
 }
+std::function<void(double,double)> NativeEditorWorkspaceBackend::precisionSizeHandler(double panelBase,double panelInset,double toolbarWidth,double gaps) {
+    return sizeHandler(panelBase-panelInset,toolbarWidth,gaps);
+}
 std::function<void(double,double)> NativeEditorWorkspaceBackend::canvasSizeHandler(double handleSize) {
     const std::weak_ptr<dreamscapes::editor::WorkspaceModel> weak=model;
     return [weak,handleSize](double width,double height) {if (auto value=weak.lock()) value->canvasSizeChanged(width,height,handleSize);};
@@ -57,7 +60,7 @@ std::shared_ptr<PanelSource> PanelSource::create(const std::shared_ptr<Workspace
     source->lightModel_=model->lightPanel.observe([weak,workspace](const auto &light,std::uint64_t) {
         if (auto self=weak.lock()) {
             self->light_=light?lightPanelSource(light):nullptr;
-            if (auto value=workspace.lock();value && value->activePanel.get()=="light")
+            if (auto value=workspace.lock();value && (value->activePanel.get()=="light" || value->activePanel.get()=="auto-enhance"))
                 (void)self->current.set(self->light_?self->light_:self->layer_);
         }
     },true);
@@ -76,12 +79,20 @@ std::shared_ptr<PanelSource> PanelSource::create(const std::shared_ptr<Workspace
                 (void)self->current.set(self->brush_?self->brush_:self->layer_);
         }
     },true);
+    source->externalModel_=model->externalPanel.observe([weak,workspace](const auto &panel,std::uint64_t) {
+        if (auto self=weak.lock()) {
+            self->external_=panel;
+            if (auto value=workspace.lock();value && value->activePanel.get()=="external")
+                (void)self->current.set(panel?panel:self->elements_);
+        }
+    },true);
     source->active_=model->activePanel.observe([weak](const std::string &panel,std::uint64_t) {
         if (auto self=weak.lock()) (void)self->current.set(panel=="file"?self->file_:panel=="canvas"?self->canvas_:
             panel=="elements"?self->elements_:panel=="text"?self->text_:panel=="mask"?self->mask_:panel=="background-color" && self->color_?self->color_:
-            panel=="audio" && self->audio_?self->audio_:panel=="light" && self->light_?self->light_:
+            panel=="audio" && self->audio_?self->audio_:(panel=="light" || panel=="auto-enhance") && self->light_?self->light_:
             panel=="effects" && self->effects_?self->effects_:
-            (panel=="brush" || panel=="eraser") && self->brush_?self->brush_:self->layer_);
+            (panel=="brush" || panel=="eraser") && self->brush_?self->brush_:
+            panel=="external" && self->external_?self->external_:self->layer_);
     },true);
     return source;
 }

@@ -1,5 +1,10 @@
 # Social publishing backend
 
+이 문서의 소셜 게시 컨트롤러와 아래 검증 결과는 모두 과거 구현의 기록이다. 현재 네이티브
+앱은 외부 SNS·Buffer 계정 연동이나 게시 서비스를 활성 빌드 경로에 포함하지 않는다.
+로컬 플랫폼 내보내기와 미연결 Society 게시 초안은
+[현행 작업 공간 계약](NativeDynamicWorkspaces.md#플랫폼-내보내기와-society-게시-초안)을 따른다.
+
 Dreamscapes owns a `SocialPublishingController` backend at
 `mainWindow.socialPublishing` / object name `socialPublishingController`. It is
 created on every application route, including Home and Editor, without starting
@@ -174,3 +179,13 @@ Dreamscapes 어댑터는 전달받은 미디어 설명을 iiSocialIntegration의
 임시 파일과 모의 전송으로 요청의 `id` 및 `metadata.alt_text.text`와 인증
 정보 비노출을 검사한다. 이 검사는 실제 OAuth 계정 등록이나 실게시의 증거가
 아니다. 현재 계정 승인 서비스 연결이 없으면 앱에서 자동 업로드를 시작할 수 없다.
+
+---
+수정: Codex (GPT-6) · 2026-12-12 01:23 KST · 과거 컨트롤러 기록과 현재 네이티브 경로 구분
+
+수정: Codex (GPT-6) · 2026-12-12 10:40 KST · 외부 소셜 게시 기록을 현행 기능과 구분
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-12T01:23:48+09:00 | 현재 네이티브 퍼블리싱 문서 참조 추가
+- 변경: Codex | 2026-12-12T10:40:58+09:00 | 외부 소셜 게시 기록을 현행 기능과 구분

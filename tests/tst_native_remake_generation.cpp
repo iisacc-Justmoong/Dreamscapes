@@ -87,6 +87,40 @@ int main(){
         good(appFind("remakeDocumentHome").activate());
         check(shell->atHome.get(),"Home navigation did not retire the document shell");
         appState->close();
+
+        // The shipping route mounts the precision editor directly while
+        // keeping its existing artboard and generation controllers usable.
+        good(shell->navigate("editor"));
+        ii::gui::detail::WidgetFrameHooks shippingHooks;
+        shippingHooks.events=[&]() -> ii::core::Result<ii::runtime::EventLoop *> {return &loop;};
+        auto shippingState=std::make_shared<ii::gui::detail::WidgetState>([](ii::runtime::Task value){value();},
+            ii::gui::WidgetAppearance{},shippingHooks);
+        auto shippingRoot=take(shippingState->content_host({},"shipping",{1400,900}));
+        good(shippingRoot.set_content([&](ii::gui::WidgetBuilder &builder){return native::buildNativeDreamscapesShell(builder,{},shell);}));
+        auto shippingFind=[&](std::string_view id){(void)take(shippingState->drawing_snapshot({1400,900}));
+            for(const auto &node:take(shippingState->snapshots()))
+                if(node.id==id || node.id.ends_with(std::string("/")+std::string(id)))return take(shippingState->find(node.id));
+            throw std::runtime_error("Missing shipping editor control "+std::string(id));};
+        check(take(shippingFind("editorElementsTool").snapshot()).visible && shell->editorWorkspace()->elementsPanelActive.get(),
+              "The shipping route did not mount the precision editor");
+        good(shippingFind("editorGenerateTool").activate());
+        check(take(shippingFind("remakeGenerationTitle").snapshot()).text=="Local image generation",
+              "The precision editor lost its image generation inspector");
+        good(shippingFind("remakeGenerationClose").activate());
+        check(shell->editorWorkspace()->elementsPanelActive.get(),"Closing generation did not return to the editor");
+        good(shippingFind("editorArtboards").activate());
+        good(shippingFind("remakeArtboardProperties").activate());
+        check(take(shippingFind("remakePropertiesTitle").snapshot()).text=="Artboard properties",
+              "The precision editor lost the artboard navigator");
+        good(shippingFind("editorGenerateVideo").activate());
+        check(take(shippingFind("remakeGenerationTitle").snapshot()).text=="Local video generation",
+              "The precision editor lost its video generation inspector");
+        good(shippingFind("editorHome").activate());
+        if (!shell->atHome.get() || shell->editorWorkspace()->hostAvailable.get())
+            throw std::runtime_error("Leaving precision editor: home="+std::to_string(shell->atHome.get())+
+                " host="+std::to_string(shell->editorWorkspace()->hostAvailable.get())+
+                " status="+shell->editorWorkspace()->fileMessage.get());
+        shippingState->close();
 #endif
         shell->disconnectGenerationQueue();
         check(!shell->submitArtboardGeneration(false,parameters),"generation was accepted without a provider");

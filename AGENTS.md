@@ -9,7 +9,8 @@
 같은 사용자의 Society 데몬을 조회한다. 데몬이 준비한 `.iisc`와 정지 이미지 파일은
 기존 편집 경로에서 연다. 이미지·비디오 생성은 캡처한 모델 참조를 확인한 뒤
 iiLocalDiffusion 워커에서 실행된다. 라이선스 검증은 기본적으로 일시 중지되어 있다.
-네이티브 게시 서비스는 세션 권한을 사용해 명시적인 Publish 작업을 실행한다.
+플랫폼 선택은 로컬 내보내기를 구성하며 외부 소셜 계정 연결과 발행 경로는 사용하지 않는다.
+Society 게시 화면은 문서 초안을 저장하지만 커뮤니티 게시 서비스가 없어 발행은 비활성이다.
 이전 제품 설명이나 과거 테스트를 현 타깃의 실행·기능
 검증으로 취급하지 않는다. 뷰 목록, 빌드 경계와 검증 범위는
 `docs/NativeViewCutover.md`, `docs/NativeDynamicGeneration.md`,
@@ -56,3 +57,10 @@ Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 �
 python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project Product/Dreamscapes
 ```
 <!-- workspace-docs:agent:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-12 10:40 KST · 외부 소셜 발행 제거와 Society 초안 계약 반영
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-12T10:40:58+09:00 | 외부 소셜 발행 제거와 Society 초안 계약 반영

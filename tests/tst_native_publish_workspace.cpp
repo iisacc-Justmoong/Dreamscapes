@@ -28,6 +28,15 @@ int main() {
                        {"publish.destination.x.text",std::string("Destination text")}}};
         good(document->attach(canvas,"post.iisc"));
         auto publish=dreamscapes::publishing::WorkspaceModel::create(document);
+        const auto navigationRevision=document->revision.get();
+        check(publish->stage.get()==0 && !publish->setStage(4),"invalid publishing stage was accepted");
+        good(publish->setStage(1));good(publish->setStage(0));
+        check(publish->stage.get()==0 && document->revision.get()==navigationRevision,
+              "switching publishing steps modified the source document");
+        int accountNavigations=0;
+        check(!publish->manageAccounts(),"unconnected account navigation was enabled");
+        publish->setManageAccountsHandler([&]()->ii::core::Result<void>{++accountNavigations;return {};});
+        good(publish->manageAccounts());check(accountNavigations==1,"account navigation did not reach its injected handler");
         good(document->setReadOnly(true));
         check(!publish->editTitle("Forbidden") && !publish->publish() && !publish->canPublish.get(),
               "view-only access allowed publication or metadata editing");
@@ -74,6 +83,7 @@ int main() {
         iiSocialIntegration::ReviewSource source; source.post.text="caption";
         source.post.media.resize(20); source.captions.resize(20);
         source.captions[0]="First canvas caption";
+        source.post.media[4].altText="Fifth canvas alternative";
         auto frameSource=source;good(publish->setReviewSource(std::move(source)));
         good(document->seek(1));
         check(publish->plannedPosts.get()==0 && publish->planText.get()=="Media not prepared",
@@ -83,12 +93,25 @@ int main() {
               publish->plan().posts[1].replyTo==std::optional<std::size_t>{0} &&
               publish->plan().posts[0].post.text.find("Destination text")!=std::string::npos,
               "twenty X images were not planned as a five-post thread");
+        const auto preview=publish->plannedPostViews.get();
+        check(preview.size()==5 && preview[1]->heading=="Post 2 of 5" && preview[1]->reply=="Reply to post 1" &&
+              preview[1]->media=="Canvas 5, Canvas 6, Canvas 7, Canvas 8" &&
+              preview[1]->alternatives.find("Fifth canvas alternative")!=std::string::npos,
+              "thread review did not preserve the real media order, reply chain and alternative text");
+        std::string copiedPost;
+        publish->setCopyCaptionHandler([&](std::string_view text)->ii::core::Result<void> {copiedPost=text;return {};});
+        good(preview[1]->copyText());
+        check(copiedPost==publish->plan().posts[1].post.text,"copying a thread part used a different post");
+        good(publish->setStage(3));
+        check(publish->stage.get()==3 && publish->reviewOpen.get(),"review step was not opened");
+        good(publish->setStage(2));
         auto titleField=publish->reviewField("title"),textField=publish->reviewField("text");
         auto countField=publish->reviewField("mediaPerPost"),captionField=publish->reviewField("includeCaptions");
         check(titleField && textField && countField && captionField && titleField->text.get()=="Updated" &&
               !titleField->overridden.get() && textField->text.get()=="Destination text" && textField->overridden.get(),
               "destination review fields did not reflect shared and overridden metadata");
         good(titleField->edit("X title"));
+        check(!preview[1]->copyText(),"an obsolete review row could copy a stale post");
         check(publish->plan().posts[0].post.title=="X title" && document->publicationTitle.get()=="Updated",
               "destination title modified the common title or not the plan");
         good(titleField->reset());
@@ -165,7 +188,7 @@ int main() {
         check(!publish->canPublish.get(),"review planning implicitly enabled an account or upload");
         check(!publish->select("unknown") && publish->platformName.get()=="X","unknown platform changed the selected target");
         good(document->setLayerOpacity("paint",0.5));
-        check(publish->plannedPosts.get()==0 && publish->planText.get()=="Media not prepared",
+        check(publish->plannedPosts.get()==0 && publish->planText.get()=="Media not prepared" && publish->plannedPostViews.get().empty(),
               "a visual canvas change retained stale prepared publication media");
         auto previousDocumentField=publish->reviewField("title");
         iiSharedCanvas::Document other; other.extent={8,8};

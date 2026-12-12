@@ -1,4 +1,5 @@
 #include "Dreamscapes/Native/NativeArtboardExportService.h"
+#include "Dreamscapes/Native/NativeRemakeExport.h"
 #include <iiFileProvider>
 #include <iiVisualCodec>
 #if DREAMSCAPES_VIDEO_EXPORT
@@ -81,6 +82,26 @@ int main() {
         const auto profileImage=ii::visual::image::decode(std::span(reinterpret_cast<const std::uint8_t *>(profileBytes.data()),profileBytes.size()));
         check(profileImage && profileImage->width==4 && profileImage->height==4 && profileImage->rgba[15]==0,
               "Export options were not delivered through the worker to the published file");
+        const auto choices=parseRemakeExportProfiles(R"({"profiles":[
+            {"id":"instagram","label":"Instagram","layout":"Square","width":4,"height":4,"format":"png"},
+            {"id":"pixiv","label":"Pixiv","layout":"Original","width":0,"height":0,"format":"png"}]})");
+        check(bool(choices),"platform profile fixture was rejected");
+        auto panel=RemakeExportModel::create(document,service,[]{},*choices);
+        panel->rows.get()[1]->setIncluded(false);
+        const auto selectedProfile=root.path()/"selected-platform";iiFileProvider::native::File::createDirectories(selectedProfile);
+        good(panel->selectProfile(1));good(panel->requestExport());
+        complete(ii::gui::FileDialogSelection{.paths={selectedProfile.string()}});run();
+        const auto selectedBytes=iiFileProvider::native::File::read(selectedProfile/"Coast.png");
+        const auto selectedImage=ii::visual::image::decode(std::span(reinterpret_cast<const std::uint8_t *>(selectedBytes.data()),selectedBytes.size()));
+        check(selectedImage && selectedImage->width==4 && selectedImage->height==4,
+              "selected platform did not reach the actual exported image");
+        const auto originalProfile=root.path()/"original-platform";iiFileProvider::native::File::createDirectories(originalProfile);
+        good(panel->selectProfile(2));good(panel->requestExport());
+        complete(ii::gui::FileDialogSelection{.paths={originalProfile.string()}});run();
+        const auto originalBytes=iiFileProvider::native::File::read(originalProfile/"Coast.png");
+        const auto originalImage=ii::visual::image::decode(std::span(reinterpret_cast<const std::uint8_t *>(originalBytes.data()),originalBytes.size()));
+        check(originalImage && originalImage->width==2 && originalImage->height==3,
+              "original-size platform selection changed the artboard dimensions");
 #if DREAMSCAPES_VIDEO_EXPORT
         const auto video=root.path()/"video";iiFileProvider::native::File::createDirectories(video);
         ArtboardExportOptions movie;movie.format=ArtboardExportFormat::mp4;movie.outputExtent=CanvasExtent{16,16};

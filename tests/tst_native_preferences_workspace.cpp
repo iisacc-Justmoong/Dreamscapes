@@ -79,5 +79,64 @@ int main() {
         check(redirected && navigation->category.get()=="General" && navigation->categories.get()[0]->selected.get() &&
               !navigation->categories.get()[1]->selected.get() && navigation->fields.get()[0]->id=="a",
               "reentrant preference navigation displayed a stale category");
+
+        auto integration=WorkspaceModel::create({{"General","General"},{"Integration","Integration"}});
+        good(integration->setIntegrationTargets({{"x","X"},{"mastodon","Mastodon"}}));
+        good(integration->select("Integration"));
+        auto rows=integration->integrations.get();
+        check(rows.size()==2 && !rows[0]->loginEnabled.get() && rows[0]->status.get()=="Manual publishing · API check unavailable" &&
+              !rows[0]->requestLogin() && integration->status.get()=="Social sign-in is not configured",
+              "an unavailable social provider appeared connected or authorized");
+        std::string openedGuide;
+        integration->setIntegrationGuideOpener([&](std::string_view url)->ii::core::Result<void> {openedGuide=url;return {};});
+        good(rows[0]->requestGuide());
+        check(integration->integrationGuideVisible.get() && integration->integrationGuideTitle.get()=="X" &&
+              integration->integrationGuideText.get().find("does not yet support")!=std::string::npos &&
+              !rows[0]->loginEnabled.get(),"platform requirements misrepresented account connection");
+        good(integration->openIntegrationGuide());
+        check(openedGuide.starts_with("https://developer.x.com/"),"guide did not open the official platform documentation");
+        integration->cancelIntegrationSetup();
+        check(!integration->integrationGuideVisible.get() && !integration->openIntegrationGuide(),"closed guide retained an active URL");
+        good(integration->setManualIntegrationTargets({{"pixiv","Pixiv"},{"artstation","ArtStation"}}));
+        check(integration->integrations.get().size()==2 && integration->manualIntegrations.get().size()==2 &&
+              !integration->manualIntegrations.get()[0]->loginEnabled.get(),"manual destinations changed the connected-provider contract");
+        good(integration->manualIntegrations.get()[0]->requestGuide());
+        check(integration->integrationGuideTitle.get()=="Pixiv", "manual destination guide did not open");
+        integration->cancelIntegrationSetup();
+        std::string requested;
+        integration->setIntegrationLoginHandler([&](std::string id)->ii::core::Result<void> {
+            requested=std::move(id);return {};
+        });
+        check(rows[1]->loginEnabled.get(),"injected login action did not enable the matching rows");
+        good(rows[1]->requestLogin());
+        check(requested=="mastodon" && rows[1]->status.get()=="Not connected",
+              "requesting login used the wrong platform or assumed authorization succeeded");
+        good(integration->setIntegrationAccounts({"mastodon"}));
+        check(rows[1]->status.get()=="Account configured" && rows[1]->buttonText.get()=="Connect" &&
+              rows[0]->status.get()=="Manual publishing · API check unavailable","publishing accounts were not projected per platform");
+        good(integration->select("General"));
+        check(!rows[1]->requestLogin() && requested=="mastodon","a hidden Integration row accepted a stale action");
+        good(integration->select("Integration"));
+        good(integration->setIntegrationTargets({{"x","X"}}));
+        check(!rows[0]->requestLogin(),"a replaced Integration row accepted a stale action");
+        check(!integration->setIntegrationTargets({{"x","X"},{"x","Duplicate"}}) &&
+              integration->integrations.get().size()==1,"duplicate platform identifiers replaced valid rows");
+        auto replacing=WorkspaceModel::create({{"Integration","Integration"}});
+        good(replacing->setIntegrationTargets({{"mastodon","Mastodon"}}));
+        auto oldRow=replacing->integrations.get()[0];
+        bool replaced=false;
+        auto replaceDuringUpdate=oldRow->status.observe([&](const std::string &value,std::uint64_t) {
+            if (value=="Account configured" && !replaced) {
+                replaced=true;
+                good(replacing->setIntegrationTargets({{"pinterest","Pinterest"}}));
+                good(replacing->setIntegrationAccounts({"pinterest"}));
+            }
+        });
+        good(replacing->setIntegrationAccounts({"mastodon"}));
+        check(replaced && replacing->integrations.get().size()==1 &&
+              replacing->integrations.get()[0]->id=="pinterest" &&
+              replacing->integrations.get()[0]->status.get()=="Account configured" &&
+              replacing->integrations.get()[0]->buttonText.get()=="Connect",
+              "a reentrant integration update lost the latest catalogue or account");
     } catch (const std::exception &error) {std::cerr << error.what() << '\n'; return 1;}
 }

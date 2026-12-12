@@ -63,10 +63,19 @@ def active_pids():
     return sorted(int(value) for value in result.stdout.split())
 
 
+def validate_install_paths(app, destination):
+    """Accept the canonical build and branded install path without duplicating a legacy install."""
+    if app.name != 'Dreamscapes.app' or destination.name != 'iisacc Dreamscapes.app':
+        raise ValueError('Expected the canonical Dreamscapes.app and iisacc Dreamscapes.app destination')
+    legacy = destination.parent / 'Dreamscapes.app'
+    if legacy.exists() or legacy.is_symlink():
+        raise RuntimeError('A previous Dreamscapes.app exists; preserve it and resolve the installation before proceeding')
+
+
 def install(app, destination, evidence):
     if sys.platform != 'darwin': raise RuntimeError('This installer targets macOS')
     app, destination, evidence = app.resolve(), destination.resolve(), evidence.resolve()
-    if app.name != 'Dreamscapes.app' or destination.name != 'Dreamscapes.app': raise ValueError('Expected Dreamscapes.app')
+    validate_install_paths(app, destination)
     evidence.mkdir(parents=True, exist_ok=True)
     stage = destination.parent / ('.Dreamscapes-install-' + uuid.uuid4().hex + '.app')
     report = {'canonical': str(app), 'installed': str(destination), 'stage': str(stage), 'preserved_pids': active_pids()}
@@ -113,8 +122,8 @@ def install(app, destination, evidence):
 if __name__ == '__main__':
     root = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--app', type=Path, default=root / 'build/bin/Dreamscapes.app')
-    parser.add_argument('--destination', type=Path, default=Path('/Applications/Dreamscapes.app'))
+    parser.add_argument('--app', type=Path, default=root / 'build/Dreamscapes.app')
+    parser.add_argument('--destination', type=Path, default=Path('/Applications/iisacc Dreamscapes.app'))
     parser.add_argument('--evidence-directory', type=Path, default=root / 'build/install')
     args = parser.parse_args()
     print(json.dumps(install(args.app, args.destination, args.evidence_directory), indent=2))

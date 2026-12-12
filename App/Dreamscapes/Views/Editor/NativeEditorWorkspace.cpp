@@ -97,6 +97,14 @@ void WorkspaceModel::showReplacePanel() {
 }
 void WorkspaceModel::showAudioPanel() {if (audioPanel.get()) selectPanel("audio");}
 void WorkspaceModel::showLightPanel() {if (lightPanel.get()) selectPanel("light");}
+void WorkspaceModel::showAutoEnhancePanel() {
+    if (auto panel=lightPanel.get()) {
+        selectPanel("auto-enhance");
+        if (panel->available.get() && !panel->busy.get()) {
+            if (auto requested=panel->requestAuto();!requested) (void)panel->status.set(requested.error().message);
+        }
+    }
+}
 void WorkspaceModel::showEffectsPanel() {if (effectsPanel.get()) selectPanel("effects");}
 void WorkspaceModel::showBrushPanel() {
     if (auto panel=brushPanel.get()) {
@@ -110,6 +118,37 @@ void WorkspaceModel::showEraserPanel() {
         else (void)panel->status.set(changed.error().message);
     }
 }
+void WorkspaceModel::setHostActions(std::shared_ptr<HostActions> actions) {
+    hostActions_=std::move(actions);
+    (void)hostAvailable.set(bool(hostActions_));
+    if (!hostActions_) {
+        (void)hostCanExport.set(false);
+        setExternalPanel({});
+    }
+}
+void WorkspaceModel::clearHostActions(const std::shared_ptr<HostActions> &expected) {
+    if (hostActions_==expected) setHostActions({});
+}
+void WorkspaceModel::setExternalPanel(std::shared_ptr<ii::gui::NativeViewSource> source) {
+    const bool open=bool(source);
+    (void)externalPanel.set(std::move(source));
+    if (open) selectPanel("external");
+    else if (activePanel.get()=="external") selectPanel("elements");
+}
+void WorkspaceModel::goHome() {
+    // Navigation may retire this view synchronously or defer widget teardown.
+    // Keep the originating actions alive and clear only that same attachment.
+    auto actions=hostActions_;
+    if (!actions || !actions->home) return;
+    auto result=actions->home();
+    if (result) clearHostActions(actions);
+    else if (fileModel_) fileModel_->reportError(result.error().message);
+    else (void)fileMessage.set(result.error().message);
+}
+void WorkspaceModel::showArtboards() {if (hostActions_) invokeFile(hostActions_->artboards);}
+void WorkspaceModel::exportArtboards() {if (hostActions_) invokeFile(hostActions_->exportArtboards);}
+void WorkspaceModel::generateImage() {if (hostActions_) invokeFile(hostActions_->generateImage);}
+void WorkspaceModel::generateVideo() {if (hostActions_) invokeFile(hostActions_->generateVideo);}
 void WorkspaceModel::setBrushPanel(std::shared_ptr<BrushToolModel> panel) {
     brushPreviewObserver_={};
     if (auto previous=brushPanel.get()) previous->setVisible(false);
@@ -132,7 +171,7 @@ void WorkspaceModel::setLightPanel(std::shared_ptr<LightPanelModel> panel) {
     lightPreviewObserver_={};
     if (auto previous=lightPanel.get()) previous->setVisible(false);
     (void)lightPanel.set(panel);(void)lightAvailable.set(bool(panel));
-    if (!panel && activePanel.get()=="light") selectPanel("layers");
+    if (!panel && (activePanel.get()=="light" || activePanel.get()=="auto-enhance")) selectPanel("layers");
     else if (panel) {
         const std::weak_ptr<WorkspaceModel> weak=shared_from_this();
         const std::weak_ptr<LightPanelModel> expected=panel;
@@ -141,7 +180,7 @@ void WorkspaceModel::setLightPanel(std::shared_ptr<LightPanelModel> panel) {
             if (self && light && self->lightPanel.get()==light) self->synchronizeDisplayedFrame();
         });
         panel->setViewport(previewWidth.get(),previewHeight.get());
-        panel->setVisible(visible_ && activePanel.get()=="light");
+        panel->setVisible(visible_ && (activePanel.get()=="light" || activePanel.get()=="auto-enhance"));
     }
     synchronizeDisplayedFrame();
 }
@@ -188,6 +227,7 @@ void WorkspaceModel::setBackgroundPanel(std::shared_ptr<BackgroundPanelModel> pa
     maskPanel_->setColorAction(panel?std::function<void()>([weak]{if (auto value=weak.lock()) value->showColorPanel();}):std::function<void()>{});
     maskPanel_->setReplaceAction(panel?std::function<void()>([weak]{if (auto value=weak.lock()) value->showReplacePanel();}):std::function<void()>{});
     (void)backgroundPanel.set(panel);
+    (void)backgroundAvailable.set(bool(panel));
     if (!panel && activePanel.get()=="background-color") selectPanel("mask");
     else if (panel) panel->setVisible(visible_ && activePanel.get()=="background-color");
 }
@@ -227,11 +267,12 @@ void WorkspaceModel::selectPanel(std::string panel) {
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             (void)audioPanelActive.set(active=="audio");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
-            (void)lightPanelActive.set(active=="light");
+            (void)lightPanelActive.set(active=="light" || active=="auto-enhance");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             (void)effectsPanelActive.set(active=="effects");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             (void)brushPanelActive.set(active=="brush" || active=="eraser");
+            if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             (void)eraserPanelActive.set(active=="eraser");
             if (panelPending_ || activePanel.get()!=active) {panelPending_=true;continue;}
             layerPanel_->setVisible(visible_ && active=="layers");
@@ -246,7 +287,7 @@ void WorkspaceModel::selectPanel(std::string panel) {
             maskPanel_->setVisible(visible_ && active=="mask");
             if (auto color=backgroundPanel.get()) color->setVisible(visible_ && active=="background-color");
             if (auto audio=audioPanel.get()) audio->setVisible(visible_ && active=="audio");
-            if (auto light=lightPanel.get()) light->setVisible(visible_ && active=="light");
+            if (auto light=lightPanel.get()) light->setVisible(visible_ && (active=="light" || active=="auto-enhance"));
             if (auto effects=effectsPanel.get()) effects->setVisible(visible_ && active=="effects");
             if (auto brush=brushPanel.get()) brush->setVisible(visible_ && (active=="brush" || active=="eraser"));
             synchronizeDisplayedFrame();
@@ -372,7 +413,10 @@ void WorkspaceModel::synchronizeFile() {
 void WorkspaceModel::invokeFile(const std::function<ii::core::Result<void>()> &action) {
     if (!action) return;
     auto handler=action; auto result=handler();
-    if (!result && fileModel_) fileModel_->reportError(result.error().message);
+    if (!result) {
+        if (fileModel_) fileModel_->reportError(result.error().message);
+        else (void)fileMessage.set(result.error().message);
+    }
 }
 void WorkspaceModel::openFile() {invokeFile(fileActions_.open);}
 void WorkspaceModel::saveFile() {invokeFile(fileActions_.save);}

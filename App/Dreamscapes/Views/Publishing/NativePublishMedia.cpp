@@ -53,7 +53,7 @@ ii::core::Result<PreparedPublicationMedia> preparePublicationMedia(
             output.source.post.title=document->publicationMetadata->title;
             output.source.post.text=document->publicationMetadata->description;
         }
-        output.source.post.media.reserve(canvases.size());output.source.captions.reserve(canvases.size());
+        output.source.post.media.reserve(canvases.size());output.source.captions.reserve(canvases.size());output.thumbnails.reserve(canvases.size());
         std::uint64_t totalPixels=0,totalBytes=0;
         for (std::size_t index=0;index<canvases.size();++index) {
             if (cancelled && cancelled()) return ii::core::fail(ErrorCode::cancelled,"Publication preparation was cancelled");
@@ -78,6 +78,22 @@ ii::core::Result<PreparedPublicationMedia> preparePublicationMedia(
             const auto &pixels=rendered.pixels;
             if (pixels.width!=extent.width || pixels.height!=extent.height || std::uint64_t(pixels.width)*pixels.height!=pixels.pixels.size())
                 return ii::core::fail(ErrorCode::invalid_argument,"Publication renderer returned invalid pixels");
+            // Produce small previews while the canvas pixels are already on the
+            // worker. No preview file or full-sized extra image is retained.
+            constexpr std::uint32_t maximumPreview=128;
+            const auto scale=std::max(1.0,std::max(double(pixels.width),double(pixels.height))/maximumPreview);
+            const auto thumbWidth=std::max(1U,static_cast<std::uint32_t>(pixels.width/scale));
+            const auto thumbHeight=std::max(1U,static_cast<std::uint32_t>(pixels.height/scale));
+            std::vector<std::uint8_t> thumb;thumb.reserve(std::size_t(thumbWidth)*thumbHeight*4);
+            for (std::uint32_t y=0;y<thumbHeight;++y) for (std::uint32_t x=0;x<thumbWidth;++x) {
+                const auto sx=std::min<std::size_t>(pixels.width-1,std::size_t(x*scale));
+                const auto sy=std::min<std::size_t>(pixels.height-1,std::size_t(y*scale));
+                const auto pixel=pixels.pixels[sy*std::size_t(pixels.width)+sx];
+                thumb.push_back(static_cast<std::uint8_t>(pixel>>16));thumb.push_back(static_cast<std::uint8_t>(pixel>>8));
+                thumb.push_back(static_cast<std::uint8_t>(pixel));thumb.push_back(static_cast<std::uint8_t>(pixel>>24));
+            }
+            auto preview=ii::gui::rgba_image(thumbWidth,thumbHeight,std::move(thumb));
+            output.thumbnails.push_back(preview?std::move(*preview):nullptr);
             const auto count=std::uint64_t(pixels.width)*pixels.height;
             if (count>limits.maximumTotalPixels-totalPixels || count>std::numeric_limits<std::size_t>::max()/4)
                 return ii::core::fail(ErrorCode::out_of_range,"Publication images exceed the pixel limit");

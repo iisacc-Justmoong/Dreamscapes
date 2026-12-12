@@ -44,6 +44,7 @@ ii::core::Result<void> WorkspaceModel::select(std::string_view id) {
     if (auto valid=writable(); !valid) return valid;
     if (std::ranges::none_of(catalog_,[&](const auto &entry){return entry.id==id;}))
         return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Unknown preferences category");
+    if (id!="Integration" && !integrationSetup.get().empty()) cancelIntegrationSetup();
     if (selecting_) {(void)category.set(std::string(id));selectionPending_=true;return {};}
     selecting_=true;
     try {
@@ -194,6 +195,365 @@ ii::core::Result<void> WorkspaceModel::setCategoryStatus(std::string id,std::str
     if (projecting_ && category.get()==id) projectionPending_=true;
     if (category.get()==id) (void)status.set(message.empty() && !snapshots_.contains(id)?"Settings unavailable":message);
     return {};
+}
+ii::core::Result<void> WorkspaceModel::setIntegrationTargets(std::vector<IntegrationSpec> targets) {
+    if (auto valid=writable();!valid) return valid;
+    if (std::ranges::none_of(catalog_,[](const auto &item){return item.id=="Integration";}))
+        return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Integration preferences are unavailable");
+    std::set<std::string> identifiers;
+    std::vector<std::shared_ptr<IntegrationTarget>> rows;rows.reserve(targets.size());
+    for (auto &target:targets) {
+        if (target.id.empty() || target.label.empty() || !identifiers.insert(target.id).second)
+            return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Integration platforms require unique identifiers and names");
+        auto row=std::make_shared<IntegrationTarget>();row->id=std::move(target.id);row->label=std::move(target.label);
+        row->owner=shared_from_this();rows.push_back(std::move(row));
+    }
+    (void)integrations.set(std::move(rows));
+    if (auto snapshot=setSnapshot("Integration",{});!snapshot) return snapshot;
+    updateIntegrationRows();return {};
+}
+ii::core::Result<void> WorkspaceModel::setManualIntegrationTargets(std::vector<IntegrationSpec> values) {
+    if (auto valid=writable();!valid) return valid;
+    std::set<std::string> ids;
+    for (const auto &row:integrations.get()) ids.insert(row->id);
+    std::vector<std::shared_ptr<IntegrationTarget>> rows;rows.reserve(values.size());
+    for (auto &value:values) {
+        if (value.id.empty() || value.label.empty() || !ids.insert(value.id).second)
+            return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Manual platforms require unique identifiers and names");
+        auto row=std::make_shared<IntegrationTarget>();row->id=std::move(value.id);row->label=std::move(value.label);
+        row->owner=shared_from_this();(void)row->status.set("Manual publishing · API check unavailable");
+        (void)row->buttonText.set("Manual");rows.push_back(std::move(row));
+    }
+    (void)manualIntegrations.set(std::move(rows));return {};
+}
+ii::core::Result<void> WorkspaceModel::setIntegrationAccounts(std::vector<std::string> accounts) {
+    if (auto valid=writable();!valid) return valid;
+    std::ranges::sort(accounts);accounts.erase(std::unique(accounts.begin(),accounts.end()),accounts.end());
+    integrationAccounts_=std::move(accounts);updateIntegrationRows();return {};
+}
+ii::core::Result<void> WorkspaceModel::setIntegrationVerifications(std::vector<IntegrationVerification> values) {
+    if (auto valid=writable();!valid) return valid;
+    std::map<std::string,IntegrationVerification,std::less<>> next;
+    for (auto &value:values) {
+        if (value.id.empty() || next.contains(value.id))
+            return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Verification targets require unique identifiers");
+        auto id=value.id;next.emplace(std::move(id),std::move(value));
+    }
+    integrationVerifications_=std::move(next);updateIntegrationRows();return {};
+}
+void WorkspaceModel::setIntegrationLoginHandler(IntegrationLoginHandler handler) {
+    if (!writable()) return;
+    integrationLogin_=std::move(handler);updateIntegrationRows();
+}
+void WorkspaceModel::setIntegrationVerifyHandler(IntegrationLoginHandler handler) {
+    if (!writable()) return;
+    integrationVerify_=std::move(handler);updateIntegrationRows();
+}
+void WorkspaceModel::setIntegrationGuideOpener(std::function<ii::core::Result<void>(std::string_view)> handler) {
+    if (writable()) integrationGuideOpener_=std::move(handler);
+}
+ii::core::Result<void> WorkspaceModel::openIntegrationGuide() {
+    if (auto valid=writable();!valid) return valid;
+    if (!integrationGuideVisible.get() || integrationGuideUrl_.empty() || !integrationGuideOpener_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Platform documentation is unavailable");
+    return integrationGuideOpener_(integrationGuideUrl_);
+}
+void WorkspaceModel::setIntegrationSetupHandlers(IntegrationSetupHandler begin,IntegrationSetupHandler finish,std::function<void()> cancel) {
+    if (!writable()) return;
+    if ((!begin || !finish) && !integrationSetup.get().empty()) cancelIntegrationSetup();
+    integrationBegin_=std::move(begin);integrationFinish_=std::move(finish);
+    integrationCancel_=std::move(cancel);
+}
+void WorkspaceModel::setMastodonManualHandler(IntegrationSetupHandler handler) {
+    if (writable()) mastodonManual_=std::move(handler);
+}
+void WorkspaceModel::setPinterestSetupHandlers(PinterestBeginHandler begin,IntegrationSetupHandler exchange,PinterestBoardHandler board) {
+    if (!writable()) return;
+    if ((!begin || !exchange || !board) && integrationSetup.get()=="pinterest") cancelIntegrationSetup();
+    pinterestBegin_=std::move(begin);pinterestExchange_=std::move(exchange);pinterestBoard_=std::move(board);
+}
+void WorkspaceModel::setPinterestCallbackHandlers(PrepareCallbackHandler prepare,CopyCallbackHandler copy) {
+    if (!writable()) return;
+    pinterestPrepareCallback_=std::move(prepare);pinterestCopyCallback_=std::move(copy);
+}
+void WorkspaceModel::setIntegrationReloadHandler(IntegrationSetupHandler reload) {
+    if (writable()) integrationReload_=std::move(reload);
+}
+void WorkspaceModel::setIntegrationBoards(std::vector<std::string> values) {
+    if (!writable() || integrationSetup.get()!="pinterest") return;
+    (void)integrationBoardIndex.set(0);(void)integrationHasBoards.set(!values.empty());
+    (void)integrationBoards.set(std::move(values));(void)integrationActionText.set("Connect");
+}
+ii::core::Result<void> WorkspaceModel::showIntegrationSetup(std::string provider) {
+    if (auto valid=writable();!valid) return valid;
+    if (category.get()!="Integration" ||
+        (provider=="mastodon" && (!integrationBegin_ || !integrationFinish_)) ||
+        (provider=="pinterest" && (!pinterestBegin_ || !pinterestExchange_ || !pinterestBoard_)) ||
+        (provider!="mastodon" && provider!="pinterest"))
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Account setup is unavailable");
+    (void)integrationCode.set({});(void)integrationServer.set({});(void)integrationSetupStatus.set({});
+    (void)integrationClientId.set({});(void)integrationClientSecret.set({});(void)integrationRedirect.set({});
+    (void)integrationBoards.set({});(void)integrationHasBoards.set(false);(void)integrationBoardIndex.set(0);
+    preparedCallback_.clear();(void)integrationDeviceCallback.set(false);(void)integrationMastodonManual.set(false);
+    (void)integrationActionText.set(provider=="pinterest"?"Load boards":"Connect");
+    (void)integrationBusy.set(false);(void)integrationSetup.set(std::move(provider));updateIntegrationRows();return {};
+}
+ii::core::Result<void> WorkspaceModel::beginIntegrationSetup() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationBusy.get())
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Account setup is unavailable");
+    (void)integrationCode.set({});
+    ii::core::Result<void> result=ii::core::fail(ii::core::ErrorCode::unsupported,"Account setup is unavailable");
+    if (integrationSetup.get()=="mastodon" && integrationBegin_) {
+        (void)integrationMastodonManual.set(false);result=integrationBegin_(integrationServer.get());
+    }
+    else if (integrationSetup.get()=="pinterest" && pinterestBegin_) {
+        auto secret=integrationClientSecret.get();(void)integrationClientSecret.set({});
+        (void)integrationBoards.set({});(void)integrationHasBoards.set(false);(void)integrationActionText.set("Load boards");
+        result=pinterestBegin_(integrationClientId.get(),std::move(secret),integrationRedirect.get());
+    }
+    if (!result) (void)integrationSetupStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::beginManualMastodonSetup() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="mastodon" || integrationBusy.get() || !mastodonManual_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Manual authorization is unavailable");
+    (void)integrationCode.set({});(void)integrationMastodonManual.set(true);
+    auto result=mastodonManual_(integrationServer.get());
+    if (!result) (void)integrationSetupStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::finishIntegrationSetup() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationBusy.get())
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Account setup is unavailable");
+    auto code=integrationCode.get();(void)integrationCode.set({});
+    ii::core::Result<void> result=ii::core::fail(ii::core::ErrorCode::unsupported,"Account setup is unavailable");
+    if (integrationSetup.get()=="mastodon" && integrationFinish_) result=integrationFinish_(std::move(code));
+    else if (integrationSetup.get()=="pinterest" && integrationHasBoards.get() && pinterestBoard_) result=pinterestBoard_(integrationBoardIndex.get());
+    else if (integrationSetup.get()=="pinterest" && pinterestExchange_) result=pinterestExchange_(std::move(code));
+    if (!result) (void)integrationSetupStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::reloadIntegrationSetup() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get().empty() || integrationBusy.get() || !integrationReload_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Local account reload is unavailable");
+    auto result=integrationReload_(integrationSetup.get());
+    if (!result) (void)integrationSetupStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::prepareIntegrationCallback() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="pinterest" || integrationBusy.get() || !pinterestPrepareCallback_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Device callback is unavailable");
+    preparedCallback_.clear();(void)integrationDeviceCallback.set(false);(void)integrationCode.set({});
+    auto result=pinterestPrepareCallback_();
+    if (!result) {(void)integrationSetupStatus.set(result.error().message);return std::unexpected(result.error());}
+    preparedCallback_=*result;(void)integrationRedirect.set(*result);(void)integrationDeviceCallback.set(true);
+    (void)integrationSetupStatus.set("Register this exact callback with Pinterest before opening authorization.");return {};
+}
+ii::core::Result<void> WorkspaceModel::copyIntegrationCallback() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="pinterest" || integrationRedirect.get().empty() || !pinterestCopyCallback_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Callback copy is unavailable");
+    auto result=pinterestCopyCallback_(integrationRedirect.get());
+    (void)integrationSetupStatus.set(result?"Callback URL copied":"Cannot copy the callback URL");return result;
+}
+void WorkspaceModel::editIntegrationRedirect(std::string value) {
+    if (!writable() || integrationSetup.get()!="pinterest") return;
+    if (integrationDeviceCallback.get() && value!=preparedCallback_) {
+        if (integrationCancel_) integrationCancel_();
+        preparedCallback_.clear();(void)integrationDeviceCallback.set(false);
+    }
+    (void)integrationRedirect.set(std::move(value));
+}
+void WorkspaceModel::cancelIntegrationSetup() {
+    if (!writable()) return;
+    if (!integrationSetup.get().empty() && integrationCancel_) integrationCancel_();
+    (void)integrationCode.set({});(void)integrationServer.set({});(void)integrationSetupStatus.set({});
+    (void)integrationVerificationStatus.set({});
+    (void)integrationClientId.set({});(void)integrationClientSecret.set({});(void)integrationRedirect.set({});
+    (void)integrationBoards.set({});(void)integrationHasBoards.set(false);(void)integrationBoardIndex.set(0);
+    preparedCallback_.clear();(void)integrationDeviceCallback.set(false);(void)integrationMastodonManual.set(false);
+    integrationGuideUrl_.clear();(void)integrationGuideVisible.set(false);
+    (void)integrationGuideTitle.set({});(void)integrationGuideText.set({});
+    (void)integrationBusy.set(false);(void)integrationSetup.set({});
+}
+void WorkspaceModel::setIntegrationSetupStatus(std::string value,bool busy) {
+    if (!writable() || integrationSetup.get().empty()) return;
+    (void)integrationSetupStatus.set(std::move(value));(void)integrationBusy.set(busy);
+}
+void WorkspaceModel::setBufferHandlers(BufferAction begin,IntegrationSetupHandler finish,BufferAction refresh,
+    BufferChoice organization,BufferChoice channel,BufferAction acknowledge,BufferAction disconnect) {
+    if (!writable()) return;
+    bufferBegin_=std::move(begin);bufferFinish_=std::move(finish);bufferRefresh_=std::move(refresh);
+    bufferChooseOrganization_=std::move(organization);bufferChooseChannel_=std::move(channel);
+    bufferAcknowledge_=std::move(acknowledge);
+    bufferDisconnect_=std::move(disconnect);
+}
+ii::core::Result<void> WorkspaceModel::showBufferSetup() {
+    if (auto valid=writable();!valid) return valid;
+    if (category.get()!="Integration" || !integrationSetup.get().empty())
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Buffer setup is unavailable");
+    (void)integrationCode.set({});(void)integrationSetup.set("buffer");return {};
+}
+ii::core::Result<void> WorkspaceModel::beginBufferSetup() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="buffer" || bufferBusy.get() || !bufferBegin_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Buffer setup is unavailable");
+    auto result=bufferBegin_();if (!result) (void)bufferStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::finishBufferSetup() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="buffer" || bufferBusy.get() || !bufferFinish_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Buffer setup is unavailable");
+    auto callback=integrationCode.get();(void)integrationCode.set({});
+    auto result=bufferFinish_(std::move(callback));if (!result) (void)bufferStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::refreshBufferOrganizations() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="buffer" || bufferBusy.get() || !bufferRefresh_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Buffer account is unavailable");
+    auto result=bufferRefresh_();if (!result) (void)bufferStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::chooseBufferOrganization(int index) {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="buffer" || bufferBusy.get() || !bufferChooseOrganization_ || index<0 ||
+        static_cast<std::size_t>(index)>=bufferOrganizations.get().size())
+        return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Choose a Buffer organization");
+    (void)bufferOrganizationIndex.set(index);(void)bufferChannelIndex.set(-1);(void)bufferChannels.set({});
+    auto result=bufferChooseOrganization_(index);if (!result) (void)bufferStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::chooseBufferChannel(int index) {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="buffer" || bufferBusy.get() || !bufferChooseChannel_ || index<0 ||
+        static_cast<std::size_t>(index)>=bufferChannels.get().size())
+        return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Choose a Buffer channel");
+    auto result=bufferChooseChannel_(index);if (result) (void)bufferChannelIndex.set(index);else (void)bufferStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::acknowledgeBufferQueue() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="buffer" || bufferBusy.get() || !bufferAcknowledge_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Buffer queue confirmation is unavailable");
+    auto result=bufferAcknowledge_();if (!result) (void)bufferStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::disconnectBuffer() {
+    if (auto valid=writable();!valid) return valid;
+    if (integrationSetup.get()!="buffer" || bufferBusy.get() || !bufferDisconnect_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Buffer account is unavailable");
+    auto result=bufferDisconnect_();if (!result) (void)bufferStatus.set(result.error().message);return result;
+}
+void WorkspaceModel::setBufferOrganizations(std::vector<std::string> values) {
+    if (!writable()) return;(void)bufferOrganizationIndex.set(-1);(void)bufferChannelIndex.set(-1);
+    (void)bufferChannels.set({});(void)bufferOrganizations.set(std::move(values));
+}
+void WorkspaceModel::setBufferChannels(std::vector<std::string> values) {
+    if (!writable()) return;(void)bufferChannelIndex.set(-1);(void)bufferChannels.set(std::move(values));
+}
+void WorkspaceModel::setBufferStatus(std::string value,bool busy) {
+    if (!writable()) return;(void)bufferStatus.set(std::move(value));(void)bufferBusy.set(busy);
+}
+void WorkspaceModel::updateIntegrationRows() {
+    if (std::ranges::none_of(catalog_,[](const auto &item){return item.id=="Integration";})) return;
+    if (updatingIntegrations_) {integrationUpdatePending_=true;return;}
+    updatingIntegrations_=true;
+    try {
+        do {
+            integrationUpdatePending_=false;
+            // Observers can replace the catalogue or accounts while a row is being
+            // updated. Keep rows alive and restart with the latest inputs in that case.
+            const auto rows=integrations.get();
+            const auto accounts=integrationAccounts_;
+            const auto verifications=integrationVerifications_;
+            const bool canLogin=bool(integrationLogin_);
+            const bool canVerify=bool(integrationVerify_);
+            for (const auto &row:rows) {
+                const bool automatic=row->id=="mastodon" || row->id=="pinterest";
+                const bool configured=automatic && std::ranges::find(accounts,row->id)!=accounts.end();
+                const auto result=verifications.find(row->id);
+                const bool checking=result!=verifications.end() && result->second.checking;
+                (void)row->status.set(configured && result!=verifications.end() && !result->second.summary.empty()?result->second.summary:
+                    configured?"Account configured":automatic?"Not connected":"Manual publishing · API check unavailable");
+                if (integrationUpdatePending_) break;
+                (void)row->buttonText.set(automatic?"Connect":"Manual");
+                if (integrationUpdatePending_) break;
+                (void)row->loginEnabled.set(canLogin && automatic);
+                if (integrationUpdatePending_) break;
+                (void)row->verifyVisible.set(automatic);
+                if (integrationUpdatePending_) break;
+                (void)row->verifyEnabled.set(canVerify && configured && !checking);
+                if (integrationUpdatePending_) break;
+            }
+            if (!integrationUpdatePending_) {
+                const auto open=integrationSetup.get();const auto found=verifications.find(open);
+                const bool configured=std::ranges::find(accounts,open)!=accounts.end();
+                (void)integrationVerificationStatus.set(configured && found!=verifications.end() && !found->second.summary.empty()?
+                    "Saved connection: "+found->second.summary:std::string{});
+            }
+            if (!integrationUpdatePending_)
+                (void)setCategoryStatus("Integration",canLogin?std::string{}:"Social sign-in is not configured");
+        } while (integrationUpdatePending_);
+        updatingIntegrations_=false;
+    } catch (...) {updatingIntegrations_=false;throw;}
+}
+ii::core::Result<void> WorkspaceModel::requestIntegrationLogin(const IntegrationTarget *row) {
+    if (auto valid=writable();!valid) return valid;
+    if (!row || category.get()!="Integration" ||
+        std::ranges::none_of(integrations.get(),[&](const auto &item){return item.get()==row;}))
+        return ii::core::fail(ii::core::ErrorCode::closed,"Integration target is no longer active");
+    if (!row->loginEnabled.get()) return ii::core::fail(ii::core::ErrorCode::unsupported,"This platform uses manual publishing");
+    auto handler=integrationLogin_;
+    if (!handler) return ii::core::fail(ii::core::ErrorCode::unsupported,"Social sign-in is not configured");
+    auto result=handler(row->id);
+    if (!result) (void)setCategoryStatus("Integration",result.error().message);
+    return result;
+}
+ii::core::Result<void> IntegrationTarget::requestLogin() {
+    if (auto model=owner.lock()) return model->requestIntegrationLogin(this);
+    return ii::core::fail(ii::core::ErrorCode::closed,"Preferences workspace is closed");
+}
+ii::core::Result<void> WorkspaceModel::requestIntegrationVerification(const IntegrationTarget *row) {
+    if (auto valid=writable();!valid) return valid;
+    if (!row || category.get()!="Integration" || !integrationSetup.get().empty() ||
+        std::ranges::none_of(integrations.get(),[&](const auto &item){return item.get()==row;}))
+        return ii::core::fail(ii::core::ErrorCode::closed,"Integration target is no longer active");
+    if (!row->verifyEnabled.get() || !integrationVerify_)
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Account verification is unavailable");
+    auto handler=integrationVerify_;auto result=handler(row->id);
+    if (!result) (void)setCategoryStatus("Integration",result.error().message);
+    return result;
+}
+ii::core::Result<void> IntegrationTarget::requestVerification() {
+    if (auto model=owner.lock()) return model->requestIntegrationVerification(this);
+    return ii::core::fail(ii::core::ErrorCode::closed,"Preferences workspace is closed");
+}
+ii::core::Result<void> WorkspaceModel::requestIntegrationGuide(const IntegrationTarget *row) {
+    if (auto valid=writable();!valid) return valid;
+    if (!row || category.get()!="Integration" || !integrationSetup.get().empty() ||
+        (std::ranges::none_of(integrations.get(),[&](const auto &item){return item.get()==row;}) &&
+         std::ranges::none_of(manualIntegrations.get(),[&](const auto &item){return item.get()==row;})))
+        return ii::core::fail(ii::core::ErrorCode::closed,"Integration target is no longer active");
+    struct Guide {std::string_view id,url,text;};
+    static constexpr Guide guides[]={
+        {"x","https://developer.x.com/en/docs/x-api/getting-started/getting-access-to-the-x-api","An X developer app and an eligible API plan are required. Usage may be billed to the developer account. Dreamscapes does not yet support connecting your X app; use the platform to publish."},
+        {"facebook","https://developers.facebook.com/docs/pages-api/overview","Page publishing requires a Page, the relevant permissions and any required Meta review. Dreamscapes does not yet connect Facebook; use the platform to publish."},
+        {"instagram","https://developers.facebook.com/docs/instagram-platform/","A professional account, publishing permissions and any required Meta review are needed. API media must meet Meta's access requirements. Dreamscapes does not yet connect Instagram; use the platform to publish."},
+        {"threads","https://developers.facebook.com/docs/threads/","Threads publishing requires an eligible app, user authorization and publishing permission. Dreamscapes does not yet connect Threads; use the platform to publish."},
+        {"pinterest","https://developers.pinterest.com/docs/getting-started/connect-app/","Register your own app, obtain Pinterest approval, register the callback and authorize the requested permissions. Then connect and select a board in Preferences. Approval and account capabilities remain subject to Pinterest."},
+        {"tumblr","https://www.tumblr.com/docs/en/api/v2","A Tumblr blog and a developer app with publishing authorization are required. Dreamscapes does not yet connect Tumblr; use the platform to publish."},
+        {"mastodon","https://docs.joinmastodon.org/client/intro/","Choose your own Mastodon server, authorize the app and check the connection in Preferences. The server must support the required authorization flow."},
+        {"linkedin","https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin","LinkedIn app and product permissions are required; organization publishing can require additional approval. Dreamscapes does not yet connect LinkedIn; use the platform to publish."},
+        {"youtube","https://developers.google.com/youtube/terms/developer-policies","YouTube requires an authorized API client and explicit upload consent. Dreamscapes does not provide user-owned Google API project connections. Export a video and upload through YouTube."},
+        {"pixiv","https://www.pixiv.help/hc/en-us","Dreamscapes does not provide an official Pixiv publishing connection. Export your media and publish on Pixiv."},
+        {"artstation","https://help.artstation.com/","Dreamscapes does not provide an official ArtStation publishing connection. Export your media and publish on ArtStation."}
+    };
+    const auto found=std::ranges::find_if(guides,[&](const auto &guide){return guide.id==row->id;});
+    if (found==std::end(guides)) return ii::core::fail(ii::core::ErrorCode::unsupported,"No platform guide is available");
+    integrationGuideUrl_=found->url;(void)integrationGuideTitle.set(row->label);
+    (void)integrationGuideText.set(std::string(found->text));(void)integrationGuideVisible.set(true);
+    (void)integrationSetup.set("guide:"+row->id);return {};
+}
+ii::core::Result<void> IntegrationTarget::requestGuide() {
+    if (auto model=owner.lock()) return model->requestIntegrationGuide(this);
+    return ii::core::fail(ii::core::ErrorCode::closed,"Preferences workspace is closed");
 }
 ii::core::Result<void> WorkspaceModel::edit(std::string_view id,std::string_view key,std::string value) {
     if (auto valid=writable(); !valid) return valid;

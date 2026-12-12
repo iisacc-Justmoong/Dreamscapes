@@ -5,6 +5,7 @@
 #include <iiSDKCore>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -15,7 +16,9 @@ namespace dreamscapes::native {
 // window composition so unavailable video output remains disabled.
 struct RemakeExportProfile final {
     std::string id,label,layout,format;
-    iiSharedCanvas::CanvasExtent extent;
+    // Missing extent preserves the source size instead of inventing a
+    // platform requirement. The document remains the owner of its artboards.
+    std::optional<iiSharedCanvas::CanvasExtent> extent;
 };
 [[nodiscard]] ii::core::Result<std::vector<RemakeExportProfile>> parseRemakeExportProfiles(std::string_view);
 class RemakeExportModel;

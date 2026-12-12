@@ -9,8 +9,7 @@
 #include "Dreamscapes/Views/Result/NativeReviewVideoPlayback.h"
 #include "Dreamscapes/ViewModels/Native/GenerationDraft.h"
 #include "Dreamscapes/Views/Editor/NativeEditorWorkspaceView.h"
-#include "Dreamscapes/Views/Publishing/NativePublishWorkspaceView.h"
-#include "Dreamscapes/Views/Publishing/NativePublishMedia.h"
+#include "Dreamscapes/Views/Community/NativeSocietyPost.h"
 #include "Dreamscapes/Views/Preferences/NativePreferencesWorkspaceView.h"
 #include "NativeAssets.h"
 #include "NativeRemakeArtboardDraft.h"
@@ -86,34 +85,6 @@ std::shared_ptr<NativeApplicationShell> NativeApplicationShell::create(std::stri
     auto shell=std::shared_ptr<NativeApplicationShell>(new NativeApplicationShell(std::move(svg)));
     shell->start(); return shell;
 }
-ii::core::Result<void> NativeApplicationShell::connectPublication(ii::runtime::EventLoop &loop,CanvasFileModel::Submit submit,
-    std::map<std::string,iiSocialIntegration::Account,std::less<>> accounts,
-    std::shared_ptr<iiSocialIntegration::Transport> transport) {
-    try {
-        auto service=publishing::PublicationService::create(loop,std::move(submit),std::move(transport));
-        for (auto &[id,account]:accounts) if (auto configured=service->configure(id,std::move(account));!configured)
-            return configured;
-        disconnectPublication();publicationService_=std::move(service);
-        const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
-        publicationErrorObserver_=publicationService_->outcomes.observe([weak](const auto &outcomes,std::uint64_t) {
-            const auto shell=weak.lock();if (!shell || !outcomes) return;
-            for (const auto &item:*outcomes) {
-                if (item.published || (item.canceled && !item.needsReconciliation)) continue;
-                auto message=item.message.empty()?std::string("Publication failed"):item.message;
-                if (!item.id.empty()) message=item.id+": "+message;
-                if (item.needsReconciliation) message+=" · Check the provider before retrying";
-                shell->notifications_->report(std::move(message));
-            }
-        });
-        publishingWorkspace_->setPublicationService(publicationService_);return {};
-    } catch (...) {return ii::core::fail(ii::core::ErrorCode::failed,"Cannot initialize publishing service",std::current_exception());}
-}
-void NativeApplicationShell::disconnectPublication() {
-    publicationErrorObserver_={};
-    publishingWorkspace_->setPublicationService({});
-    if (publicationService_) publicationService_->close();
-    publicationService_.reset();
-}
 void NativeApplicationShell::start() {
     sidebar_=HomeSidebarModel::create({
         {"home","Home","nodeshomeFolder"}, {"home-divider","","",true},
@@ -167,7 +138,7 @@ void NativeApplicationShell::start() {
             shell->configureReviewActions(gallery);
     });
     editorWorkspace_=editor::WorkspaceModel::create(documentSession_);
-    publishingWorkspace_=publishing::WorkspaceModel::create(documentSession_);
+    publishingWorkspace_=community::WorkspaceModel::create(documentSession_);
     publishingWorkspace_->setDraftSaveHandler([weak]() -> ii::core::Result<void> {
         if (auto shell=weak.lock()) return shell->requestCanvasSave();
         return ii::core::fail(ii::core::ErrorCode::closed,"Native application is closed");
@@ -180,6 +151,8 @@ void NativeApplicationShell::start() {
     },true);
     storageWorkspace_=storage::WorkspaceModel::create();
     preferencesWorkspace_=preferences::WorkspaceModel::create(preferences::parseCatalog(preferencesCatalog));
+    if (auto result=preferencesWorkspace_->setCategoryStatus("Integration", "Society Community is not connected yet.");!result)
+        throw std::runtime_error(result.error().message);
     if (auto result=preferencesWorkspace_->setSnapshot("About",{{"version","Version",applicationVersion,false}}); !result)
         throw std::runtime_error(result.error().message);
     editorWorkspace_->setPublishHandler([weak]() -> ii::core::Result<void> {
@@ -328,7 +301,7 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
     } else if (publish) {
         auto model=publishingWorkspace_;
         view=ii::gui::compiled_view_source([model](ii::gui::WidgetBuilder &builder) {
-            return publishing::buildWorkspace(builder,{},model);
+            return community::buildWorkspace(builder,{},model);
         });
     } else if (editor) {
         auto model=editorWorkspace_;
@@ -392,7 +365,7 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
 void NativeApplicationShell::setLaunchLicense(std::shared_ptr<LaunchLicense> value) {
     if (license_==value) return;
     licenseGateObserver_={};licenseCheckingObserver_={};licenseDecidedObserver_={};licenseAccessObserver_={};licenseGateBridge_.reset();
-    licenseConnectedObserver_={};licenseGrantObserver_={};licenseSubjectObserver_={};
+    licenseConnectedObserver_={};licenseGrantObserver_={};licenseSubjectObserver_={};licenseCodeObserver_={};
     auto previous=std::exchange(license_,std::move(value));
     if (previous && previous->usesViewOnlyMode() && (!license_ || !license_->usesViewOnlyMode()))
         (void)documentSession_->setReadOnly(false);
@@ -425,6 +398,9 @@ void NativeApplicationShell::setLaunchLicense(std::shared_ptr<LaunchLicense> val
     licenseSubjectObserver_=license_->subject.observe([weak,source](const auto &,std::uint64_t) {
         if (auto shell=weak.lock();shell && shell->license_==source.lock()) shell->updateLicensePreferences();
     });
+    licenseCodeObserver_=license_->code.observe([weak,source](const auto &,std::uint64_t) {
+        if (auto shell=weak.lock();shell && shell->license_==source.lock()) shell->updateLicensePreferences();
+    });
     licenseDecidedObserver_=license_->decided.observe([weak,source,update](bool finished,std::uint64_t revision) {
         update(finished,revision);
         const auto expected=source.lock();
@@ -438,7 +414,8 @@ void NativeApplicationShell::updateLicensePreferences() {
     const auto session=license_;
     if (!session) {(void)preferencesWorkspace_->clearSnapshot("Account");return;}
     const bool finished=session->decided.get(),connected=finished && session->connected.get();
-    const auto status=finished?(connected?(session->licensed.get()?"Licensed":"Not licensed"):"Unavailable"):
+    const auto status=finished?(session->licensed.get() && session->code.get()=="trial_active"?"Trial":
+        connected?(session->licensed.get()?"Licensed":"Not licensed"):"Unavailable"):
         (session->checking.get()?"Checking":"Not checked");
     const auto subject=connected && !session->subject.get().empty()?session->subject.get():std::string{"Unavailable"};
     (void)preferencesWorkspace_->setSnapshot("Account",{{"license","Dreamscapes license",status,false},
@@ -643,11 +620,13 @@ ii::core::Result<void> NativeApplicationShell::applyGenerationResult(const vm::V
 }
 ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime::EventLoop &loop,
     std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> executor,std::filesystem::path publicationStagingRoot) {
+    // Retain the existing call signature for callers; Society drafts do not
+    // stage or upload assets while the community service is unavailable.
+    (void)publicationStagingRoot;
     if (!executor) return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Canvas renderer requires an executor");
     try {
         auto presenter=editor::FramePresenter::create(documentSession_,loop,executor);
         auto publishPresenter=editor::FramePresenter::create(documentSession_,loop,executor);
-        auto publicationMedia=publishing::PublicationMediaModel::create(documentSession_,loop,executor,std::move(publicationStagingRoot));
         auto histogram=editor::HistogramModel::create(loop,executor);
         auto background=editor::BackgroundPanelModel::create(documentSession_,loop,executor,backgroundCatalog);
         auto audio=editor::AudioPanelModel::create(documentSession_,loop,executor);
@@ -674,11 +653,9 @@ ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime:
         editorWorkspace_->setBrushPanel(brush);
         editorWorkspace_->setFramePresenter(presenter);
         publishingWorkspace_->setFramePresenter(publishPresenter);
-        publishingWorkspace_->setMediaModel(publicationMedia);
         editorWorkspace_->setPlayback(playback);
         if (framePresenter_) framePresenter_->close();
         if (publishFramePresenter_) publishFramePresenter_->close();
-        if (publicationMedia_) publicationMedia_->close();
         if (histogram_) histogram_->close();
         if (backgroundPanel_) backgroundPanel_->close();
         if (audioPanel_) audioPanel_->close();
@@ -688,7 +665,6 @@ ii::core::Result<void> NativeApplicationShell::connectFrameRenderer(ii::runtime:
         if (playback_) playback_->close();
         framePresenter_=std::move(presenter);
         publishFramePresenter_=std::move(publishPresenter);
-        publicationMedia_=std::move(publicationMedia);
         histogram_=std::move(histogram);
         backgroundPanel_=std::move(background);
         audioPanel_=std::move(audio);
@@ -727,11 +703,9 @@ void NativeApplicationShell::disconnectFrameRenderer() {
     editorWorkspace_->setBrushPanel({});
     editorWorkspace_->setFramePresenter({});
     publishingWorkspace_->setFramePresenter({});
-    publishingWorkspace_->setMediaModel({});
     editorWorkspace_->setPlayback({});
     if (framePresenter_) framePresenter_->close();
     if (publishFramePresenter_) publishFramePresenter_->close();
-    if (publicationMedia_) publicationMedia_->close();
     if (histogram_) histogram_->close();
     if (backgroundPanel_) backgroundPanel_->close();
     if (audioPanel_) audioPanel_->close();
@@ -741,7 +715,6 @@ void NativeApplicationShell::disconnectFrameRenderer() {
     if (playback_) playback_->close();
     framePresenter_.reset();
     publishFramePresenter_.reset();
-    publicationMedia_.reset();
     histogram_.reset();
     backgroundPanel_.reset();
     audioPanel_.reset();

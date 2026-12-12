@@ -8,9 +8,11 @@ EventListener(id: "brushPanelSurface", width: 0, height: 0, flex: 1, onSizeChang
             if (vm.availability != "") { Label(id: "brushAvailability", text: vm.availability, style: .caption) }
             if (vm.status != "") { Label(id: "brushStatus", text: vm.status, style: .caption) }
             if (!vm.eraser) {
-                Label(text: "Color", style: .caption)
-                InputField(id: "brushColor", text: vm.colorText, width: vm.contentWidth,
-                           onEdited: vm.colorEdited, onSubmit: vm.colorSubmitted, accessibilityName: "Brush color")
+                VStack(spacing: Metric.space8, alignment: .stretch) {
+                    Label(text: "Color", style: .caption)
+                    InputField(id: "brushColor", text: vm.colorText, width: vm.contentWidth,
+                               onEdited: vm.colorEdited, onSubmit: vm.colorSubmitted, accessibilityName: "Brush color")
+                }
             }
             Label(text: vm.sizeLabel, style: .caption)
             Slider(id: "brushSize", from: vm.sizeMin, to: vm.sizeMax, stepSize: vm.sizeStep, value: vm.size,

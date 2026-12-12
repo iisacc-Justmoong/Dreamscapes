@@ -15,8 +15,14 @@ EventListener(id: "preferencesSurface", width: 0, height: 0, flex: 1, onSizeChan
         VStack(width: vm.detailWidth, padding: Metric.space8, spacing: Metric.space8, alignment: .stretch) {
             Label(id: "preferenceHeading", text: vm.category, style: .header2)
             Label(id: "preferenceStatus", text: vm.status, style: .caption)
+            if (vm.category == "Integration") {
+                VStack(spacing: Metric.space8, alignment: .stretch) {
+                    Label(text: "Society Community", style: .header2)
+                    Label(text: "Use Society to manage your account. Platform profiles export local files.", style: .body)
+                }
+            }
             for (item in vm.fields, key: item.id, id: "preferenceFields", itemHeight: Metric.size44,
-                 width: vm.detailWidth, height: 0, flex: 1, overscan: 1) {
+                 width: vm.detailWidth, height: 0, flex: vm.category == "Integration" ? 0 : 1, overscan: 1) {
                 HStack(spacing: Metric.space8, alignment: .center) {
                     Label(text: item.label, style: .body)
                     if (item.isChoice) {

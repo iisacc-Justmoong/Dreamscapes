@@ -40,7 +40,10 @@ int main() {
             if (count>100) throw std::runtime_error("light worker did not settle");
             auto task=std::move(worker->tasks.front());worker->tasks.erase(worker->tasks.begin());task();(void)loop.poll();
         }};
-        drain();good(find(state,"editorLightTool").activate());
+        drain();good(find(state,"editorAutoEnhanceTool").activate());drain();
+        check(workspace->activePanel.get()=="auto-enhance" && model->canPreview.get() && !document->dirty.get(),
+              "Auto enhance did not analyze the selected image as an uncommitted draft");
+        good(find(state,"editorLightTool").activate());
         (void)take(state->drawing_snapshot({1200,900}));
         check(workspace->activePanel.get()=="light" && model->available.get(),"the editor did not mount the live light panel");
         auto exposure=model->field("exposure");check(bool(exposure),"light exposure control is missing");

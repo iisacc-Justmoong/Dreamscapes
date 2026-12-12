@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/SocietyAccount.md",
-    "sha256": "63b05bc67ddb7011f3058f9904c33a68d78eae07c758aef9df804769ab4bb614",
-    "bytes": 5892,
-    "line_count": 88,
+    "sha256": "07dfd22f64fa3277a6eca963cefca356810bc3986cee1fef531adcd2e8b8b7e2",
+    "bytes": 8672,
+    "line_count": 118,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -39,23 +39,23 @@
       "raw": "\n"
     },
     {
-      "id": "b000003",
       "kind": "paragraph",
-      "raw": "The native Dreamscapes app temporarily defaults to\n`DREAMSCAPES_ENABLE_LICENSE_VERIFICATION=OFF`. In this mode it does not start\na Society license check, display the license gate, or claim a verified grant.\nConfigure `build/` with `-DDREAMSCAPES_ENABLE_LICENSE_VERIFICATION=ON` and\nrebuild and reinstall to restore the policy described below. Running processes\nmust be restarted to use a changed build.\n",
       "start_line": 3,
-      "end_line": 8
+      "end_line": 5,
+      "raw": "현재 네이티브 앱 소스는 Society의 SOC-4 서명 판정과 계정에 동기화된 30일\n체험판을 항상 확인한다. 유효한 유료 권한이나 체험 기간이 없으면 기존 화면은 열람 전용이며,\n권한이 다시 유효해지면 열려 있는 세션에서 쓰기를 복구한다.\n",
+      "id": "b000003"
     },
     {
       "id": "b000004",
       "kind": "blank",
-      "start_line": 9,
-      "end_line": 9,
+      "start_line": 6,
+      "end_line": 6,
       "raw": "\n"
     },
     {
       "kind": "heading",
-      "start_line": 10,
-      "end_line": 10,
+      "start_line": 7,
+      "end_line": 7,
       "raw": "## 현재 네이티브 계정 경로\n",
       "level": 2,
       "title": "현재 네이티브 계정 경로",
@@ -64,45 +64,43 @@
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 11,
-      "end_line": 11,
+      "start_line": 8,
+      "end_line": 8,
       "raw": "\n"
     },
     {
       "kind": "paragraph",
-      "start_line": 12,
-      "end_line": 18,
-      "raw": "검증 ON 구성에서 Dreamscapes는 동일 사용자의 로컬 채널과 iiAccountManager\n`SocietySession`으로 기존 서명된 계정 허가를 비동기 확인한다. 확인 중이거나\n확인에 실패하면 기존 프로젝트와 시작 화면을 열람할 수 있고, 생성·편집·저장·\n내보내기·게시를 제한한다. 이후 활성 세션에 성공 판정이 도착하면 쓰기 권한을\n복원하며, 후속 거부는 보존된 초안을 열람 전용으로 전환한다. 최초 900ms 기한이\n지나도 활성 세션의 후속 결과는 반영한다. 기존 데몬 경로, 계정 자격증명 소유권과\n로컬 계정 토큰 검증은 iiAccountManager와 Society가 담당한다.\n",
+      "start_line": 9,
+      "end_line": 14,
+      "raw": "Dreamscapes는 동일 사용자 로컬 채널의 iiAccountManager `SocietySession`으로\nSociety 데몬에 비동기 확인을 요청하고, 전달받은 SOC-4 토큰의 서명·기기·제품·배포판·\n실제 앱 버전과 유효기간을 검사한다. 연간 권한은 서명된 결제 기한부터 제한되며\n7일 재검증 유예가 그 기한을 늘리지 않는다. 서버가 서명한 `past_due` 재결제 상태는\n기존 정책대로 유효하게 처리한다. 만료·폐기·검증 불가 시 생성·편집·저장·내보내기를\n제한하고 프로젝트 열람은 유지한다. `--iisaccson-stdin`의 생성 요청도 같은 판정을 쓴다.\n",
       "id": "b000007"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 19,
-      "end_line": 19,
+      "start_line": 15,
+      "end_line": 15,
       "raw": "\n"
     },
     {
       "kind": "paragraph",
-      "start_line": 20,
-      "end_line": 25,
-      "raw": "이 구현은 아직 30일 체험판이나 최신 SOC-4 서명 응답의 만료·철회·7일 유예 판정을\n소비하지 않는다. 따라서 계정 허가의 성공만으로 최신 유료 라이선스가 유효하다고\n보장할 수 없고 Dreamscapes #13은 미해결이다. 검증 OFF에서는 라이선스 판정을\n생성하지 않으며 이 경로로 열람 전용 상태를 적용하지 않는다. 실제 계정·갱신·데몬과\nGUI 동작은 이번 자동 검사에서 실행하지 않았다. `--iisaccson-stdin`은 셸 초기화 전에\n실행되므로 이 열람 전용 권한 경계가 아직 적용되지 않는다.\n",
+      "start_line": 16,
+      "end_line": 22,
+      "raw": "서버는 같은 계정·제품·메이저 버전에 하나의 체험 종료 시각을 유지한다. 첫 유효\n계정 확인에서 시작한 30일 뒤가 기본 만료이며, 기존 로컬 체험 기록이 더 이르면 그\n시각을 채택한다. 종료 상태는 되돌릴 수 없고 다른 계정에 결합된 기록은 가져오지 않는다.\nDreamscapes는 SOC-4 응답의 서명된 계정 주체·메이저 버전·만료·종료 상태를 다시\n검증한다. 새 기기에는 최초의 유효한 계정 증명이 필요하며, 먼저 오프라인이면 열람\n전용이다. 확인된 증명의 수명은 최장 7일이지만 체험 만료를 넘기지 않으며 계정 세션과\n로컬 증명 상태 때문에 더 일찍 제한될 수 있다.\n",
       "id": "b000009"
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 26,
-      "end_line": 26,
+      "start_line": 23,
+      "end_line": 23,
       "raw": "\n"
     },
     {
-      "kind": "heading",
-      "start_line": 27,
+      "kind": "paragraph",
+      "start_line": 24,
       "end_line": 27,
-      "raw": "## 이전 전체 차단 경로의 기록\n",
-      "level": 2,
-      "title": "이전 전체 차단 경로의 기록",
+      "raw": "한 기기에만 남아 있던 과거 기록이 나중에 서버에 이관되면 다음 확인부터 모든 기기가\n더 이른 만료를 따른다. 이관 전에 발급된 증명을 쓰는 오프라인 기기는 그 증명의 남은\n수명 또는 기존 만료 중 이른 시각까지 변경을 알 수 없다. 계정 서버와 클라이언트의 변경은\n소스에 반영했으며 운영 서비스나 설치본에는 배포하지 않았다.\n",
       "id": "b000011"
     },
     {
@@ -115,129 +113,217 @@
     {
       "kind": "paragraph",
       "start_line": 29,
-      "end_line": 29,
-      "raw": "아래는 이전 전체 차단 화면 및 당시 테스트의 기록이며 현재 앱의 기본 경로가 아니다.\n",
+      "end_line": 31,
+      "raw": "iOS와 Android에는 이 Society 데몬의 제품 검증 중개 경로가 없으므로 체험 시작과 계정\n동기화가 완성되지 않았다. Android의 현재 iiAccountManager 기본 보안 저장소도 미지원이다.\n모바일에서는 검증 불가 시 열람 전용이며, 모든 플랫폼에서의 사용 가능성을 뜻하지 않는다.\n",
       "id": "b000013"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 30,
-      "end_line": 30,
+      "start_line": 32,
+      "end_line": 32,
       "raw": "\n"
     },
     {
-      "id": "b000015",
       "kind": "paragraph",
-      "start_line": 31,
-      "end_line": 47,
-      "raw": "The macOS and Windows source configurations select iiLicenseManager's LVUI license gate\nand its independent `iiLicenseManager::Presentation` model. Dreamscapes\nprovides the existing account decision and the Society-open command. It does\nnot provide a retry command because a completed decision is fixed until the\nnext launch; the LVUI retry control is therefore disabled and explains that\nthe app must be restarted. If the external native host cannot be mounted, the\nisolated legacy QML view remains as a fallback. That view is embedded from\n`DREAMSCAPES_LICENSEMANAGER_VIEWS_DIR` at build time, first looking under\n`src/Legacy/qml` or the installed `share/iiLicenseManager/legacy/qml` directory.\nThe Windows presenter is source-level integration; its product build and\nwindow/input behavior have not been verified on Windows. `Dreamscapes.LicenseEntry` covers checking, denial and\ngrant states. `Dreamscapes.LicenseEntrySociety`\nchecks the actual account-to-window binding when Society is unavailable and\nrejects a tampered response before a signed grant through a local fixture broker,\nthen verifies that the authorized workspace remains open for the current run.\nThe GUI entry fixtures use temporary containers rather than the user's shared\nstorage. A separate signed-token fixture also checks the account policy.\n"
+      "start_line": 33,
+      "end_line": 37,
+      "raw": "Windows Store판의 실제 PFN이 미정이므로 Society의\n`SOCIETY_DREAMSCAPES_STORE_PACKAGE_FAMILY`에 확정값을 넣기 전에는 Store판 유료\n검증을 완결할 수 없다. 현재 앱 버전 0.3.3은 1.x 라이선스 범위 밖이다. 자동 검사는\n가짜 시계·서명과 작업자를 사용했으며 실제 설치본, 계정, 갱신, 데몬, GUI 또는 운영\n서비스를 실행하지 않았다.\n",
+      "id": "b000015"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 48,
-      "end_line": 48,
-      "raw": "\n"
-    },
-    {
-      "id": "b000017",
-      "kind": "paragraph",
-      "start_line": 49,
-      "end_line": 53,
-      "raw": "The native channel currently supports macOS and Linux; Windows and mobile need\nplatform-specific local transport before this flow can work there. A previously\nsaved direct-browser Dreamscapes credential is no longer read by this account\nmodel, but is not automatically deleted by this change. Network revocation and\ndurable removal of Society's own session remain Society's responsibility.\n"
-    },
-    {
-      "id": "b000018",
-      "kind": "blank",
-      "start_line": 54,
-      "end_line": 54,
-      "raw": "\n"
-    },
-    {
-      "id": "b000019",
-      "kind": "paragraph",
-      "start_line": 55,
-      "end_line": 59,
-      "raw": "The `Dreamscapes.SocietyAccount` fixture checks a signed local grant, denial,\ntampered token, unavailable service and retention after token expiry. A registered URL-handler fixture\nchecks the Society-open command without launching the user's application. This\nis not evidence of a production account, installed app, successful paid\nactivation, shutdown responsiveness or cross-platform operation.\n"
-    },
-    {
-      "id": "b000020",
-      "kind": "blank",
-      "start_line": 60,
-      "end_line": 60,
-      "raw": "\n"
-    },
-    {
-      "id": "b000021",
-      "kind": "paragraph",
-      "start_line": 61,
-      "end_line": 64,
-      "raw": "The independent presentation package, generated LVUI view and Dreamscapes\nbridge were also checked with a fake paint device and an offscreen presenter.\nThose tests do not start the installed application or establish production\nlicense service or visible-window behavior.\n"
-    },
-    {
-      "id": "b000022",
-      "kind": "blank",
-      "start_line": 65,
-      "end_line": 65,
-      "raw": "\n"
-    },
-    {
-      "id": "b000023",
-      "kind": "paragraph",
-      "start_line": 66,
-      "end_line": 79,
-      "raw": "On 2026-11-15 the macOS Dreamscapes target and its app bundle built with the\nindependent presentation package. The global `CPATH` selected an older\niiLocalDiffusion header ahead of the configured package, so the build was run\nwith global C/C++ include-path variables removed and the affected application\nobject was recompiled. The final executable refers to the presentation library\nand no longer directly refers to the old license-client library. This was a\nbuild-tree artifact, not an installation or an application launch.\nA second work session also built the same app bundle during the final rebuild;\nafter that build finished, the executable and bundled library were inspected:\nthe executable refers to the presentation library, the C API symbols are\npresent, and a strict deep code-signature verification passed. This inspection\ndoes not establish visible-window or license-service behavior. The subsequently\nadded C model-lease API was verified in a separate SDK staging package; this\nbundle has not been rebuilt to include that later C API revision.\n"
-    },
-    {
-      "id": "b000024",
-      "kind": "blank",
-      "start_line": 80,
-      "end_line": 80,
-      "raw": "\n"
-    },
-    {
-      "kind": "thematic_break",
-      "start_line": 81,
-      "end_line": 81,
-      "raw": "---\n",
-      "id": "b000025"
-    },
-    {
-      "kind": "paragraph",
-      "start_line": 82,
-      "end_line": 83,
-      "raw": "수정: Codex (GPT-6) · 2026-12-11 12:48 KST · 현재 열람 전용 계정 경로와 과거 차단 기록 구분\n수정: Codex (GPT-6) · 2026-12-11 12:50 KST · 독립 에이전트 명령의 권한 공백 기록\n",
-      "id": "b000026"
-    },
-    {
-      "id": "b000027",
-      "kind": "blank",
-      "start_line": 84,
-      "end_line": 84,
+      "start_line": 38,
+      "end_line": 38,
       "raw": "\n"
     },
     {
       "kind": "heading",
-      "start_line": 85,
-      "end_line": 85,
-      "raw": "## 작성·변경 기록\n",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "## 2026-12-12 자동 검증\n",
       "level": 2,
-      "title": "작성·변경 기록",
-      "id": "b000028"
+      "title": "2026-12-12 자동 검증",
+      "id": "b000017"
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 41,
+      "end_line": 48,
+      "raw": "macOS arm64에서 iiSDKBuilder의 Dreamscapes 앱과 Society 앱·데몬 컴파일 및 링크가\n통과했다. 계정·라이선스 SDK, Society 검증, Dreamscapes 라이선스 정책·시작·문서\n읽기 전용·셸 검사가 통과했으며 계정 서버의 합성 장부 및 HTTP 전달 검사와 서비스\n프로덕션 빌드도 통과했다. 셸 검사는 주입된 체험·만료·갱신 판정을 사용한다. 이 셸 검사는 표시할 창이나 운영 계정을 사용하지 않는다.\n기존 `Dreamscapes.NativeViewApp` 통합 검사는 다른 작업의 제거 대상 소셜 게시 화면이\n목록에 남아 있다는 오류로 라이선스 검사 부분에 도달하기 전에 실패했다. 설치용 패키징도\n서명 정규화 후 서로 다른 `libLVUINative.dylib` 사본이 발견되어 실패했다. 따라서 전체\n회귀 검사와 설치·배포가 성공한 것으로 취급하지 않는다.\n",
+      "id": "b000019"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "## 이전 전체 차단 경로의 기록\n",
+      "level": 2,
+      "title": "이전 전체 차단 경로의 기록",
+      "id": "b000021"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 52,
+      "end_line": 52,
+      "raw": "아래는 이전 전체 차단 화면 및 당시 테스트의 기록이며 현재 앱의 기본 경로가 아니다.\n",
+      "id": "b000023"
+    },
+    {
+      "id": "b000024",
+      "kind": "blank",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "paragraph",
+      "start_line": 54,
+      "end_line": 70,
+      "raw": "The macOS and Windows source configurations select iiLicenseManager's LVUI license gate\nand its independent `iiLicenseManager::Presentation` model. Dreamscapes\nprovides the existing account decision and the Society-open command. It does\nnot provide a retry command because a completed decision is fixed until the\nnext launch; the LVUI retry control is therefore disabled and explains that\nthe app must be restarted. If the external native host cannot be mounted, the\nisolated legacy QML view remains as a fallback. That view is embedded from\n`DREAMSCAPES_LICENSEMANAGER_VIEWS_DIR` at build time, first looking under\n`src/Legacy/qml` or the installed `share/iiLicenseManager/legacy/qml` directory.\nThe Windows presenter is source-level integration; its product build and\nwindow/input behavior have not been verified on Windows. `Dreamscapes.LicenseEntry` covers checking, denial and\ngrant states. `Dreamscapes.LicenseEntrySociety`\nchecks the actual account-to-window binding when Society is unavailable and\nrejects a tampered response before a signed grant through a local fixture broker,\nthen verifies that the authorized workspace remains open for the current run.\nThe GUI entry fixtures use temporary containers rather than the user's shared\nstorage. A separate signed-token fixture also checks the account policy.\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 71,
+      "end_line": 71,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 72,
+      "end_line": 76,
+      "raw": "In that historical implementation the native channel supported macOS and Linux;\nWindows and mobile had no platform-specific local transport. A previously\nsaved direct-browser Dreamscapes credential is no longer read by this account\nmodel, but is not automatically deleted by this change. Network revocation and\ndurable removal of Society's own session remain Society's responsibility.\n",
+      "id": "b000027"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "\n"
     },
     {
       "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 78,
+      "end_line": 82,
+      "raw": "The `Dreamscapes.SocietyAccount` fixture checks a signed local grant, denial,\ntampered token, unavailable service and retention after token expiry. A registered URL-handler fixture\nchecks the Society-open command without launching the user's application. This\nis not evidence of a production account, installed app, successful paid\nactivation, shutdown responsiveness or cross-platform operation.\n"
+    },
+    {
+      "id": "b000030",
       "kind": "blank",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 83,
+      "end_line": 83,
+      "raw": "\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "paragraph",
+      "start_line": 84,
+      "end_line": 87,
+      "raw": "The independent presentation package, generated LVUI view and Dreamscapes\nbridge were also checked with a fake paint device and an offscreen presenter.\nThose tests do not start the installed application or establish production\nlicense service or visible-window behavior.\n"
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 88,
+      "end_line": 88,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "paragraph",
+      "start_line": 89,
+      "end_line": 102,
+      "raw": "On 2026-11-15 the macOS Dreamscapes target and its app bundle built with the\nindependent presentation package. The global `CPATH` selected an older\niiLocalDiffusion header ahead of the configured package, so the build was run\nwith global C/C++ include-path variables removed and the affected application\nobject was recompiled. The final executable refers to the presentation library\nand no longer directly refers to the old license-client library. This was a\nbuild-tree artifact, not an installation or an application launch.\nA second work session also built the same app bundle during the final rebuild;\nafter that build finished, the executable and bundled library were inspected:\nthe executable refers to the presentation library, the C API symbols are\npresent, and a strict deep code-signature verification passed. This inspection\ndoes not establish visible-window or license-service behavior. The subsequently\nadded C model-lease API was verified in a separate SDK staging package; this\nbundle has not been rebuilt to include that later C API revision.\n"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 103,
+      "end_line": 103,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 104,
+      "end_line": 104,
+      "raw": "---\n",
+      "id": "b000035"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 105,
+      "end_line": 108,
+      "raw": "수정: Codex (GPT-6) · 2026-12-11 12:48 KST · 현재 열람 전용 계정 경로와 과거 차단 기록 구분\n수정: Codex (GPT-6) · 2026-12-11 12:50 KST · 독립 에이전트 명령의 권한 공백 기록\n수정: Codex (GPT-6) · 2026-12-12 10:14 KST · Dreamscapes 체험·만료 판정과 검증 범위 반영\n수정: Codex (GPT-6) · 2026-12-12 10:28 KST · 자동 검증과 패키징 제한 기록\n",
+      "id": "b000036"
+    },
+    {
+      "id": "b000037",
+      "kind": "blank",
+      "start_line": 109,
+      "end_line": 109,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 110,
+      "end_line": 110,
+      "raw": "수정: Codex (GPT-6) · 2026-12-12 11:16 KST · 계정별 체험 이력 동기화와 검증 범위 반영\n",
+      "id": "b000038"
+    },
+    {
+      "id": "b000039",
+      "kind": "blank",
+      "start_line": 111,
+      "end_line": 111,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 112,
+      "end_line": 112,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000040"
+    },
+    {
+      "id": "b000041",
+      "kind": "blank",
+      "start_line": 113,
+      "end_line": 113,
       "raw": "\n"
     },
     {
       "kind": "list",
-      "start_line": 87,
-      "end_line": 88,
-      "raw": "- 변경: Codex | 2026-12-11T12:48:26+09:00 | 검증 ON의 후속 판정과 미완료 SOC-4·체험판 한계 기록\n- 변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시\n",
+      "start_line": 114,
+      "end_line": 118,
+      "raw": "- 변경: Codex | 2026-12-11T12:48:26+09:00 | 검증 ON의 후속 판정과 미완료 SOC-4·체험판 한계 기록\n- 변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시\n- 변경: Codex | 2026-12-12T10:14:50+09:00 | Dreamscapes 체험·만료 판정과 검증 범위 반영\n- 변경: Codex | 2026-12-12T10:28:38+09:00 | 라이선스 자동 검사와 미완료 통합 검사·패키징 결과 기록\n- 변경: Codex | 2026-12-12T11:16:41+09:00 | 계정별 체험 이력 동기화와 검증 범위 반영\n",
       "items": [
         {
           "marker": "-",
@@ -248,9 +334,24 @@
           "marker": "-",
           "text": "변경: Codex | 2026-12-11T12:50:46+09:00 | 셸 초기화 전 에이전트 명령의 권한 공백 명시",
           "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-12T10:14:50+09:00 | Dreamscapes 체험·만료 판정과 검증 범위 반영",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-12T10:28:38+09:00 | 라이선스 자동 검사와 미완료 통합 검사·패키징 결과 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-12T11:16:41+09:00 | 계정별 체험 이력 동기화와 검증 범위 반영",
+          "checked": null
         }
       ],
-      "id": "b000030"
+      "id": "b000042"
     }
   ],
   "outline": [
@@ -268,58 +369,73 @@
       "level": 2,
       "title": "현재 네이티브 계정 경로",
       "anchor": "현재-네이티브-계정-경로",
-      "start_line": 10
+      "start_line": 7
     },
     {
-      "block_id": "b000011",
+      "block_id": "b000017",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "2026-12-12 자동 검증",
+      "anchor": "2026-12-12-자동-검증",
+      "start_line": 39
+    },
+    {
+      "block_id": "b000021",
       "parent_id": "b000001",
       "level": 2,
       "title": "이전 전체 차단 경로의 기록",
       "anchor": "이전-전체-차단-경로의-기록",
-      "start_line": 27
+      "start_line": 50
     },
     {
-      "block_id": "b000028",
+      "block_id": "b000040",
       "parent_id": "b000001",
       "level": 2,
       "title": "작성·변경 기록",
       "anchor": "작성변경-기록",
-      "start_line": 85
+      "start_line": 112
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000003",
-        "line": 8,
-        "text": "must be restarted to use a changed build.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
         "block_id": "b000009",
-        "line": 21,
-        "text": "소비하지 않는다. 따라서 계정 허가의 성공만으로 최신 유료 라이선스가 유효하다고",
+        "line": 20,
+        "text": "검증한다. 새 기기에는 최초의 유효한 계정 증명이 필요하며, 먼저 오프라인이면 열람",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000009",
-        "line": 23,
-        "text": "생성하지 않으며 이 경로로 열람 전용 상태를 적용하지 않는다. 실제 계정·갱신·데몬과",
+        "block_id": "b000013",
+        "line": 31,
+        "text": "모바일에서는 검증 불가 시 열람 전용이며, 모든 플랫폼에서의 사용 가능성을 뜻하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000015",
-        "line": 36,
+        "block_id": "b000019",
+        "line": 44,
+        "text": "프로덕션 빌드도 통과했다. 셸 검사는 주입된 체험·만료·갱신 판정을 사용한다. 이 셸 검사는 표시할 창이나 운영 계정을 사용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000019",
+        "line": 48,
+        "text": "회귀 검사와 설치·배포가 성공한 것으로 취급하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000025",
+        "line": 59,
         "text": "the app must be restarted. If the external native host cannot be mounted, the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000021",
-        "line": 63,
+        "block_id": "b000031",
+        "line": 86,
         "text": "Those tests do not start the installed application or establish production",
         "basis": "lexical_match",
         "context": "paragraph"

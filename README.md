@@ -6,7 +6,8 @@
 > view models. On desktop, Files, Assets, Generation History and model choices
 > use the local Society daemon. Supported canvas and still-image files are
 > prepared through the daemon before opening. Image/Video generation, timeline
-> playback and session-authorized publication use their native providers.
+> playback use their native providers. Platform profiles export local files;
+> Society post drafts can be saved, but publishing awaits the Community service.
 > License verification is disabled by default. See [Native view cutover](docs/NativeViewCutover.md)
 > [Native generation view models](docs/NativeDynamicGeneration.md), and
 > [Native editor and workspace view models](docs/NativeDynamicWorkspaces.md).
@@ -797,3 +798,10 @@ Screen state, parameter validation, command planning and list projections use th
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-12 10:40 KST · 플랫폼 내보내기와 Society 초안의 현재 상태 반영
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-12T10:40:58+09:00 | 플랫폼 내보내기와 Society 초안의 현재 상태 반영

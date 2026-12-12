@@ -34,6 +34,18 @@ class InstallTests(unittest.TestCase):
             changed = dict(previous); changed[field] = '0.1.2'
             with self.assertRaises(RuntimeError): module.check_version(previous, changed)
 
+    def test_branded_destination_and_legacy_install_protection(self):
+        app = self.root / 'build' / 'Dreamscapes.app'
+        destination = self.root / 'Applications' / 'iisacc Dreamscapes.app'
+        destination.parent.mkdir()
+        module.validate_install_paths(app, destination)
+        with self.assertRaises(ValueError):
+            module.validate_install_paths(app, destination.with_name('Dreamscapes.app'))
+        legacy = destination.with_name('Dreamscapes.app')
+        legacy.mkdir()
+        with self.assertRaises(RuntimeError):
+            module.validate_install_paths(app, destination)
+
     @unittest.skipUnless(sys.platform == 'darwin', 'macOS atomic exchange')
     def test_atomic_exchange_preserves_both_payloads(self):
         left, right = self.root / 'left', self.root / 'right'

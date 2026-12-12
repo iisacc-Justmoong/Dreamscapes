@@ -24,7 +24,19 @@ EventListener(id: "elementsPanelSurface", width: 0, height: 0, flex: 1, onSizeCh
         if (vm.editable) {
             Label(id: "elementsSelectedName", text: vm.selectedName, style: .caption)
         }
-        Label(text: "Size", style: .body)
+        Label(text: "Transform", style: .body)
+        HStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .center) {
+            VStack(width: vm.fieldWidth, spacing: Metric.space2, alignment: .stretch) {
+                Label(text: "X", style: .caption)
+                InputField(id: "elementsX", text: vm.xText, width: vm.fieldWidth, enabled: vm.editable,
+                           accessibilityName: "Element horizontal position", onEdited: vm.editX, onSubmit: vm.applyProperty)
+            }
+            VStack(width: vm.fieldWidth, spacing: Metric.space2, alignment: .stretch) {
+                Label(text: "Y", style: .caption)
+                InputField(id: "elementsY", text: vm.yText, width: vm.fieldWidth, enabled: vm.editable,
+                           accessibilityName: "Element vertical position", onEdited: vm.editY, onSubmit: vm.applyProperty)
+            }
+        }
         HStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .center) {
             VStack(width: vm.fieldWidth, spacing: Metric.space2, alignment: .stretch) {
                 Label(text: "Width", style: .caption)
@@ -40,6 +52,18 @@ EventListener(id: "elementsPanelSurface", width: 0, height: 0, flex: 1, onSizeCh
         HStack(spacing: Metric.space8, alignment: .center) {
             Label(text: "Constrain proportions", style: .body, flex: 1)
             ToggleSwitch(id: "elementsConstrain", checked: vm.constrained, enabled: vm.editable, onToggled: vm.setConstrained)
+        }
+        HStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .center) {
+            VStack(width: vm.fieldWidth, spacing: Metric.space2, alignment: .stretch) {
+                Label(text: "Rotation", style: .caption)
+                InputField(id: "elementsRotation", text: vm.rotationText, width: vm.fieldWidth, enabled: vm.editable,
+                           accessibilityName: "Element rotation in degrees", onEdited: vm.editRotation, onSubmit: vm.applyProperty)
+            }
+            VStack(width: vm.fieldWidth, spacing: Metric.space2, alignment: .stretch) {
+                Label(text: "Opacity", style: .caption)
+                InputField(id: "elementsOpacity", text: vm.opacityText, width: vm.fieldWidth, enabled: vm.editable,
+                           accessibilityName: "Element opacity percent", onEdited: vm.editOpacity, onSubmit: vm.applyProperty)
+            }
         }
         Label(text: "Appearance", style: .body)
         HStack(spacing: Metric.space8, alignment: .center) {

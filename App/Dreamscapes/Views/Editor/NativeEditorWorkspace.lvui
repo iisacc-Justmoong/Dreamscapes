@@ -1,9 +1,10 @@
 import vm NativeEditorWorkspaceBackend
-@Static let resizeEditor: (Double, Double) -> Void = vm.sizeHandler(Metric.size280, Metric.size22, Metric.space8)
+@Static let resizeEditor: (Double, Double) -> Void = vm.precisionSizeHandler(Metric.size400, Metric.space46, Metric.size32, Metric.space0)
 @Static let resizeEditorCanvas: (Double, Double) -> Void = vm.canvasSizeHandler(Metric.space8)
 EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: resizeEditor) {
     VStack(id: "editorWorkspace", width: vm.width, height: vm.height, spacing: Metric.space4, alignment: .stretch) {
         HStack(spacing: Metric.space8, padding: Metric.space8, alignment: .center) {
+            if (vm.hostAvailable) { LabelButton(id: "editorHome", text: "Home", tone: .default, onClick: vm.goHome) }
             if (vm.hasDocument) {
                 Label(id: "editorDocumentName", text: vm.title, style: .body, flex: 1)
             } else {
@@ -15,6 +16,13 @@ EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: 
             LabelButton(id: "editorOpenFile", text: "Open", tone: .default, enabled: vm.canOpenFile, onClick: vm.openFile)
             LabelButton(id: "editorSaveFile", text: "Save", tone: .default, enabled: vm.canSaveFile, onClick: vm.saveFile)
             LabelButton(id: "editorSaveFileAs", text: "Save as", tone: .default, enabled: vm.canSaveFileAs, onClick: vm.saveFileAs)
+            if (vm.hostAvailable) {
+                HStack(spacing: Metric.space8, alignment: .center) {
+                    LabelButton(id: "editorArtboards", text: "Artboards", tone: .default, onClick: vm.showArtboards)
+                    LabelButton(id: "editorGenerateVideo", text: "Video", tone: .default, enabled: vm.hasDocument, onClick: vm.generateVideo)
+                    LabelButton(id: "editorExport", text: "Export", tone: .default, enabled: vm.hostCanExport, onClick: vm.exportArtboards)
+                }
+            }
             LabelButton(id: "editorPublish", text: "Publish", tone: .default, enabled: vm.hasDocument, onClick: vm.publish)
         }
         if (vm.fileMessage != "") {
@@ -23,7 +31,7 @@ EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: 
         if (vm.historyStatus != "") {
             Label(id: "editorHistoryStatus", text: vm.historyStatus, style: .caption)
         }
-        HStack(id: "editorBody", height: 0, flex: 1, spacing: Metric.space4, alignment: .stretch) {
+        HStack(id: "editorBody", height: 0, flex: 1, spacing: Metric.space0, alignment: .stretch) {
             VStack(id: "editorMain", width: vm.canvasWidth, spacing: 0, alignment: .stretch) {
                 VStack(id: "editorCanvasArea", width: vm.canvasWidth, height: 0, flex: 1, spacing: Metric.space8,
                        padding: Metric.space8, alignment: .stretch) {
@@ -93,40 +101,53 @@ EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: 
                                width: vm.timelineWidth, height: vm.timelineHeight)
                 }
             }
-            VStack(id: "editorToolBar", width: Metric.size22, spacing: Metric.space2, alignment: .center) {
-                IconButton(id: "editorBrushTool", iconName: "brush", width: Metric.size22, height: Metric.size22,
-                           tone: .borderless, enabled: vm.brushAvailable, checkable: false, checked: vm.brushPanelActive,
-                           selectionStyle: .segmented, accessibilityName: "Brush", onClick: vm.showBrushPanel)
+            VStack(id: "editorToolBar", width: Metric.size32, spacing: Metric.space4, topPadding: Metric.space8, alignment: .center) {
                 IconButton(id: "editorElementsTool", iconName: "rectangle", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, checkable: false, checked: vm.elementsPanelActive && !vm.selectingTool, selectionStyle: .segmented,
                            accessibilityName: "Elements", onClick: vm.showElementsPanel)
                 IconButton(id: "editorTextTool", iconName: "text", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, checkable: false, checked: vm.textPanelActive, selectionStyle: .segmented,
                            accessibilityName: "Text", onClick: vm.showTextPanel)
-                IconButton(id: "editorBackgroundTool", iconName: "panel-background-mask", width: Metric.size22, height: Metric.size22,
+                IconButton(id: "editorFileTool", iconName: "document-properties", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, checkable: false, checked: vm.filePanelActive, selectionStyle: .segmented,
+                           accessibilityName: "File", onClick: vm.showFilePanel)
+                IconButton(id: "editorBackgroundTool", iconName: "background", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, checkable: false, checked: vm.backgroundPanelActive, selectionStyle: .segmented,
                            accessibilityName: "Background", onClick: vm.showMaskPanel)
                 IconButton(id: "editorAudioTool", iconName: "audio-track", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, enabled: vm.audioAvailable, checkable: false, checked: vm.audioPanelActive,
                            selectionStyle: .segmented, accessibilityName: "Audio track", onClick: vm.showAudioPanel)
-                IconButton(id: "editorLightTool", iconName: "adjustment", width: Metric.size22, height: Metric.size22,
-                           tone: .borderless, enabled: vm.lightAvailable, checkable: false, checked: vm.lightPanelActive,
-                           selectionStyle: .segmented, accessibilityName: "Light adjustment", onClick: vm.showLightPanel)
-                IconButton(id: "editorEffectsTool", iconName: "adjustment", width: Metric.size22, height: Metric.size22,
-                           tone: .borderless, enabled: vm.effectsAvailable, checkable: false, checked: vm.effectsPanelActive,
-                           selectionStyle: .segmented, accessibilityName: "Effects", onClick: vm.showEffectsPanel)
-                IconButton(id: "editorFileTool", iconName: "document-properties", width: Metric.size22, height: Metric.size22,
-                           tone: .borderless, checkable: false, checked: vm.filePanelActive, selectionStyle: .segmented,
-                           accessibilityName: "File", onClick: vm.showFilePanel)
                 IconButton(id: "editorCanvasTool", iconName: "canvas-size", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, checkable: false, checked: vm.canvasPanelActive, selectionStyle: .segmented,
                            accessibilityName: "Canvas", onClick: vm.showCanvasPanel)
+                if (vm.hostAvailable) {
+                    IconButton(id: "editorGenerateTool", iconName: "spark", width: Metric.size22, height: Metric.size22,
+                               tone: .borderless, enabled: vm.hasDocument, accessibilityName: "Generate image", onClick: vm.generateImage)
+                }
                 IconButton(id: "editorLayerTool", iconName: "panel-layers-stack", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, checkable: false, checked: vm.layerPanelActive, selectionStyle: .segmented,
                            accessibilityName: "Layers", onClick: vm.showLayerPanel)
                 IconButton(id: "editorSelectTool", iconName: "direct-select", width: Metric.size22, height: Metric.size22,
                            tone: .borderless, checkable: false, checked: vm.selectingTool && vm.elementsPanelActive, selectionStyle: .segmented,
                            accessibilityName: "Select", onClick: vm.showSelectTool)
+                IconButton(id: "editorLightTool", iconName: "color", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, enabled: vm.lightAvailable, checkable: false, checked: vm.activePanel == "light",
+                           selectionStyle: .segmented, accessibilityName: "Color", onClick: vm.showLightPanel)
+                IconButton(id: "editorEffectsTool", iconName: "effect-stack", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, enabled: vm.effectsAvailable, checkable: false, checked: vm.effectsPanelActive,
+                           selectionStyle: .segmented, accessibilityName: "Effects", onClick: vm.showEffectsPanel)
+                IconButton(id: "editorBrushTool", iconName: "brush", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, enabled: vm.brushAvailable, checkable: false, checked: vm.brushPanelActive && !vm.eraserPanelActive,
+                           selectionStyle: .segmented, accessibilityName: "Brush", onClick: vm.showBrushPanel)
+                IconButton(id: "editorAutoEnhanceTool", iconName: "auto-tone", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, enabled: vm.lightAvailable, checkable: false, checked: vm.activePanel == "auto-enhance",
+                           selectionStyle: .segmented, accessibilityName: "Auto enhance", onClick: vm.showAutoEnhancePanel)
+                IconButton(id: "editorMaskingTool", iconName: "layer-mask", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, checkable: false, checked: vm.maskPanelActive,
+                           selectionStyle: .segmented, accessibilityName: "Masking", onClick: vm.showMaskPanel)
+                IconButton(id: "editorEraserTool", iconName: "eraser", width: Metric.size22, height: Metric.size22,
+                           tone: .borderless, enabled: vm.brushAvailable, checkable: false, checked: vm.eraserPanelActive,
+                           selectionStyle: .segmented, accessibilityName: "Eraser", onClick: vm.showEraserPanel)
             }
             VStack(id: "editorLayersSlot", width: vm.panelWidth, spacing: 0, alignment: .stretch) {
                 NativeView(id: "editorPanelView", source: vm.panelView, width: vm.panelWidth, height: 0, flex: 1)

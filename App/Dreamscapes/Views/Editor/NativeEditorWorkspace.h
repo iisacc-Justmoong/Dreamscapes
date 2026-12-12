@@ -28,6 +28,12 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     struct FileActions {
         std::function<ii::core::Result<void>()> open,save,saveAs;
     };
+    // The application owns these actions and their subscriptions. The editor
+    // only invokes them while their corresponding document view is mounted.
+    struct HostActions {
+        std::function<ii::core::Result<void>()> home,artboards,exportArtboards,generateImage,generateVideo;
+        ii::core::ObservableSubscription inspector,selection,exportAvailability;
+    };
     static std::shared_ptr<WorkspaceModel> create(std::shared_ptr<native::DocumentSession>);
     void setPublishHandler(std::function<ii::core::Result<void>()> handler) {publish_=std::move(handler);}
     void setFramePresenter(std::shared_ptr<FramePresenter>);
@@ -41,6 +47,14 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     void setVisible(bool);
     void canvasSizeChanged(double,double,double handleSize);
     void setFileModel(std::shared_ptr<native::CanvasFileModel>,FileActions);
+    void setHostActions(std::shared_ptr<HostActions>);
+    void clearHostActions(const std::shared_ptr<HostActions> &expected);
+    void setExternalPanel(std::shared_ptr<ii::gui::NativeViewSource>);
+    void goHome();
+    void showArtboards();
+    void exportArtboards();
+    void generateImage();
+    void generateVideo();
     void openFile();
     void saveFile();
     void saveFileAs();
@@ -60,6 +74,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     void showReplacePanel();
     void showAudioPanel();
     void showLightPanel();
+    void showAutoEnhancePanel();
     void showEffectsPanel();
     void showBrushPanel();
     void showEraserPanel();
@@ -83,8 +98,10 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     ii::core::Observable<double> previewWidth{1},previewHeight{1};
     ii::core::Observable<bool> canPrevious{false},canNext{false},canPlay{false},hasFrame{false};
     ii::core::Observable<bool> canOpenFile{false},canSaveFile{false},canSaveFileAs{false};
+    ii::core::Observable<bool> hostAvailable{false},hostCanExport{false};
+    ii::core::Observable<std::shared_ptr<ii::gui::NativeViewSource>> externalPanel;
     ii::core::Observable<bool> filePanelActive{false},layerPanelActive{true},canvasPanelActive{false},elementsPanelActive{false},maskPanelActive{false};
-    ii::core::Observable<bool> backgroundPanelActive{false},textPanelActive{false};
+    ii::core::Observable<bool> backgroundPanelActive{false},backgroundAvailable{false},textPanelActive{false};
     ii::core::Observable<std::shared_ptr<BackgroundPanelModel>> backgroundPanel;
     ii::core::Observable<bool> audioPanelActive{false},audioAvailable{false};
     ii::core::Observable<std::shared_ptr<AudioPanelModel>> audioPanel;
@@ -129,6 +146,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     ii::core::ObservableSubscription fileBusyObserver_,fileSaveObserver_,fileSaveAsObserver_,fileStatusObserver_,fileErrorObserver_,dirtyObserver_;
     std::shared_ptr<native::CanvasFileModel> fileModel_;
     FileActions fileActions_;
+    std::shared_ptr<HostActions> hostActions_;
     std::shared_ptr<FramePresenter> framePresenter_;
     std::shared_ptr<HistogramModel> histogram_;
     std::shared_ptr<TimelinePlayback> playback_;

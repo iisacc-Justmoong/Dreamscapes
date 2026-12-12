@@ -1,6 +1,7 @@
 #pragma once
 #include "Dreamscapes/Native/NativeDocumentSession.h"
 #include <iiSocialIntegration>
+#include <iiGUI>
 #include <Render/AsyncFrameRenderQueue.h>
 #include <iiSDKCore>
 #include <atomic>
@@ -20,6 +21,8 @@ struct PublicationMediaLimits final {
 struct PublicationStaging;
 struct PreparedPublicationMedia final {
     iiSocialIntegration::ReviewSource source;
+    // Bounded, worker-produced previews share the staging lease's lifetime.
+    std::vector<std::shared_ptr<const ii::gui::RasterImage>> thumbnails;
     std::shared_ptr<PublicationStaging> staging;
     iiSharedCanvas::FrameIndex frame=0;
 };

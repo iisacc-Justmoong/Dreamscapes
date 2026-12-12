@@ -1,5 +1,7 @@
 #include "NativeSocietyLicense.h"
+#include "NativePaidLicense.h"
 #include <iiAccountManager/SocietySession.h>
+#include <chrono>
 #include <exception>
 #include <mutex>
 #include <optional>
@@ -8,11 +10,30 @@
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
 #endif
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <appmodel.h>
+#endif
 
 namespace dreamscapes::native {
 namespace {
 using ii::core::ErrorCode;
 using namespace iisacc::accounts::native;
+std::string currentEdition() {
+#if defined(_WIN32)
+    UINT32 length=0;
+    return GetCurrentPackageFullName(&length,nullptr)==ERROR_INSUFFICIENT_BUFFER ? "store" : "direct";
+#else
+    return "direct";
+#endif
+}
+std::int64_t wallTime() {
+    return std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
 class SocietyProbe final : public LicenseProbe,public std::enable_shared_from_this<SocietyProbe> {
     struct DeviceMailbox final {
         std::mutex mutex;
@@ -22,8 +43,10 @@ class SocietyProbe final : public LicenseProbe,public std::enable_shared_from_th
         bool ready=false,closed=false;
     };
   public:
-    SocietyProbe(ii::runtime::EventLoop &loop,std::function<bool(ii::runtime::Task)> worker,std::string version)
-        :loop_(loop),sender_(loop.sender()),worker_(std::move(worker)),version_(std::move(version)) {
+    SocietyProbe(ii::runtime::EventLoop &loop,std::function<bool(ii::runtime::Task)> worker,std::string version,
+        std::optional<SocietyTrialEvidence> trialEvidence)
+        :loop_(loop),sender_(loop.sender()),worker_(std::move(worker)),version_(std::move(version)),
+         trialEvidence_(std::move(trialEvidence)) {
         if (!worker_ || version_.empty()) throw std::invalid_argument("Society license requires a worker and version");
     }
     ii::core::Result<void> start(Completion completion) override {
@@ -83,20 +106,47 @@ class SocietyProbe final : public LicenseProbe,public std::enable_shared_from_th
         if (!active_) return;
         if (!device || device->id.size()!=64) {finish({false,false,"device_identity_unavailable",{}});return;}
         try {
-            session_=std::make_unique<SocietySession>(loop_,SocietySessionOptions{.product_id="dreamscapes",.device=std::move(*device)});
+            deviceId_=device->id;edition_=currentEdition();
+            session_=std::make_unique<SocietySession>(loop_,SocietySessionOptions{
+                .product_id="dreamscapes",.device=std::move(*device),.edition=edition_,.app_version=version_,
+                .account_trial=true,.trial_evidence=trialEvidence_});
             const std::weak_ptr<SocietyProbe> weak=shared_from_this();
             session_->changed=[weak](SocietySessionSnapshot value) {
-                if (auto self=weak.lock();self && !value.checking)
-                    self->finish({value.connected,value.licensed,std::move(value.code),std::move(value.subject)});
+                if (auto self=weak.lock();self && !value.checking) self->project(std::move(value));
             };
             session_->refresh(false);
         } catch (...) {finish({false,false,"society_unavailable",{}});}
+    }
+    void project(SocietySessionSnapshot value) {
+        if (value.code=="society_account_required" || value.code=="sign_in_required") {
+            finish({false,false,value.code,{}});return;
+        }
+        const auto checked=verifyPaidLicense(value.local_token,deviceId_,edition_,version_,wallTime(),
+            iisacc::licensing::owned::trusted_keys(),value.subject);
+        if (checked.state==PaidLicenseState::restricted) {
+            finish({value.connected,false,checked.code,std::move(value.subject),false,true,checked.expiresAt});return;
+        }
+        if (checked.state==PaidLicenseState::notOwned) {
+            finish({value.connected,false,checked.code,std::move(value.subject),false,false,checked.expiresAt});return;
+        }
+        if (checked.state==PaidLicenseState::trial && value.connected &&
+            (value.license_state=="verified" || value.license_state=="grace") &&
+            value.restricted_reason=="not_owned") {
+            finish({true,false,"trial_active",checked.subject,true,false,checked.expiresAt,checked.trialEndsAt});return;
+        }
+        if (checked.state==PaidLicenseState::granted && value.connected && !value.restricted &&
+            (value.license_state=="verified" || value.license_state=="grace")) {
+            finish({true,true,"licensed",std::move(value.subject),false,false,checked.expiresAt});return;
+        }
+        finish({value.connected,false,value.restricted ? value.restricted_reason :
+            (value.code.empty()?"verification_unavailable":value.code),value.connected?std::move(value.subject):std::string{}});
     }
     const std::thread::id owner_=std::this_thread::get_id();
     ii::runtime::EventLoop &loop_;
     ii::runtime::EventLoop::Sender sender_;
     std::function<bool(ii::runtime::Task)> worker_;
-    std::string version_;
+    std::string version_,deviceId_,edition_;
+    std::optional<SocietyTrialEvidence> trialEvidence_;
     Completion completion_;
     std::shared_ptr<DeviceMailbox> mailbox_;
     ii::runtime::TaskToken wake_;
@@ -105,7 +155,8 @@ class SocietyProbe final : public LicenseProbe,public std::enable_shared_from_th
 };
 }
 std::shared_ptr<LicenseProbe> societyLicenseProbe(ii::runtime::EventLoop &loop,
-    std::function<bool(ii::runtime::Task)> worker,std::string version) {
-    return std::make_shared<SocietyProbe>(loop,std::move(worker),std::move(version));
+    std::function<bool(ii::runtime::Task)> worker,std::string version,
+    std::optional<SocietyTrialEvidence> trialEvidence) {
+    return std::make_shared<SocietyProbe>(loop,std::move(worker),std::move(version),std::move(trialEvidence));
 }
 }

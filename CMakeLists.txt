@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.31)
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/single-app/Defaults.cmake")
-project(Dreamscapes VERSION 0.3.2 LANGUAGES CXX)
+project(Dreamscapes VERSION 0.3.3 LANGUAGES CXX)
+set(IISDKBUILDER_INSTALL_NAME "iisacc Dreamscapes" CACHE STRING "Installed application name")
 option(DREAMSCAPES_NATIVE_FOUNDATION_ONLY "Build and test the Qt-free native view-model foundation (no application)" OFF)
 option(DREAMSCAPES_NATIVE_VIEW_APP "Build the simplified LVUI and iiGUI application" ON)
 if(DREAMSCAPES_NATIVE_FOUNDATION_ONLY OR DREAMSCAPES_NATIVE_VIEW_APP)

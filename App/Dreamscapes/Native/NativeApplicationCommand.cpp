@@ -9,7 +9,7 @@ std::optional<ApplicationCommandResult> applicationCommand(std::span<const std::
     // Finder may supply its process serial number to an app bundle.
     if (args.size()==1 && args[0].starts_with("-psn_")) return {};
     if (args.size()==1 && args[0]=="--help")
-        return ApplicationCommandResult{0,"Dreamscapes\n  --list-views       List the compiled LVUI replacement views\n  --list-remake-views  List the Figma remake design inventory as JSON\n  --view KEY|PATH    Open a native view, for example image or an LVUI path\n  --hello-world      Open the native LVUI Hello World window\n  --iisaccson-stdin  Request the Society daemon's resident model (desktop)\n  --help             Show this help\n"};
+        return ApplicationCommandResult{0,"Dreamscapes\n  --list-views       List the compiled LVUI replacement views\n  --list-remake-views  List the Figma remake design inventory as JSON\n  --view KEY|PATH    Open a native view, for example image or an LVUI path\n  --hello-world      Open the native LVUI Hello World window\n  --iisaccson-stdin  Request the Society daemon's resident model (desktop)\n  --publishing-forget PROVIDER  Remove a legacy local publishing grant\n  --help             Show this help\n"};
     if (args.size()==1 && args[0]=="--list-remake-views")
         return ApplicationCommandResult{0,std::string(remakeInventoryJson)};
     if (args.size()==1 && args[0]=="--hello-world")

@@ -114,10 +114,10 @@ int main() {
         shell->setCanvasFilePicker([](auto,auto) -> ii::core::Result<void> {throw std::runtime_error("picker failure");});
         check(!panel->chooseFile() && panel->status.get().find("picker")!=std::string::npos && !panel->busy.get(),
               "a throwing native picker did not return a recoverable error");
-        good(shell->navigate("publish"));good(shell->publishingWorkspace()->select("x"));drain();
-        check(shell->publishingWorkspace()->plannedPosts.get()==1 &&
-              std::filesystem::is_regular_file(shell->publishingWorkspace()->plan().posts.front().post.media.front().localFile),
-              "the application did not connect current canvas media to publication review");
+        good(shell->navigate("publish"));drain();
+        check(shell->publishingWorkspace()->hasFrame.get() && shell->publishingWorkspace()->renderedFrame.get() &&
+              !shell->publishingWorkspace()->canPublish.get(),
+              "the Society draft did not show the canvas or incorrectly enabled an unavailable community service");
         shell->disconnectFrameRenderer();
     } catch (const std::exception &error) {std::cerr<<error.what()<<'\n';return 1;}
 }

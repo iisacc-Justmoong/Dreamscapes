@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <numbers>
 #include <optional>
 #include <stdexcept>
 #include <type_traits>
@@ -48,6 +49,15 @@ std::optional<double> number(std::string_view text) {
         return std::nullopt;
     return value;
 }
+std::optional<double> finiteNumber(std::string_view text,double minimum,double maximum) {
+    const auto first=text.find_first_not_of(" \t\r\n"),last=text.find_last_not_of(" \t\r\n");
+    if (first==std::string_view::npos) return std::nullopt;
+    text=text.substr(first,last-first+1);double value=0;
+    const auto parsed=std::from_chars(text.data(),text.data()+text.size(),value);
+    if (parsed.ec!=std::errc{} || parsed.ptr!=text.data()+text.size() || !std::isfinite(value) || value<minimum || value>maximum)
+        return std::nullopt;
+    return value;
+}
 }
 ElementsPanelModel::ElementsPanelModel(std::shared_ptr<native::DocumentSession> document):document_(std::move(document)) {
     if (!document_) throw std::invalid_argument("Elements panel requires a document session");
@@ -70,7 +80,7 @@ void ElementsPanelModel::setVisible(bool value) {
     if (shapeTool_) shapeTool_->setVisible(value && !shapeTool_->selecting.get());
     if (visible_) synchronize();
     else {
-        currentId_.clear();edited_=Edited::none;fillEdited_=false;if (synchronizing_) pending_=true;
+        currentId_.clear();edited_=Edited::none;property_=Property::none;fillEdited_=false;if (synchronizing_) pending_=true;
         (void)editable.set(false);if (!visible_) (void)fillEditable.set(false);
     }
 }
@@ -92,7 +102,7 @@ void ElementsPanelModel::synchronize() {
             const auto value=vectorGeometry(doc,id);
             const auto fill=value?solidFill(doc,id):std::nullopt;
             const auto name=layer?layerProperties(*layer).name:std::string{};
-            currentId_=value?id:std::string{};currentGeneration_=gen;edited_=Edited::none;fillEdited_=false;
+            currentId_=value?id:std::string{};currentGeneration_=gen;edited_=Edited::none;property_=Property::none;fillEdited_=false;
             (void)editable.set(bool(value));if (pending_) continue;
             (void)fillEditable.set(bool(fill));if (pending_) continue;
             (void)selectedName.set(name);if (pending_) continue;
@@ -102,12 +112,69 @@ void ElementsPanelModel::synchronize() {
             if (pending_) continue;
             (void)heightText.set(value?format(value->height):std::string{});
             if (pending_) continue;
+            const auto x=value?value->transform.translationX+value->transform.m11*value->box.left+value->transform.m21*value->box.top:0;
+            const auto y=value?value->transform.translationY+value->transform.m12*value->box.left+value->transform.m22*value->box.top:0;
+            (void)xText.set(value?format(x):std::string{});if (pending_) continue;
+            (void)yText.set(value?format(y):std::string{});if (pending_) continue;
+            (void)rotationText.set(value?format(std::atan2(value->transform.m12,value->transform.m11)*180/std::numbers::pi):std::string{});if (pending_) continue;
+            (void)opacityText.set(value && layer?format(layerProperties(*layer).opacity*100):std::string{});if (pending_) continue;
             (void)fillText.set(fill?(fill->mixed?std::string("Mixed"):fillHex(fill->argb)):std::string{});
             if (pending_) continue;
             (void)status.set(value?std::string{}:"Select a resizable static vector layer without motion");
         } while (pending_);
         synchronizing_=false;
     } catch (...) {synchronizing_=false;throw;}
+}
+ii::core::Result<void> ElementsPanelModel::editX(std::string value) {
+    if (auto valid=writable();!valid) return valid;
+    if (!editable.get() || value.size()>64) return ii::core::fail(ErrorCode::invalid_argument,"Select an editable vector and enter a valid position");
+    property_=Property::x;(void)xText.set(std::move(value));return {};
+}
+ii::core::Result<void> ElementsPanelModel::editY(std::string value) {
+    if (auto valid=writable();!valid) return valid;
+    if (!editable.get() || value.size()>64) return ii::core::fail(ErrorCode::invalid_argument,"Select an editable vector and enter a valid position");
+    property_=Property::y;(void)yText.set(std::move(value));return {};
+}
+ii::core::Result<void> ElementsPanelModel::editRotation(std::string value) {
+    if (auto valid=writable();!valid) return valid;
+    if (!editable.get() || value.size()>64) return ii::core::fail(ErrorCode::invalid_argument,"Select an editable vector and enter a valid rotation");
+    property_=Property::rotation;(void)rotationText.set(std::move(value));return {};
+}
+ii::core::Result<void> ElementsPanelModel::editOpacity(std::string value) {
+    if (auto valid=writable();!valid) return valid;
+    if (!editable.get() || value.size()>64) return ii::core::fail(ErrorCode::invalid_argument,"Select an editable vector and enter a valid opacity");
+    property_=Property::opacity;(void)opacityText.set(std::move(value));return {};
+}
+ii::core::Result<void> ElementsPanelModel::applyProperty() {
+    if (auto valid=writable();!valid) return valid;
+    if (!visible_ || !editable.get() || !document_->hasCurrentLayerSelection() || currentId_!=document_->selectedLayer.get() ||
+        currentGeneration_!=document_->documentGeneration.get()) return ii::core::fail(ErrorCode::closed,"Select an editable vector layer");
+    if (property_==Property::none) return {};
+    const auto current=vectorGeometry(document_->document(),currentId_);
+    const auto property=property_;
+    const auto &text=property==Property::x?xText.get():property==Property::y?yText.get():property==Property::rotation?rotationText.get():opacityText.get();
+    const auto input=finiteNumber(text,property==Property::opacity?0:-1000000,property==Property::opacity?100:1000000);
+    if (!current || !input) {synchronize();(void)status.set("Enter a finite value within the supported range");return ii::core::fail(ErrorCode::invalid_argument,status.get());}
+    ii::core::Result<void> result;
+    if (property==Property::opacity) result=document_->setLayerOpacity(currentId_,*input/100);
+    else {
+        auto transform=current->transform;
+        const auto x=transform.translationX+transform.m11*current->box.left+transform.m21*current->box.top;
+        const auto y=transform.translationY+transform.m12*current->box.left+transform.m22*current->box.top;
+        if (property==Property::x) transform.translationX+=*input-x;
+        else if (property==Property::y) transform.translationY+=*input-y;
+        else {
+            const auto delta=*input*std::numbers::pi/180-std::atan2(transform.m12,transform.m11);
+            const auto c=std::cos(delta),s=std::sin(delta);const auto old=transform;
+            transform.m11=c*old.m11-s*old.m12;transform.m12=s*old.m11+c*old.m12;
+            transform.m21=c*old.m21-s*old.m22;transform.m22=s*old.m21+c*old.m22;
+            transform.translationX=x-transform.m11*current->box.left-transform.m21*current->box.top;
+            transform.translationY=y-transform.m12*current->box.left-transform.m22*current->box.top;
+        }
+        result=document_->setLayerTransform(currentId_,transform);
+    }
+    if (!result) {(void)status.set(result.error().message);return result;}
+    synchronize();return {};
 }
 ii::core::Result<void> ElementsPanelModel::editWidth(std::string value) {
     if (auto valid=writable();!valid) return valid;

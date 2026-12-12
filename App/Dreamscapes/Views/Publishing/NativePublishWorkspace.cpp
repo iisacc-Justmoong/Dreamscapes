@@ -1,4 +1,5 @@
 #include "NativePublishWorkspace.h"
+#include "NativeBufferClient.h"
 #include "NativePublishMedia.h"
 #include "Dreamscapes/Views/Editor/NativeEditorFrame.h"
 #include <algorithm>
@@ -131,10 +132,10 @@ std::shared_ptr<WorkspaceModel> WorkspaceModel::create(std::shared_ptr<native::D
 void WorkspaceModel::start() {
     const std::weak_ptr<WorkspaceModel> weak=shared_from_this();
     documentRevision_=document_->revision.observe([weak](const auto &,std::uint64_t) {
-        if (auto model=weak.lock()) model->synchronizeMetadata();
+        if (auto model=weak.lock()) {model->selectedPinterestPins_.clear();model->synchronizeMetadata();}
     });
     auto invalidate=[weak](const auto &,std::uint64_t) {
-        if (auto model=weak.lock()) {model->source_.reset(); model->rebuild();}
+        if (auto model=weak.lock()) {model->selectedPinterestPins_.clear();model->source_.reset(); model->rebuild();}
     };
     documentVisual_=document_->visualRevision.observe(invalidate);
     documentGeneration_=document_->documentGeneration.observe(invalidate);
@@ -217,7 +218,7 @@ ii::core::Result<void> WorkspaceModel::saveDraft() {
 ii::core::Result<void> WorkspaceModel::setReviewSource(iiSocialIntegration::ReviewSource source) {
     if (auto valid=writable(); !valid) return valid;
     if (!document_->hasDocument.get()) return ii::core::fail(ErrorCode::closed,"No canvas document is open");
-    source_=std::move(source); synchronizeMetadata(); return {};
+    selectedPinterestPins_.clear();source_=std::move(source); synchronizeMetadata(); return {};
 }
 ii::core::Result<void> WorkspaceModel::setThreaded(bool value) {
     if (auto valid=writable(); !valid) return valid;
@@ -229,11 +230,18 @@ ii::core::Result<void> WorkspaceModel::setThreaded(bool value) {
 }
 void WorkspaceModel::setPublicationService(std::shared_ptr<PublicationService> service) {
     if (!writable()) return;
-    publicationAccounts_={};publicationBusy_={};publicationStatus_={};publicationOutcomes_={};
+    selectedPinterestPins_.clear();
+    publicationAccounts_={};publicationVerification_={};publicationBusy_={};publicationStatus_={};publicationOutcomes_={};publicationReconciliation_={};
     publicationService_=std::move(service);
     if (publicationService_) {
         const std::weak_ptr<WorkspaceModel> weak=shared_from_this();
         publicationAccounts_=publicationService_->accountsRevision.observe([weak](const auto &,std::uint64_t) {
+            if (auto model=weak.lock()) {
+                model->selectedPinterestPins_.clear();
+                if (model->platformKey_=="pinterest") model->rebuild();else model->synchronizePublication();
+            }
+        });
+        publicationVerification_=publicationService_->verificationRevision.observe([weak](const auto &,std::uint64_t) {
             if (auto model=weak.lock()) model->synchronizePublication();
         });
         publicationBusy_=publicationService_->busy.observe([weak](const auto &,std::uint64_t) {
@@ -245,8 +253,11 @@ void WorkspaceModel::setPublicationService(std::shared_ptr<PublicationService> s
         publicationOutcomes_=publicationService_->outcomes.observe([weak](const auto &,std::uint64_t) {
             if (auto model=weak.lock()) model->synchronizePublication();
         });
+        publicationReconciliation_=publicationService_->reconciliationRevision.observe([weak](const auto &,std::uint64_t) {
+            if (auto model=weak.lock()) model->synchronizePublication();
+        });
     } else (void)publicationStatus.set({});
-    synchronizePublication();
+    if (platformKey_=="pinterest") rebuild();else synchronizePublication();
 }
 ii::core::Result<std::vector<PublicationRequest>> WorkspaceModel::publicationRequests() const {
     if (document_->readOnly.get())
@@ -259,6 +270,10 @@ ii::core::Result<std::vector<PublicationRequest>> WorkspaceModel::publicationReq
     for (const auto &target:targets.get()) {
         if (!target->included.get()) continue;
         const auto platform=iiSocialIntegration::platform(target->id);
+        if (!automaticPublishingAllowed(target->id))
+            return ii::core::fail(ErrorCode::unsupported,"Manual targets must be posted on their platform; deselect them for automatic publishing");
+        if (publicationService_->requiresReconciliation(target->id))
+            return ii::core::fail(ErrorCode::unsupported,"Check the previous result on the provider before retrying");
         if (!platform || !target->official || !publicationService_->hasAccount(target->id))
             return ii::core::fail(ErrorCode::unsupported,"A selected target requires a supported connected account");
         auto configured=destinationOptions(snapshot.get(),target->id,*platform);
@@ -268,6 +283,15 @@ ii::core::Result<std::vector<PublicationRequest>> WorkspaceModel::publicationReq
         auto plan=iiSocialIntegration::planPublication(*platform,source,configured.options);
         if (!plan.ready() || !plan.scheduledAt.empty())
             return ii::core::fail(ErrorCode::unsupported,"Resolve the selected target's publication review");
+        if (target->id=="pinterest") {
+            if (selectedPinterestPins_.size()!=plan.posts.size())
+                return ii::core::fail(ErrorCode::unsupported,"Choose the Pinterest Pins to publish in Review");
+            std::vector<iiSocialIntegration::PlannedPost> chosen;
+            for (std::size_t index=0;index<plan.posts.size();++index)
+                if (selectedPinterestPins_[index]) chosen.push_back(std::move(plan.posts[index]));
+            if (chosen.empty()) return ii::core::fail(ErrorCode::unsupported,"Choose the Pinterest Pins to publish in Review");
+            plan.posts=std::move(chosen);
+        }
         requests.push_back({target->id,std::move(plan)});
     }
     if (requests.empty()) return ii::core::fail(ErrorCode::invalid_argument,"Select a publication target");
@@ -277,20 +301,54 @@ void WorkspaceModel::synchronizePublication() {
     if (!writable()) return;
     const auto result=publicationService_?publicationService_->outcomes.get():nullptr;
     for (const auto &target:targets.get()) {
-        (void)target->accountStatus.set(!target->official?"Publishing unavailable":
-            publicationService_ && publicationService_->hasAccount(target->id)?"Account configured":"Connect an account");
+        const bool needsConfirmation=publicationService_ && publicationService_->requiresReconciliation(target->id);
+        (void)target->needsConfirmation.set(needsConfirmation);
+        const auto verification=publicationService_?publicationService_->verification(target->id):PublishingVerification{};
+        (void)target->accountStatus.set(!automaticPublishingAllowed(target->id)?"Manual publishing · export media and open the platform":
+            publicationService_ && publicationService_->hasAccount(target->id)?
+                (verification.summary.empty()?"Account configured · not checked":verification.summary):"Connect an account");
         std::string message;
         if (result) {
             const auto found=std::ranges::find_if(*result,[&](const auto &item){return item.id==target->id;});
             if (found!=result->end()) {
                 message=found->message;
-                if (found->needsReconciliation) message+=" · Check the provider before retrying";
+                if (needsConfirmation) message+=" · Check the provider before retrying";
                 if (found->completed>1) message+=" · "+std::to_string(found->completed)+" posts";
             }
         }
         (void)target->resultStatus.set(std::move(message));
     }
     (void)canPublish.set(bool(publicationRequests()));
+    const bool selectedPin=platformKey_!="pinterest" ||
+        (selectedPinterestPins_.size()==1 && selectedPinterestPins_.front());
+    (void)canPublishToBuffer.set(!document_->readOnly.get() && bufferAvailable_ && bool(bufferPublish_) &&
+        bufferPlatform_==platformKey_ && platformKey_!="pinterest" && platformKey_!="youtube" &&
+        bufferPlanSupported(plan_) && selectedPin && bool(mediaLease_));
+    (void)canExportManual.set(!document_->readOnly.get() && bool(manualExport_) && manualExportAvailable_ && !manualExportBusy_ &&
+        source_.has_value() && bool(mediaLease_) && !source_->post.media.empty());
+    (void)canOpenPlatform.set(bool(openPlatform_) && !manualPublishingUrl(platformKey_).empty());
+    (void)canCopyCaption.set(!document_->readOnly.get() && bool(copyCaption_) && manualPublishingCaption(plan_).has_value());
+    for (const auto &row:plannedPostViews.get())
+        (void)row->canCopy.set(!document_->readOnly.get() && bool(copyCaption_) && !row->text.empty());
+    (void)openPlatformText.set(manualPublishingIntent(platformKey_,plan_).includesText?"Open with draft":"Open platform");
+}
+ii::core::Result<void> PlannedPostView::copyText() {
+    auto model=owner.lock();
+    if (!model || !model->writable() || !canCopy.get() || !model->copyCaption_ ||
+        std::ranges::none_of(model->plannedPostViews.get(),[&](const auto &current){return current.get()==this;}))
+        return ii::core::fail(ErrorCode::closed,"This review post is no longer available");
+    auto result=model->copyCaption_(text);
+    (void)model->manualStatus.set(result?"Post text copied · Paste it on the platform":result.error().message);
+    return result;
+}
+ii::core::Result<void> PlannedPostView::choosePin(bool selected) {
+    auto model=owner.lock();
+    if (!model || !model->writable() || !isPin || model->platformKey_!="pinterest" ||
+        planIndex>=model->selectedPinterestPins_.size() ||
+        std::ranges::none_of(model->plannedPostViews.get(),[&](const auto &current){return current.get()==this;}))
+        return ii::core::fail(ErrorCode::closed,"This Pin review is no longer current");
+    model->selectedPinterestPins_[planIndex]=selected;(void)pinSelected.set(selected);
+    model->synchronizePublication();return {};
 }
 ii::core::Result<void> WorkspaceModel::publish() {
     if (auto valid=writable();!valid) return valid;
@@ -300,6 +358,68 @@ ii::core::Result<void> WorkspaceModel::publish() {
     if (!result) (void)publicationStatus.set(result.error().message);
     return result;
 }
+void WorkspaceModel::setBufferPublishHandler(BufferPublish handler) {
+    if (!writable()) return;bufferPublish_=std::move(handler);synchronizePublication();
+}
+void WorkspaceModel::setBufferAvailability(bool available,std::string message,std::string platform) {
+    if (!writable()) return;bufferAvailable_=available;bufferPlatform_=std::move(platform);
+    (void)bufferStatus.set(std::move(message));synchronizePublication();
+}
+ii::core::Result<void> WorkspaceModel::publishToBuffer() {
+    if (auto valid=writable();!valid) return valid;
+    if (!canPublishToBuffer.get() || !bufferPublish_)
+        return ii::core::fail(ErrorCode::unsupported,"Choose a Buffer channel and review one supported post first");
+    auto result=bufferPublish_(platformKey_,plan_,mediaLease_);
+    if (!result) (void)bufferStatus.set(result.error().message);return result;
+}
+void WorkspaceModel::setManualExportHandler(ManualExport handler) {
+    if (!writable()) return;manualExport_=std::move(handler);synchronizePublication();
+}
+void WorkspaceModel::setManualExportStatus(std::string message,bool available,bool busy) {
+    if (!writable()) return;manualExportAvailable_=available;manualExportBusy_=busy;(void)manualStatus.set(std::move(message));synchronizePublication();
+}
+void WorkspaceModel::setOpenPlatformHandler(OpenPlatform handler) {
+    if (!writable()) return;openPlatform_=std::move(handler);synchronizePublication();
+}
+void WorkspaceModel::setCopyCaptionHandler(CopyCaption handler) {
+    if (!writable()) return;copyCaption_=std::move(handler);synchronizePublication();
+}
+ii::core::Result<void> WorkspaceModel::exportManualMedia() {
+    if (auto valid=writable();!valid) return valid;
+    if (!canExportManual.get() || !source_ || !manualExport_) return ii::core::fail(ErrorCode::unsupported,"Prepare publication images first");
+    std::vector<std::filesystem::path> paths;paths.reserve(source_->post.media.size());
+    for (const auto &item:source_->post.media) paths.push_back(item.localFile);
+    auto result=manualExport_(std::move(paths),mediaLease_);
+    if (!result) (void)manualStatus.set(result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::openManualPlatform() {
+    if (auto valid=writable();!valid) return valid;
+    const auto intent=manualPublishingIntent(platformKey_,plan_);
+    if (intent.url.empty() || !openPlatform_) return ii::core::fail(ErrorCode::unsupported,"Select a platform to open");
+    auto result=openPlatform_(intent.url);
+    std::string message;
+    if (!result) message=result.error().message;
+    else if (platformKey_=="youtube") message="YouTube requires a video; complete upload on YouTube Studio";
+    else if (intent.includesText) message="Draft text sent to the composer · Add media and publish on the platform";
+    else if ((platformKey_=="x" || platformKey_=="threads") && plan_.posts.size()>1)
+        message="This draft has multiple posts · Enter each part and add media on the platform";
+    else message="Complete the post on the platform; it has not been published by Dreamscapes";
+    (void)manualStatus.set(std::move(message));
+    return result;
+}
+ii::core::Result<void> WorkspaceModel::copyManualCaption() {
+    if (auto valid=writable();!valid) return valid;
+    const auto caption=manualPublishingCaption(plan_);
+    if (!canCopyCaption.get() || !copyCaption_ || !caption)
+        return ii::core::fail(ErrorCode::unsupported,"A single reviewed caption is required");
+    auto result=copyCaption_(*caption);
+    (void)manualStatus.set(result?"Caption copied · Paste it on the platform":result.error().message);return result;
+}
+ii::core::Result<void> WorkspaceModel::confirmProviderChecked(std::string_view id) {
+    if (auto valid=writable();!valid) return valid;
+    if (!publicationService_) return ii::core::fail(ErrorCode::unsupported,"Publication service is unavailable");
+    return publicationService_->acknowledgeReconciliation(id);
+}
 std::shared_ptr<ReviewField> WorkspaceModel::reviewField(std::string_view id) const {
     if (owner_!=std::this_thread::get_id()) return {};
     const auto &rows=reviewFields.get();
@@ -307,7 +427,27 @@ std::shared_ptr<ReviewField> WorkspaceModel::reviewField(std::string_view id) co
     return found==rows.end()?nullptr:*found;
 }
 void WorkspaceModel::closeReview() {
-    if (writable()) (void)reviewOpen.set(false);
+    if (writable()) {(void)reviewOpen.set(false);(void)stage.set(1);}
+}
+ii::core::Result<void> WorkspaceModel::setStage(int value) {
+    if (auto valid=writable();!valid) return valid;
+    if (value<0 || value>3) return ii::core::fail(ErrorCode::invalid_argument,"Unknown publishing step");
+    if (value>=2 && !platform_) {
+        const auto &rows=targets.get();
+        auto found=std::ranges::find_if(rows,[](const auto &row){return row->included.get();});
+        if (found==rows.end()) found=rows.begin();
+        if (found==rows.end()) return ii::core::fail(ErrorCode::unsupported,"No publishing targets are available");
+        if (auto result=select((*found)->id);!result) return result;
+    }
+    (void)reviewOpen.set(value>=2);(void)stage.set(value);return {};
+}
+void WorkspaceModel::setManageAccountsHandler(std::function<ii::core::Result<void>()> handler) {
+    if (writable()) manageAccounts_=std::move(handler);
+}
+ii::core::Result<void> WorkspaceModel::manageAccounts() {
+    if (auto valid=writable();!valid) return valid;
+    if (!manageAccounts_) return ii::core::fail(ErrorCode::unsupported,"Integration preferences are unavailable");
+    return manageAccounts_();
 }
 ii::core::Result<void> WorkspaceModel::validateReviewField(const ReviewField *field) const {
     if (auto valid=writable(); !valid) return valid;
@@ -351,6 +491,15 @@ void WorkspaceModel::synchronizeReviewFields(const iiSharedCanvas::Document *doc
         std::vector<std::shared_ptr<ReviewField>> rows;
         auto append=[&](std::string id,std::string label,int kind,std::vector<std::string> choices={}) {
             auto field=std::make_shared<ReviewField>();field->id=std::move(id);field->label=std::move(label);
+            if (field->id=="title") field->heading="Content · shared source";
+            else if (field->id=="sequence") field->heading="Publishing plan";
+            else if (field->id=="mediaPerPost") field->heading="Media";
+            else if (field->id=="includeCaptions") field->heading="Options";
+            else if (field->id=="madeWithAi" || field->id=="replyControl" || field->id=="sensitive" ||
+                     field->id=="coverImageUrl" || field->id=="categoryId") {
+                if (std::ranges::none_of(rows,[](const auto &row){return row->heading=="Platform-specific options";}))
+                    field->heading="Platform-specific options";
+            }
             field->platform=platformKey_;field->owner=shared_from_this();field->documentGeneration_=generation;
             field->isText=kind==0;field->isChoice=kind==1;field->isToggle=kind==2;
             if (field->isChoice) {field->choices_=std::move(choices);(void)field->options.set(field->choices_);}
@@ -577,8 +726,40 @@ void WorkspaceModel::rebuild() {
                 if (const auto *document=document_->document();document && document->publicationMetadata)
                     applyMetadata(source,*document->publicationMetadata,platformKey_);
                 plan_=iiSocialIntegration::planPublication(*platform_,source,options_);
+                if (platformKey_=="pinterest" && selectedPinterestPins_.size()!=plan_.posts.size())
+                    selectedPinterestPins_.assign(plan_.posts.size(),false);
                 (void)plannedPosts.set(plan_.posts.size());
                 if (!rebuildPending_) (void)planText.set(std::to_string(plan_.posts.size())+" planned posts");
+            }
+            if (!rebuildPending_) {
+                std::vector<std::shared_ptr<PlannedPostView>> rows;rows.reserve(plan_.posts.size());
+                for (std::size_t index=0;index<plan_.posts.size();++index) {
+                    const auto &post=plan_.posts[index];auto row=std::make_shared<PlannedPostView>();
+                    row->id=std::to_string(index);row->owner=shared_from_this();row->heading="Post "+std::to_string(index+1)+" of "+std::to_string(plan_.posts.size());
+                    row->planIndex=index;row->isPin=platformKey_=="pinterest";
+                    if (row->isPin && index<selectedPinterestPins_.size()) (void)row->pinSelected.set(selectedPinterestPins_[index]);
+                    row->text=post.post.text;
+                    if (mediaLease_ && !post.sourceMedia.empty() && post.sourceMedia.front()<mediaLease_->thumbnails.size()) {
+                        row->thumbnail=mediaLease_->thumbnails[post.sourceMedia.front()];row->hasThumbnail=bool(row->thumbnail);
+                    }
+                    for (std::size_t j=0;j<post.sourceMedia.size();++j) {
+                        if (!row->media.empty()) row->media+=", ";
+                        row->media+="Canvas "+std::to_string(post.sourceMedia[j]+1);
+                        if (j<post.post.media.size() && !post.post.media[j].altText.empty()) {
+                            if (!row->alternatives.empty()) row->alternatives+="\n";
+                            row->alternatives+="Canvas "+std::to_string(post.sourceMedia[j]+1)+" alt: "+post.post.media[j].altText;
+                        }
+                    }
+                    if (post.replyTo) row->reply="Reply to post "+std::to_string(*post.replyTo+1);
+                    rows.push_back(std::move(row));
+                }
+                std::string issues;
+                for (const auto &issue:plan_.issues) {
+                    if (!issues.empty()) issues+="\n";
+                    issues+=(issue.blocking?"Required: ":"Notice: ")+issue.message;
+                }
+                (void)plannedPostViews.set(std::move(rows));
+                if (!rebuildPending_) (void)previewIssues.set(std::move(issues));
             }
             if (!rebuildPending_) synchronizePublication();
         } while (rebuildPending_);
@@ -591,10 +772,18 @@ void WorkspaceModel::sizeChanged(double w,double h,double maximumPanel) {
     (void)width.set(w); (void)height.set(h);
     const auto panel=std::min(maximumPanel,w/3.0);
     (void)panelWidth.set(std::max(1.0,panel)); (void)contentWidth.set(std::max(1.0,w-panel));
+    const auto rail=std::min(200.0,w*0.22);
+    const bool detail=w>=960.0;
+    const auto preview=detail?std::min(440.0,(w-rail)*0.37):0.0;
+    (void)railWidth.set(std::max(1.0,rail));
+    (void)detailWidth.set(std::max(1.0,preview));
+    (void)editorWidth.set(std::max(1.0,w-rail-preview-48.0));
+    (void)showDetail.set(detail);
 }
 void Target::choose() {
     if (auto model=owner.lock()) if (auto result=model->select(id);result && model->platformKey_==id)
-        (void)model->reviewOpen.set(true);
+        (void)model->setStage(2);
 }
 void Target::setIncluded(bool value) {if (auto model=owner.lock()) (void)model->setTargetIncluded(id,value);}
+void Target::confirmChecked() {if (auto model=owner.lock()) (void)model->confirmProviderChecked(id);}
 }

@@ -24,9 +24,10 @@ EventListener(id: "remakeExportSurface", width: 0, height: 0, flex: 1, onSizeCha
                 }
                 CheckBox(id: "remakeExportNumbered", text: "Number files in document order", checked: vm.numbered,
                          onToggled: vm.setNumbered)
-                Label(text: "Output profile", style: .caption)
+                Label(text: "Platform", style: .caption)
                 ListItemSelector(id: "remakeExportProfile", options: vm.profileNames, currentIndex: vm.profileIndex,
-                                 accessibilityName: "Output profile", onCurrentIndexChanged: vm.selectProfile)
+                                 accessibilityName: "Platform", onCurrentIndexChanged: vm.selectProfile)
+                Label(text: "Platform profiles create local files.", style: .caption, color: Color.text.description)
             }
         } else {
             VStack(spacing: Metric.space8, alignment: .stretch) {
