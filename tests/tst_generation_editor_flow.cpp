@@ -8,7 +8,7 @@
 #include <Render/FrameRenderer.h>
 #include <Serialization/IiscCodec.h>
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>

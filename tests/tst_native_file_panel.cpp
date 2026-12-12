@@ -1,4 +1,5 @@
 #include "Dreamscapes/Views/Editor/NativeFilePanel.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <iiFileProvider>
 #include <iiJson>
@@ -60,7 +61,7 @@ int main() {
               value("EditorCanvas.filePath")=="Unavailable" && !document->dirty.get(),
               "storage view invented a file path or changed the document");
         check(!panel->select("unknown") && panel->storageMode.get(),"unknown inspector segment was accepted");
-        const auto parsed=ii::json::parse(schema);check(bool(parsed),"cannot parse file-panel fixture");
+        const auto parsed=dreamscapes::vm::parseJson(schema);check(bool(parsed),"cannot parse file-panel fixture");
         for (const auto &view:vm::array(vm::get(*parsed,"views"))) {
             good(panel->select(vm::text(vm::get(view,"id"))));
             std::size_t position=0;

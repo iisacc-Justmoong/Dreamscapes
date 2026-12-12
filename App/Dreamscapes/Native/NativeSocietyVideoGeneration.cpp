@@ -1,4 +1,5 @@
 #include "NativeSocietyVideoGeneration.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "NativeGenerationStaging.h"
 #include "NativeSocietyModels.h"
 #include "NativeSocietyStorage.h"
@@ -207,7 +208,7 @@ ii::core::Result<void> publishSocietyVideoGeneration(const generation::WorkerJob
         if (error || !fs::is_regular_file(reportStatus) || fs::is_symlink(reportStatus))
             return fail(ErrorCode::failed,"Video generation record is unavailable or redirected");
         const auto reportIdentity=iiFileProvider::ObjectSource::inspect(reportPath);
-        auto report=ii::json::parse(iiFileProvider::native::File::read(reportPath,16*1024*1024));
+        auto report=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(reportPath,16*1024*1024));
         if (!report || iiFileProvider::ObjectSource::inspect(reportPath)!=reportIdentity ||
             vm::text(vm::get(*report,"schema"))!="iild-temporal-video-v1" || vm::text(vm::get(*report,"status"))!="complete")
             return fail(ErrorCode::failed,"Video generation record is invalid or changed");

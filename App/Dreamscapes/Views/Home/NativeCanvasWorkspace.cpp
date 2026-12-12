@@ -1,4 +1,5 @@
 #include "NativeCanvasWorkspace.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include <algorithm>
 #include <cctype>
@@ -40,7 +41,7 @@ WorkspaceModel::WorkspaceModel(vm::Value catalog)
     : catalog_(std::move(catalog)),
       draft_([this](int category,std::string_view query){return sections(category,query);},specification,convert) {}
 std::shared_ptr<WorkspaceModel> WorkspaceModel::create(std::string_view input) {
-    auto parsed=ii::json::parse(input);
+    auto parsed=dreamscapes::vm::parseJson(input);
     if (!parsed || vm::array(vm::get(*parsed,"categories")).empty()) throw std::invalid_argument("Canvas catalogue is unavailable");
     auto model=std::shared_ptr<WorkspaceModel>(new WorkspaceModel(std::move(*parsed))); model->start(); return model;
 }

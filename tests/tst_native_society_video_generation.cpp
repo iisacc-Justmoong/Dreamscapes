@@ -1,4 +1,5 @@
 #include "Dreamscapes/Native/NativeSocietyVideoGeneration.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/Native/NativeSocietyModels.h"
 #include "Dreamscapes/Native/NativeApplicationShell.h"
 #include "Dreamscapes/ViewModels/Native/GenerationDraft.h"
@@ -15,7 +16,7 @@ namespace fs=std::filesystem;
 using namespace dreamscapes;
 void check(bool value,const char *message) {if (!value) throw std::runtime_error(message);}
 void put(const fs::path &path,const vm::Value &value) {
-    auto json=ii::json::stringify(value);check(bool(json),"fixture serialization failed");iiFileProvider::native::File::write(path,*json);
+    auto json=dreamscapes::vm::stringifyJson(value);check(bool(json),"fixture serialization failed");iiFileProvider::native::File::write(path,*json);
 }
 void safe(const fs::path &path,const std::string &header,std::string_view data) {
     std::string bytes(8,'\0');
@@ -191,7 +192,7 @@ int main() {
         int calls=0;bool failSecond=false,reportSeed=true,expectImageCondition=false;std::vector<std::int64_t> requestedSeeds;
         generation::WorkerTransport worker=[&](std::string_view body,std::stop_token,const generation::WorkerReceiver &receive)
             -> ii::core::Result<ii::process::Exit> {
-            ++calls;auto parsed=ii::json::parse(body);check(bool(parsed),"worker input malformed");
+            ++calls;auto parsed=dreamscapes::vm::parseJson(body);check(bool(parsed),"worker input malformed");
             std::vector<std::string> args;for (const auto &entry:vm::array(vm::get(*parsed,"arguments"))) args.push_back(vm::text(entry));
             if (expectImageCondition) {
                 const auto image=argument(args,"--first-frame");
@@ -215,7 +216,7 @@ int main() {
             if (reportSeed) reportObject["shots"]=vm::Value(vm::Array{vm::Value(vm::Object{{"seed",vm::Value(resolvedSeed)}})});
             put(report,vm::Value(std::move(reportObject)));
             if (failSecond && calls==2) return ii::process::Exit{ii::process::ExitReason::exited,9,0};
-            auto response=ii::json::stringify(vm::Value(vm::Object{{"schema",vm::Value("iild-worker-result-v1")},
+            auto response=dreamscapes::vm::stringifyJson(vm::Value(vm::Object{{"schema",vm::Value("iild-worker-result-v1")},
                 {"id",vm::get(*parsed,"id")},{"ok",vm::Value(true)},{"exit_code",vm::Value(0)}}));
             check(bool(response),"worker response serialization failed");
             receive(ii::process::Stream::output,"IILD_RESULT "+*response+"\n");
@@ -258,7 +259,7 @@ int main() {
         check(completed.state==generation::QueueState::Completed,"invalid record fixture worker failed");
         badPlan->staging->workerFinished(completed);
         auto badReport=fs::path(vm::text(vm::get(badPlan->context,"output")));badReport.replace_extension(".json");
-        auto record=ii::json::parse(iiFileProvider::native::File::read(badReport));check(bool(record),"fixture record unavailable");
+        auto record=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(badReport));check(bool(record),"fixture record unavailable");
         auto recordObject=vm::object(*record),videoObject=vm::object(vm::get(*record,"video"));
         videoObject["sha256"]=vm::Value(std::string(64,'0'));recordObject["video"]=vm::Value(std::move(videoObject));
         put(badReport,vm::Value(std::move(recordObject)));outputs.clear();

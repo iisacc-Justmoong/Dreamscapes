@@ -1,4 +1,5 @@
 #include "NativeSocietyDaemon.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include <iiSocietyContainer>
 #include <iiSocietyHelper>
@@ -135,7 +136,7 @@ class Session final {
     ii::core::Result<vm::Value> next() {
         auto frame=client_.receiveJson(wait_);
         if (!frame) return transportError(frame.error());
-        auto decoded=ii::json::parse(*frame);
+        auto decoded=dreamscapes::vm::parseJson(*frame);
         if (!decoded || !std::holds_alternative<vm::Object>(decoded->storage()))
             return ii::core::fail(ErrorCode::invalid_argument,"The Society daemon returned invalid JSON");
         const auto type=vm::text(vm::get(*decoded,"type"));
@@ -155,7 +156,7 @@ class Session final {
         fields.emplace("id",vm::Value(id));
         fields.emplace("op",vm::Value(operation));
         fields.emplace("container",vm::Value(root_));
-        auto frame=ii::json::stringify(vm::Value(std::move(fields)));
+        auto frame=dreamscapes::vm::stringifyJson(vm::Value(std::move(fields)));
         if (!frame) return ii::core::fail(ErrorCode::invalid_argument,"Cannot encode the Society daemon request");
         if (auto sent=client_.sendJson(*frame,wait_); !sent) return transportError(sent.error());
         for (;;) {

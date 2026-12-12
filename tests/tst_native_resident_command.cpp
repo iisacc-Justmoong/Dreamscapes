@@ -1,4 +1,5 @@
 #include "Dreamscapes/Native/NativeResidentCommand.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #ifdef NDEBUG
@@ -36,11 +37,11 @@ int main() {
     std::jthread daemon([&] {
         const int socket=::accept(server,nullptr,nullptr); assert(socket>=0);
         send(socket,R"({"type":"state","state":{}})");
-        auto sub=ii::json::parse(receive(socket)); assert(sub);
+        auto sub=dreamscapes::vm::parseJson(receive(socket)); assert(sub);
         const auto subId=vm::text(vm::get(*sub,"id"));
         send(socket,"{\"type\":\"result\",\"id\":\""+subId+"\",\"accepted\":true,\"resident\":{\"state\":\"loading\"}}");
         send(socket,R"({"type":"iisaccsonState","resident":{"state":"ready"}})");
-        auto request=ii::json::parse(receive(socket)); assert(request);
+        auto request=dreamscapes::vm::parseJson(receive(socket)); assert(request);
         const auto ticket=vm::text(vm::get(*request,"id"));
         assert(vm::text(vm::get(*request,"op"))=="iisaccsonGenerate");
         const auto &messages=vm::array(vm::get(*request,"messages")); assert(!messages.empty());
@@ -55,7 +56,7 @@ int main() {
     std::jthread failedDaemon([&] {
         const int socket=::accept(server,nullptr,nullptr); assert(socket>=0);
         send(socket,R"({"type":"state","state":{}})");
-        const auto sub=ii::json::parse(receive(socket)); assert(sub);
+        const auto sub=dreamscapes::vm::parseJson(receive(socket)); assert(sub);
         const auto subId=vm::text(vm::get(*sub,"id"));
         send(socket,"{\"type\":\"result\",\"id\":\""+subId+"\",\"accepted\":true,\"resident\":{\"state\":\"error\",\"error\":\"not enough memory\"}}");
         ::close(socket);

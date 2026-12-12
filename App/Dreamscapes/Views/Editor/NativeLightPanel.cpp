@@ -1,4 +1,5 @@
 #include "NativeLightPanel.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <Render/FrameRenderer.h>
 #include <iiJson>
@@ -119,7 +120,7 @@ LightPanelModel::LightPanelModel(std::shared_ptr<native::DocumentSession> docume
         (void)row->value.set(control.initial);(void)row->text.set(number(control.initial));
         gaussian_=true;(void)fields.set({std::move(row)});return;
     }
-    const auto parsed=ii::json::parse(catalog);
+    const auto parsed=dreamscapes::vm::parseJson(catalog);
     if (!parsed) throw std::invalid_argument("Invalid light control catalog");
     const auto &groups=vm::array(*parsed);
     const auto group=std::ranges::find_if(groups,[](const auto &item){return vm::text(vm::get(item,"key"))=="color";});

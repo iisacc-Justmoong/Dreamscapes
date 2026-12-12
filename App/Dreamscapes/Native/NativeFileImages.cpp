@@ -1,10 +1,10 @@
 #include "NativeFileImages.h"
+#include "CanvasPreviewEncoding.h"
 #include <NativeImageLoader.h>
 #include <Render/DocumentPreview.h>
 #include <iiFileProvider>
 #include <iiNetwork>
 #include <iiSDKCore>
-#include <iiVisualCodec>
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
@@ -72,9 +72,9 @@ class CanvasFileReader final : public lvui::native::ImageFileReader {
                 rgba.push_back(static_cast<std::uint8_t>(pixel));
                 rgba.push_back(static_cast<std::uint8_t>(pixel >> 24));
             }
-            auto bytes = ii::visual::image::encode_png({static_cast<std::uint32_t>(source.width),
-                static_cast<std::uint32_t>(source.height), ii::visual::image::PixelFormat::rgba8, 0, rgba});
-            if (!bytes) return ii::core::fail(ErrorCode::failed, bytes.error().message);
+            auto bytes = encodeCanvasPreview(static_cast<std::uint32_t>(source.width),
+                static_cast<std::uint32_t>(source.height), rgba);
+            if (!bytes) return ii::core::fail(ErrorCode::failed, bytes.error());
             if (bytes->size() > maximum) return ii::core::fail(ErrorCode::full, "Canvas preview exceeds the image byte limit");
             return std::string(reinterpret_cast<const char *>(bytes->data()), bytes->size());
         } catch (const std::exception &error) {

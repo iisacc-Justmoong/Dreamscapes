@@ -1,4 +1,5 @@
 #include "Dreamscapes/ViewModels/Native/ViewCatalog.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include <chrono>
 #include <fstream>
@@ -21,7 +22,7 @@ Resources resources() {
         require(file.good(), "missing source catalog fixture");
         const std::string bytes{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
         ii::json::Limits limits; limits.items = 500000;
-        auto parsed = ii::json::parse(bytes, limits);
+        auto parsed = dreamscapes::vm::parseJson(bytes, limits);
         require(bool(parsed), "invalid source catalog fixture");
         result.emplace(name, std::move(*parsed));
     }
@@ -95,7 +96,7 @@ void demandLoading(const Resources &fixture) {
             "catalog instance reused another instance's index");
 }
 void nestedRowsAndDefaultPrecedence() {
-    const auto parsed = ii::json::parse(R"({"panels":[
+    const auto parsed = dreamscapes::vm::parseJson(R"({"panels":[
       {"id":"p1","name":"First","operation":"paint","rows":[
         {"parameter":"gain","initial":1,"editor":"slider","target":"shared","rows":[
           {"parameter":"gain","initial":2,"editor":"slider","target":"nested"},

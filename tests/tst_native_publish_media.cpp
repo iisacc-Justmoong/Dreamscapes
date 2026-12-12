@@ -1,6 +1,6 @@
 #include "Dreamscapes/Views/Publishing/NativePublishMedia.h"
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>

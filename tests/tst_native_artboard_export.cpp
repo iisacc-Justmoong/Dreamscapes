@@ -1,5 +1,5 @@
 #include "Dreamscapes/Native/NativeArtboardExport.h"
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <iostream>
 #include <stdexcept>
 

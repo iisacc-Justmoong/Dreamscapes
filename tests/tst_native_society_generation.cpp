@@ -1,10 +1,11 @@
 #include "Dreamscapes/Native/NativeSocietyGeneration.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/Native/NativeGenerationMetadata.h"
 #include "Dreamscapes/Native/NativeApplicationShell.h"
 #include "Dreamscapes/Native/NativeSocietyModels.h"
 #include <iiFileProvider>
 #include <iiJson>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <openssl/evp.h>
 #include <algorithm>
 #include <filesystem>
@@ -17,7 +18,7 @@ namespace fs=std::filesystem;
 using namespace dreamscapes;
 void check(bool value,const char *message) {if (!value) throw std::runtime_error(message);}
 void put(const fs::path &path,const vm::Value &value) {
-    auto text=ii::json::stringify(value);check(bool(text),"cannot encode fixture");iiFileProvider::native::File::write(path,*text);
+    auto text=dreamscapes::vm::stringifyJson(value);check(bool(text),"cannot encode fixture");iiFileProvider::native::File::write(path,*text);
 }
 std::string argument(const std::vector<std::string> &args,const std::string &name) {
     const auto found=std::ranges::find(args,name);return found==args.end() || found+1==args.end()?std::string{}:*(found+1);
@@ -196,7 +197,7 @@ int main() {
         auto noSeedPlan=native::prepareSocietyGeneration(request,cancellation,options);check(bool(noSeedPlan),"seedless fixture preparation failed");
         makeOutput(*noSeedPlan,false);noSeedPlan->staging->workerFinished(finished);
         const auto seedlessRecord=fs::path(vm::text(vm::get(noSeedPlan->context,"outputDirectory")))/"generation.json";
-        auto parsedSeedless=ii::json::parse(iiFileProvider::native::File::read(seedlessRecord));check(bool(parsedSeedless),"seedless record unavailable");
+        auto parsedSeedless=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(seedlessRecord));check(bool(parsedSeedless),"seedless record unavailable");
         auto seedlessObject=vm::object(*parsedSeedless);seedlessObject.erase("images");put(seedlessRecord,vm::Value(std::move(seedlessObject)));
         std::vector<vm::Value> seedless;
         check(bool(native::publishSocietyGeneration(*noSeedPlan,cancellation,options,[&](auto value){seedless.push_back(std::move(value));})) &&
@@ -206,7 +207,7 @@ int main() {
         check(bool(genericPlan),"generic output fixture preparation failed");
         makeOutput(*genericPlan,false);genericPlan->staging->workerFinished(finished);
         const auto genericRecord=fs::path(vm::text(vm::get(genericPlan->context,"outputDirectory")))/"generation.json";
-        auto parsedGeneric=ii::json::parse(iiFileProvider::native::File::read(genericRecord));
+        auto parsedGeneric=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(genericRecord));
         check(bool(parsedGeneric),"generic generation record unavailable");
         auto genericObject=vm::object(*parsedGeneric);genericObject.erase("schema");genericObject.erase("status");
         genericObject.erase("images");genericObject["schema_version"]=vm::Value(1);
@@ -220,7 +221,7 @@ int main() {
         auto boundaryPlan=native::prepareSocietyGeneration(request,cancellation,options);check(bool(boundaryPlan),"seed boundary fixture preparation failed");
         makeOutput(*boundaryPlan,false);boundaryPlan->staging->workerFinished(finished);
         const auto boundaryRecord=fs::path(vm::text(vm::get(boundaryPlan->context,"outputDirectory")))/"generation.json";
-        auto boundaryJson=ii::json::parse(iiFileProvider::native::File::read(boundaryRecord));check(bool(boundaryJson),"seed boundary record unavailable");
+        auto boundaryJson=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(boundaryRecord));check(bool(boundaryJson),"seed boundary record unavailable");
         auto boundaryObject=vm::object(*boundaryJson);vm::Array boundaryImages{
             vm::Value(vm::Object{{"seed",vm::Value(std::int64_t(4294967295LL))}}),
             vm::Value(vm::Object{{"seed",vm::Value(std::int64_t(4294967296LL))}})};
@@ -247,12 +248,12 @@ int main() {
         check(canceledOutput.error.find(canceledRecovery.string())!=std::string::npos && fs::exists(canceledRecovery/"output"/"image-0001.png"),
             "cancellation did not retain and identify generated files");
         generation::WorkerTransport fakeWorker=[&](std::string_view body,std::stop_token,const generation::WorkerReceiver &receive) -> ii::core::Result<ii::process::Exit> {
-            auto input=ii::json::parse(body);check(bool(input),"worker request was invalid");
+            auto input=dreamscapes::vm::parseJson(body);check(bool(input),"worker request was invalid");
             std::vector<std::string> args;for (const auto &value:vm::array(vm::get(*input,"arguments"))) args.push_back(vm::text(value));
             generation::WorkerJobPlan fixture{"",{},vm::Value(vm::Object{{"outputDirectory",vm::Value(argument(args,"--output-dir"))},
                 {"parameters",request.parameters}}),{}};
             receive(ii::process::Stream::output,"IILD_READY {\"schema\":\"iild-worker-v1\"}\n");makeOutput(fixture,false);
-            auto response=ii::json::stringify(vm::Value(vm::Object{{"schema",vm::Value("iild-worker-result-v1")},
+            auto response=dreamscapes::vm::stringifyJson(vm::Value(vm::Object{{"schema",vm::Value("iild-worker-result-v1")},
                 {"id",vm::get(*input,"id")},{"ok",vm::Value(true)},{"exit_code",vm::Value(0)}}));
             check(bool(response),"worker response could not be encoded");
             receive(ii::process::Stream::output,"IILD_RESULT "+*response+"\n");
@@ -315,7 +316,7 @@ int main() {
         const auto badDirectory=fs::path(vm::text(vm::get(badPngPlan->context,"outputDirectory")));
         auto badBytes=iiFileProvider::native::File::read(badDirectory/"image-0002.png");badBytes.back()^=1;
         iiFileProvider::native::File::write(badDirectory/"image-0002.png",badBytes);
-        auto badRecord=ii::json::parse(iiFileProvider::native::File::read(badDirectory/"generation.json"));check(bool(badRecord),"bad PNG record unavailable");
+        auto badRecord=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(badDirectory/"generation.json"));check(bool(badRecord),"bad PNG record unavailable");
         auto recordObject=vm::object(*badRecord);auto outputRecords=vm::array(vm::get(*badRecord,"outputs"));
         auto second=vm::object(outputRecords[1]);second["sha256"]=vm::Value(sha256(std::vector<std::uint8_t>(badBytes.begin(),badBytes.end())));
         outputRecords[1]=vm::Value(std::move(second));recordObject["outputs"]=vm::Value(std::move(outputRecords));

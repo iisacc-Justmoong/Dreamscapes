@@ -1,4 +1,5 @@
 #include "NativeBrushPanelView.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "NativeBrushPanel.generated.h"
 #include "NativeAssets.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
@@ -10,7 +11,7 @@
 
 namespace dreamscapes::editor {
 BrushPanelSpec brushPanelSpec() {
-    const auto parsed=ii::json::parse(native::toolCatalog);
+    const auto parsed=dreamscapes::vm::parseJson(native::toolCatalog);
     if (!parsed) throw std::invalid_argument("Invalid brush control catalog");
     const auto &tools=vm::array(*parsed);
     const auto found=std::ranges::find_if(tools,[](const auto &entry){return vm::text(vm::get(entry,"key"))=="brush";});

@@ -1,4 +1,5 @@
 #include "Dreamscapes/Native/NativeSocietyStorage.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiFileProvider>
 #include <iiJson>
 #include <filesystem>
@@ -11,7 +12,7 @@ namespace fs=std::filesystem;
 using namespace dreamscapes;
 void check(bool value,const char *message) {if (!value) throw std::runtime_error(message);}
 void put(const fs::path &path,const vm::Value &value) {
-    auto encoded=ii::json::stringify(value); check(bool(encoded),"could not encode fixture");
+    auto encoded=dreamscapes::vm::stringifyJson(value); check(bool(encoded),"could not encode fixture");
     iiFileProvider::native::File::write(path,*encoded);
 }
 int main() {

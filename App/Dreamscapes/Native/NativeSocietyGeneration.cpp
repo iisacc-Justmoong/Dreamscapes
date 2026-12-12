@@ -1,11 +1,12 @@
 #include "NativeSocietyGeneration.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "NativeGenerationMetadata.h"
 #include "NativeGenerationStaging.h"
 #include "NativeSocietyModels.h"
 #include <Generation/ImageParameters.hpp>
 #include <iiFileProvider>
 #include <iiJson>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <iiSDKCore>
 #include <openssl/evp.h>
 #include <algorithm>
@@ -178,7 +179,7 @@ ii::core::Result<void> publishSocietyGeneration(const generation::WorkerJobPlan 
         auto history=verify();if (!history) return fail(history.error().code,history.error().message);
         const auto recordPath=output/"generation.json";
         const auto recordIdentity=iiFileProvider::ObjectSource::inspect(recordPath);
-        auto record=ii::json::parse(iiFileProvider::native::File::read(recordPath,16*1024*1024));
+        auto record=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(recordPath,16*1024*1024));
         if (iiFileProvider::ObjectSource::inspect(recordPath)!=recordIdentity || !record)
             return fail(ErrorCode::failed,"Generation record is unreadable or changed");
         const auto schema=vm::text(vm::get(*record,"schema"));
@@ -218,7 +219,7 @@ ii::core::Result<void> publishSocietyGeneration(const generation::WorkerJobPlan 
                 if (!seed || *seed<0) return fail(ErrorCode::failed,"Generation record has an invalid resolved seed");
                 resolvedSeed=*seed;recipe["resolvedSeed"]=vm::Value(*seed);
             }
-            auto json=ii::json::stringify(vm::Value(std::move(recipe)));
+            auto json=dreamscapes::vm::stringifyJson(vm::Value(std::move(recipe)));
             if (!json) return fail(ErrorCode::failed,"Cannot encode generation metadata");
             auto verified=addGenerationRecipe(std::span(reinterpret_cast<const std::uint8_t *>(bytes.data()),bytes.size()),*json);
             if (!verified) return fail(verified.error().code,verified.error().message);

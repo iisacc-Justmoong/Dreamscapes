@@ -4,7 +4,7 @@
 #include <iiFileProvider>
 #include <FileCatalog.h>
 #include <iiFileProviderNative.h>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #if DREAMSCAPES_VIDEO_IMPORT
 #include <iiVisualCodec/VideoCodec.h>
 #endif
@@ -16,7 +16,9 @@
 #include <optional>
 #include <utility>
 #if defined(_WIN32)
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
 #include <windows.h>
 #else
 #include <sys/stat.h>

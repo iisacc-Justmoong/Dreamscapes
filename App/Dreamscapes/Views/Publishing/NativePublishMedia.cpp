@@ -3,7 +3,7 @@
 #include <Render/FrameRenderer.h>
 #include <Validation/Validation.h>
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <algorithm>
 #include <limits>
 #include <mutex>

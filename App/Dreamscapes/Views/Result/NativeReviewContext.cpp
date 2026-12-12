@@ -67,8 +67,8 @@ void ReviewContextModel::refreshAvailability() {
     auto value=context.get();
     value.canCompare=bool(compare_) && Session::validImages(value.targets,2,4);
     value.canEdit=canEdit(value.targets);
-    value.canSaveFile=canSaveFile(value.current);
-    value.canSavePhotos=bool(savePhotos_) && hasSource(value.current) && !isVideo(value.current);
+    value.canSaveFile=value.current && canSaveFile(*value.current);
+    value.canSavePhotos=value.current && bool(savePhotos_) && hasSource(*value.current) && !isVideo(*value.current);
     (void)context.set(std::move(value));
 }
 bool ReviewContextModel::canEdit(const std::vector<vm::Value> &targets) const {
@@ -96,11 +96,11 @@ bool ReviewContextModel::open(std::string_view key) {
     if (nextGeneration_==std::numeric_limits<std::uint64_t>::max()) throw std::length_error("Review context generation exhausted");
     ReviewContextState value;
     value.generation=++nextGeneration_;
-    value.current=session_->focusedEntry(); value.targets=session_->contextEntries();
+    value.current=std::make_shared<const vm::Value>(session_->focusedEntry()); value.targets=session_->contextEntries();
     value.canCompare=bool(compare_) && Session::validImages(value.targets,2,4);
     value.canEdit=canEdit(value.targets);
-    value.canSaveFile=canSaveFile(value.current);
-    value.canSavePhotos=bool(savePhotos_) && hasSource(value.current) && !isVideo(value.current);
+    value.canSaveFile=value.current && canSaveFile(*value.current);
+    value.canSavePhotos=value.current && bool(savePhotos_) && hasSource(*value.current) && !isVideo(*value.current);
     (void)context.set(std::move(value));
     return active_;
 }
@@ -117,9 +117,9 @@ bool ReviewContextModel::invoke(ReviewContextAction action) {
     case ReviewContextAction::edit:
         if (snapshot.canEdit && canEdit(snapshot.targets)) {auto handler=edit_; handler(snapshot.targets); return true;} return false;
     case ReviewContextAction::saveFile:
-        if (snapshot.canSaveFile && canSaveFile(snapshot.current)) {auto handler=saveFile_; handler({snapshot.current}); return true;} return false;
+        if (snapshot.current && snapshot.canSaveFile && canSaveFile(*snapshot.current)) {auto handler=saveFile_; handler({*snapshot.current}); return true;} return false;
     case ReviewContextAction::savePhotos:
-        if (snapshot.canSavePhotos && savePhotos_) {auto handler=savePhotos_; handler({snapshot.current}); return true;} return false;
+        if (snapshot.current && snapshot.canSavePhotos && savePhotos_) {auto handler=savePhotos_; handler({*snapshot.current}); return true;} return false;
     }
     return false;
 }

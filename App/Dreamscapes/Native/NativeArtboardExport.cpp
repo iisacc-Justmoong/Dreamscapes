@@ -1,6 +1,6 @@
 #include "NativeArtboardExport.h"
 #include <Render/FrameRenderer.h>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #if DREAMSCAPES_VIDEO_EXPORT
 #include <iiVisualCodec/VideoCodec.h>
 #endif

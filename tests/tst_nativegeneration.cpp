@@ -1,6 +1,6 @@
 #include "NativeGenerationWork.h"
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <cstdlib>
 #include <iostream>
 using namespace dreamscapes;

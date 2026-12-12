@@ -1,4 +1,5 @@
 #include "NativeReviewSession.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include <algorithm>
 #include <bit>
@@ -203,7 +204,7 @@ std::string elapsed(const Value &entry) {
     return out.str();
 }
 std::string prettyJson(const Value &value) {
-    const auto encoded = ii::json::stringify(value);
+    const auto encoded = dreamscapes::vm::stringifyJson(value);
     if (!encoded)
         return "Unavailable";
     std::string result;

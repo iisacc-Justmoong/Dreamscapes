@@ -1,9 +1,10 @@
 #include "NativeRemakeExport.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "NativeRemakeExport.generated.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <LVUI>
 #include <iiJson>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -12,7 +13,7 @@
 
 namespace dreamscapes::native {
 ii::core::Result<std::vector<RemakeExportProfile>> parseRemakeExportProfiles(std::string_view input) {
-    const auto parsed=ii::json::parse(input);
+    const auto parsed=dreamscapes::vm::parseJson(input);
     if (!parsed || !vm::has(*parsed,"profiles"))
         return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Export profiles are unavailable");
     std::vector<RemakeExportProfile> result;std::set<std::string,std::less<>> identifiers;

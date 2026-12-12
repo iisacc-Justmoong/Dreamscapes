@@ -1,4 +1,5 @@
 #include "NativeEffectsInspector.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "NativeEffectsInspector.generated.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <iiJson>
@@ -16,7 +17,7 @@ std::shared_ptr<EffectsInspectorModel> EffectsInspectorModel::create(std::shared
     ii::runtime::EventLoop &loop,std::shared_ptr<iiSharedCanvas::FrameRenderExecutor> worker,
     std::string_view controls,std::string_view defaults) {
     if (!document || !worker) throw std::invalid_argument("Effects inspector requires a document and worker");
-    const auto catalog=ii::json::parse(controls),design=ii::json::parse(defaults);
+    const auto catalog=dreamscapes::vm::parseJson(controls),design=dreamscapes::vm::parseJson(defaults);
     if (!catalog || !design) throw std::invalid_argument("Invalid effects control catalog");
     const auto &groups=vm::array(*catalog);
     const auto group=std::ranges::find_if(groups,[](const auto &item){return vm::text(vm::get(item,"key"))=="effects";});

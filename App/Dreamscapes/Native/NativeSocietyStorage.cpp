@@ -1,4 +1,5 @@
 #include "NativeSocietyStorage.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiSocietyContainer>
 #include <iiFileProvider>
 #include <iiJson>
@@ -40,7 +41,7 @@ std::string localDate(const fs::file_time_type &value) {
 }
 ii::core::Result<vm::Value> readManifest(const fs::path &root) {
     try {
-        auto parsed=ii::json::parse(iiFileProvider::native::File::read(root/".society-drive.json",65536));
+        auto parsed=dreamscapes::vm::parseJson(iiFileProvider::native::File::read(root/".society-drive.json",65536));
         if (!parsed) return ii::core::fail(ErrorCode::invalid_argument,"Invalid Society manifest");
         if (vm::has(*parsed,"replicaReady") && !vm::boolean(vm::get(*parsed,"replicaReady")))
             return ii::core::fail(ErrorCode::busy,"Society storage replica is not ready");

@@ -1,4 +1,5 @@
 #include "NativeResidentCommand.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <iiSocietyHelper>
 #include <iiJson>
@@ -15,7 +16,7 @@ ResidentCommandResult residentCommand(std::string_view prompt,const std::filesys
     for (;;) {
         const auto frame=client.receiveJson();
         if (!frame) return {1,frame.error()+"\n"};
-        const auto message=ii::json::parse(*frame);
+        const auto message=dreamscapes::vm::parseJson(*frame);
         if (!message) return {1,"The Society daemon returned invalid JSON.\n"};
         const auto type=vm::text(vm::get(*message,"type"));
         const auto messageId=vm::text(vm::get(*message,"id"));

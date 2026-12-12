@@ -1,0 +1,14 @@
+Account|Account
+General|General
+Appearance|Appearance
+Storage|Storage
+Image|Image
+Video|Video
+Audio|Audio
+Agents|Agents
+Share|Share
+Integration|Integration
+Publish|Publish
+About|About
+Accessibility|Accessibility
+KeyboardShortcut|Keyboard Shortcut

@@ -1,7 +1,13 @@
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include "Dreamscapes/Native/NativeArtboardExportService.h"
 #include "Dreamscapes/Native/NativeRemakeExport.h"
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #if DREAMSCAPES_VIDEO_EXPORT
 #include <iiVisualCodec/VideoCodec.h>
 #endif

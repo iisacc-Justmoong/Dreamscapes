@@ -1,4 +1,5 @@
 #include "NativeShapeTool.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <iiColorManager>
 #include <iiJson>
@@ -65,7 +66,7 @@ std::string label(ShapeKind kind) {
 }
 }
 ii::core::Result<ShapeDefaults> parseShapeDefaults(std::string_view source) {
-    const auto parsed=ii::json::parse(source);
+    const auto parsed=dreamscapes::vm::parseJson(source);
     if (!parsed) return ii::core::fail(ErrorCode::invalid_argument,"Cannot read Elements defaults");
     const auto &tools=vm::array(*parsed);
     const auto found=std::ranges::find_if(tools,[](const auto &item){return vm::text(vm::get(item,"key"))=="elements";});

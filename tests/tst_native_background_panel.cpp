@@ -2,7 +2,7 @@
 #include "Dreamscapes/Views/Editor/NativeEditorWorkspace.h"
 #include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <algorithm>
 #include <iostream>
 #include <stdexcept>

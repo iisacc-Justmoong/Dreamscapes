@@ -3,7 +3,7 @@
 #include "NativeAssets.h"
 #include <Audio/AudioCodec.h>
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>

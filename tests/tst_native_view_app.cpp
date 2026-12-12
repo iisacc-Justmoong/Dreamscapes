@@ -8,7 +8,7 @@
 #include "Dreamscapes/Generation/ModelPreferences.h"
 #include "NativeAssets.h"
 #include "iiGUI/WidgetState.h"
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <iiFileProvider>
 #include <iiSDKCore>
 #include <algorithm>

@@ -1,4 +1,5 @@
 #include "NativeTextTool.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <iiColorManager>
 #include <iiJson>
@@ -18,7 +19,7 @@ std::optional<std::uint32_t> parseColor(std::string_view value) {
 bool validText(std::string_view text) {return text.size()<=32000 && text.find('\0')==text.npos && ii::core::valid_utf8(text);}
 }
 ii::core::Result<TextDefaults> parseTextDefaults(std::string_view source) {
-    const auto parsed=ii::json::parse(source);
+    const auto parsed=dreamscapes::vm::parseJson(source);
     if (!parsed) return ii::core::fail(ErrorCode::invalid_argument,"Cannot read text defaults");
     const auto &tools=vm::array(*parsed);
     const auto tool=std::ranges::find_if(tools,[](const auto &entry){return vm::text(vm::get(entry,"key"))=="text";});

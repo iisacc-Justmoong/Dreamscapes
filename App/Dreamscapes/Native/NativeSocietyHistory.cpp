@@ -1,4 +1,5 @@
 #include "NativeSocietyHistory.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "NativeSocietyStorage.h"
 #include "NativeGenerationMetadata.h"
 #include <iiFileProviderNative.h>
@@ -64,7 +65,7 @@ ii::core::Result<std::vector<vm::Value>> readHistory(const SocietyStorageAccess:
                     if (iiFileProvider::ObjectSource::inspect(local.value->path)==identity) {
                         const auto recipe=readGenerationRecipe(std::span(reinterpret_cast<const std::uint8_t *>(bytes.data()),bytes.size()));
                         if (recipe && recipe->has_value()) {
-                            const auto parsed=ii::json::parse(**recipe);
+                            const auto parsed=dreamscapes::vm::parseJson(**recipe);
                             if (parsed && parsed->kind()==ii::core::ValueKind::object) {
                                 item.emplace("generationRecipe",*parsed);
                                 for (const auto field:{"prompt","negativePrompt","width","height"})

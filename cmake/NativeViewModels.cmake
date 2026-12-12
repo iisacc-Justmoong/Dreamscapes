@@ -16,4 +16,4 @@ add_library(DreamscapesViewModelsNative STATIC
 set_target_properties(DreamscapesViewModelsNative PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_compile_features(DreamscapesViewModelsNative PUBLIC cxx_std_23)
 target_include_directories(DreamscapesViewModelsNative PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
-target_link_libraries(DreamscapesViewModelsNative PUBLIC iiSDKCore::Runtime iiJson::iiJson)
+target_link_libraries(DreamscapesViewModelsNative PUBLIC iiSDKCore::Runtime iiJson::CoreValue)

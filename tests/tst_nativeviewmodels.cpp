@@ -1,4 +1,5 @@
 #include "Dreamscapes/ViewModels/Native/CanvasDraft.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/ViewModels/Native/EditorCommands.h"
 #include "Dreamscapes/ViewModels/Native/EditorToolState.h"
 #include "Dreamscapes/ViewModels/Native/GenerationDraft.h"
@@ -202,7 +203,7 @@ void editorTools() {
         const std::string bytes((std::istreambuf_iterator<char>(file)), {});
         ii::json::Limits limits;
         limits.items = 500000;
-        auto parsed = ii::json::parse(bytes, limits);
+        auto parsed = dreamscapes::vm::parseJson(bytes, limits);
         if (!parsed)
             throw std::runtime_error(std::string("catalog ") + name + ": " + parsed.error().message);
         resources[name] = std::move(*parsed);

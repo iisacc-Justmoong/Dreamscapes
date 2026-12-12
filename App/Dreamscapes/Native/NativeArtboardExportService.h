@@ -2,7 +2,7 @@
 
 #include "NativeCanvasFileModel.h"
 #include "NativeArtboardExport.h"
-#include <iiGUI>
+#include <iiGUI/Desktop.h>
 #include <iiSDKCore>
 #include <atomic>
 #include <functional>

@@ -1,4 +1,5 @@
 #include "Dreamscapes/Native/NativeSocietyModels.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <ModelPackaging/ModelPackaging.hpp>
 #include <iiFileProvider>
 #include <iiJson>
@@ -11,7 +12,7 @@ namespace fs=std::filesystem;
 using namespace dreamscapes;
 void check(bool value,const char *message) {if (!value) throw std::runtime_error(message);}
 void put(const fs::path &path,const vm::Value &value) {
-    auto text=ii::json::stringify(value);check(bool(text),"fixture encoding failed");
+    auto text=dreamscapes::vm::stringifyJson(value);check(bool(text),"fixture encoding failed");
     iiFileProvider::native::File::write(path,*text);
 }
 void safetensor(const fs::path &path,const std::string &json) {

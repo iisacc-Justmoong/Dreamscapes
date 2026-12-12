@@ -1,4 +1,5 @@
 #include "Dreamscapes/Native/NativeSocietyHistory.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/Native/NativeGenerationMetadata.h"
 #ifdef DREAMSCAPES_HISTORY_IMAGE_TEST
 #include "Dreamscapes/Native/NativeFileImages.h"
@@ -17,7 +18,7 @@ using namespace dreamscapes;
 void check(bool value,const char *message) {if (!value) throw std::runtime_error(message);}
 void good(ii::core::Result<void> value) {if (!value) throw std::runtime_error(value.error().message);}
 void put(const fs::path &path,const vm::Value &value) {
-    auto text=ii::json::stringify(value); check(bool(text),"fixture encoding failed");
+    auto text=dreamscapes::vm::stringifyJson(value); check(bool(text),"fixture encoding failed");
     iiFileProvider::native::File::write(path,*text);
 }
 int main() {

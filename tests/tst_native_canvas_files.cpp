@@ -12,7 +12,14 @@
 #endif
 
 template<class T> T take(ii::core::Result<T> result) {
-    if (!result) throw std::runtime_error(result.error().message);
+    if (!result) {
+        const auto &error=result.error();
+        if (error.cause) {
+            try {std::rethrow_exception(error.cause);}
+            catch (const std::exception &cause) {throw std::runtime_error(error.message+": "+cause.what());}
+        }
+        throw std::runtime_error(error.message);
+    }
     return std::move(*result);
 }
 void check(bool value,const char *message) {if (!value) throw std::runtime_error(message);}

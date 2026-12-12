@@ -1,7 +1,7 @@
 #pragma once
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include "NativeCanvasFileModel.h"
-#include <iiGUI>
+#include <iiGUI/Desktop.h>
 #include <iiSDKCore>
 #include <atomic>
 #include <functional>

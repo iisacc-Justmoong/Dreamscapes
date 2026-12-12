@@ -80,9 +80,9 @@ class IconVariantTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="beta-icon-selection-", dir=state) as temp:
             script = Path(temp) / "selection.cmake"
             script.write_text(SCRIPT)
-            command = ["cmake", f"-DTEST_ROOT={ROOT}", f"-DTEST_EXPECTED={expected}"]
+            command = ["cmake", f"-DTEST_ROOT={ROOT.as_posix()}", f"-DTEST_EXPECTED={expected.as_posix()}"]
             if override:
-                command.append(f"-DDREAMSCAPES_APP_ICON_DIRECTORY={expected}")
+                command.append(f"-DDREAMSCAPES_APP_ICON_DIRECTORY={expected.as_posix()}")
             command += ["-P", str(script)]
             result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -94,10 +94,13 @@ class IconVariantTests(unittest.TestCase):
 
     def test_beta_derivatives_record_their_actual_master(self):
         """The beta manifest identifies and hashes the actual supplied master."""
-        source = ICONS / "Beta/Dreamscapes-beta-concept.png"
+        source = ICONS / "Beta/Dreamscapes-beta-release-0.3.3.png"
         manifest = json.loads((BETA / "manifest.json").read_text())
         self.assertEqual(manifest["source"], source.name)
         self.assertEqual(manifest["source_sha256"], hashlib.sha256(source.read_bytes()).hexdigest())
+        released = ICONS / "Beta" / manifest["release_source"]["file"]
+        self.assertEqual(hashlib.sha256(released.read_bytes()).hexdigest(), manifest["release_source"]["sha256"])
+        self.assertEqual((BETA / "macos/Dreamscapes.icns").read_bytes(), released.read_bytes())
         for name in ("common/Dreamscapes.png", "macos/Dreamscapes.png",
                      "macos/Dreamscapes.icns", "windows/Dreamscapes.ico"):
             self.assertEqual(hashlib.sha256((BETA / name).read_bytes()).hexdigest(),
@@ -115,9 +118,9 @@ class IconVariantTests(unittest.TestCase):
             script.write_text(NATIVE_SCRIPT)
             for windows in (False, True):
                 with self.subTest(windows=windows):
-                    command = ["cmake", f"-DTEST_ROOT={ROOT}", f"-DTEST_EXPECTED={BETA}",
-                               f"-DTEST_SCRATCH={temp}",
-                               f"-DDREAMSCAPES_APP_ICON_DIRECTORY={BETA}",
+                    command = ["cmake", f"-DTEST_ROOT={ROOT.as_posix()}", f"-DTEST_EXPECTED={BETA.as_posix()}",
+                               f"-DTEST_SCRATCH={Path(temp).as_posix()}",
+                               f"-DDREAMSCAPES_APP_ICON_DIRECTORY={BETA.as_posix()}",
                                f"-DTEST_WINDOWS={'ON' if windows else 'OFF'}",
                                "-P", str(script)]
                     result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)

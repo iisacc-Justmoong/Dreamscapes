@@ -1,4 +1,5 @@
 #include "NativeFilePanel.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <iiJson>
 #include <algorithm>
@@ -109,13 +110,13 @@ Values information(const Document &doc,const native::DocumentSession &session) {
     out["Authorship.participants"]=records(authors.participants(),[](const auto &author){return recorded(author.displayLabel());});
     out["FileLink.name"]=records(authors.links(),[](const auto &link){return recorded(link.name);});
     out["FileLink.urlText"]=records(authors.links(),[](const auto &link){return recorded(link.url);});
-    if (const auto parsed=ii::json::parse(authorshipDump(authors))) {
+    if (const auto parsed=dreamscapes::vm::parseJson(authorshipDump(authors))) {
         const auto &items=vm::array(vm::get(*parsed,"authors"));
         out["Authorship.modifiedAt"]=jsonText(vm::get(*parsed,"modifiedAt"));
         const auto last=vm::text(vm::get(*parsed,"lastAuthor"));
         const auto match=std::ranges::find_if(items,[&](const auto &entry){return vm::text(vm::get(entry,"key"))==last;});
         if (match!=items.end()) {
-            const auto text=ii::json::stringify(vm::get(*match,"author"));
+            const auto text=dreamscapes::vm::stringifyJson(vm::get(*match,"author"));
             const auto author=text?DocumentFileAuthor::fromJsonText(*text):std::nullopt;
             out["Authorship.lastAuthor"]=author?recorded(author->displayLabel()):"Not recorded";
         } else out["Authorship.lastAuthor"]="Not recorded";
@@ -243,7 +244,7 @@ Values contents(const Document &doc,const native::DocumentSession &session) {
 }
 FilePanelModel::FilePanelModel(std::shared_ptr<native::DocumentSession> document,std::string_view source) : document_(std::move(document)) {
     if (!document_) throw std::invalid_argument("File inspector requires a document session");
-    const auto parsed=ii::json::parse(source);
+    const auto parsed=dreamscapes::vm::parseJson(source);
     if (!parsed) throw std::invalid_argument("Invalid file inspector schema");
     std::set<std::string> ids;
     for (const auto &value:vm::array(vm::get(*parsed,"views"))) {

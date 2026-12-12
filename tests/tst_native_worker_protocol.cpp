@@ -1,4 +1,5 @@
 #include "Dreamscapes/Generation/NativeWorkerProtocol.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include <iostream>
 #include <stdexcept>
@@ -22,7 +23,7 @@ int main() {
     try {
         const auto request=WorkerProtocol::request("job-1",{"--prompt","한글 \"test\"\nnext","--steps","10"});
         check(bool(request) && request->back()=='\n',"Worker request was not a JSON line");
-        const auto parsed=ii::json::parse(*request);
+        const auto parsed=dreamscapes::vm::parseJson(*request);
         check(bool(parsed) && vm::text(vm::get(*parsed,"schema"))=="iild-worker-request-v1" &&
             vm::text(vm::get(*parsed,"id"))=="job-1" &&
             vm::text(vm::array(vm::get(*parsed,"arguments"))[1])=="한글 \"test\"\nnext",

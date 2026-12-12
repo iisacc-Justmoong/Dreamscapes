@@ -12,10 +12,16 @@ namespace dreamscapes::review {
 enum class ReviewContextAction { shortlist, reject, reset, compare, edit, saveFile, savePhotos };
 struct ReviewContextState final {
     std::vector<vm::Value> targets;
-    vm::Value current;
+    // Core values are not guaranteed to be nothrow movable on every standard
+    // library. An immutable snapshot keeps Observable's commit non-throwing.
+    std::shared_ptr<const vm::Value> current=std::make_shared<const vm::Value>();
     std::uint64_t generation=0;
     bool canCompare=false,canEdit=false,canSaveFile=false,canSavePhotos=false;
-    friend bool operator==(const ReviewContextState &,const ReviewContextState &)=default;
+    friend bool operator==(const ReviewContextState &a,const ReviewContextState &b) {
+        return a.targets==b.targets && ((!a.current&&!b.current) || (a.current&&b.current&&*a.current==*b.current)) &&
+            a.generation==b.generation && a.canCompare==b.canCompare && a.canEdit==b.canEdit &&
+            a.canSaveFile==b.canSaveFile && a.canSavePhotos==b.canSavePhotos;
+    }
 };
 struct ReviewContextStrings final {
     std::function<std::string(std::size_t)> shortlist,reject,reset,compare,edit;

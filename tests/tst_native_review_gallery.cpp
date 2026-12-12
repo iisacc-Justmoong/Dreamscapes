@@ -2,6 +2,7 @@
 #include "Dreamscapes/Views/Result/NativeReviewContext.h"
 #include <iostream>
 #include <stdexcept>
+#include <type_traits>
 
 using dreamscapes::review::ReviewGalleryModel;
 using dreamscapes::review::Session;
@@ -118,6 +119,10 @@ void previewAndLifetime() {
 }
 void contextActions() {
     using dreamscapes::review::ReviewContextAction;
+    using dreamscapes::review::ReviewContextState;
+    static_assert(std::is_nothrow_move_assignable_v<ReviewContextState>);
+    const ReviewContextState first, second;
+    require(first==second,"Equivalent empty context snapshots differ by pointer identity");
     auto session=std::make_shared<Session>(); auto menu=dreamscapes::review::ReviewContextModel::create(session);
     const std::vector<Value> entries{entry(0),entry(1),entry(2)};
     session->replaceEntries(entries);
@@ -129,7 +134,7 @@ void contextActions() {
     session->selectAt(0); session->selectAt(1,false,true);
     require(menu->open(session->keyAt(0)),"The selected result context did not open");
     auto snapshot=menu->context.get();
-    require(snapshot.targets==std::vector<Value>({entries[0],entries[1]}) && snapshot.current==entries[0] &&
+    require(snapshot.targets==std::vector<Value>({entries[0],entries[1]}) && snapshot.current && *snapshot.current==entries[0] &&
             snapshot.canCompare && snapshot.canEdit && snapshot.canSaveFile && snapshot.canSavePhotos,
             "Context menu did not target the selected original results");
     session->clearSelection();
@@ -148,6 +153,7 @@ void contextActions() {
     menu->setSaveFileHandler([&](auto values){saved=std::move(values);});
     session->selectAt(0); session->selectAt(1,false,true);
     require(menu->open(session->keyAt(2)),"The unselected result context did not open");
+    require(snapshot.current && *snapshot.current==entries[0],"An earlier context snapshot changed after reopening");
     require(menu->context.get().targets==std::vector<Value>{entries[2]} && !menu->context.get().canCompare,
             "An unselected result inherited an unrelated multi-selection");
     require(menu->invoke(ReviewContextAction::shortlist) && session->reviewState(session->keyAt(2))==State::Shortlisted &&

@@ -5,7 +5,7 @@
 #include "NativeAssets.h"
 #include <File/DocumentFile.h>
 #include <iiFileProvider>
-#include <iiVisualCodec>
+#include <iiVisualCodec/ImageCodec.h>
 #include <array>
 #include <filesystem>
 #include <iostream>
@@ -170,6 +170,13 @@ int main() {
         check(bool(encoded),"cannot encode isolated image fixture");
         const std::string imageBytes(reinterpret_cast<const char *>(encoded->data()),encoded->size());
         iiFileProvider::native::File::write(imagePath,imageBytes);
+        const auto unicodePath=temporary.path()/std::filesystem::path(u8"캔버스 이미지.png");
+        iiFileProvider::native::File::write(unicodePath,imageBytes);
+        const auto unicodeImage=take(importCanvasImage(unicodePath));
+        const auto *unicodeAsset=std::get_if<RasterAsset>(&unicodeImage.document.assets.front());
+        check(unicodeAsset && unicodeAsset->pixels.pixels==pixels.pixels &&
+              iiFileProvider::native::File::read(unicodePath,imageBytes.size()+1)==imageBytes,
+              "Unicode image import changed the source or lost pixels");
         // The output is decoded on the worker, then applied to its captured
         // board without discarding edits or following the current selection.
         auto targetSession=DocumentSession::create();

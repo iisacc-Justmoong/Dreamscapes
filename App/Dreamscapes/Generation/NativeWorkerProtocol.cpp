@@ -1,4 +1,5 @@
 #include "NativeWorkerProtocol.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include <iiSDKCore>
 #include <algorithm>
@@ -59,7 +60,7 @@ ii::core::Result<std::string> WorkerProtocol::request(std::string_view id,const 
             return ii::core::fail(ErrorCode::invalid_argument,"Invalid or oversized worker argument");
         total+=value.size();values.emplace_back(value);
     }
-    auto encoded=ii::json::stringify(vm::Value(vm::Object{{"schema",vm::Value("iild-worker-request-v1")},
+    auto encoded=dreamscapes::vm::stringifyJson(vm::Value(vm::Object{{"schema",vm::Value("iild-worker-request-v1")},
         {"id",vm::Value(std::string(id))},{"arguments",vm::Value(std::move(values))}}));
     if (!encoded || encoded->size()>=maximumRequest)
         return ii::core::fail(ErrorCode::invalid_argument,"Worker request exceeds the protocol limit");
@@ -95,14 +96,14 @@ void WorkerProtocol::line(ii::process::Stream stream,std::string_view text) {
     if (stream==ii::process::Stream::error) {diagnostic(text);diagnostic("\n");return;}
     constexpr std::string_view ready="IILD_READY ",result="IILD_RESULT ";
     if (text.starts_with(ready)) {
-        auto value=ii::json::parse(text.substr(ready.size()));
+        auto value=dreamscapes::vm::parseJson(text.substr(ready.size()));
         if (!value || vm::text(vm::get(*value,"schema"))!="iild-worker-v1" || ready_ || result_)
             failure("Invalid worker readiness message");
         else ready_=true;
         return;
     }
     if (text.starts_with(result)) {
-        auto value=ii::json::parse(text.substr(result.size()));
+        auto value=dreamscapes::vm::parseJson(text.substr(result.size()));
         if (!value || !ready_ || result_ || vm::text(vm::get(*value,"schema"))!="iild-worker-result-v1" ||
             vm::text(vm::get(*value,"id"))!=id_ || vm::get(*value,"ok").kind()!=ii::core::ValueKind::boolean ||
             !integer(vm::get(*value,"exit_code"))) {
@@ -118,7 +119,7 @@ void WorkerProtocol::line(ii::process::Stream stream,std::string_view text) {
         {"IILD_DIFFUSERS_PROGRESS ","iild-diffusers-progress-v1",false},
         {"IILD_VIDEO_PROGRESS ","iild-video-progress-v1",false}};
     for (const auto &marker:markers) if (text.starts_with(marker.prefix)) {
-        auto value=ii::json::parse(text.substr(marker.prefix.size()));
+        auto value=dreamscapes::vm::parseJson(text.substr(marker.prefix.size()));
         if (!value || !ready_ || result_ || vm::text(vm::get(*value,"schema"))!=marker.schema) return;
         const auto stage=marker.loading?std::string("loading"):vm::text(vm::get(*value,"stage"));
         const auto completed=integer(vm::get(*value,marker.loading?"completed_bytes":"step"));

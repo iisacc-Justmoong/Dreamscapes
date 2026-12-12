@@ -1,4 +1,5 @@
 #include "ViewData.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "GenerationProjection.h"
 #include "SnapshotListModel.h"
 #include "VideoTimelineModel.h"
@@ -29,7 +30,7 @@ std::optional<Value> loadNativeViewCatalog(std::string_view name) {
     const auto bytes = file.readAll();
     ii::json::Limits limits;
     limits.items = 500000; // The bundled 381-panel catalog is bounded and schema checked by tests.
-    auto parsed = ii::json::parse(std::string_view(bytes.constData(), bytes.size()), limits);
+    auto parsed = dreamscapes::vm::parseJson(std::string_view(bytes.constData(), bytes.size()), limits);
     if (!parsed)
         qFatal("Invalid native view catalog %s: %s", *known, parsed.error().message.c_str());
     return std::move(*parsed);

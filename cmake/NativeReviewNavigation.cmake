@@ -135,6 +135,7 @@ if(DREAMSCAPES_NATIVE_REVIEW_IMAGES)
     endif()
     add_library(DreamscapesNativeFileImages STATIC
         App/Dreamscapes/Native/NativeFileImages.h App/Dreamscapes/Native/NativeFileImages.cpp
+        App/Dreamscapes/Native/CanvasPreviewEncoding.h App/Dreamscapes/Native/CanvasPreviewEncoding.cpp
         App/Dreamscapes/Views/Result/NativeReviewImages.h)
     add_library(DreamscapesReviewImagesNative ALIAS DreamscapesNativeFileImages)
     set_target_properties(DreamscapesNativeFileImages PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
@@ -142,6 +143,11 @@ if(DREAMSCAPES_NATIVE_REVIEW_IMAGES)
     target_include_directories(DreamscapesNativeFileImages PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
     target_link_libraries(DreamscapesNativeFileImages PUBLIC LVUI::ImageIO iiGUI::iiGUI
         PRIVATE ApplicationImageIOAdapter iiSharedCanvas::Native iiVisualCodec::Image iiNetwork::iiNetwork iiFileProvider::Native)
+    if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
+        add_executable(DreamscapesCanvasPreviewEncodingTests tests/tst_canvas_preview_encoding.cpp)
+        target_link_libraries(DreamscapesCanvasPreviewEncodingTests PRIVATE DreamscapesNativeFileImages iiImageCodec::iiImageCodec)
+        add_test(NAME Dreamscapes.CanvasPreviewEncoding COMMAND DreamscapesCanvasPreviewEncodingTests)
+    endif()
 endif()
 
 # The existing generation controller still publishes Qt values. Keep its

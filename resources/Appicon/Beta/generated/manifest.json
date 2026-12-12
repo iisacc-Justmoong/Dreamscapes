@@ -1,0 +1,488 @@
+{
+  "files": {
+    "android/res/drawable-hdpi/ic_launcher_foreground.png": {
+      "height": 162,
+      "mode": "RGBA",
+      "sha256": "8701c760e6d57a5ac2be70bffe9d572fe8c38feebf220d5631360a2b4d27b1b3",
+      "width": 162
+    },
+    "android/res/drawable-hdpi/ic_launcher_monochrome.png": {
+      "height": 162,
+      "mode": "RGBA",
+      "sha256": "aee3744d20388f0ff122d04852a670c8a353367c095dbdd497bc0c1f0163a765",
+      "width": 162
+    },
+    "android/res/drawable-ldpi/ic_launcher_foreground.png": {
+      "height": 81,
+      "mode": "RGBA",
+      "sha256": "9912fbf54a906202fb9c1c159ba8dffd5c5ea114474492f13b9c86ff10fc0a50",
+      "width": 81
+    },
+    "android/res/drawable-ldpi/ic_launcher_monochrome.png": {
+      "height": 81,
+      "mode": "RGBA",
+      "sha256": "38d81c38e846cff53257e1fc3738cb8110d7f4ea26fce374817ebcd5084bbd52",
+      "width": 81
+    },
+    "android/res/drawable-mdpi/ic_launcher_foreground.png": {
+      "height": 108,
+      "mode": "RGBA",
+      "sha256": "a20c601cc615e826cef0e89876419dfb689e4b239fb58d3d65c72e64caa68c18",
+      "width": 108
+    },
+    "android/res/drawable-mdpi/ic_launcher_monochrome.png": {
+      "height": 108,
+      "mode": "RGBA",
+      "sha256": "56903e9d49c867a4d60a2cccfaa189145ff04ad111c37cfdf7a8da2298d07716",
+      "width": 108
+    },
+    "android/res/drawable-xhdpi/ic_launcher_foreground.png": {
+      "height": 216,
+      "mode": "RGBA",
+      "sha256": "073e427307070a9c159d55e27f29b36b81dac77d4eea0c299f30817b5795215e",
+      "width": 216
+    },
+    "android/res/drawable-xhdpi/ic_launcher_monochrome.png": {
+      "height": 216,
+      "mode": "RGBA",
+      "sha256": "e5828b6dc6d9f3b3a5d0f7d3a9a4a96f47a814b1d38ba180cfba5b2bc18bfda8",
+      "width": 216
+    },
+    "android/res/drawable-xxhdpi/ic_launcher_foreground.png": {
+      "height": 324,
+      "mode": "RGBA",
+      "sha256": "ff79639f26ab488f04835d81a033b5ffabc6c7fea190a739254862e5d2554674",
+      "width": 324
+    },
+    "android/res/drawable-xxhdpi/ic_launcher_monochrome.png": {
+      "height": 324,
+      "mode": "RGBA",
+      "sha256": "29be006f4aec9371623ec143b55e21b3141a00a1c033d28632aed1c4a295502a",
+      "width": 324
+    },
+    "android/res/drawable-xxxhdpi/ic_launcher_foreground.png": {
+      "height": 432,
+      "mode": "RGBA",
+      "sha256": "1c8a3be20cbf8a1b956827089ad96d7de6f36f35db2b9ef8896189139f4ef0f1",
+      "width": 432
+    },
+    "android/res/drawable-xxxhdpi/ic_launcher_monochrome.png": {
+      "height": 432,
+      "mode": "RGBA",
+      "sha256": "3874094a9f7ecceca4b53b4abeff0404ff6bb4e32a153443c3e68b2bf9f4734f",
+      "width": 432
+    },
+    "android/res/mipmap-anydpi-v26/ic_launcher.xml": {
+      "sha256": "e071a8516287e0bacccc1a14a62502f3e1eda8360b2aad3c88c390ccbfa77122"
+    },
+    "android/res/mipmap-anydpi-v26/ic_launcher_round.xml": {
+      "sha256": "e071a8516287e0bacccc1a14a62502f3e1eda8360b2aad3c88c390ccbfa77122"
+    },
+    "android/res/mipmap-anydpi-v33/ic_launcher.xml": {
+      "sha256": "b936a640ceca8d1da24d4356afd82d0b6f4c5ca3744ae04db3b2b453b1252814"
+    },
+    "android/res/mipmap-anydpi-v33/ic_launcher_round.xml": {
+      "sha256": "b936a640ceca8d1da24d4356afd82d0b6f4c5ca3744ae04db3b2b453b1252814"
+    },
+    "android/res/mipmap-hdpi/ic_launcher.png": {
+      "height": 72,
+      "mode": "RGB",
+      "sha256": "15e8314562a56fccd6333e332ecf2076ded5fbe04200967a175b72f0be965afd",
+      "width": 72
+    },
+    "android/res/mipmap-hdpi/ic_launcher_round.png": {
+      "height": 72,
+      "mode": "RGBA",
+      "sha256": "c5cde8e33e5bcc133463edf4f125b2f3799dfd943978f46c59adfcf7973d167f",
+      "width": 72
+    },
+    "android/res/mipmap-ldpi/ic_launcher.png": {
+      "height": 36,
+      "mode": "RGB",
+      "sha256": "e6f24b335cca1254f5014f5912742d3dbb6965b2b9807991a591c7abc6e9f13d",
+      "width": 36
+    },
+    "android/res/mipmap-ldpi/ic_launcher_round.png": {
+      "height": 36,
+      "mode": "RGBA",
+      "sha256": "311d89adb1f7a256920116c5c822774431ae300f5f700dbf7956159d8166ec87",
+      "width": 36
+    },
+    "android/res/mipmap-mdpi/ic_launcher.png": {
+      "height": 48,
+      "mode": "RGB",
+      "sha256": "5678a4b6375b4c09c675c919cabaf96be80de532a5e9d0395573af2d72b6dc08",
+      "width": 48
+    },
+    "android/res/mipmap-mdpi/ic_launcher_round.png": {
+      "height": 48,
+      "mode": "RGBA",
+      "sha256": "d560cdeb4fcb227ae68c4d738794d2ac54acdd90a857fb9a68f6345eb9087555",
+      "width": 48
+    },
+    "android/res/mipmap-xhdpi/ic_launcher.png": {
+      "height": 96,
+      "mode": "RGB",
+      "sha256": "462fc13dace0c070f959a05da2dca0f2319c21cbec837ba6dff56b5f905db2bb",
+      "width": 96
+    },
+    "android/res/mipmap-xhdpi/ic_launcher_round.png": {
+      "height": 96,
+      "mode": "RGBA",
+      "sha256": "4d20aab748d649dc686f03be27941789ce7567141fc10309376d9ac15d583cea",
+      "width": 96
+    },
+    "android/res/mipmap-xxhdpi/ic_launcher.png": {
+      "height": 144,
+      "mode": "RGB",
+      "sha256": "031913b708102163529984c707b044e1d9c90b12fa0a36b99b6b5e7f8f24982b",
+      "width": 144
+    },
+    "android/res/mipmap-xxhdpi/ic_launcher_round.png": {
+      "height": 144,
+      "mode": "RGBA",
+      "sha256": "33edbed0704ecc1ffd366336538761a859c8074cfa598536ca190922c8e78d32",
+      "width": 144
+    },
+    "android/res/mipmap-xxxhdpi/ic_launcher.png": {
+      "height": 192,
+      "mode": "RGB",
+      "sha256": "2baed3d7a955433dc5c3fa175711047080a0475305f12012dab06342284be492",
+      "width": 192
+    },
+    "android/res/mipmap-xxxhdpi/ic_launcher_round.png": {
+      "height": 192,
+      "mode": "RGBA",
+      "sha256": "e73846fba5e92e8e416c5a527b6221c0a5d11aaaaa395ae341f8d5b2b9d6d99b",
+      "width": 192
+    },
+    "android/res/values/icon_colors.xml": {
+      "sha256": "25aabf9ece6b3e9f712b975cfcc3e4b66a3ae94afe5e6d158d2e7819a8cc8ea0"
+    },
+    "common/Dreamscapes.png": {
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "3eba3c7eabeb5a983a0c7669d8ff8bd45585781dc0825678154923fd71baa3ff",
+      "width": 1024
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+      "sha256": "ccb68a6b5c1695b492540483f84cd5bf86470d4ab8754a31249684546e3823a5"
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-1024@1x.png": {
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "3eba3c7eabeb5a983a0c7669d8ff8bd45585781dc0825678154923fd71baa3ff",
+      "width": 1024
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-20@1x.png": {
+      "height": 20,
+      "mode": "RGB",
+      "sha256": "c150686e2abfc74a632e9fb89cd961a84ee27d3f114be8dce8876f1ec45290ca",
+      "width": 20
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-20@2x.png": {
+      "height": 40,
+      "mode": "RGB",
+      "sha256": "b21b6b37d8bf645c393eaaa62107bd07ce26978e5ccf9a21a6a05549477b0bdb",
+      "width": 40
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-20@3x.png": {
+      "height": 60,
+      "mode": "RGB",
+      "sha256": "21b4af388388bae4fb3a7c011aaca396556993b96994dbf0f9506cc91986f310",
+      "width": 60
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-29@1x.png": {
+      "height": 29,
+      "mode": "RGB",
+      "sha256": "f325a792b6ff114324c9fa009356d4a504247b8b5fcdb0345a0d03109e17fe7a",
+      "width": 29
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-29@2x.png": {
+      "height": 58,
+      "mode": "RGB",
+      "sha256": "17fdd60d81fe4644805244dc114a56a56575b50364808a86de7fa74395bd84c0",
+      "width": 58
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-29@3x.png": {
+      "height": 87,
+      "mode": "RGB",
+      "sha256": "254d77d42e5ab4eda851b83e85f480270aa7c17b9477b63143748684d4daac60",
+      "width": 87
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-40@1x.png": {
+      "height": 40,
+      "mode": "RGB",
+      "sha256": "b21b6b37d8bf645c393eaaa62107bd07ce26978e5ccf9a21a6a05549477b0bdb",
+      "width": 40
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-40@2x.png": {
+      "height": 80,
+      "mode": "RGB",
+      "sha256": "5bee19f428aed71f0a2105ff003c7ca64c016ef8fbe38325c24d6fe93fe42394",
+      "width": 80
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-40@3x.png": {
+      "height": 120,
+      "mode": "RGB",
+      "sha256": "a93a2359aa3c81317a34caade56d924c75326c108bd05b6278d7c6f880341f76",
+      "width": 120
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-60@2x.png": {
+      "height": 120,
+      "mode": "RGB",
+      "sha256": "a93a2359aa3c81317a34caade56d924c75326c108bd05b6278d7c6f880341f76",
+      "width": 120
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-60@3x.png": {
+      "height": 180,
+      "mode": "RGB",
+      "sha256": "bb02c6dabfc216d7b7e01e4324473a15d02d1886358d52a56799b426ff05e78c",
+      "width": 180
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-76@1x.png": {
+      "height": 76,
+      "mode": "RGB",
+      "sha256": "226021e1b8350f570bf7a45d2134c82c1d00845da215203110d6bc40a39c8a97",
+      "width": 76
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-76@2x.png": {
+      "height": 152,
+      "mode": "RGB",
+      "sha256": "6a1f7154a68fc03204e21f42d8f35c185618cbfae122295ccfa35fd478fa4b5f",
+      "width": 152
+    },
+    "ios/Assets.xcassets/AppIcon.appiconset/icon-83.5@2x.png": {
+      "height": 167,
+      "mode": "RGB",
+      "sha256": "d48e2255b6c7c3227bd31aec5690b479d305a8c53b19f71de3ece476ee73448d",
+      "width": 167
+    },
+    "ios/Assets.xcassets/Contents.json": {
+      "sha256": "cd8ffe2bf3da5c74201c47cfef5dc4f2fa2a6aa429cb032f44979191adc6f991"
+    },
+    "linux/hicolor/1024x1024/apps/com.iisacc.dreamscapes.png": {
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "3eba3c7eabeb5a983a0c7669d8ff8bd45585781dc0825678154923fd71baa3ff",
+      "width": 1024
+    },
+    "linux/hicolor/128x128/apps/com.iisacc.dreamscapes.png": {
+      "height": 128,
+      "mode": "RGB",
+      "sha256": "afa77c0dacdb618884b5299e7dfbd15ee24bb0269dd03b65ad029163c3ad6b39",
+      "width": 128
+    },
+    "linux/hicolor/16x16/apps/com.iisacc.dreamscapes.png": {
+      "height": 16,
+      "mode": "RGB",
+      "sha256": "b917e92e08a5d20bc9742789188edeb43a19aca1c01495f32496bfe69cccd625",
+      "width": 16
+    },
+    "linux/hicolor/22x22/apps/com.iisacc.dreamscapes.png": {
+      "height": 22,
+      "mode": "RGB",
+      "sha256": "72445aa4e41b9909d54404b77cd281549e5062c5286bb83f99eec62c4d05513f",
+      "width": 22
+    },
+    "linux/hicolor/24x24/apps/com.iisacc.dreamscapes.png": {
+      "height": 24,
+      "mode": "RGB",
+      "sha256": "2193a3788acd3662bd0196867d0f051f76f644fe21cd3f3b8d5dd67e1ec26328",
+      "width": 24
+    },
+    "linux/hicolor/256x256/apps/com.iisacc.dreamscapes.png": {
+      "height": 256,
+      "mode": "RGB",
+      "sha256": "3f098f459311e6b46919614e0b5502a5347d0605c0171f130538b89a76d4f6af",
+      "width": 256
+    },
+    "linux/hicolor/32x32/apps/com.iisacc.dreamscapes.png": {
+      "height": 32,
+      "mode": "RGB",
+      "sha256": "37109051bd86dd3344c4e16f11434a2a5ad0437c024bd579a1d3f0d3ecd61641",
+      "width": 32
+    },
+    "linux/hicolor/48x48/apps/com.iisacc.dreamscapes.png": {
+      "height": 48,
+      "mode": "RGB",
+      "sha256": "5678a4b6375b4c09c675c919cabaf96be80de532a5e9d0395573af2d72b6dc08",
+      "width": 48
+    },
+    "linux/hicolor/512x512/apps/com.iisacc.dreamscapes.png": {
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "7851d353f342454647c9b23d7d4a2c6c3248db5bcb5b77194d47bf1de3e09098",
+      "width": 512
+    },
+    "linux/hicolor/64x64/apps/com.iisacc.dreamscapes.png": {
+      "height": 64,
+      "mode": "RGB",
+      "sha256": "91dabe2a9f9674dd80853441fef6a9eb81aada2f3bbcce41e947c829c4ad10c0",
+      "width": 64
+    },
+    "macos/Dreamscapes.icns": {
+      "sha256": "533b06dca7010556bd436975684048d3a41b0abed4e9e1f816b6cedd3f18af5f"
+    },
+    "macos/Dreamscapes.iconset/icon_128x128.png": {
+      "height": 128,
+      "mode": "RGBA",
+      "sha256": "d5d2d58154822b6d3e5d21d4172e9e91bc09b252d088e53f984d54581bd61d7e",
+      "width": 128
+    },
+    "macos/Dreamscapes.iconset/icon_128x128@2x.png": {
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "33d80cc111509c15b4534d49c1df74bac1bdf72523d86ae00259fc5de42318e2",
+      "width": 256
+    },
+    "macos/Dreamscapes.iconset/icon_16x16.png": {
+      "height": 16,
+      "mode": "RGBA",
+      "sha256": "297e99c68f5ca3851ce27bbaa9843a2fd9c34ad67bfd75e5d6360a27d7d4619b",
+      "width": 16
+    },
+    "macos/Dreamscapes.iconset/icon_16x16@2x.png": {
+      "height": 32,
+      "mode": "RGBA",
+      "sha256": "6237df643aa1ccb9569a306c3f0f1870834328c29325e0f4cf1643c8fac74a74",
+      "width": 32
+    },
+    "macos/Dreamscapes.iconset/icon_256x256.png": {
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "33d80cc111509c15b4534d49c1df74bac1bdf72523d86ae00259fc5de42318e2",
+      "width": 256
+    },
+    "macos/Dreamscapes.iconset/icon_256x256@2x.png": {
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "6e4b8795ac7b2b1de59b9476df47ffa6c56b2379a19b2d375f3f9687492c0faf",
+      "width": 512
+    },
+    "macos/Dreamscapes.iconset/icon_32x32.png": {
+      "height": 32,
+      "mode": "RGBA",
+      "sha256": "6237df643aa1ccb9569a306c3f0f1870834328c29325e0f4cf1643c8fac74a74",
+      "width": 32
+    },
+    "macos/Dreamscapes.iconset/icon_32x32@2x.png": {
+      "height": 64,
+      "mode": "RGBA",
+      "sha256": "b40e4c10b184ea13f6d34669f26d681dba31ac5ef48f94639a47616ada52c350",
+      "width": 64
+    },
+    "macos/Dreamscapes.iconset/icon_512x512.png": {
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "6e4b8795ac7b2b1de59b9476df47ffa6c56b2379a19b2d375f3f9687492c0faf",
+      "width": 512
+    },
+    "macos/Dreamscapes.iconset/icon_512x512@2x.png": {
+      "height": 1024,
+      "mode": "RGBA",
+      "sha256": "f38df0c4c3258964835908e53ef59d009aa606bd2e7cf2c0f99922e759bc7586",
+      "width": 1024
+    },
+    "macos/Dreamscapes.png": {
+      "height": 512,
+      "mode": "RGBA",
+      "sha256": "fdd88694b3b94053c21831d7b19861bb4ac00eaf8492d2544298bcea40469043",
+      "width": 512
+    },
+    "store/app-store-1024.png": {
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "3eba3c7eabeb5a983a0c7669d8ff8bd45585781dc0825678154923fd71baa3ff",
+      "width": 1024
+    },
+    "store/google-play-512.png": {
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "7851d353f342454647c9b23d7d4a2c6c3248db5bcb5b77194d47bf1de3e09098",
+      "width": 512
+    },
+    "web/apple-touch-icon.png": {
+      "height": 180,
+      "mode": "RGB",
+      "sha256": "bb02c6dabfc216d7b7e01e4324473a15d02d1886358d52a56799b426ff05e78c",
+      "width": 180
+    },
+    "web/favicon.ico": {
+      "sha256": "b8fe059e6451ff0a9729c6bde404515f8922336e566ebab99c81abab36dced4f",
+      "sizes": [
+        16,
+        32,
+        48
+      ]
+    },
+    "web/icon-16.png": {
+      "height": 16,
+      "mode": "RGB",
+      "sha256": "b917e92e08a5d20bc9742789188edeb43a19aca1c01495f32496bfe69cccd625",
+      "width": 16
+    },
+    "web/icon-192.png": {
+      "height": 192,
+      "mode": "RGB",
+      "sha256": "2baed3d7a955433dc5c3fa175711047080a0475305f12012dab06342284be492",
+      "width": 192
+    },
+    "web/icon-32.png": {
+      "height": 32,
+      "mode": "RGB",
+      "sha256": "37109051bd86dd3344c4e16f11434a2a5ad0437c024bd579a1d3f0d3ecd61641",
+      "width": 32
+    },
+    "web/icon-48.png": {
+      "height": 48,
+      "mode": "RGB",
+      "sha256": "5678a4b6375b4c09c675c919cabaf96be80de532a5e9d0395573af2d72b6dc08",
+      "width": 48
+    },
+    "web/icon-512.png": {
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "7851d353f342454647c9b23d7d4a2c6c3248db5bcb5b77194d47bf1de3e09098",
+      "width": 512
+    },
+    "web/manifest.webmanifest": {
+      "sha256": "76cbc0149f900c5c475cd682406a8009e5e5be408b64aa68ebe664a19fad7bdf"
+    },
+    "web/maskable-192.png": {
+      "height": 192,
+      "mode": "RGB",
+      "sha256": "17dab851ed0502cb1d124cf3e1c84241ffb2ca42be0af468ef36986ad5457603",
+      "width": 192
+    },
+    "web/maskable-512.png": {
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "1e77c6ef44a4e68d77eff54602c9705a33a2641941f6fcdfae2d5030c9566227",
+      "width": 512
+    },
+    "windows/Dreamscapes.ico": {
+      "sha256": "9decd222c21d6def121b964f96dd89146ba754f9230a4d6fc71e76e3192e0f3a",
+      "sizes": [
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64,
+        96,
+        128,
+        256
+      ]
+    }
+  },
+  "matte": "#141027",
+  "release_source": {
+    "app_image_sha256": "f4856c8fb83dcf61b032f0454a92525c07846acb5c1b56886ac1eb9b57fa8892",
+    "file": "Dreamscapes-beta-release-0.3.3.icns",
+    "sha256": "533b06dca7010556bd436975684048d3a41b0abed4e9e1f816b6cedd3f18af5f"
+  },
+  "source": "Dreamscapes-beta-release-0.3.3.png",
+  "source_sha256": "b918cad3fb6cf56ece0d5321a4ebd81a3f38f49493eb087f6edd342e5afb4c55"
+}

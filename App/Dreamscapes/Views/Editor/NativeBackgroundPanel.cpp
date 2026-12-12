@@ -1,4 +1,5 @@
 #include "NativeBackgroundPanel.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include "Dreamscapes/Native/NativeCanvasFiles.h"
 #include "Dreamscapes/ViewModels/Native/ViewValue.h"
 #include <Media/MediaIo.h>
@@ -47,7 +48,7 @@ BackgroundPanelModel::BackgroundPanelModel(std::shared_ptr<native::DocumentSessi
     const lvui::SliderConfiguration slider;
     (void)width.set(slider.width);(void)contentWidth.set(slider.width);(void)channelSliderWidth.set(slider.width);
     (void)markerSize.set(slider.range_inset);
-    const auto parsed=ii::json::parse(catalog);
+    const auto parsed=dreamscapes::vm::parseJson(catalog);
     if (!parsed) throw std::invalid_argument("Invalid background defaults");
     const auto &color=vm::get(*parsed,"color");
     defaults_.color=requiredColor(vm::get(color,"backgroundColor"));

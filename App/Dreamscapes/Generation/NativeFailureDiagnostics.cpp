@@ -1,4 +1,5 @@
 #include "NativeFailureDiagnostics.h"
+#include "Dreamscapes/ViewModels/Native/JsonValue.h"
 #include <iiJson>
 #include <iiMultimodalAgent>
 #include <iiSDKCore>
@@ -15,7 +16,7 @@ vm::Value nativeFailureReport(const QueueJob &job) {
             std::to_string(progress.completed)+" / "+(progress.total?std::to_string(progress.total):std::string("total unknown"))+
             "\n\nRECOVERY DETAILS\n";
         details+=job.error.get();
-        if (const auto parameters=ii::json::stringify(job.request.parameters);parameters)
+        if (const auto parameters=dreamscapes::vm::stringifyJson(job.request.parameters);parameters)
             details+="\n\nSUBMITTED SETTINGS\n"+*parameters;
         return vm::Value(vm::Object{{"details",vm::Value(std::move(details))}});
     }
@@ -28,7 +29,7 @@ vm::Value nativeFailureReport(const QueueJob &job) {
     context.timedOut=evidence.deadlineExpired.value_or(false);
     context.parameters["modelName"]=model;
     for (const auto &[key,value]:vm::object(job.request.parameters)) {
-        if (auto serialized=ii::json::stringify(value);serialized) context.parameters[key]=std::move(*serialized);
+        if (auto serialized=dreamscapes::vm::stringifyJson(value);serialized) context.parameters[key]=std::move(*serialized);
     }
     auto report=iiMultimodalAgent::diagnostics::explain(context);
     if (!evidence.deadlineExpired) {
@@ -41,7 +42,7 @@ vm::Value nativeFailureReport(const QueueJob &job) {
     if (context.error.size()>8192) report.details+="\nFULL PROVIDER ERROR\n"+context.error+"\n";
     if (job.error.get()!=context.error)
         report.details+="\nFULL PROVIDER DETAILS\n"+job.error.get()+"\n";
-    if (const auto parameters=ii::json::stringify(job.request.parameters);parameters)
+    if (const auto parameters=dreamscapes::vm::stringifyJson(job.request.parameters);parameters)
         report.details+="\nFULL SUBMITTED SETTINGS\n"+*parameters+"\n";
     // A bounded SDK tail may begin within a multibyte character.
     if (auto unicode=ii::core::to_utf16(report.details,ii::core::TextPolicy::replace);unicode) {
