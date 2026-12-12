@@ -1,6 +1,6 @@
 #include "GenerationReviewExport.h"
-#include <iiSocietyHelper>
-#include <iiFileProvider>
+#include <iiSocietyHelper/MediaExport.h>
+#include <iiFileProviderStorage.h>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QPointer>
