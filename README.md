@@ -25,6 +25,9 @@ details are in [native workspace exports](docs/NativeDynamicWorkspaces.md).
 
 ## Earlier Qt application documentation
 
+The [historical Windows build notes](docs/WindowsBuildAndRun.md) describe the
+retired Qt/LVRS application and are preserved for provenance.
+
 The sections below describe the previous application, including removed code
 and interfaces. They do not describe connected functionality in the current native
 view build.
@@ -813,3 +816,4 @@ Screen state, parameter validation, command planning and list projections use th
 
 - 변경: Codex | 2026-12-12T10:40:58+09:00 | 플랫폼 내보내기와 Society 초안의 현재 상태 반영
 - 변경: Codex | 2026-12-13T20:27:09+09:00 | 내보내기 CLI·MCP·Python과 세부 문서 안내
+- 변경: Codex | 2026-12-13T22:28:38+09:00 | 이전 Windows 빌드 문서의 역사적 범위를 명시한다.

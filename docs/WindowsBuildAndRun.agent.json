@@ -1,0 +1,971 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:3554d3aefb65230567bd335522ef9a8d21b007f43115139b951ed4c46da83ffb",
+  "project": {
+    "id": "urn:iisacc:project:Product%2FDreamscapes",
+    "name": "Dreamscapes",
+    "root": "Product/Dreamscapes",
+    "kind": "application"
+  },
+  "source": {
+    "path": "docs/WindowsBuildAndRun.md",
+    "sha256": "f6366d022f35732147a12bfbb80a86c215543b4087fbed59b0e640771fcfa060",
+    "bytes": 8430,
+    "line_count": 136,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "Dreamscapes: Windows 빌드 및 실행",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# Dreamscapes: Windows 빌드 및 실행\n",
+      "level": 1,
+      "title": "Dreamscapes: Windows 빌드 및 실행"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "quote",
+      "start_line": 3,
+      "end_line": 5,
+      "raw": "> 이 문서는 2026-10-19의 이전 Qt/LVRS 제품에 대한 역사적 기록이다.\n> 아래 명령과 의존성은 현재 LVUI 네이티브 앱의 빌드 지침이나 검증 결과가 아니다.\n> 현재 제품의 진입점과 의존성은 [README](../README.md)를 따른다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 6,
+      "end_line": 6,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "canvas 편집과 로컬·Society 이미지 생성 흐름을 결합하는 LVRS/Qt Quick 제품이다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "검증 기록 갱신: `2026-10-19T22:13:55+09:00`. 소스 기준 commit: `eee8d5d22a62ab8c9f42445ce40bf761c5f1a147`.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "heading",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "## 현재 검증 상태\n",
+      "level": 2,
+      "title": "현재 검증 상태"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "실행 미완료이다. 선행 의존성 `iiSocietySync`, `iiSocietyHelper`, `iiSocietyGeneration`, `iiLocalLLM`, `LVRS`, `iiSocietyContainer`, `iiPhotoLibrary`의 검증된 Windows 설치가 준비되지 않아 이번 작업에서는 제품/SDK 구성·빌드·실행을 진행하지 않았다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "heading",
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "## 이 프로젝트의 의존성과 실행 범위\n",
+      "level": 2,
+      "title": "이 프로젝트의 의존성과 실행 범위"
+    },
+    {
+      "id": "b000014",
+      "kind": "blank",
+      "start_line": 16,
+      "end_line": 16,
+      "raw": "\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "paragraph",
+      "start_line": 17,
+      "end_line": 17,
+      "raw": "선행 workspace SDK는 다음과 같다. 각각의 Windows 지침에 따라 실행 검증과 설치를 완료한 뒤 진행한다.\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "blank",
+      "start_line": 18,
+      "end_line": 18,
+      "raw": "\n"
+    },
+    {
+      "id": "b000017",
+      "kind": "list",
+      "start_line": 19,
+      "end_line": 31,
+      "raw": "- [LVRS](../../../SDK/LVRS/docs/WindowsBuildAndRun.md)\n- [iiColorManager](../../../SDK/iiColorManager/docs/WindowsBuildAndRun.md)\n- [iiFileProvider](../../../SDK/iiFileProvider/docs/WindowsBuildAndRun.md)\n- [iiGraphicAdjust](../../../SDK/iiGraphicAdjust/docs/WindowsBuildAndRun.md)\n- [iiLocalDiffusion](../../../SDK/iiLocalDiffusion/docs/WindowsBuildAndRun.md)\n- [iiLocalLLM](../../../SDK/iiLocalLLM/docs/WindowsBuildAndRun.md)\n- [iiPaintEngine](../../../SDK/iiPaintEngine/docs/WindowsBuildAndRun.md)\n- [iiPhotoLibrary](../../../SDK/iiPhotoLibrary/docs/WindowsBuildAndRun.md)\n- [iiSharedCanvas](../../../SDK/iiSharedCanvas/docs/WindowsBuildAndRun.md)\n- [iiSocietyContainer](../../../SDK/iiSocietyContainer/docs/WindowsBuildAndRun.md)\n- [iiSocietyGeneration](../../../SDK/iiSocietyGeneration/docs/WindowsBuildAndRun.md)\n- [iiSocietyHelper](../../../SDK/iiSocietyHelper/docs/WindowsBuildAndRun.md)\n- [iiSocietySync](../../../SDK/iiSocietySync/docs/WindowsBuildAndRun.md)\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "[LVRS](../../../SDK/LVRS/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiColorManager](../../../SDK/iiColorManager/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiFileProvider](../../../SDK/iiFileProvider/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiGraphicAdjust](../../../SDK/iiGraphicAdjust/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiLocalDiffusion](../../../SDK/iiLocalDiffusion/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiLocalLLM](../../../SDK/iiLocalLLM/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiPaintEngine](../../../SDK/iiPaintEngine/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiPhotoLibrary](../../../SDK/iiPhotoLibrary/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiSharedCanvas](../../../SDK/iiSharedCanvas/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiSocietyContainer](../../../SDK/iiSocietyContainer/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiSocietyGeneration](../../../SDK/iiSocietyGeneration/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiSocietyHelper](../../../SDK/iiSocietyHelper/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "[iiSocietySync](../../../SDK/iiSocietySync/docs/WindowsBuildAndRun.md)",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 32,
+      "end_line": 32,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "list",
+      "start_line": 33,
+      "end_line": 35,
+      "raw": "- Qt 6.8.3 EXACT의 Quick/QuickControls2/QuickDialogs2/Multimedia 등과 아래 SDK들이 필요하다.\n- CMake는 iiSharedCanvas 0.31.0, iiGraphicAdjust 0.4.0, iiColorManager 0.1.0을 EXACT로 요구한다. 현재 설치 버전과 다를 수 있으며 이번 실행에서는 의존성 게이트로 configure를 실행하지 않았다.\n- ffmpeg·ffprobe 및 설치된 `iild-generate`의 Windows launcher가 필요하다. 실제 생성은 Python 패키지와 모델의 별도 준비가 필요하다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "Qt 6.8.3 EXACT의 Quick/QuickControls2/QuickDialogs2/Multimedia 등과 아래 SDK들이 필요하다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "CMake는 iiSharedCanvas 0.31.0, iiGraphicAdjust 0.4.0, iiColorManager 0.1.0을 EXACT로 요구한다. 현재 설치 버전과 다를 수 있으며 이번 실행에서는 의존성 게이트로 configure를 실행하지 않았다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "ffmpeg·ffprobe 및 설치된 `iild-generate`의 Windows launcher가 필요하다. 실제 생성은 Python 패키지와 모델의 별도 준비가 필요하다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "paragraph",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "프로젝트별 Windows 조건은 다음과 같다.\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 38,
+      "end_line": 38,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "list",
+      "start_line": 39,
+      "end_line": 40,
+      "raw": "- 제품 CMake는 iild-generate의 `--help`와 `--backend local --help`를 실행하여 필수 옵션을 확인한다. 런처가 실행되지 않으면 configure도 실패한다.\n- 생성 가중치와 사진·카메라 권한을 포함한 실제 제품 기능은 주 앱의 시작 여부와 별도로 확인해야 한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "제품 CMake는 iild-generate의 `--help`와 `--backend local --help`를 실행하여 필수 옵션을 확인한다. 런처가 실행되지 않으면 configure도 실패한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "생성 가중치와 사진·카메라 권한을 포함한 실제 제품 기능은 주 앱의 시작 여부와 별도로 확인해야 한다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000024",
+      "kind": "blank",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "heading",
+      "start_line": 42,
+      "end_line": 42,
+      "raw": "## 환경 준비\n",
+      "level": 2,
+      "title": "환경 준비"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 43,
+      "end_line": 43,
+      "raw": "\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "paragraph",
+      "start_line": 44,
+      "end_line": 44,
+      "raw": "PowerShell에서 이 프로젝트 루트로 이동한 뒤 순서대로 실행한다. workspace 배치는 `Workspace/SDK/<이름>` 또는 `Workspace/Product/<이름>`을 전제로 한다.\n"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "검증 도구는 MSVC 19.51 x64, Windows SDK 10.0.28000, CMake 4.4.4, Ninja 1.13.2이다. 개발 shell은 빌드 재현을 위해 Python 3.14.8을 선택하며 시스템 기본 Python 3.15.0과 구분한다.\n"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "fenced_code",
+      "start_line": 48,
+      "end_line": 58,
+      "raw": "```powershell\n$ErrorActionPreference = 'Stop'\n$project = (Get-Location).Path\n$workspace = (Resolve-Path -LiteralPath '../..').Path\n. (Join-Path $workspace 'Tools/Enter-DevEnvironment.ps1')\nSet-Location -LiteralPath $project\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\n$msvcInclude = (Join-Path $workspace 'Tools/WindowsMsvcPrefix.cmake').Replace('\\', '/')\n$prefix = (Join-Path $env:USERPROFILE '.local/Product/Dreamscapes').Replace('\\', '/')\n```\n",
+      "language": "powershell",
+      "code": "$ErrorActionPreference = 'Stop'\n$project = (Get-Location).Path\n$workspace = (Resolve-Path -LiteralPath '../..').Path\n. (Join-Path $workspace 'Tools/Enter-DevEnvironment.ps1')\nSet-Location -LiteralPath $project\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\n$msvcInclude = (Join-Path $workspace 'Tools/WindowsMsvcPrefix.cmake').Replace('\\', '/')\n$prefix = (Join-Path $env:USERPROFILE '.local/Product/Dreamscapes').Replace('\\', '/')\n",
+      "closed": true
+    },
+    {
+      "id": "b000032",
+      "kind": "blank",
+      "start_line": 59,
+      "end_line": 59,
+      "raw": "\n"
+    },
+    {
+      "id": "b000033",
+      "kind": "paragraph",
+      "start_line": 60,
+      "end_line": 60,
+      "raw": "`Enter-DevEnvironment.ps1`은 Qt MSVC kit, vcpkg, 설치된 SDK의 검색 경로와 UTF-8 설정을 준비한다. `CMAKE_PREFIX_PATH`의 디렉터리 존재만으로 의존성 검증을 대신하지 않는다. 선행 SDK의 실행 검사와 설치를 먼저 완료해야 한다.\n"
+    },
+    {
+      "id": "b000034",
+      "kind": "blank",
+      "start_line": 61,
+      "end_line": 61,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "heading",
+      "start_line": 62,
+      "end_line": 62,
+      "raw": "## 구성과 빌드\n",
+      "level": 2,
+      "title": "구성과 빌드"
+    },
+    {
+      "id": "b000036",
+      "kind": "blank",
+      "start_line": 63,
+      "end_line": 63,
+      "raw": "\n"
+    },
+    {
+      "id": "b000037",
+      "kind": "paragraph",
+      "start_line": 64,
+      "end_line": 64,
+      "raw": "다음은 선행 의존성을 복구한 뒤 실행할 절차이다. 현재 이 프로젝트에서 성공한 명령이라는 의미는 아니다. 버전 EXACT 요구도 함께 확인한다.\n"
+    },
+    {
+      "id": "b000038",
+      "kind": "blank",
+      "start_line": 65,
+      "end_line": 65,
+      "raw": "\n"
+    },
+    {
+      "id": "b000039",
+      "kind": "fenced_code",
+      "start_line": 66,
+      "end_line": 89,
+      "raw": "```powershell\n$configure = @(\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\n    '-DCMAKE_BUILD_TYPE=Release'\n    '-DCMAKE_C_COMPILER=cl.exe'\n    '-DCMAKE_CXX_COMPILER=cl.exe'\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\n    \"-DPython3_EXECUTABLE=$python\"\n    \"-DPython_EXECUTABLE=$python\"\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\n    '-DBUILD_TESTING=ON'\n    \"-DDREAMSCAPES_DIFFUSION_PYTHON_EXECUTABLE=$python\"\n)\n& cmake @configure\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\n& $python (Join-Path $workspace 'Tools/Configure-WindowsNinja.py') (Join-Path $project 'build')\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\ncmake --build build --config Release --parallel 4\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\n```\n",
+      "language": "powershell",
+      "code": "$configure = @(\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\n    '-DCMAKE_BUILD_TYPE=Release'\n    '-DCMAKE_C_COMPILER=cl.exe'\n    '-DCMAKE_CXX_COMPILER=cl.exe'\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\n    \"-DPython3_EXECUTABLE=$python\"\n    \"-DPython_EXECUTABLE=$python\"\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\n    '-DBUILD_TESTING=ON'\n    \"-DDREAMSCAPES_DIFFUSION_PYTHON_EXECUTABLE=$python\"\n)\n& cmake @configure\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\n& $python (Join-Path $workspace 'Tools/Configure-WindowsNinja.py') (Join-Path $project 'build')\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\ncmake --build build --config Release --parallel 4\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\n",
+      "closed": true
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 90,
+      "end_line": 90,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "paragraph",
+      "start_line": 91,
+      "end_line": 91,
+      "raw": "모든 생성 파일은 이 프로젝트의 `build/` 아래에 둔다. 기존 캐시가 다른 compiler 또는 generator를 사용한다면 같은 구성 인수에 `--fresh`를 추가하여 다시 구성한다. MSVC 키트와 MinGW 또는 Debug/Release 라이브러리를 혼합하지 않는다.\n"
+    },
+    {
+      "id": "b000042",
+      "kind": "blank",
+      "start_line": 92,
+      "end_line": 92,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "paragraph",
+      "start_line": 93,
+      "end_line": 93,
+      "raw": "`WindowsMsvcPrefix.cmake`와 `Configure-WindowsNinja.py`는 MSVC include 출력 언어를 Ninja에 맞추고 UTF-8 실행 manifest를 적용한다. 빌드 병렬도는 4로 제한하며 실행 검사는 직렬로 수행한다.\n"
+    },
+    {
+      "id": "b000044",
+      "kind": "blank",
+      "start_line": 94,
+      "end_line": 94,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "heading",
+      "start_line": 95,
+      "end_line": 95,
+      "raw": "## 실행과 확인\n",
+      "level": 2,
+      "title": "실행과 확인"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 96,
+      "end_line": 96,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 97,
+      "end_line": 97,
+      "raw": "canvas·editor·생성 요청·이미지 export·모델 launcher와 주 앱 시작을 검증하도록 구성한다.\n"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 98,
+      "end_line": 98,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "fenced_code",
+      "start_line": 99,
+      "end_line": 106,
+      "raw": "```powershell\n$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\n$env:QSG_RENDER_LOOP = 'basic'\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\n```\n",
+      "language": "powershell",
+      "code": "$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\n$env:QSG_RENDER_LOOP = 'basic'\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\n",
+      "closed": true
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 107,
+      "end_line": 107,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "paragraph",
+      "start_line": 108,
+      "end_line": 108,
+      "raw": "현재 선행 의존성이 해결되지 않아 이 빌드의 CTest 목록은 생성되지 않았다. 성공적으로 구성한 뒤 `ctest --test-dir build -N`으로 테스트 등록을 확인한다. 테스트 0개는 실행 성공으로 처리하지 않는다.\n"
+    },
+    {
+      "id": "b000052",
+      "kind": "blank",
+      "start_line": 109,
+      "end_line": 109,
+      "raw": "\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "paragraph",
+      "start_line": 110,
+      "end_line": 110,
+      "raw": "전체 테스트가 성공하면 Windows 데스크톱에서 주 앱을 실행한다. offscreen 환경을 앱에 강제로 적용하지 않는다.\n"
+    },
+    {
+      "id": "b000054",
+      "kind": "blank",
+      "start_line": 111,
+      "end_line": 111,
+      "raw": "\n"
+    },
+    {
+      "id": "b000055",
+      "kind": "fenced_code",
+      "start_line": 112,
+      "end_line": 115,
+      "raw": "```powershell\nRemove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue\n& .\\build\\bin\\Dreamscapes.exe\n```\n",
+      "language": "powershell",
+      "code": "Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue\n& .\\build\\bin\\Dreamscapes.exe\n",
+      "closed": true
+    },
+    {
+      "id": "b000056",
+      "kind": "blank",
+      "start_line": 116,
+      "end_line": 116,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 117,
+      "end_line": 117,
+      "raw": "주 창 표시·종료뿐 아니라 제품의 핵심 기능도 실제 데이터와 장치로 확인해야 한다. 현재 문서의 미검증 상태는 이 명령만 제시하여 해소되지 않는다.\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 118,
+      "end_line": 118,
+      "raw": "\n"
+    },
+    {
+      "id": "b000059",
+      "kind": "heading",
+      "start_line": 119,
+      "end_line": 119,
+      "raw": "## 설치와 배포 범위\n",
+      "level": 2,
+      "title": "설치와 배포 범위"
+    },
+    {
+      "id": "b000060",
+      "kind": "blank",
+      "start_line": 120,
+      "end_line": 120,
+      "raw": "\n"
+    },
+    {
+      "id": "b000061",
+      "kind": "paragraph",
+      "start_line": 121,
+      "end_line": 121,
+      "raw": "현재 제품 CMake에는 Windows 제품 install rule이 없다. 위 `build/bin` 실행은 개발 환경의 Qt·SDK DLL 검색 경로를 사용하는 절차이다. `cmake --install`의 종료 코드만으로 제품 설치 성공을 판정할 수 없다.\n"
+    },
+    {
+      "id": "b000062",
+      "kind": "blank",
+      "start_line": 122,
+      "end_line": 122,
+      "raw": "\n"
+    },
+    {
+      "id": "b000063",
+      "kind": "paragraph",
+      "start_line": 123,
+      "end_line": 123,
+      "raw": "독립 배포본을 만들 때는 주 실행 파일, daemon·보조 실행 파일, Qt QML module/plugin, workspace SDK 및 제3자 DLL의 전체 의존성을 수집하고 개발 PATH 없이 설치 위치에서 다시 실행해야 한다. 현재는 선행 SDK 실행이 막혀 해당 배포·설치 검증을 완료하지 않았다.\n"
+    },
+    {
+      "id": "b000064",
+      "kind": "blank",
+      "start_line": 124,
+      "end_line": 124,
+      "raw": "\n"
+    },
+    {
+      "id": "b000065",
+      "kind": "heading",
+      "start_line": 125,
+      "end_line": 125,
+      "raw": "## 검증 근거\n",
+      "level": 2,
+      "title": "검증 근거"
+    },
+    {
+      "id": "b000066",
+      "kind": "blank",
+      "start_line": 126,
+      "end_line": 126,
+      "raw": "\n"
+    },
+    {
+      "id": "b000067",
+      "kind": "list",
+      "start_line": 127,
+      "end_line": 129,
+      "raw": "- 빌드 정의: [CMakeLists.txt](../CMakeLists.txt)와 프로젝트 테스트 등록이다.\n- 이번 실행 결과: [runtime-verification.json](../../../build/maintenance/20261019-215501-windows-guides/runtime-verification.json)이다.\n- 프로젝트별 실행 로그와 JUnit은 같은 검증 디렉터리에 보관한다. 로그의 종료 코드, 실패·skip 목록과 실제 실행 범위를 함께 확인한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "빌드 정의: [CMakeLists.txt](../CMakeLists.txt)와 프로젝트 테스트 등록이다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "이번 실행 결과: [runtime-verification.json](../../../build/maintenance/20261019-215501-windows-guides/runtime-verification.json)이다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "프로젝트별 실행 로그와 JUnit은 같은 검증 디렉터리에 보관한다. 로그의 종료 코드, 실패·skip 목록과 실제 실행 범위를 함께 확인한다.",
+          "checked": null
+        }
+      ]
+    },
+    {
+      "id": "b000068",
+      "kind": "blank",
+      "start_line": 130,
+      "end_line": 130,
+      "raw": "\n"
+    },
+    {
+      "id": "b000069",
+      "kind": "thematic_break",
+      "start_line": 131,
+      "end_line": 131,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000070",
+      "kind": "paragraph",
+      "start_line": 132,
+      "end_line": 132,
+      "raw": "수정: Codex (GPT-6) · 2026-12-13 22:28 KST · 이전 Windows 지침의 역사적 범위를 명시\n"
+    },
+    {
+      "id": "b000071",
+      "kind": "blank",
+      "start_line": 133,
+      "end_line": 133,
+      "raw": "\n"
+    },
+    {
+      "id": "b000072",
+      "kind": "heading",
+      "start_line": 134,
+      "end_line": 134,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000073",
+      "kind": "blank",
+      "start_line": 135,
+      "end_line": 135,
+      "raw": "\n"
+    },
+    {
+      "id": "b000074",
+      "kind": "list",
+      "start_line": 136,
+      "end_line": 136,
+      "raw": "- 변경: Codex | 2026-12-13T22:28:38+09:00 | 현행 네이티브 제품과 이전 Qt/LVRS 기록을 구분한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-13T22:28:38+09:00 | 현행 네이티브 제품과 이전 Qt/LVRS 기록을 구분한다.",
+          "checked": null
+        }
+      ]
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "Dreamscapes: Windows 빌드 및 실행",
+      "anchor": "dreamscapes-windows-빌드-및-실행",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000009",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "현재 검증 상태",
+      "anchor": "현재-검증-상태",
+      "start_line": 11
+    },
+    {
+      "block_id": "b000013",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "이 프로젝트의 의존성과 실행 범위",
+      "anchor": "이-프로젝트의-의존성과-실행-범위",
+      "start_line": 15
+    },
+    {
+      "block_id": "b000025",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "환경 준비",
+      "anchor": "환경-준비",
+      "start_line": 42
+    },
+    {
+      "block_id": "b000035",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "구성과 빌드",
+      "anchor": "구성과-빌드",
+      "start_line": 62
+    },
+    {
+      "block_id": "b000045",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "실행과 확인",
+      "anchor": "실행과-확인",
+      "start_line": 95
+    },
+    {
+      "block_id": "b000059",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "설치와 배포 범위",
+      "anchor": "설치와-배포-범위",
+      "start_line": 119
+    },
+    {
+      "block_id": "b000065",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "검증 근거",
+      "anchor": "검증-근거",
+      "start_line": 125
+    },
+    {
+      "block_id": "b000072",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 134
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000023",
+        "line": 39,
+        "text": "- 제품 CMake는 iild-generate의 `--help`와 `--backend local --help`를 실행하여 필수 옵션을 확인한다. 런처가 실행되지 않으면 configure도 실패한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000023",
+        "line": 40,
+        "text": "- 생성 가중치와 사진·카메라 권한을 포함한 실제 제품 기능은 주 앱의 시작 여부와 별도로 확인해야 한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000033",
+        "line": 60,
+        "text": "`Enter-DevEnvironment.ps1`은 Qt MSVC kit, vcpkg, 설치된 SDK의 검색 경로와 UTF-8 설정을 준비한다. `CMAKE_PREFIX_PATH`의 디렉터리 존재만으로 의존성 검증을 대신하지 않는다. 선행 SDK의 실행 검사와 설치를 먼저 완료해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000041",
+        "line": 91,
+        "text": "모든 생성 파일은 이 프로젝트의 `build/` 아래에 둔다. 기존 캐시가 다른 compiler 또는 generator를 사용한다면 같은 구성 인수에 `--fresh`를 추가하여 다시 구성한다. MSVC 키트와 MinGW 또는 Debug/Release 라이브러리를 혼합하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000051",
+        "line": 108,
+        "text": "현재 선행 의존성이 해결되지 않아 이 빌드의 CTest 목록은 생성되지 않았다. 성공적으로 구성한 뒤 `ctest --test-dir build -N`으로 테스트 등록을 확인한다. 테스트 0개는 실행 성공으로 처리하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000053",
+        "line": 110,
+        "text": "전체 테스트가 성공하면 Windows 데스크톱에서 주 앱을 실행한다. offscreen 환경을 앱에 강제로 적용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 117,
+        "text": "주 창 표시·종료뿐 아니라 제품의 핵심 기능도 실제 데이터와 장치로 확인해야 한다. 현재 문서의 미검증 상태는 이 명령만 제시하여 해소되지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000063",
+        "line": 123,
+        "text": "독립 배포본을 만들 때는 주 실행 파일, daemon·보조 실행 파일, Qt QML module/plugin, workspace SDK 및 제3자 DLL의 전체 의존성을 수집하고 개발 PATH 없이 설치 위치에서 다시 실행해야 한다. 현재는 선행 SDK 실행이 막혀 해당 배포·설치 검증을 완료하지 않았다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [
+      {
+        "block_id": "b000031",
+        "language": "powershell",
+        "code": "$ErrorActionPreference = 'Stop'\n$project = (Get-Location).Path\n$workspace = (Resolve-Path -LiteralPath '../..').Path\n. (Join-Path $workspace 'Tools/Enter-DevEnvironment.ps1')\nSet-Location -LiteralPath $project\n$python = (Join-Path $workspace 'Tools/Python314/tools/python.exe').Replace('\\', '/')\n$toolchain = (Join-Path $workspace 'Tools/vcpkg/scripts/buildsystems/vcpkg.cmake').Replace('\\', '/')\n$msvcInclude = (Join-Path $workspace 'Tools/WindowsMsvcPrefix.cmake').Replace('\\', '/')\n$prefix = (Join-Path $env:USERPROFILE '.local/Product/Dreamscapes').Replace('\\', '/')\n"
+      },
+      {
+        "block_id": "b000039",
+        "language": "powershell",
+        "code": "$configure = @(\n    '-S', '.', '-B', 'build', '-G', 'Ninja'\n    '-DCMAKE_BUILD_TYPE=Release'\n    '-DCMAKE_C_COMPILER=cl.exe'\n    '-DCMAKE_CXX_COMPILER=cl.exe'\n    \"-DCMAKE_INSTALL_PREFIX=$prefix\"\n    \"-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH\"\n    \"-DCMAKE_TOOLCHAIN_FILE=$toolchain\"\n    '-DVCPKG_TARGET_TRIPLET=x64-windows'\n    \"-DCMAKE_PROJECT_INCLUDE=$msvcInclude\"\n    \"-DPython3_EXECUTABLE=$python\"\n    \"-DPython_EXECUTABLE=$python\"\n    '-DQt6_DIR=C:/Qt/6.8.3/msvc2022_64/lib/cmake/Qt6'\n    '-DBUILD_TESTING=ON'\n    \"-DDREAMSCAPES_DIFFUSION_PYTHON_EXECUTABLE=$python\"\n)\n& cmake @configure\nif ($LASTEXITCODE -ne 0) { throw 'CMake 구성 실패' }\n& $python (Join-Path $workspace 'Tools/Configure-WindowsNinja.py') (Join-Path $project 'build')\nif ($LASTEXITCODE -ne 0) { throw 'Ninja MSVC 의존성 설정 실패' }\ncmake --build build --config Release --parallel 4\nif ($LASTEXITCODE -ne 0) { throw '빌드 실패' }\n"
+      },
+      {
+        "block_id": "b000049",
+        "language": "powershell",
+        "code": "$dllDirectories = @(Get-ChildItem -LiteralPath build -Recurse -Filter '*.dll' -File |\n    Select-Object -ExpandProperty DirectoryName | Sort-Object -Unique)\n$env:PATH = (@($dllDirectories) + @($env:PATH)) -join ';'\n$env:QSG_RENDER_LOOP = 'basic'\nctest --test-dir build -C Release --output-on-failure --parallel 1 --no-tests=error\nif ($LASTEXITCODE -ne 0) { throw '전체 실행 검사 실패' }\n"
+      },
+      {
+        "block_id": "b000055",
+        "language": "powershell",
+        "code": "Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue\n& .\\build\\bin\\Dreamscapes.exe\n"
+      }
+    ],
+    "links": [
+      {
+        "block_id": "b000003",
+        "label": "README",
+        "target": "../README.md",
+        "kind": "relative",
+        "line": 5
+      },
+      {
+        "block_id": "b000017",
+        "label": "LVRS",
+        "target": "../../../SDK/LVRS/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 19
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiColorManager",
+        "target": "../../../SDK/iiColorManager/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 20
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiFileProvider",
+        "target": "../../../SDK/iiFileProvider/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 21
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiGraphicAdjust",
+        "target": "../../../SDK/iiGraphicAdjust/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 22
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiLocalDiffusion",
+        "target": "../../../SDK/iiLocalDiffusion/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 23
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiLocalLLM",
+        "target": "../../../SDK/iiLocalLLM/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 24
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiPaintEngine",
+        "target": "../../../SDK/iiPaintEngine/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 25
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiPhotoLibrary",
+        "target": "../../../SDK/iiPhotoLibrary/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 26
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiSharedCanvas",
+        "target": "../../../SDK/iiSharedCanvas/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 27
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiSocietyContainer",
+        "target": "../../../SDK/iiSocietyContainer/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 28
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiSocietyGeneration",
+        "target": "../../../SDK/iiSocietyGeneration/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 29
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiSocietyHelper",
+        "target": "../../../SDK/iiSocietyHelper/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 30
+      },
+      {
+        "block_id": "b000017",
+        "label": "iiSocietySync",
+        "target": "../../../SDK/iiSocietySync/docs/WindowsBuildAndRun.md",
+        "kind": "relative",
+        "line": 31
+      },
+      {
+        "block_id": "b000067",
+        "label": "CMakeLists.txt",
+        "target": "../CMakeLists.txt",
+        "kind": "relative",
+        "line": 127
+      },
+      {
+        "block_id": "b000067",
+        "label": "runtime-verification.json",
+        "target": "../../../build/maintenance/20261019-215501-windows-guides/runtime-verification.json",
+        "kind": "relative",
+        "line": 128
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

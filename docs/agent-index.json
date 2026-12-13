@@ -28,7 +28,7 @@
       "document_id": "urn:iisacc:document:047887459d0d4d3b49222e75488254321571556918c4f0489c848d9d649831d3",
       "source": "README.md",
       "agent_json": "docs/entrypoints/README.agent.json",
-      "source_sha256": "7ceb18e232a3e5e4f288a469d73e678f66f19e006d1017194c5b6afbe63c9aea",
+      "source_sha256": "0fdb2d167dd0e38f1e950bb8f4c3ed0d5e610009e29de3061f161b8c80050a4c",
       "role": "overview"
     },
     {
@@ -637,7 +637,7 @@
       "document_id": "urn:iisacc:document:cb6b0111f93de74e77cff996cee7537752720a58c1fbd0ce2bc42234830f12fb",
       "source": "docs/README.md",
       "agent_json": "docs/README.agent.json",
-      "source_sha256": "c17da6f5a8ada5435dac472823d4c8549b29f5d06701ea1e22327314e30b1004",
+      "source_sha256": "cf29930c5fbcc7a5ecf923ded0e06d3ce78e0e7b44aa507baa038459be90a7a9",
       "role": "overview"
     },
     {
@@ -743,6 +743,13 @@
       "source": "docs/WindowAppearance.md",
       "agent_json": "docs/WindowAppearance.agent.json",
       "source_sha256": "087544ac914cf3166d87e735f8498921c2965922274fe6869fd03379f64dd8a7",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:3554d3aefb65230567bd335522ef9a8d21b007f43115139b951ed4c46da83ffb",
+      "source": "docs/WindowsBuildAndRun.md",
+      "agent_json": "docs/WindowsBuildAndRun.agent.json",
+      "source_sha256": "f6366d022f35732147a12bfbb80a86c215543b4087fbed59b0e640771fcfa060",
       "role": "guide"
     },
     {

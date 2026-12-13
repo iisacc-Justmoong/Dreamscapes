@@ -5,9 +5,9 @@
 
 Markdown is the maintained human source. Agent JSON is a structured, source-traceable projection.
 
-- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)
-- Document: [`LICENSING.md`](../LICENSING.md); Agent JSON: [JSON](Entrypoints/LICENSING.agent.json)
-- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)
+- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)
+- Document: [`LICENSING.md`](../LICENSING.md); Agent JSON: [JSON](entrypoints/LICENSING.agent.json)
+- Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)
 - Document: [`docs/AdvancedImageParameters.md`](AdvancedImageParameters.md); Agent JSON: [JSON](AdvancedImageParameters.agent.json)
 - Document: [`docs/ApplicationLifetime.md`](ApplicationLifetime.md); Agent JSON: [JSON](ApplicationLifetime.agent.json)
 - Document: [`docs/CanvasFramePresentation.md`](CanvasFramePresentation.md); Agent JSON: [JSON](CanvasFramePresentation.agent.json)
@@ -107,6 +107,7 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/VideoGeneration.md`](VideoGeneration.md); Agent JSON: [JSON](VideoGeneration.agent.json)
 - Document: [`docs/VideoGenerationWorkspace.md`](VideoGenerationWorkspace.md); Agent JSON: [JSON](VideoGenerationWorkspace.agent.json)
 - Document: [`docs/WindowAppearance.md`](WindowAppearance.md); Agent JSON: [JSON](WindowAppearance.agent.json)
+- Document: [`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md); Agent JSON: [JSON](WindowsBuildAndRun.agent.json)
 - Document: [`docs/WindowsProviderStorage.md`](WindowsProviderStorage.md); Agent JSON: [JSON](WindowsProviderStorage.agent.json)
 - Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)
 - Document: [`docs/WorkingFileOpen.md`](WorkingFileOpen.md); Agent JSON: [JSON](WorkingFileOpen.agent.json)
@@ -120,3 +121,4 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 ## 작성·변경 기록
 
 - 변경: Codex | 2026-12-13T22:15:11+09:00 | 병합한 저장 경계 문서와 JSON을 색인에 추가한다.
+- 변경: Codex | 2026-12-13T22:28:38+09:00 | 이전 Windows 빌드 기록과 문서 경로를 색인에 반영한다.
