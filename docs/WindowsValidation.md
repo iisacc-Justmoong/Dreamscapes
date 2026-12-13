@@ -14,8 +14,9 @@ Visual Studio C++ 도구, CMake 3.31 이상, Ninja, Python, iiSDKBuilder, 일치
 Windows에서는 Workspace에 남은 다른 플랫폼용 codec·계정·라이선스 스테이지를 우선 선택하지 않는다. 빌드 산출물과 로그는 프로젝트 `build/iiSDKBuilder/` 아래에 둔다. 빌드 결과를 개발 환경에서 직접 실행할 때에는 빌더가 생성한 `build/iiSDKBuilder/kits/windows-x64/Release/prefix/iiSDKCore/bin`과 선택한 SDK 런타임 디렉터리가 PATH에 있어야 한다. 이 구성은 CTest 시험 모음, 앱 실행, 패키지 생성과 설치를 요청하지 않는다. 기존 Windows MCP listener는 구현되어 있지 않다.
 
 2026-12-13에는 MSVC x64 네이티브 제품 대상을 빌드하고 명령행과 실제 창의
-시작·종료를 확인했다. 별도 Windows 미리보기 설치기의 156개 파일을 관리 추출해
-대조했으며 설치기 자체를 설치하지는 않았다. 전체 제품 기능이나 모델 추론이
+시작·종료를 확인했다. 네 번째 Windows 미리보기 설치기의 156개 파일을 관리 추출해
+대조했으며, 추출한 실행 파일로 격리된 환경에서 Hello World 시험 창을 열고 정상
+종료했다. 설치기 자체는 설치하지 않았고 전체 제품 화면·기능이나 모델 추론이
 검증되었다는 뜻은 아니다.
 
 `BUILD_TESTING=ON`인 제품 구성에서 `Dreamscapes.NativeLicensePolicy`는 서명된 시험
