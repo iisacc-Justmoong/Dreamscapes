@@ -28,8 +28,8 @@ int main() {
         editor::TextOutlineRequest captured;int calls=0;
         tool->setOutliner([&](const editor::TextOutlineRequest &request) -> ii::core::Result<std::vector<VectorPath>> {
             captured=request;++calls;VectorPath path;path.fill=SolidPaint{request.color};
-            path.commands={MoveTo{request.origin},LineTo{{request.origin.x+20,request.origin.y}},
-                LineTo{{request.origin.x+20,request.origin.y+10}},LineTo{{request.origin.x,request.origin.y+10}},ClosePath{}};
+            path.commands={MoveTo{request.origin},iiSharedCanvas::LineTo{{request.origin.x+20,request.origin.y}},
+                iiSharedCanvas::LineTo{{request.origin.x+20,request.origin.y+10}},iiSharedCanvas::LineTo{{request.origin.x,request.origin.y+10}},ClosePath{}};
             return std::vector<VectorPath>{std::move(path)};
         });
         good(tool->setContent("Hello 한글"));good(tool->setFontSize(20));good(tool->setColor("#123456"));

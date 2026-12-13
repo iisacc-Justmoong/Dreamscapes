@@ -171,8 +171,11 @@ ii::core::Result<void> publishSocietyGeneration(const generation::WorkerJobPlan 
             if (!model) return std::unexpected(model.error());
             auto history=read({"generation-history","","",SocietyListingKind::section},canceled);
             if (!history) return std::unexpected(history.error());
-            auto root=ii::core::path_to_utf8(history->root);
-            if (!root || *root!=vm::text(vm::get(source,"root")) || history->containerId!=vm::text(vm::get(source,"containerId")))
+            // Model references capture the generic UTF-8 spelling on every platform.
+            const auto rootBytes=history->root.generic_u8string();
+            const std::string root(rootBytes.begin(),rootBytes.end());
+            if (!ii::core::valid_utf8(root) || root.find('\0')!=root.npos || root!=vm::text(vm::get(source,"root")) ||
+                history->containerId!=vm::text(vm::get(source,"containerId")))
                 return ii::core::fail(ErrorCode::busy,"The selected Society container changed");
             return history;
         };

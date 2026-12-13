@@ -12,6 +12,7 @@
 using namespace dreamscapes::native;
 using namespace ii::network::wire;
 using namespace std::chrono_literals;
+constexpr std::int64_t jan2=1735776000,jan3=1735862400;
 void check(bool value,const char* message) {if(!value)throw std::runtime_error(message);}
 
 std::string sign(const Object& payload) {
@@ -49,12 +50,14 @@ void pump(ii::runtime::EventLoop& loop,int millis=100) {
 }
 int main() {try {
     const auto keys=std::vector<iisacc::licensing::owned::TrustedKey>{{"dreamscapes-fixture",dreamscapes_license_fixture::publicKey()}};
-    constexpr std::int64_t jan2=1735776000,jan3=1735862400;
     auto verify=[&](const Object& p,std::int64_t now=jan2,std::string device=std::string(64,'a'),
                     std::string edition="direct",std::string version="1.2.3",std::string subject="owner") {
         return verifyPaidLicense(sign(p),device,edition,version,now,keys,subject);
     };
     auto valid=verify(payload());
+    auto explicitValid=verify(payload(),jan2);
+    check(explicitValid.state==valid.state && explicitValid.expiresAt==valid.expiresAt,
+          "the default verification time differed from the explicit fixture time");
     check(valid.state==PaidLicenseState::granted && valid.expiresAt==jan3,"annual deadline was not bound to paid-through");
     check(verify(payload(),jan3).state==PaidLicenseState::restricted,"annual access survived its exact deadline");
     auto trialPayload=payload("not_owned","not_owned");

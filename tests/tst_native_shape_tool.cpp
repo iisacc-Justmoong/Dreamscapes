@@ -84,7 +84,7 @@ int main() {
         infiniteCanvas.extent={256,128};infiniteCanvas.canvasMode=CanvasMode::Infinite;
         infiniteCanvas.infiniteCanvas.origin={-128,-64};good(infinite->attach(infiniteCanvas,"Infinite.iisc"));
         VectorPath negative;negative.fill=SolidPaint{0xff123456};
-        negative.commands={MoveTo{{-110,-50}},LineTo{{-70,-50}},LineTo{{-70,-20}},LineTo{{-110,-20}},ClosePath{}};
+        negative.commands={MoveTo{{-110,-50}},iiSharedCanvas::LineTo{{-70,-50}},iiSharedCanvas::LineTo{{-70,-20}},iiSharedCanvas::LineTo{{-110,-20}},ClosePath{}};
         auto id=infinite->insertVectorDrawing("Negative",{negative});check(bool(id),"negative-world vector could not be inserted");
         const auto *negativeLayer=std::get_if<StaticVectorLayer>(findLayer(*infinite->document(),*id));
         const auto *negativeAsset=negativeLayer?findVectorAsset(*infinite->document(),negativeLayer->content.assetId):nullptr;

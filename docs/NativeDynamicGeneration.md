@@ -104,6 +104,20 @@ For legacy checkpoints with no known classification, the existing image
 fallback remains. Discovery and classification do not establish that an
 inference backend supports every architecture or quantization.
 
+A catalogue scan compares the model entries before and after inspection. If
+only the entries of the same Society container changed, it starts a fresh scan,
+for at most three attempts. A continuously changing inventory returns busy;
+cancellation, a different container and unrelated provider failures are not
+silently retried. A successful retry returns only a freshly verified snapshot.
+
+Before publishing an image or video, the selected model's captured Society
+root and container identifier are checked against the current Generation History
+listing. Both roots use the same generic UTF-8 path representation, so Windows
+separator differences do not falsely indicate a different container. A changed
+root or identifier is still rejected without publishing an output. The image
+and video fixtures exercise both the accepted selection and rejected identity;
+they do not run a real model.
+
 The native catalogue test compiles the production storage and inspection
 sources without linking the UI. It exercises renamed files, content types,
 explicit overrides, exclusion rules and model identity revalidation with

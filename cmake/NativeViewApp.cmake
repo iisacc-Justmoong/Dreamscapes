@@ -818,7 +818,8 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     target_include_directories(DreamscapesNativeSocietyModelsTests PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/App" "${DREAMSCAPES_IILD_INCLUDE_DIR}")
     target_link_libraries(DreamscapesNativeSocietyModelsTests PRIVATE iiLocalDiffusion::ModelPackaging
-        iiFileProvider::Objects iiSocietyContainer::FileTree iiSocietyHelper::Monitoring iiSDKCore::Runtime iiJson::iiJson)
+        iiFileProvider::Objects iiSocietyContainer::FileTree iiSocietyHelper::Monitoring
+        iiSDKCore::Runtime iiJson::iiJson iiJson::CoreValue)
     add_test(NAME Dreamscapes.NativeSocietyModels COMMAND DreamscapesNativeSocietyModelsTests)
     add_executable(DreamscapesNativeSocietyGenerationTests tests/tst_native_society_generation.cpp)
     target_compile_definitions(DreamscapesNativeSocietyGenerationTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")

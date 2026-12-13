@@ -114,8 +114,10 @@ ii::core::Result<SocietyListing> browseSocietyModels(const std::filesystem::path
     return browseSocietyModels(localSocietyStorage(selection,explicitRoot).read,std::move(canceled));
 }
 
-ii::core::Result<SocietyListing> browseSocietyModels(const SocietyStorageAccess::Read &read,
-    SocietyStorageAccess::Canceled canceled) {
+namespace {
+ii::core::Result<SocietyListing> inspectSocietyModels(const SocietyStorageAccess::Read &read,
+    const SocietyStorageAccess::Canceled &canceled,bool &retrySnapshot) {
+    retrySnapshot=false;
     try {
         if (canceled && canceled()) return ii::core::fail(ErrorCode::cancelled,"Model inventory canceled");
         const SocietyStorageQuery query{"models","","",SocietyListingKind::modelEntries};
@@ -221,10 +223,24 @@ ii::core::Result<SocietyListing> browseSocietyModels(const SocietyStorageAccess:
         if (canceled && canceled()) return ii::core::fail(ErrorCode::cancelled,"Model inventory canceled");
         auto after=read(query,canceled);
         if (!after && after.error().code==ErrorCode::cancelled) return std::unexpected(after.error());
-        if (!after || after->root!=listing->root || after->containerId!=listing->containerId || after->aliases!=original)
+        if (!after || after->root!=listing->root || after->containerId!=listing->containerId)
             return ii::core::fail(ErrorCode::busy,"Society models changed during inspection");
+        if (after->aliases!=original) {
+            retrySnapshot=true;
+            return ii::core::fail(ErrorCode::busy,"Society models changed during inspection");
+        }
         listing->aliases=vm::Value(std::move(result));return listing;
     } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot inspect Society models",std::current_exception());}
+}
+}
+ii::core::Result<SocietyListing> browseSocietyModels(const SocietyStorageAccess::Read &read,
+    SocietyStorageAccess::Canceled canceled) {
+    for (int attempt=0;attempt<3;++attempt) {
+        bool retrySnapshot=false;
+        auto result=inspectSocietyModels(read,canceled,retrySnapshot);
+        if (result || !retrySnapshot || attempt==2) return result;
+    }
+    return ii::core::fail(ErrorCode::busy,"Society models changed during inspection");
 }
 ii::core::Result<std::filesystem::path> resolveSocietyModel(const std::filesystem::path &selection,
     const vm::Value &source,const std::filesystem::path &explicitRoot,std::function<bool()> canceled) {

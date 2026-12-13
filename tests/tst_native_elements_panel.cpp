@@ -24,7 +24,7 @@ int main() {
         VectorPath path;
         path.fill=SolidPaint{0xff00ffff};
         // An orphan move is not a painted path and must not enlarge its bounds.
-        path.commands={MoveTo{{110,90}},MoveTo{{10,20}},QuadraticTo{{30,60},{50,20}},LineTo{{10,20}},ClosePath{}};
+        path.commands={MoveTo{{110,90}},MoveTo{{10,20}},QuadraticTo{{30,60},{50,20}},iiSharedCanvas::LineTo{{10,20}},ClosePath{}};
         document.assets.emplace_back(VectorAsset{"vector",{120,100},{path}});
         document.assets.emplace_back(RasterAsset{"bitmap",makeRasterLayer(2,2,0xff112233)});
         document.layers.emplace_back(StaticVectorLayer{{"element","Shape"},StaticSource{"vector"}});
@@ -110,7 +110,7 @@ int main() {
         auto colors=editor::ElementsPanelModel::create(colorSession);colors->setVisible(true);
         Document colorDoc;colorDoc.extent={8,8};
         VectorPath first;first.fill=SolidPaint{0x80ff0000};
-        first.commands={MoveTo{{0,0}},LineTo{{4,0}},LineTo{{4,4}},LineTo{{0,4}},ClosePath{}};
+        first.commands={MoveTo{{0,0}},iiSharedCanvas::LineTo{{4,0}},iiSharedCanvas::LineTo{{4,4}},iiSharedCanvas::LineTo{{0,4}},ClosePath{}};
         auto second=first;second.fill=SolidPaint{0x40ff0000};
         colorDoc.assets.emplace_back(VectorAsset{"shared-shape",{8,8},{first,second}});
         colorDoc.layers.emplace_back(StaticVectorLayer{{"selected","Selected"},StaticSource{"shared-shape"}});

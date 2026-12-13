@@ -3,6 +3,7 @@
 #include <ModelPackaging/ModelPackaging.hpp>
 #include <iiFileProvider>
 #include <iiJson>
+#include <algorithm>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -99,8 +100,76 @@ int main() {
         auto manifest=[&](bool ready) {put(root/".society-drive.json",vm::Value(vm::Object{{"type",vm::Value("SocietyDrive")},
             {"schemaVersion",vm::Value(1)},{"identifier",vm::Value(id)},{"replicaReady",vm::Value(ready)},{"sections",vm::Value(sections)}}));};
         manifest(true);put(selection,vm::Value(vm::Object{{"schemaVersion",vm::Value(1)},{"path",vm::Value(root.string())},{"containerId",vm::Value(id)}}));
-        auto result=native::browseSocietyModels(selection);
+        const auto baseRead=native::localSocietyStorage(selection).read;
+        std::vector<vm::Value> snapshots;
+        auto recordingRead=[&](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
+            auto current=baseRead(query,std::move(canceled));
+            if (current) snapshots.push_back(current->aliases);
+            return current;
+        };
+        auto result=native::browseSocietyModels(recordingRead);
+        if (!result) {
+            std::cerr << "model inventory: " << result.error().message << '\n';
+            for (std::size_t index=0;index<snapshots.size();++index) {
+                std::cerr << "snapshot " << index << ":\n";
+                for (const auto &entry:vm::array(snapshots[index]))
+                    std::cerr << "  " << vm::text(vm::get(entry,"relativePath")) << " "
+                              << vm::text(vm::get(entry,"sourceRevision")) << '\n';
+            }
+        }
+        else if (vm::array(result->aliases).size()!=7) {
+            std::cerr << "model inventory count: " << vm::array(result->aliases).size() << '\n';
+            for (const auto &entry:vm::array(result->aliases)) std::cerr << "  " << vm::text(vm::get(entry,"id")) << '\n';
+        }
         check(result && vm::array(result->aliases).size()==7,"model catalogue omitted renamed models or included unrelated files");
+        const auto changeSnapshot=[](native::SocietyListing &listing) {
+            auto rows=vm::array(listing.aliases);check(!rows.empty(),"snapshot fixture has no rows");
+            auto first=vm::object(rows.front());first["sourceRevision"]=vm::Value("changed-for-test");
+            rows.front()=vm::Value(std::move(first));listing.aliases=vm::Value(std::move(rows));
+        };
+        int attempts=0;
+        auto changesOnce=[&](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
+            auto value=baseRead(query,std::move(canceled));
+            if (value && ++attempts==2) changeSnapshot(*value);
+            return value;
+        };
+        const auto recovered=native::browseSocietyModels(changesOnce);
+        check(recovered && attempts==4,"a transient catalogue change was not retried from a fresh snapshot");
+        attempts=0;
+        auto changesAlways=[&](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
+            auto value=baseRead(query,std::move(canceled));
+            if (value && ++attempts%2==0) changeSnapshot(*value);
+            return value;
+        };
+        const auto busy=native::browseSocietyModels(changesAlways);
+        check(!busy && busy.error().code==ii::core::ErrorCode::busy && attempts==6,
+              "continuous catalogue changes were not rejected after three attempts");
+        attempts=0;
+        auto providerBusy=[&](const native::SocietyStorageQuery &,native::SocietyStorageAccess::Canceled)
+            -> ii::core::Result<native::SocietyListing> {
+            ++attempts;return ii::core::fail(ii::core::ErrorCode::busy,"provider busy");
+        };
+        const auto unrelated=native::browseSocietyModels(providerBusy);
+        check(!unrelated && unrelated.error().message=="provider busy" && attempts==1,
+              "an unrelated provider error was retried");
+        attempts=0;
+        auto switchesContainer=[&](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
+            auto value=baseRead(query,std::move(canceled));
+            if (value && ++attempts==2) value->containerId="different-container";
+            return value;
+        };
+        const auto switched=native::browseSocietyModels(switchesContainer);
+        check(!switched && switched.error().code==ii::core::ErrorCode::busy && attempts==2,
+              "a changed Society container was silently retried");
+        attempts=0;bool cancelRetry=false;
+        auto changesThenCancel=[&](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
+            auto value=baseRead(query,std::move(canceled));
+            if (value && ++attempts==2) {changeSnapshot(*value);cancelRetry=true;}
+            return value;
+        };
+        const auto canceled=native::browseSocietyModels(changesThenCancel,[&]{return cancelRetry;});
+        check(!canceled && canceled.error().code==ii::core::ErrorCode::cancelled && attempts==2,
+              "cancellation between catalogue attempts was ignored");
         bool image=false,video=false,override=false,renamed=false,gguf=false,renamedGguf=false;
         vm::Value imageReference,videoReference,renamedReference,renamedGgufReference,misleadingReference;
         for (const auto &entry:vm::array(result->aliases)) {
@@ -284,7 +353,15 @@ int main() {
             if (++calls==2) safetensor(models/"Checkpoint"/"new.safetensors",R"({"tensor":{}})");
             return false;
         });
-        check(!changing && calls>=2,"a changing model inventory was presented as a consistent snapshot");
+        check(calls>=2,"the model inventory mutation was not exercised");
+        if (changing) {
+            check(std::ranges::any_of(vm::array(changing->aliases),[](const auto &entry) {
+                return vm::text(vm::get(entry,"id"))=="Checkpoint/new.safetensors";
+            }),"a retried model inventory omitted the newly added model");
+        } else {
+            check(changing.error().code==ii::core::ErrorCode::busy,
+                  "a changing model inventory returned an unrelated failure");
+        }
         manifest(false);check(!native::browseSocietyModels(selection),"an unready model store appeared available");
     } catch (const std::exception &error) {std::cerr << error.what() << '\n';return 1;}
 }

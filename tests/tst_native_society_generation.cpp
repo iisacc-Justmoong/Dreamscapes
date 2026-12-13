@@ -5,6 +5,7 @@
 #include "Dreamscapes/Native/NativeSocietyModels.h"
 #include <iiFileProvider>
 #include <iiJson>
+#include <iiSDKCore/Core/Text/Text.h>
 #include <iiVisualCodec/ImageCodec.h>
 #include <openssl/evp.h>
 #include <algorithm>
@@ -22,6 +23,10 @@ void put(const fs::path &path,const vm::Value &value) {
 }
 std::string argument(const std::vector<std::string> &args,const std::string &name) {
     const auto found=std::ranges::find(args,name);return found==args.end() || found+1==args.end()?std::string{}:*(found+1);
+}
+bool samePath(std::string_view utf8,const fs::path &expected) {
+    const auto actual=ii::core::path_from_utf8(utf8);
+    return actual && actual->lexically_normal()==expected.lexically_normal();
 }
 std::string sha256(const std::vector<std::uint8_t> &bytes) {
     unsigned char digest[EVP_MAX_MD_SIZE];unsigned int size=0;
@@ -67,7 +72,10 @@ int main() {
         auto legacyParameters=vm::object(parameters);legacyParameters["model"]=vm::Value("Checkpoint/legacy.safetensors.index.json");
         generation::QueueRequest legacyRequest{"Image","Checkpoint/legacy.safetensors.index.json",vm::Value(std::move(legacyParameters)),"Legacy",legacySource};
         auto legacyPlan=native::prepareSocietyGeneration(legacyRequest,cancellation,options);
-        check(legacyPlan && argument(legacyPlan->arguments,"--model-path")==legacy.string(),
+        if (!legacyPlan) std::cerr << "legacy preparation: " << legacyPlan.error().message << '\n';
+        else if (!samePath(argument(legacyPlan->arguments,"--model-path"),legacy))
+            std::cerr << "legacy actual: " << argument(legacyPlan->arguments,"--model-path") << " expected: " << legacy.string() << '\n';
+        check(legacyPlan && samePath(argument(legacyPlan->arguments,"--model-path"),legacy),
             "selected PyTorch checkpoint was not passed to the image worker");
         legacyPlan->staging.reset();
         const auto split=model.parent_path()/"split-pytorch";fs::create_directories(split);
@@ -82,12 +90,12 @@ int main() {
         auto splitParameters=vm::object(parameters);splitParameters["model"]=vm::Value("Checkpoint/split-pytorch/weights.json");
         generation::QueueRequest splitRequest{"Image","Checkpoint/split-pytorch/weights.json",vm::Value(std::move(splitParameters)),"Split",splitSource};
         auto splitPlan=native::prepareSocietyGeneration(splitRequest,cancellation,options);
-        check(splitPlan && argument(splitPlan->arguments,"--model-path")== (split/"weights.json").string(),
+        check(splitPlan && samePath(argument(splitPlan->arguments,"--model-path"),split/"weights.json"),
             "selected PyTorch index was not passed to the image worker");
         splitPlan->staging.reset();
         iiFileProvider::native::File::write(split/"second.bin",legacyBytes+"changed");
         check(!native::prepareSocietyGeneration(splitRequest,cancellation,options),"changed PyTorch shard was accepted for generation");
-        check(argument(plan->arguments,"--model-path")==model.string() && argument(plan->arguments,"--prompt")=="한글 $(not a shell)" &&
+        check(samePath(argument(plan->arguments,"--model-path"),model) && argument(plan->arguments,"--prompt")=="한글 $(not a shell)" &&
             argument(plan->arguments,"--negative-prompt")=="blur" && argument(plan->arguments,"--width")=="512" &&
             argument(plan->arguments,"--height")=="768" && argument(plan->arguments,"--num-images")=="2" &&
             argument(plan->arguments,"--seed").empty(),"quick request lost its selected model or generation parameters");
@@ -180,7 +188,17 @@ int main() {
         auto outputPlan=native::prepareSocietyGeneration(request,cancellation,options);check(bool(outputPlan),"output fixture preparation failed");
         makeOutput(*outputPlan,false);generation::QueueCompletion finished{generation::QueueState::Completed,{}};
         outputPlan->staging->workerFinished(finished);std::vector<vm::Value> published;
+        auto wrongRoot=options;const auto readStorage=options.storageReader();
+        wrongRoot.readStorage=[readStorage](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
+            auto listing=readStorage(query,std::move(canceled));
+            if (listing && query.section=="generation-history") listing->root/="different-container";
+            return listing;
+        };
+        const auto rootRejection=native::publishSocietyGeneration(*outputPlan,cancellation,wrongRoot,[&](vm::Value value){published.push_back(std::move(value));});
+        check(!rootRejection && rootRejection.error().message.find("The selected Society container changed")!=std::string::npos && published.empty(),
+              "image publication accepted a different Society root");
         auto saved=native::publishSocietyGeneration(*outputPlan,cancellation,options,[&](vm::Value value){published.push_back(std::move(value));});
+        if (!saved) std::cerr << "image publication: " << saved.error().message << '\n';
         check(saved && published.size()==1,"verified image was not published");
         const auto savedPath=fs::path(vm::text(vm::get(published.front(),"path")));
         const auto savedBytes=iiFileProvider::native::File::read(savedPath,64*1024*1024);

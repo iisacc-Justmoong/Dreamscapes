@@ -192,8 +192,11 @@ ii::core::Result<void> publishSocietyVideoGeneration(const generation::WorkerJob
             if (!model) return std::unexpected(model.error());
             auto history=read({"generation-history","","",SocietyListingKind::section},canceled);
             if (!history) return std::unexpected(history.error());
-            auto selectedRoot=ii::core::path_to_utf8(history->root);
-            if (!selectedRoot || *selectedRoot!=vm::text(vm::get(source,"root")) ||
+            // Model references capture the generic UTF-8 spelling on every platform.
+            const auto rootBytes=history->root.generic_u8string();
+            const std::string selectedRoot(rootBytes.begin(),rootBytes.end());
+            if (!ii::core::valid_utf8(selectedRoot) || selectedRoot.find('\0')!=selectedRoot.npos ||
+                selectedRoot!=vm::text(vm::get(source,"root")) ||
                 history->containerId!=vm::text(vm::get(source,"containerId")))
                 return ii::core::fail(ErrorCode::busy,"The selected Society container changed");
             return history;

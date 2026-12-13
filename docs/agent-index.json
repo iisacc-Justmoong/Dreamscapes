@@ -406,7 +406,7 @@
       "document_id": "urn:iisacc:document:384e07f3667ee719ccd79bc6c8fd3cbaf3df0f261dfc994363b05ddca447d146",
       "source": "docs/NativeDynamicGeneration.md",
       "agent_json": "docs/NativeDynamicGeneration.agent.json",
-      "source_sha256": "d7e1d5ecd1199f123106b82fc6875ff05f596a9b185f49d4a534c1011cdcedc0",
+      "source_sha256": "b87bbbf82d7c10cde62e7177d8dff4132354123c7094a59467d51399cbfe8306",
       "role": "guide"
     },
     {
@@ -749,7 +749,7 @@
       "document_id": "urn:iisacc:document:a1ec4adce415106d595b63096ee58e08d1f27302b4f32c8d8df9af5867179c5d",
       "source": "docs/WindowsValidation.md",
       "agent_json": "docs/WindowsValidation.agent.json",
-      "source_sha256": "0fc0e347f12bd11af88d70c6d986094d120ec2baf23c4092187c5cdf3c2237d6",
+      "source_sha256": "2eee63edb008863f9c4b52035745b4fa7bd0a5d827065fd1b801a7017b5ff713",
       "role": "guide"
     },
     {

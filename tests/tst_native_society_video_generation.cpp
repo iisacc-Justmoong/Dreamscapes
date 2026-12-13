@@ -6,6 +6,7 @@
 #include <ModelPackaging/ModelPackaging.hpp>
 #include <iiFileProvider>
 #include <iiJson>
+#include <iiSDKCore/Core/Text/Text.h>
 #include <openssl/evp.h>
 #include <algorithm>
 #include <filesystem>
@@ -25,6 +26,10 @@ void safe(const fs::path &path,const std::string &header,std::string_view data) 
 }
 std::string argument(const std::vector<std::string> &arguments,std::string_view name) {
     const auto it=std::ranges::find(arguments,name);return it==arguments.end() || it+1==arguments.end()?std::string{}:*(it+1);
+}
+bool samePath(std::string_view utf8,const fs::path &expected) {
+    const auto actual=ii::core::path_from_utf8(utf8);
+    return actual && actual->lexically_normal()==expected.lexically_normal();
 }
 std::string digest(std::string_view bytes) {
     unsigned char hash[EVP_MAX_MD_SIZE];unsigned int size=0;
@@ -56,7 +61,8 @@ int main() {
             {"duration",vm::Value(3)},{"fps",vm::Value(24)},{"outputCount",vm::Value(2)},{"seed",vm::Value(-1)}}),"LTX",source};
         generation::QueueCancellation active;
         auto plan=native::prepareSocietyVideoGeneration(request,active,options);
-        check(plan && argument(plan->arguments,"--backend")=="video" && argument(plan->arguments,"--model-path")==model.string() &&
+        if (!plan) std::cerr << "video preparation: " << plan.error().message << '\n';
+        check(plan && argument(plan->arguments,"--backend")=="video" && samePath(argument(plan->arguments,"--model-path"),model) &&
             argument(plan->arguments,"--prompt")=="움직이는 바다 $(literal)" && argument(plan->arguments,"--duration")=="3" &&
             argument(plan->arguments,"--fps")=="24" && argument(plan->arguments,"--seed").empty(),
             "quick video settings were not preserved as worker arguments");
@@ -87,7 +93,7 @@ int main() {
         splitRequest.parameters=vm::Value(std::move(splitValues));
         auto splitPlan=native::prepareSocietyVideoGeneration(splitRequest,active,options);
         check(splitPlan && argument(splitPlan->arguments,"--backend")=="video" &&
-            argument(splitPlan->arguments,"--model-path")== (splitDir/"model.json").string(),
+            samePath(argument(splitPlan->arguments,"--model-path"),splitDir/"model.json"),
             "split PyTorch video index was not passed intact to the worker");
         splitPlan->staging.reset();
         iiFileProvider::native::File::write(splitDir/"two.bin",pickleMagic+"changed second");
@@ -113,7 +119,7 @@ int main() {
         auto wanValues=vm::object(wanRequest.parameters);wanValues["model"]=vm::Value(wanRequest.model);
         wanRequest.parameters=vm::Value(std::move(wanValues));
         auto wanPlan=native::prepareSocietyVideoGeneration(wanRequest,active,options);
-        check(wanPlan && argument(wanPlan->arguments,"--model-path")==packaged.string() &&
+        check(wanPlan && samePath(argument(wanPlan->arguments,"--model-path"),packaged) &&
             argument(wanPlan->arguments,"--video-vae").empty(),"The selected package was not passed intact to the video worker");
         wanPlan->staging.reset();
         auto advanced=vm::object(vm::videoDefaults({}));
@@ -224,11 +230,23 @@ int main() {
         };
         std::vector<vm::Value> outputs;
         auto outcome=native::makeSocietyVideoRunner(options,worker)(request,active,{},[&](vm::Value value){outputs.push_back(std::move(value));});
+        if (outcome.state!=generation::QueueState::Completed) std::cerr << "video publication: " << outcome.error << '\n';
         check(outcome.state==generation::QueueState::Completed && calls==2 && outputs.size()==2 &&
             vm::text(vm::get(outputs[0],"mediaType"))=="Video" && vm::text(vm::get(outputs[0],"modelName"))=="LTX" &&
             vm::text(vm::get(outputs[0],"prompt"))=="A landscape" && vm::number(vm::get(outputs[0],"seed"),-1)==456 &&
             iiFileProvider::native::File::read(fs::path(vm::text(vm::get(outputs[0],"path"))))==video,
             "the video batch did not publish both recorded outputs");
+        auto wrongId=options;const auto readStorage=options.storageReader();
+        wrongId.readStorage=[readStorage](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
+            auto listing=readStorage(query,std::move(canceled));
+            if (listing && query.section=="generation-history") listing->containerId="different-container";
+            return listing;
+        };
+        calls=0;std::vector<vm::Value> rejectedOutputs;
+        const auto identityRejection=native::makeSocietyVideoRunner(wrongId,worker)(request,active,{},[&](auto value){rejectedOutputs.push_back(std::move(value));});
+        check(identityRejection.state!=generation::QueueState::Completed &&
+              identityRejection.error.find("The selected Society container changed")!=std::string::npos && rejectedOutputs.empty(),
+              "video publication accepted a different Society identifier");
         auto singleRequest=request;auto one=vm::object(request.parameters);one["outputCount"]=vm::Value(1);
         singleRequest.parameters=vm::Value(std::move(one));outputs.clear();calls=0;reportSeed=false;
         outcome=native::makeSocietyVideoRunner(options,worker)(singleRequest,active,{},[&](auto value){outputs.push_back(std::move(value));});
