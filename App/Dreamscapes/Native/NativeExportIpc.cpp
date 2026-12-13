@@ -97,7 +97,8 @@ void ExportAgentLiveServer::State::Peer::receive() {
         requested=true;
         if (end+1!=input.size()) {state->finish(id,exportAgentFailure("Invalid local export request"));return;}
         auto parsed=ii::json::parse(std::string_view(input).substr(0,end),{.input_bytes=messageLimit,.string_bytes=messageLimit});
-        const auto object=parsed?parsed->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ErrorCode::invalid_argument,"Invalid request")};
+        if (!parsed) {state->finish(id,exportAgentFailure("Invalid local export request"));return;}
+        const auto object=parsed->get<Object>();
         if (!object || object->get().size()!=3) {state->finish(id,exportAgentFailure("Invalid local export request"));return;}
         const auto credential=text(object->get(),"token"),tool=text(object->get(),"tool");
         const auto *arguments=field(object->get(),"arguments");
@@ -178,8 +179,11 @@ ExportAgentResult callCurrentExportAgent(std::string_view tool,const Value &argu
             received+=bytes;const auto end=received.find('\n');if (end==std::string::npos) return;
             if (end+1!=received.size()) {result=exportAgentFailure("Invalid current editor response");return;}
             auto parsed=ii::json::parse(std::string_view(received).substr(0,end),{.input_bytes=messageLimit,.string_bytes=messageLimit});
-            const auto object=parsed?parsed->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ErrorCode::invalid_argument,"Invalid response")};
-            const auto *ok=object?field(object->get(),"ok"):nullptr;const auto flag=ok?ok->get<bool>():ii::core::Result<std::reference_wrapper<const bool>>{ii::core::fail(ErrorCode::invalid_argument,"Invalid response")};
+            if (!parsed) {result=exportAgentFailure("Invalid current editor response");return;}
+            const auto object=parsed->get<Object>();
+            const auto *ok=object?field(object->get(),"ok"):nullptr;
+            if (!ok) {result=exportAgentFailure("Invalid current editor response");return;}
+            const auto flag=ok->get<bool>();
             if (!flag) result=exportAgentFailure("Invalid current editor response");
             else result=ExportAgentResult{flag->get(),std::move(*parsed)};
         };

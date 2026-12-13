@@ -82,7 +82,8 @@ ii::core::Result<ExportAgentRequest> parseExportAgentRequest(std::string_view to
         }
     }
     const auto *canvasField=field(fields,"canvases");
-    const auto canvases=canvasField?canvasField->get<Array>():ii::core::Result<std::reference_wrapper<const Array>>{ii::core::fail(ErrorCode::invalid_argument,"Missing canvases")};
+    if (!canvasField) return ii::core::fail(ErrorCode::invalid_argument,"Choose between 1 and 4096 canvases");
+    const auto canvases=canvasField->get<Array>();
     if (!canvases || canvases->get().empty() || canvases->get().size()>4096)
         return ii::core::fail(ErrorCode::invalid_argument,"Choose between 1 and 4096 canvases");
     for (const auto &entry:canvases->get()) {

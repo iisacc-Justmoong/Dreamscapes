@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/WindowsProviderStorage.md",
-    "sha256": "6521f7c7cbdaa230d568356c329d23f1999a11c50f23928f848c4743b3ce886f",
-    "bytes": 2891,
-    "line_count": 37,
+    "sha256": "de9f461e936b461f090456d53db40beff92bccfaf67127cd0892a0c5a8e9b7cc",
+    "bytes": 4831,
+    "line_count": 51,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -163,6 +163,106 @@
           "checked": null
         }
       ]
+    },
+    {
+      "id": "b000019",
+      "kind": "blank",
+      "start_line": 38,
+      "end_line": 39,
+      "raw": "\n\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "paragraph",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "내보내기 에이전트는 누락되거나 형식이 잘못된 JSON 필드를 명시적으로 거부한다. JSON 값 조회의 오류와 공통 코어 오류가 서로 다른 SDK 구성에서도 두 반환 타입을 조건식으로 결합하지 않는다. 누락되거나 배열이 아닌 캔버스 선택의 거부도 자동 시험에 포함한다.\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "blank",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "\n"
+    },
+    {
+      "id": "b000022",
+      "kind": "paragraph",
+      "start_line": 42,
+      "end_line": 42,
+      "raw": "격리된 macOS arm64 작업 트리에서 현재 iiJson 및 이와 맞춰 별도 빌드한 iiSocietyContainer·iiNetwork를 사용한 iiSDKBuilder 앱 빌드가 성공했다. 내보내기 에이전트의 CLI·MCP·로컬 소켓, 아트보드 내보내기, 워커 프로토콜, 실패 진단, 뷰모델과 JSON의 CTest 일곱 건이 통과했다. 소켓 경로 한도 때문에 에이전트 시험의 임시 디렉터리는 원본 프로젝트의 짧은 `resources/` 아래에 두었다. 초기에는 구형 SDK의 중복 JSON 심볼, 긴 소켓 경로와 iiNetwork 조합으로 시험이 실패했다. 검증용 이미지 라이브러리에는 macOS 27 대상 바이너리가 포함되어 있으므로 이 결과는 이전 macOS 버전의 배포 호환성을 입증하지 않는다. 앱 실행, 설치, 배포와 실제 Windows 검증은 수행하지 않았다.\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "blank",
+      "start_line": 43,
+      "end_line": 43,
+      "raw": "\n"
+    },
+    {
+      "id": "b000024",
+      "kind": "paragraph",
+      "start_line": 44,
+      "end_line": 44,
+      "raw": "이후 검증 전용 경로에서 기존 Qt 소비자와 호환되는 iiFileProvider 래퍼, iiJson 및 iiNetwork 라이브러리를 명시적으로 지정했다. 병합한 iiFileProvider 네이티브 라이브러리를 사용한 보고서 저장과 결과 내보내기 소비자 시험 두 건이 통과했다. 처음의 동적 연결 실패는 기본 설치 SDK 조합의 실패로 남으며, 별도 라이브러리 경로를 지정한 재검증 결과와 구분한다.\n"
+    },
+    {
+      "id": "b000025",
+      "kind": "blank",
+      "start_line": 45,
+      "end_line": 45,
+      "raw": "\n"
+    },
+    {
+      "id": "b000026",
+      "kind": "thematic_break",
+      "start_line": 46,
+      "end_line": 46,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000027",
+      "kind": "paragraph",
+      "start_line": 47,
+      "end_line": 47,
+      "raw": "수정: Codex (GPT-6) · 2026-12-14 00:24 KST · 병합 검증과 SDK 호환성 결과 기록\n"
+    },
+    {
+      "id": "b000028",
+      "kind": "blank",
+      "start_line": 48,
+      "end_line": 48,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "heading",
+      "start_line": 49,
+      "end_line": 49,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000030",
+      "kind": "blank",
+      "start_line": 50,
+      "end_line": 50,
+      "raw": "\n"
+    },
+    {
+      "id": "b000031",
+      "kind": "list",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "- 변경: Codex | 2026-12-14T00:24:57+09:00 | Windows 병합의 JSON 경계와 격리 빌드·자동 시험 범위 기록.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-14T00:24:57+09:00 | Windows 병합의 JSON 경계와 격리 빌드·자동 시험 범위 기록.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -181,6 +281,14 @@
       "title": "작성·변경 기록",
       "anchor": "작성변경-기록",
       "start_line": 34
+    },
+    {
+      "block_id": "b000029",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록-1",
+      "start_line": 49
     }
   ],
   "indexes": {
@@ -203,6 +311,20 @@
         "block_id": "b000011",
         "line": 29,
         "text": "성공을 뜻하지 않으며 호환되는 SDK 조합으로 재검증해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000020",
+        "line": 40,
+        "text": "내보내기 에이전트는 누락되거나 형식이 잘못된 JSON 필드를 명시적으로 거부한다. JSON 값 조회의 오류와 공통 코어 오류가 서로 다른 SDK 구성에서도 두 반환 타입을 조건식으로 결합하지 않는다. 누락되거나 배열이 아닌 캔버스 선택의 거부도 자동 시험에 포함한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000022",
+        "line": 42,
+        "text": "격리된 macOS arm64 작업 트리에서 현재 iiJson 및 이와 맞춰 별도 빌드한 iiSocietyContainer·iiNetwork를 사용한 iiSDKBuilder 앱 빌드가 성공했다. 내보내기 에이전트의 CLI·MCP·로컬 소켓, 아트보드 내보내기, 워커 프로토콜, 실패 진단, 뷰모델과 JSON의 CTest 일곱 건이 통과했다. 소켓 경로 한도 때문에 에이전트 시험의 임시 디렉터리는 원본 프로젝트의 짧은 `resources/` 아래에 두었다. 초기에는 구형 SDK의 중복 JSON 심볼, 긴 소켓 경로와 iiNetwork 조합으로 시험이 실패했다. 검증용 이미지 라이브러리에는 macOS 27 대상 바이너리가 포함되어 있으므로 이 결과는 이전 macOS 버전의 배포 호환성을 입증하지 않는다. 앱 실행, 설치, 배포와 실제 Windows 검증은 수행하지 않았다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }

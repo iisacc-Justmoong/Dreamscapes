@@ -756,7 +756,7 @@
       "document_id": "urn:iisacc:document:381e217d15392c9e774c905a12fbab87dd9bb42ac271bb9706cb8b7aa3001e10",
       "source": "docs/WindowsProviderStorage.md",
       "agent_json": "docs/WindowsProviderStorage.agent.json",
-      "source_sha256": "6521f7c7cbdaa230d568356c329d23f1999a11c50f23928f848c4743b3ce886f",
+      "source_sha256": "de9f461e936b461f090456d53db40beff92bccfaf67127cd0892a0c5a8e9b7cc",
       "role": "guide"
     },
     {
