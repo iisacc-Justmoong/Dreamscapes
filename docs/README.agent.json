@@ -10,11 +10,11 @@
   },
   "source": {
     "path": "docs/README.md",
-    "sha256": "da2bd5eba9d24c8916617c559f93582a5a48dd3ed9b7eddad08db3b5d3a2bbce",
-    "bytes": 12410,
-    "line_count": 114,
+    "sha256": "c17da6f5a8ada5435dac472823d4c8549b29f5d06701ea1e22327314e30b1004",
+    "bytes": 12768,
+    "line_count": 122,
     "encoding": "utf-8",
-    "language": "en"
+    "language": "ko"
   },
   "document": {
     "title": "Dreamscapes Documentation",
@@ -77,10 +77,10 @@
     },
     {
       "id": "b000008",
-      "start_line": 8,
-      "end_line": 113,
-      "raw": "- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)\n- Document: [`LICENSING.md`](../LICENSING.md); Agent JSON: [JSON](Entrypoints/LICENSING.agent.json)\n- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)\n- Document: [`docs/AdvancedImageParameters.md`](AdvancedImageParameters.md); Agent JSON: [JSON](AdvancedImageParameters.agent.json)\n- Document: [`docs/ApplicationLifetime.md`](ApplicationLifetime.md); Agent JSON: [JSON](ApplicationLifetime.agent.json)\n- Document: [`docs/CanvasFramePresentation.md`](CanvasFramePresentation.md); Agent JSON: [JSON](CanvasFramePresentation.agent.json)\n- Document: [`docs/CanvasPreviews.md`](CanvasPreviews.md); Agent JSON: [JSON](CanvasPreviews.agent.json)\n- Document: [`docs/CanvasToolFeedback.md`](CanvasToolFeedback.md); Agent JSON: [JSON](CanvasToolFeedback.agent.json)\n- Document: [`docs/ColorPicker.md`](ColorPicker.md); Agent JSON: [JSON](ColorPicker.agent.json)\n- Document: [`docs/DesktopHome.md`](DesktopHome.md); Agent JSON: [JSON](DesktopHome.agent.json)\n- Document: [`docs/DynamicRasterEditing.md`](DynamicRasterEditing.md); Agent JSON: [JSON](DynamicRasterEditing.agent.json)\n- Document: [`docs/EditorBackgroundMask.md`](EditorBackgroundMask.md); Agent JSON: [JSON](EditorBackgroundMask.agent.json)\n- Document: [`docs/EditorBackgroundPanel.md`](EditorBackgroundPanel.md); Agent JSON: [JSON](EditorBackgroundPanel.agent.json)\n- Document: [`docs/EditorButtonStates.md`](EditorButtonStates.md); Agent JSON: [JSON](EditorButtonStates.agent.json)\n- Document: [`docs/EditorCameraPhoto.md`](EditorCameraPhoto.md); Agent JSON: [JSON](EditorCameraPhoto.agent.json)\n- Document: [`docs/EditorColorSampling.md`](EditorColorSampling.md); Agent JSON: [JSON](EditorColorSampling.agent.json)\n- Document: [`docs/EditorCompactLayout.md`](EditorCompactLayout.md); Agent JSON: [JSON](EditorCompactLayout.agent.json)\n- Document: [`docs/EditorCompactPanels.md`](EditorCompactPanels.md); Agent JSON: [JSON](EditorCompactPanels.agent.json)\n- Document: [`docs/EditorDesktopPanels.md`](EditorDesktopPanels.md); Agent JSON: [JSON](EditorDesktopPanels.agent.json)\n- Document: [`docs/EditorElements.md`](EditorElements.md); Agent JSON: [JSON](EditorElements.agent.json)\n- Document: [`docs/EditorFilePanel.md`](EditorFilePanel.md); Agent JSON: [JSON](EditorFilePanel.agent.json)\n- Document: [`docs/EditorGraphicAdjust.md`](EditorGraphicAdjust.md); Agent JSON: [JSON](EditorGraphicAdjust.agent.json)\n- Document: [`docs/EditorGraphicPanels.md`](EditorGraphicPanels.md); Agent JSON: [JSON](EditorGraphicPanels.agent.json)\n- Document: [`docs/EditorImageImport.md`](EditorImageImport.md); Agent JSON: [JSON](EditorImageImport.agent.json)\n- Document: [`docs/EditorLayerTimeline.md`](EditorLayerTimeline.md); Agent JSON: [JSON](EditorLayerTimeline.agent.json)\n- Document: [`docs/EditorLayers.md`](EditorLayers.md); Agent JSON: [JSON](EditorLayers.agent.json)\n- Document: [`docs/EditorLayout.md`](EditorLayout.md); Agent JSON: [JSON](EditorLayout.agent.json)\n- Document: [`docs/EditorNativeCanvas.md`](EditorNativeCanvas.md); Agent JSON: [JSON](EditorNativeCanvas.agent.json)\n- Document: [`docs/EditorPanelResizing.md`](EditorPanelResizing.md); Agent JSON: [JSON](EditorPanelResizing.agent.json)\n- Document: [`docs/EditorTextPanel.md`](EditorTextPanel.md); Agent JSON: [JSON](EditorTextPanel.agent.json)\n- Document: [`docs/EditorToolBehavior.md`](EditorToolBehavior.md); Agent JSON: [JSON](EditorToolBehavior.agent.json)\n- Document: [`docs/EditorToolPanels.md`](EditorToolPanels.md); Agent JSON: [JSON](EditorToolPanels.agent.json)\n- Document: [`docs/EditorViewOptions.md`](EditorViewOptions.md); Agent JSON: [JSON](EditorViewOptions.agent.json)\n- Document: [`docs/EditorViewport.md`](EditorViewport.md); Agent JSON: [JSON](EditorViewport.agent.json)\n- Document: [`docs/ElementTransform.md`](ElementTransform.md); Agent JSON: [JSON](ElementTransform.agent.json)\n- Document: [`docs/ElementsSelection.md`](ElementsSelection.md); Agent JSON: [JSON](ElementsSelection.agent.json)\n- Document: [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md); Agent JSON: [JSON](FILE_PROVIDER.agent.json)\n- Document: [`docs/FailureAgent.md`](FailureAgent.md); Agent JSON: [JSON](FailureAgent.agent.json)\n- Document: [`docs/FileCreationBoundary.md`](FileCreationBoundary.md); Agent JSON: [JSON](FileCreationBoundary.agent.json)\n- Document: [`docs/GenerationProcess.md`](GenerationProcess.md); Agent JSON: [JSON](GenerationProcess.agent.json)\n- Document: [`docs/GenerationPublication.md`](GenerationPublication.md); Agent JSON: [JSON](GenerationPublication.agent.json)\n- Document: [`docs/GenerationReview.md`](GenerationReview.md); Agent JSON: [JSON](GenerationReview.agent.json)\n- Document: [`docs/GraphicImageCommands.md`](GraphicImageCommands.md); Agent JSON: [JSON](GraphicImageCommands.agent.json)\n- Document: [`docs/GraphicParameterHelpers.md`](GraphicParameterHelpers.md); Agent JSON: [JSON](GraphicParameterHelpers.agent.json)\n- Document: [`docs/HomeEditorRoutes.md`](HomeEditorRoutes.md); Agent JSON: [JSON](HomeEditorRoutes.agent.json)\n- Document: [`docs/HomePaintCanvas.md`](HomePaintCanvas.md); Agent JSON: [JSON](HomePaintCanvas.agent.json)\n- Document: [`docs/ImageCanvasStorage.md`](ImageCanvasStorage.md); Agent JSON: [JSON](ImageCanvasStorage.agent.json)\n- Document: [`docs/InteractionAudit.md`](InteractionAudit.md); Agent JSON: [JSON](InteractionAudit.agent.json)\n- Document: [`docs/LVUIStyleMigration.md`](LVUIStyleMigration.md); Agent JSON: [JSON](LVUIStyleMigration.agent.json)\n- Document: [`docs/LayerHistogram.md`](LayerHistogram.md); Agent JSON: [JSON](LayerHistogram.agent.json)\n- Document: [`docs/Mcp.md`](Mcp.md); Agent JSON: [JSON](Mcp.agent.json)\n- Document: [`docs/MobileNavigationIcons.md`](MobileNavigationIcons.md); Agent JSON: [JSON](MobileNavigationIcons.agent.json)\n- Document: [`docs/ModelDiscovery.md`](ModelDiscovery.md); Agent JSON: [JSON](ModelDiscovery.agent.json)\n- Document: [`docs/MultiCanvasProject.md`](MultiCanvasProject.md); Agent JSON: [JSON](MultiCanvasProject.agent.json)\n- Document: [`docs/NativeApplicationWindow.md`](NativeApplicationWindow.md); Agent JSON: [JSON](NativeApplicationWindow.agent.json)\n- Document: [`docs/NativeDynamicGeneration.md`](NativeDynamicGeneration.md); Agent JSON: [JSON](NativeDynamicGeneration.agent.json)\n- Document: [`docs/NativeDynamicWorkspaces.md`](NativeDynamicWorkspaces.md); Agent JSON: [JSON](NativeDynamicWorkspaces.agent.json)\n- Document: [`docs/NativeEmbeddedSurface.md`](NativeEmbeddedSurface.md); Agent JSON: [JSON](NativeEmbeddedSurface.agent.json)\n- Document: [`docs/NativeFailureDetails.md`](NativeFailureDetails.md); Agent JSON: [JSON](NativeFailureDetails.agent.json)\n- Document: [`docs/NativeFileInspector.md`](NativeFileInspector.md); Agent JSON: [JSON](NativeFileInspector.agent.json)\n- Document: [`docs/NativeGenerationLifetime.md`](NativeGenerationLifetime.md); Agent JSON: [JSON](NativeGenerationLifetime.agent.json)\n- Document: [`docs/NativeGenerationProjectionBinding.md`](NativeGenerationProjectionBinding.md); Agent JSON: [JSON](NativeGenerationProjectionBinding.agent.json)\n- Document: [`docs/NativeHomeComposer.md`](NativeHomeComposer.md); Agent JSON: [JSON](NativeHomeComposer.agent.json)\n- Document: [`docs/NativeHomeQueue.md`](NativeHomeQueue.md); Agent JSON: [JSON](NativeHomeQueue.agent.json)\n- Document: [`docs/NativeHomeRecentFiles.md`](NativeHomeRecentFiles.md); Agent JSON: [JSON](NativeHomeRecentFiles.agent.json)\n- Document: [`docs/NativeHomeRecentGenerations.md`](NativeHomeRecentGenerations.md); Agent JSON: [JSON](NativeHomeRecentGenerations.agent.json)\n- Document: [`docs/NativeHomeSelectedFile.md`](NativeHomeSelectedFile.md); Agent JSON: [JSON](NativeHomeSelectedFile.agent.json)\n- Document: [`docs/NativeHomeSidebar.md`](NativeHomeSidebar.md); Agent JSON: [JSON](NativeHomeSidebar.agent.json)\n- Document: [`docs/NativeHomeWorkspace.md`](NativeHomeWorkspace.md); Agent JSON: [JSON](NativeHomeWorkspace.agent.json)\n- Document: [`docs/NativeLicenseOverlay.md`](NativeLicenseOverlay.md); Agent JSON: [JSON](NativeLicenseOverlay.agent.json)\n- Document: [`docs/NativeModelMount.md`](NativeModelMount.md); Agent JSON: [JSON](NativeModelMount.agent.json)\n- Document: [`docs/NativeQuestionOverlay.md`](NativeQuestionOverlay.md); Agent JSON: [JSON](NativeQuestionOverlay.agent.json)\n- Document: [`docs/NativeReviewInspector.md`](NativeReviewInspector.md); Agent JSON: [JSON](NativeReviewInspector.agent.json)\n- Document: [`docs/NativeReviewQueue.md`](NativeReviewQueue.md); Agent JSON: [JSON](NativeReviewQueue.agent.json)\n- Document: [`docs/NativeReviewSession.md`](NativeReviewSession.md); Agent JSON: [JSON](NativeReviewSession.agent.json)\n- Document: [`docs/NativeViewCutover.md`](NativeViewCutover.md); Agent JSON: [JSON](NativeViewCutover.agent.json)\n- Document: [`docs/NativeViewModels.md`](NativeViewModels.md); Agent JSON: [JSON](NativeViewModels.agent.json)\n- Document: [`docs/NewCanvas.md`](NewCanvas.md); Agent JSON: [JSON](NewCanvas.agent.json)\n- Document: [`docs/PanelFrames.md`](PanelFrames.md); Agent JSON: [JSON](PanelFrames.agent.json)\n- Document: [`docs/PanelRows.md`](PanelRows.md); Agent JSON: [JSON](PanelRows.agent.json)\n- Document: [`docs/Performance.md`](Performance.md); Agent JSON: [JSON](Performance.agent.json)\n- Document: [`docs/PhotoImportCommands.md`](PhotoImportCommands.md); Agent JSON: [JSON](PhotoImportCommands.agent.json)\n- Document: [`docs/PhotoLibraryExport.md`](PhotoLibraryExport.md); Agent JSON: [JSON](PhotoLibraryExport.agent.json)\n- Document: [`docs/Preferences.md`](Preferences.md); Agent JSON: [JSON](Preferences.agent.json)\n- Document: [`docs/PromptFields.md`](PromptFields.md); Agent JSON: [JSON](PromptFields.agent.json)\n- Document: [`docs/PublishDestinationReview.md`](PublishDestinationReview.md); Agent JSON: [JSON](PublishDestinationReview.agent.json)\n- Document: [`docs/PublishingWorkspace.md`](PublishingWorkspace.md); Agent JSON: [JSON](PublishingWorkspace.agent.json)\n- Document: [`docs/QtIndependence.md`](QtIndependence.md); Agent JSON: [JSON](QtIndependence.agent.json)\n- Document: [`docs/Refactoring.md`](Refactoring.md); Agent JSON: [JSON](Refactoring.agent.json)\n- Document: [`docs/ReviewModelPerformance.md`](ReviewModelPerformance.md); Agent JSON: [JSON](ReviewModelPerformance.agent.json)\n- Document: [`docs/RuntimeRetirement.md`](RuntimeRetirement.md); Agent JSON: [JSON](RuntimeRetirement.agent.json)\n- Document: [`docs/SharedLogicalStorage.md`](SharedLogicalStorage.md); Agent JSON: [JSON](SharedLogicalStorage.agent.json)\n- Document: [`docs/SingleAppBuild.md`](SingleAppBuild.md); Agent JSON: [JSON](SingleAppBuild.agent.json)\n- Document: [`docs/SocialPublishing.md`](SocialPublishing.md); Agent JSON: [JSON](SocialPublishing.agent.json)\n- Document: [`docs/SocietyAccount.md`](SocietyAccount.md); Agent JSON: [JSON](SocietyAccount.agent.json)\n- Document: [`docs/SocietyAliases.md`](SocietyAliases.md); Agent JSON: [JSON](SocietyAliases.agent.json)\n- Document: [`docs/StorageBrowser.md`](StorageBrowser.md); Agent JSON: [JSON](StorageBrowser.agent.json)\n- Document: [`docs/StorageInitialization.md`](StorageInitialization.md); Agent JSON: [JSON](StorageInitialization.agent.json)\n- Document: [`docs/Tooltips.md`](Tooltips.md); Agent JSON: [JSON](Tooltips.agent.json)\n- Document: [`docs/VideoGeneration.md`](VideoGeneration.md); Agent JSON: [JSON](VideoGeneration.agent.json)\n- Document: [`docs/VideoGenerationWorkspace.md`](VideoGenerationWorkspace.md); Agent JSON: [JSON](VideoGenerationWorkspace.agent.json)\n- Document: [`docs/WindowAppearance.md`](WindowAppearance.md); Agent JSON: [JSON](WindowAppearance.agent.json)\n- Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)\n- Document: [`docs/WorkingFileOpen.md`](WorkingFileOpen.md); Agent JSON: [JSON](WorkingFileOpen.agent.json)\n- Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)\n- Document: [`resources/Appicon/README.md`](../resources/Appicon/README.md); Agent JSON: [JSON](Mirrors/Resources/Appicon/README.agent.json)\n",
       "kind": "list",
+      "start_line": 8,
+      "end_line": 114,
+      "raw": "- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)\n- Document: [`LICENSING.md`](../LICENSING.md); Agent JSON: [JSON](Entrypoints/LICENSING.agent.json)\n- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)\n- Document: [`docs/AdvancedImageParameters.md`](AdvancedImageParameters.md); Agent JSON: [JSON](AdvancedImageParameters.agent.json)\n- Document: [`docs/ApplicationLifetime.md`](ApplicationLifetime.md); Agent JSON: [JSON](ApplicationLifetime.agent.json)\n- Document: [`docs/CanvasFramePresentation.md`](CanvasFramePresentation.md); Agent JSON: [JSON](CanvasFramePresentation.agent.json)\n- Document: [`docs/CanvasPreviews.md`](CanvasPreviews.md); Agent JSON: [JSON](CanvasPreviews.agent.json)\n- Document: [`docs/CanvasToolFeedback.md`](CanvasToolFeedback.md); Agent JSON: [JSON](CanvasToolFeedback.agent.json)\n- Document: [`docs/ColorPicker.md`](ColorPicker.md); Agent JSON: [JSON](ColorPicker.agent.json)\n- Document: [`docs/DesktopHome.md`](DesktopHome.md); Agent JSON: [JSON](DesktopHome.agent.json)\n- Document: [`docs/DynamicRasterEditing.md`](DynamicRasterEditing.md); Agent JSON: [JSON](DynamicRasterEditing.agent.json)\n- Document: [`docs/EditorBackgroundMask.md`](EditorBackgroundMask.md); Agent JSON: [JSON](EditorBackgroundMask.agent.json)\n- Document: [`docs/EditorBackgroundPanel.md`](EditorBackgroundPanel.md); Agent JSON: [JSON](EditorBackgroundPanel.agent.json)\n- Document: [`docs/EditorButtonStates.md`](EditorButtonStates.md); Agent JSON: [JSON](EditorButtonStates.agent.json)\n- Document: [`docs/EditorCameraPhoto.md`](EditorCameraPhoto.md); Agent JSON: [JSON](EditorCameraPhoto.agent.json)\n- Document: [`docs/EditorColorSampling.md`](EditorColorSampling.md); Agent JSON: [JSON](EditorColorSampling.agent.json)\n- Document: [`docs/EditorCompactLayout.md`](EditorCompactLayout.md); Agent JSON: [JSON](EditorCompactLayout.agent.json)\n- Document: [`docs/EditorCompactPanels.md`](EditorCompactPanels.md); Agent JSON: [JSON](EditorCompactPanels.agent.json)\n- Document: [`docs/EditorDesktopPanels.md`](EditorDesktopPanels.md); Agent JSON: [JSON](EditorDesktopPanels.agent.json)\n- Document: [`docs/EditorElements.md`](EditorElements.md); Agent JSON: [JSON](EditorElements.agent.json)\n- Document: [`docs/EditorFilePanel.md`](EditorFilePanel.md); Agent JSON: [JSON](EditorFilePanel.agent.json)\n- Document: [`docs/EditorGraphicAdjust.md`](EditorGraphicAdjust.md); Agent JSON: [JSON](EditorGraphicAdjust.agent.json)\n- Document: [`docs/EditorGraphicPanels.md`](EditorGraphicPanels.md); Agent JSON: [JSON](EditorGraphicPanels.agent.json)\n- Document: [`docs/EditorImageImport.md`](EditorImageImport.md); Agent JSON: [JSON](EditorImageImport.agent.json)\n- Document: [`docs/EditorLayerTimeline.md`](EditorLayerTimeline.md); Agent JSON: [JSON](EditorLayerTimeline.agent.json)\n- Document: [`docs/EditorLayers.md`](EditorLayers.md); Agent JSON: [JSON](EditorLayers.agent.json)\n- Document: [`docs/EditorLayout.md`](EditorLayout.md); Agent JSON: [JSON](EditorLayout.agent.json)\n- Document: [`docs/EditorNativeCanvas.md`](EditorNativeCanvas.md); Agent JSON: [JSON](EditorNativeCanvas.agent.json)\n- Document: [`docs/EditorPanelResizing.md`](EditorPanelResizing.md); Agent JSON: [JSON](EditorPanelResizing.agent.json)\n- Document: [`docs/EditorTextPanel.md`](EditorTextPanel.md); Agent JSON: [JSON](EditorTextPanel.agent.json)\n- Document: [`docs/EditorToolBehavior.md`](EditorToolBehavior.md); Agent JSON: [JSON](EditorToolBehavior.agent.json)\n- Document: [`docs/EditorToolPanels.md`](EditorToolPanels.md); Agent JSON: [JSON](EditorToolPanels.agent.json)\n- Document: [`docs/EditorViewOptions.md`](EditorViewOptions.md); Agent JSON: [JSON](EditorViewOptions.agent.json)\n- Document: [`docs/EditorViewport.md`](EditorViewport.md); Agent JSON: [JSON](EditorViewport.agent.json)\n- Document: [`docs/ElementTransform.md`](ElementTransform.md); Agent JSON: [JSON](ElementTransform.agent.json)\n- Document: [`docs/ElementsSelection.md`](ElementsSelection.md); Agent JSON: [JSON](ElementsSelection.agent.json)\n- Document: [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md); Agent JSON: [JSON](FILE_PROVIDER.agent.json)\n- Document: [`docs/FailureAgent.md`](FailureAgent.md); Agent JSON: [JSON](FailureAgent.agent.json)\n- Document: [`docs/FileCreationBoundary.md`](FileCreationBoundary.md); Agent JSON: [JSON](FileCreationBoundary.agent.json)\n- Document: [`docs/GenerationProcess.md`](GenerationProcess.md); Agent JSON: [JSON](GenerationProcess.agent.json)\n- Document: [`docs/GenerationPublication.md`](GenerationPublication.md); Agent JSON: [JSON](GenerationPublication.agent.json)\n- Document: [`docs/GenerationReview.md`](GenerationReview.md); Agent JSON: [JSON](GenerationReview.agent.json)\n- Document: [`docs/GraphicImageCommands.md`](GraphicImageCommands.md); Agent JSON: [JSON](GraphicImageCommands.agent.json)\n- Document: [`docs/GraphicParameterHelpers.md`](GraphicParameterHelpers.md); Agent JSON: [JSON](GraphicParameterHelpers.agent.json)\n- Document: [`docs/HomeEditorRoutes.md`](HomeEditorRoutes.md); Agent JSON: [JSON](HomeEditorRoutes.agent.json)\n- Document: [`docs/HomePaintCanvas.md`](HomePaintCanvas.md); Agent JSON: [JSON](HomePaintCanvas.agent.json)\n- Document: [`docs/ImageCanvasStorage.md`](ImageCanvasStorage.md); Agent JSON: [JSON](ImageCanvasStorage.agent.json)\n- Document: [`docs/InteractionAudit.md`](InteractionAudit.md); Agent JSON: [JSON](InteractionAudit.agent.json)\n- Document: [`docs/LVUIStyleMigration.md`](LVUIStyleMigration.md); Agent JSON: [JSON](LVUIStyleMigration.agent.json)\n- Document: [`docs/LayerHistogram.md`](LayerHistogram.md); Agent JSON: [JSON](LayerHistogram.agent.json)\n- Document: [`docs/Mcp.md`](Mcp.md); Agent JSON: [JSON](Mcp.agent.json)\n- Document: [`docs/MobileNavigationIcons.md`](MobileNavigationIcons.md); Agent JSON: [JSON](MobileNavigationIcons.agent.json)\n- Document: [`docs/ModelDiscovery.md`](ModelDiscovery.md); Agent JSON: [JSON](ModelDiscovery.agent.json)\n- Document: [`docs/MultiCanvasProject.md`](MultiCanvasProject.md); Agent JSON: [JSON](MultiCanvasProject.agent.json)\n- Document: [`docs/NativeApplicationWindow.md`](NativeApplicationWindow.md); Agent JSON: [JSON](NativeApplicationWindow.agent.json)\n- Document: [`docs/NativeDynamicGeneration.md`](NativeDynamicGeneration.md); Agent JSON: [JSON](NativeDynamicGeneration.agent.json)\n- Document: [`docs/NativeDynamicWorkspaces.md`](NativeDynamicWorkspaces.md); Agent JSON: [JSON](NativeDynamicWorkspaces.agent.json)\n- Document: [`docs/NativeEmbeddedSurface.md`](NativeEmbeddedSurface.md); Agent JSON: [JSON](NativeEmbeddedSurface.agent.json)\n- Document: [`docs/NativeFailureDetails.md`](NativeFailureDetails.md); Agent JSON: [JSON](NativeFailureDetails.agent.json)\n- Document: [`docs/NativeFileInspector.md`](NativeFileInspector.md); Agent JSON: [JSON](NativeFileInspector.agent.json)\n- Document: [`docs/NativeGenerationLifetime.md`](NativeGenerationLifetime.md); Agent JSON: [JSON](NativeGenerationLifetime.agent.json)\n- Document: [`docs/NativeGenerationProjectionBinding.md`](NativeGenerationProjectionBinding.md); Agent JSON: [JSON](NativeGenerationProjectionBinding.agent.json)\n- Document: [`docs/NativeHomeComposer.md`](NativeHomeComposer.md); Agent JSON: [JSON](NativeHomeComposer.agent.json)\n- Document: [`docs/NativeHomeQueue.md`](NativeHomeQueue.md); Agent JSON: [JSON](NativeHomeQueue.agent.json)\n- Document: [`docs/NativeHomeRecentFiles.md`](NativeHomeRecentFiles.md); Agent JSON: [JSON](NativeHomeRecentFiles.agent.json)\n- Document: [`docs/NativeHomeRecentGenerations.md`](NativeHomeRecentGenerations.md); Agent JSON: [JSON](NativeHomeRecentGenerations.agent.json)\n- Document: [`docs/NativeHomeSelectedFile.md`](NativeHomeSelectedFile.md); Agent JSON: [JSON](NativeHomeSelectedFile.agent.json)\n- Document: [`docs/NativeHomeSidebar.md`](NativeHomeSidebar.md); Agent JSON: [JSON](NativeHomeSidebar.agent.json)\n- Document: [`docs/NativeHomeWorkspace.md`](NativeHomeWorkspace.md); Agent JSON: [JSON](NativeHomeWorkspace.agent.json)\n- Document: [`docs/NativeLicenseOverlay.md`](NativeLicenseOverlay.md); Agent JSON: [JSON](NativeLicenseOverlay.agent.json)\n- Document: [`docs/NativeModelMount.md`](NativeModelMount.md); Agent JSON: [JSON](NativeModelMount.agent.json)\n- Document: [`docs/NativeQuestionOverlay.md`](NativeQuestionOverlay.md); Agent JSON: [JSON](NativeQuestionOverlay.agent.json)\n- Document: [`docs/NativeReviewInspector.md`](NativeReviewInspector.md); Agent JSON: [JSON](NativeReviewInspector.agent.json)\n- Document: [`docs/NativeReviewQueue.md`](NativeReviewQueue.md); Agent JSON: [JSON](NativeReviewQueue.agent.json)\n- Document: [`docs/NativeReviewSession.md`](NativeReviewSession.md); Agent JSON: [JSON](NativeReviewSession.agent.json)\n- Document: [`docs/NativeViewCutover.md`](NativeViewCutover.md); Agent JSON: [JSON](NativeViewCutover.agent.json)\n- Document: [`docs/NativeViewModels.md`](NativeViewModels.md); Agent JSON: [JSON](NativeViewModels.agent.json)\n- Document: [`docs/NewCanvas.md`](NewCanvas.md); Agent JSON: [JSON](NewCanvas.agent.json)\n- Document: [`docs/PanelFrames.md`](PanelFrames.md); Agent JSON: [JSON](PanelFrames.agent.json)\n- Document: [`docs/PanelRows.md`](PanelRows.md); Agent JSON: [JSON](PanelRows.agent.json)\n- Document: [`docs/Performance.md`](Performance.md); Agent JSON: [JSON](Performance.agent.json)\n- Document: [`docs/PhotoImportCommands.md`](PhotoImportCommands.md); Agent JSON: [JSON](PhotoImportCommands.agent.json)\n- Document: [`docs/PhotoLibraryExport.md`](PhotoLibraryExport.md); Agent JSON: [JSON](PhotoLibraryExport.agent.json)\n- Document: [`docs/Preferences.md`](Preferences.md); Agent JSON: [JSON](Preferences.agent.json)\n- Document: [`docs/PromptFields.md`](PromptFields.md); Agent JSON: [JSON](PromptFields.agent.json)\n- Document: [`docs/PublishDestinationReview.md`](PublishDestinationReview.md); Agent JSON: [JSON](PublishDestinationReview.agent.json)\n- Document: [`docs/PublishingWorkspace.md`](PublishingWorkspace.md); Agent JSON: [JSON](PublishingWorkspace.agent.json)\n- Document: [`docs/QtIndependence.md`](QtIndependence.md); Agent JSON: [JSON](QtIndependence.agent.json)\n- Document: [`docs/Refactoring.md`](Refactoring.md); Agent JSON: [JSON](Refactoring.agent.json)\n- Document: [`docs/ReviewModelPerformance.md`](ReviewModelPerformance.md); Agent JSON: [JSON](ReviewModelPerformance.agent.json)\n- Document: [`docs/RuntimeRetirement.md`](RuntimeRetirement.md); Agent JSON: [JSON](RuntimeRetirement.agent.json)\n- Document: [`docs/SharedLogicalStorage.md`](SharedLogicalStorage.md); Agent JSON: [JSON](SharedLogicalStorage.agent.json)\n- Document: [`docs/SingleAppBuild.md`](SingleAppBuild.md); Agent JSON: [JSON](SingleAppBuild.agent.json)\n- Document: [`docs/SocialPublishing.md`](SocialPublishing.md); Agent JSON: [JSON](SocialPublishing.agent.json)\n- Document: [`docs/SocietyAccount.md`](SocietyAccount.md); Agent JSON: [JSON](SocietyAccount.agent.json)\n- Document: [`docs/SocietyAliases.md`](SocietyAliases.md); Agent JSON: [JSON](SocietyAliases.agent.json)\n- Document: [`docs/StorageBrowser.md`](StorageBrowser.md); Agent JSON: [JSON](StorageBrowser.agent.json)\n- Document: [`docs/StorageInitialization.md`](StorageInitialization.md); Agent JSON: [JSON](StorageInitialization.agent.json)\n- Document: [`docs/Tooltips.md`](Tooltips.md); Agent JSON: [JSON](Tooltips.agent.json)\n- Document: [`docs/VideoGeneration.md`](VideoGeneration.md); Agent JSON: [JSON](VideoGeneration.agent.json)\n- Document: [`docs/VideoGenerationWorkspace.md`](VideoGenerationWorkspace.md); Agent JSON: [JSON](VideoGenerationWorkspace.agent.json)\n- Document: [`docs/WindowAppearance.md`](WindowAppearance.md); Agent JSON: [JSON](WindowAppearance.agent.json)\n- Document: [`docs/WindowsProviderStorage.md`](WindowsProviderStorage.md); Agent JSON: [JSON](WindowsProviderStorage.agent.json)\n- Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)\n- Document: [`docs/WorkingFileOpen.md`](WorkingFileOpen.md); Agent JSON: [JSON](WorkingFileOpen.agent.json)\n- Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)\n- Document: [`resources/Appicon/README.md`](../resources/Appicon/README.md); Agent JSON: [JSON](Mirrors/Resources/Appicon/README.agent.json)\n",
       "items": [
         {
           "marker": "-",
@@ -594,6 +594,11 @@
         },
         {
           "marker": "-",
+          "text": "Document: [`docs/WindowsProviderStorage.md`](WindowsProviderStorage.md); Agent JSON: [JSON](WindowsProviderStorage.agent.json)",
+          "checked": null
+        },
+        {
+          "marker": "-",
           "text": "Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)",
           "checked": null
         },
@@ -617,9 +622,67 @@
     {
       "id": "b000009",
       "kind": "html",
-      "start_line": 114,
-      "end_line": 114,
+      "start_line": 115,
+      "end_line": 115,
       "raw": "<!-- workspace-docs:document-map:end -->\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 116,
+      "end_line": 116,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "thematic_break",
+      "start_line": 117,
+      "end_line": 117,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "paragraph",
+      "start_line": 118,
+      "end_line": 118,
+      "raw": "수정: Codex (GPT-6) · 2026-12-13 22:15 KST · Windows 저장 경계 문서 등록\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "blank",
+      "start_line": 119,
+      "end_line": 119,
+      "raw": "\n"
+    },
+    {
+      "id": "b000014",
+      "kind": "heading",
+      "start_line": 120,
+      "end_line": 120,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000015",
+      "kind": "blank",
+      "start_line": 121,
+      "end_line": 121,
+      "raw": "\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "list",
+      "start_line": 122,
+      "end_line": 122,
+      "raw": "- 변경: Codex | 2026-12-13T22:15:11+09:00 | 병합한 저장 경계 문서와 JSON을 색인에 추가한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-13T22:15:11+09:00 | 병합한 저장 경계 문서와 JSON을 색인에 추가한다.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -638,6 +701,14 @@
       "title": "Human and agent document map",
       "anchor": "human-and-agent-document-map",
       "start_line": 4
+    },
+    {
+      "block_id": "b000014",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 120
     }
   ],
   "indexes": {
@@ -2074,59 +2145,73 @@
       },
       {
         "block_id": "b000008",
+        "label": "`docs/WindowsProviderStorage.md`",
+        "target": "WindowsProviderStorage.md",
+        "kind": "relative",
+        "line": 110
+      },
+      {
+        "block_id": "b000008",
+        "label": "JSON",
+        "target": "WindowsProviderStorage.agent.json",
+        "kind": "relative",
+        "line": 110
+      },
+      {
+        "block_id": "b000008",
         "label": "`docs/WindowsValidation.md`",
         "target": "WindowsValidation.md",
         "kind": "relative",
-        "line": 110
+        "line": 111
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "WindowsValidation.agent.json",
         "kind": "relative",
-        "line": 110
+        "line": 111
       },
       {
         "block_id": "b000008",
         "label": "`docs/WorkingFileOpen.md`",
         "target": "WorkingFileOpen.md",
         "kind": "relative",
-        "line": 111
+        "line": 112
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "WorkingFileOpen.agent.json",
         "kind": "relative",
-        "line": 111
+        "line": 112
       },
       {
         "block_id": "b000008",
         "label": "`docs/documentation-structure.md`",
         "target": "documentation-structure.md",
         "kind": "relative",
-        "line": 112
+        "line": 113
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "documentation-structure.agent.json",
         "kind": "relative",
-        "line": 112
+        "line": 113
       },
       {
         "block_id": "b000008",
         "label": "`resources/Appicon/README.md`",
         "target": "../resources/Appicon/README.md",
         "kind": "relative",
-        "line": 113
+        "line": 114
       },
       {
         "block_id": "b000008",
         "label": "JSON",
         "target": "Mirrors/Resources/Appicon/README.agent.json",
         "kind": "relative",
-        "line": 113
+        "line": 114
       }
     ],
     "tables": []

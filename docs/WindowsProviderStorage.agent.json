@@ -1,0 +1,220 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:381e217d15392c9e774c905a12fbab87dd9bb42ac271bb9706cb8b7aa3001e10",
+  "project": {
+    "id": "urn:iisacc:project:Product%2FDreamscapes",
+    "name": "Dreamscapes",
+    "root": "Product/Dreamscapes",
+    "kind": "application"
+  },
+  "source": {
+    "path": "docs/WindowsProviderStorage.md",
+    "sha256": "6521f7c7cbdaa230d568356c329d23f1999a11c50f23928f848c4743b3ce886f",
+    "bytes": 2891,
+    "line_count": 37,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "Windows 저장소 경계 검증",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# Windows 저장소 경계 검증\n",
+      "level": 1,
+      "title": "Windows 저장소 경계 검증"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 5,
+      "raw": "이 기록의 실패 보고서와 결과 검토 어댑터는 이전 Qt 경로에 속한다. 현재 네이티브\n아트보드 내보내기는 iiFileProvider의 배타적 파일 생성 경로를 사용한다. 제거된\n외부 소셜 게시 어댑터는 복원하지 않으며, 현재 제품 전체의 실행 검증으로 해석하지 않는다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 6,
+      "end_line": 6,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 7,
+      "end_line": 11,
+      "raw": "실패 진단 보고서의 부모 경로는 iiFileProvider Native `File::write`가 준비하며, 게시·결과\n검토 내보내기 폴더는 `createDirectories`와 `createDirectory`로 생성한다. 파일 생성 소유권을 지키며\n기존 디렉터리 충돌의 실패 처리, 오류 보고와 원자적 보고서 게시는 유지한다.\n실패 보고서의 완성된 JSON은 Native `File::write`로 게시한다. Windows에서 미리보기나\n읽기 스냅샷이 열린 동안에도 기존 보고서를 원자적으로 교체하는 저장 계약을 사용한다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 13,
+      "end_line": 16,
+      "raw": "`Dreamscapes.ReviewExport`는 내보내기 성공·부분 실패·잘못된 부모 경로와 기존 사용자\n파일 보존을 검사한다. `iiFileProvider.workspace_creation`은 이 제품을 포함한 실제\nWorkspace 소스에서 provider를 우회하는 런타임 파일 생성이 남아 있는지 검사한다.\n두 검사를 실제 Windows 실행과 소스 경계 검사로 구분하여 기록한다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 17,
+      "end_line": 17,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 18,
+      "end_line": 24,
+      "raw": "`tests/provider-storage`는 설치된 SDK로 수정된 실패 보고서 저장과 결과 내보내기를\n독립 빌드·실행한다. 제거된 게시 어댑터는 검사 대상에서 제외하고 현재 네이티브\n내보내기는 제품의 별도 검사를 따른다. 보고서 검사는\n중첩 Unicode 경로, 원자적 교체, 저장 실패 시 원래 오류와 기존 사용자 바이트 보존을\n확인한다. 이 소비자 검증은 전체 GUI 앱의 빌드·실행 결과와 구분한다.\n보고서는 이전 읽기 스냅샷을 열린 채로 유지하면서 32회 연속 교체한다. 새로 연 파일은\n새 revision 전체를 반환하고, 기존 스냅샷은 이전 바이트를 계속 반환해야 한다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 25,
+      "end_line": 25,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 26,
+      "end_line": 29,
+      "raw": "2026-12-13 macOS 병합 검증에서 독립 소비자 두 대상을 빌드하고 보고서 저장 검사는\n통과했다. 결과 내보내기 검사는 설치된 iiSocietyHelper가 기존 iiFileProvider 심볼을\n요구하여 실행 전에 동적 연결에 실패했다. 이 결과는 결과 내보내기나 현재 Windows 실행의\n성공을 뜻하지 않으며 호환되는 SDK 조합으로 재검증해야 한다.\n"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "\n"
+    },
+    {
+      "id": "b000013",
+      "kind": "thematic_break",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000014",
+      "kind": "paragraph",
+      "start_line": 32,
+      "end_line": 32,
+      "raw": "수정: Codex (GPT-6) · 2026-12-13 22:15 KST · Windows 저장 경계 변경을 현재 코드 구조에 맞춰 병합\n"
+    },
+    {
+      "id": "b000015",
+      "kind": "blank",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "\n"
+    },
+    {
+      "id": "b000016",
+      "kind": "heading",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000017",
+      "kind": "blank",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "\n"
+    },
+    {
+      "id": "b000018",
+      "kind": "list",
+      "start_line": 36,
+      "end_line": 37,
+      "raw": "- 변경: Codex | 2026-12-13T22:15:11+09:00 | 기존 Qt 호환 검사와 현재 네이티브 내보내기의 범위를 구분한다.\n- 변경: Codex | 2026-12-13T22:25:00+09:00 | macOS 소비자 빌드와 동적 연결 실패를 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-13T22:15:11+09:00 | 기존 Qt 호환 검사와 현재 네이티브 내보내기의 범위를 구분한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-13T22:25:00+09:00 | macOS 소비자 빌드와 동적 연결 실패를 기록한다.",
+          "checked": null
+        }
+      ]
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "Windows 저장소 경계 검증",
+      "anchor": "windows-저장소-경계-검증",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000016",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 34
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000003",
+        "line": 5,
+        "text": "외부 소셜 게시 어댑터는 복원하지 않으며, 현재 제품 전체의 실행 검증으로 해석하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 24,
+        "text": "새 revision 전체를 반환하고, 기존 스냅샷은 이전 바이트를 계속 반환해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000011",
+        "line": 29,
+        "text": "성공을 뜻하지 않으며 호환되는 SDK 조합으로 재검증해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

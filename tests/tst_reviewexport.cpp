@@ -7,6 +7,29 @@
 class ReviewExportTests:public QObject {
     Q_OBJECT
 private slots:
+    void existingUserFilesSurviveExportDirectoryCreation() {
+        QTemporaryDir folder(QString(DREAMSCAPES_TEST_DIRECTORY)+"/review-export-XXXXXX");
+        QVERIFY(folder.isValid());
+        QFile sentinel(folder.filePath("existing.txt"));
+        QVERIFY(sentinel.open(QIODevice::WriteOnly));
+        QCOMPARE(sentinel.write("preserve"),qint64(8));
+        sentinel.close();
+        GenerationReviewExport exporter([](const QUrl&,const QUrl& target,bool){
+            QFile file(target.toLocalFile());
+            if(!file.open(QIODevice::WriteOnly))return file.errorString();
+            file.write("exported");return QString{};
+        },nullptr);
+        QSignalSpy done(&exporter,&GenerationReviewExport::completed);
+        QVERIFY(exporter.start({QVariantMap{{"imageSource","file:///a.png"}}},QUrl::fromLocalFile(folder.path())));
+        QTRY_COMPARE_WITH_TIMEOUT(done.count(),1,15000);
+        QCOMPARE(exporter.succeeded(),1);
+        QVERIFY(sentinel.open(QIODevice::ReadOnly));
+        QCOMPARE(sentinel.readAll(),QByteArray("preserve"));
+        const auto output=exporter.result().value("directory").toUrl().toLocalFile();
+        QVERIFY(output!=folder.path());
+        QVERIFY(QFile::exists(output+"/0001.png"));
+    }
+
     void partialResultsAreReportedAndInputsStayImmutable() {
         QTemporaryDir folder(QString(DREAMSCAPES_TEST_DIRECTORY)+"/review-export-XXXXXX");QVERIFY(folder.isValid());
         int calls=0;

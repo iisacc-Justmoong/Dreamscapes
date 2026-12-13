@@ -107,8 +107,16 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/VideoGeneration.md`](VideoGeneration.md); Agent JSON: [JSON](VideoGeneration.agent.json)
 - Document: [`docs/VideoGenerationWorkspace.md`](VideoGenerationWorkspace.md); Agent JSON: [JSON](VideoGenerationWorkspace.agent.json)
 - Document: [`docs/WindowAppearance.md`](WindowAppearance.md); Agent JSON: [JSON](WindowAppearance.agent.json)
+- Document: [`docs/WindowsProviderStorage.md`](WindowsProviderStorage.md); Agent JSON: [JSON](WindowsProviderStorage.agent.json)
 - Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)
 - Document: [`docs/WorkingFileOpen.md`](WorkingFileOpen.md); Agent JSON: [JSON](WorkingFileOpen.agent.json)
 - Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)
 - Document: [`resources/Appicon/README.md`](../resources/Appicon/README.md); Agent JSON: [JSON](Mirrors/Resources/Appicon/README.agent.json)
 <!-- workspace-docs:document-map:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-13 22:15 KST · Windows 저장 경계 문서 등록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-13T22:15:11+09:00 | 병합한 저장 경계 문서와 JSON을 색인에 추가한다.
