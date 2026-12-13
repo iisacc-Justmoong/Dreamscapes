@@ -36,6 +36,22 @@ int main() {
         check(ordered.size()==2 && ordered[0].id=="two" && ordered[1].id=="one" &&
               ordered[0].filename.starts_with("01-") && ordered[1].filename.starts_with("02-"),
               "Sequence export did not preserve selection order in numbered filenames");
+        Document animated;animated.extent={8,4};animated.timeline={{24,1},2};
+        animated.artboards={Artboard{"a","First",{{0,0},{2,2}}},Artboard{"b","Second",{{4,0},{2,2}}}};
+        animated.assets.emplace_back(RasterAsset{"red",makeRasterLayer(2,2,0xffff0000)});
+        animated.assets.emplace_back(RasterAsset{"blue",makeRasterLayer(2,2,0xff0000ff)});
+        LayerProperties firstLayer{"layer-a","A"};firstLayer.artboardId="a";
+        LayerProperties secondLayer{"layer-b","B"};secondLayer.artboardId="b";
+        animated.layers.emplace_back(DynamicBitmapLayer{firstLayer,KeyframedSource{{0,1}}});
+        animated.layers.emplace_back(DynamicBitmapLayer{secondLayer,KeyframedSource{{0,1}}});
+        animated.frames={{0,{{"layer-a","red"},{"layer-b","red"}}},{1,{{"layer-a","blue"},{"layer-b","blue"}}}};
+        const auto chosen=take(renderArtboardExports(animated,std::vector<ArtboardExportSelection>{{"b",1},{"a",0}},sequence));
+        const auto chosenFirst=ii::visual::image::decode(chosen[0].bytes),chosenSecond=ii::visual::image::decode(chosen[1].bytes);
+        check(chosen.size()==2 && chosen[0].filename=="01-Second.png" && chosen[1].filename=="02-First.png" &&
+              chosenFirst && chosenSecond && chosenFirst->rgba[2]==255 && chosenSecond->rgba[0]==255,
+              "Each numbered canvas must use its independently selected frame");
+        check(!renderArtboardExports(animated,std::vector<ArtboardExportSelection>{{"a",2}},sequence),
+              "A frame outside the timeline was accepted");
         ArtboardExportOptions invalid;invalid.outputExtent=CanvasExtent{0,4};
         check(!renderArtboardExports(document,0,{"one"},invalid),"An invalid profile size was accepted");
         check(!renderArtboardExports(document,0,{}) && !renderArtboardExports(document,0,{"missing"}) &&

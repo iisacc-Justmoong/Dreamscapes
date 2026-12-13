@@ -138,6 +138,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     void updateHistoryStatus();
     void configureReviewActions(const std::shared_ptr<review::ReviewGalleryModel> &);
     void updateLicensePreferences();
+    void notifyLicenseRestriction();
     void updateLicenseGate();
     void updateRecentHistory();
     void openRecentHistory(const vm::Value &);
@@ -226,6 +227,7 @@ class NativeApplicationShell final : public std::enable_shared_from_this<NativeA
     std::shared_ptr<preferences::GenerationPreferences> generationPreferences_;
     std::shared_ptr<LaunchLicense> license_;
     ii::core::ObservableSubscription licenseGateObserver_,licenseCheckingObserver_,licenseDecidedObserver_,licenseAccessObserver_;
+    ii::core::ObservableSubscription licenseTrialDaysObserver_;
     ii::core::ObservableSubscription licenseConnectedObserver_,licenseGrantObserver_,licenseSubjectObserver_,licenseCodeObserver_;
     std::shared_ptr<NativeLicenseBridge> licenseGateBridge_;
     bool editorRoute_=false,publishRoute_=false,reviewRoute_=false;

@@ -23,7 +23,7 @@ EventListener(id: "editorSurface", width: 0, height: 0, flex: 1, onSizeChanged: 
                     LabelButton(id: "editorExport", text: "Export", tone: .default, enabled: vm.hostCanExport, onClick: vm.exportArtboards)
                 }
             }
-            LabelButton(id: "editorPublish", text: "Publish", tone: .default, enabled: vm.hasDocument, onClick: vm.publish)
+            LabelButton(id: "editorSocietyDraft", text: "Society draft", tone: .default, enabled: vm.hasDocument, onClick: vm.publish)
         }
         if (vm.fileMessage != "") {
             Label(id: "editorFileMessage", text: vm.fileMessage, style: .caption)

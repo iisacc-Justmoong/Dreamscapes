@@ -62,6 +62,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     using PinterestBoardHandler=std::function<ii::core::Result<void>(int)>;
     using PrepareCallbackHandler=std::function<ii::core::Result<std::string>()>;
     using CopyCallbackHandler=std::function<ii::core::Result<void>(std::string_view)>;
+    using AccountUrlOpener=std::function<ii::core::Result<void>(std::string_view)>;
     static std::shared_ptr<WorkspaceModel> create(std::vector<CategorySpec>);
     [[nodiscard]] ii::core::Result<void> select(std::string_view);
     [[nodiscard]] ii::core::Result<void> setSnapshot(std::string,std::vector<FieldSpec>);
@@ -69,6 +70,11 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     [[nodiscard]] ii::core::Result<void> setChoices(std::string,std::string,std::vector<Choice>,bool available);
     [[nodiscard]] ii::core::Result<void> edit(std::string_view category,std::string_view key,std::string value);
     void setWriteHandler(WriteHandler);
+    // The host owns platform URL access and supplies both destinations. The
+    // model never opens a browser or treats navigation as a license grant.
+    void setAccountActions(std::string societyUrl,std::string pricingUrl,AccountUrlOpener);
+    [[nodiscard]] ii::core::Result<void> openSocietyAccount();
+    [[nodiscard]] ii::core::Result<void> openLicensePricing();
     [[nodiscard]] ii::core::Result<void> setCategoryWriteHandler(std::string,WriteHandler);
     [[nodiscard]] ii::core::Result<void> setCategoryStatus(std::string,std::string);
     [[nodiscard]] ii::core::Result<void> setIntegrationTargets(std::vector<IntegrationSpec>);
@@ -119,6 +125,8 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     ii::core::Observable<std::vector<std::shared_ptr<IntegrationTarget>>> integrations;
     ii::core::Observable<std::vector<std::shared_ptr<IntegrationTarget>>> manualIntegrations;
     ii::core::Observable<std::string> category,status{"Settings unavailable"};
+    // Account guidance is presentation only; the host owns license decisions.
+    ii::core::Observable<std::string> accountGuidance{"Open Society to verify your license, or view plans and pricing."};
     ii::core::Observable<std::string> integrationSetup,integrationServer,integrationCode,integrationSetupStatus,integrationVerificationStatus,
         integrationClientId,integrationClientSecret,integrationRedirect,integrationActionText{"Connect"};
     ii::core::Observable<std::string> integrationGuideTitle,integrationGuideText;
@@ -131,6 +139,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     ii::core::Observable<std::string> bufferStatus{"Not connected"};
     ii::core::Observable<bool> bufferBusy{false};
     ii::core::Observable<bool> available{false};
+    ii::core::Observable<bool> accountActionsAvailable{false};
     ii::core::Observable<double> width{1},height{1},sidebarWidth{1},detailWidth{1};
   private:
     friend struct Field;
@@ -142,6 +151,7 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     [[nodiscard]] bool fieldEditable(const std::string &,const FieldSpec &) const;
     [[nodiscard]] WriteHandler writeHandler(std::string_view) const;
     [[nodiscard]] ii::core::Result<void> writable() const;
+    [[nodiscard]] ii::core::Result<void> openAccountUrl(const std::string &);
     [[nodiscard]] ii::core::Result<void> requireCurrentField(const Field *) const;
     [[nodiscard]] ii::core::Result<void> requestIntegrationLogin(const IntegrationTarget *);
     [[nodiscard]] ii::core::Result<void> requestIntegrationVerification(const IntegrationTarget *);
@@ -155,6 +165,8 @@ class WorkspaceModel final : public std::enable_shared_from_this<WorkspaceModel>
     std::map<std::string,WriteHandler,std::less<>> categoryWrites_;
     std::map<std::string,std::string,std::less<>> categoryStatus_;
     WriteHandler write_;
+    std::string societyUrl_,pricingUrl_;
+    AccountUrlOpener accountUrlOpener_;
     IntegrationLoginHandler integrationLogin_;
     IntegrationLoginHandler integrationVerify_;
     std::function<ii::core::Result<void>(std::string_view)> integrationGuideOpener_;

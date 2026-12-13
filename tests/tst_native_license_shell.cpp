@@ -35,13 +35,15 @@ int main() {
         check(shell->documentSession()->readOnly.get() && !shell->documentSession()->setLayerVisible("paint",false),
               "pending verification permitted editing");
 
-        probe->completion({false,false,"trial_active",{},true,false,1'900'000'000});(void)loop.poll();
+        probe->completion({false,false,"trial_active",{},true,false,1'900'000'000,1'900'000'000,12});(void)loop.poll();
         check(license->licensed.get() && !shell->documentSession()->readOnly.get(),
               "the trial did not grant document access");
         auto preferences=shell->preferencesWorkspace();good(preferences->select("Account"));
         bool trialShown=false;
-        for (const auto& field:preferences->fields.get()) if (field->id=="license" && field->value.get()=="Trial") trialShown=true;
+        for (const auto& field:preferences->fields.get()) if (field->id=="license" && field->value.get()=="Trial · 12 days remaining") trialShown=true;
         check(trialShown,"the account settings did not identify the local trial");
+        check(preferences->accountGuidance.get()=="Verification may be required before the trial ends.",
+              "trial guidance omitted the shorter verification lease");
         good(shell->documentSession()->setLayerVisible("paint",false));
 
         probe->completion({false,false,"trial_expired",{}});(void)loop.poll();
@@ -49,12 +51,31 @@ int main() {
               shell->documentSession()->title.get()=="Existing.iisc" &&
               !shell->documentSession()->setLayerVisible("paint",true),
               "trial expiry permitted an edit or discarded the open draft");
+        bool restrictedShown=false;
+        for (const auto& field:preferences->fields.get())
+            if (field->id=="license" && field->value.get().find("View-only")!=std::string::npos) restrictedShown=true;
+        check(restrictedShown,"account settings did not identify view-only access");
+        check(shell->notifications()->hasAction.get() && shell->notifications()->actionLabel.get()=="Open account" &&
+              shell->notifications()->title.get()=="View-only mode", "view-only notification had no account action");
+        shell->notifications()->activate();
+        check(preferences->category.get()=="Account" && !shell->editorActive() &&
+              shell->documentSession()->readOnly.get() && shell->documentSession()->dirty.get() &&
+              shell->documentSession()->title.get()=="Existing.iisc", "account navigation lost the open read-only document");
         probe->completion({true,true,"licensed","owner",false,false,1'900'000'100});(void)loop.poll();
         check(!shell->documentSession()->readOnly.get(),"paid renewal did not restore document access");
+        bool licensedShown=false;
+        for (const auto& field:preferences->fields.get()) if (field->id=="license" && field->value.get()=="Licensed") licensedShown=true;
+        check(licensedShown,"account settings retained view-only status after paid renewal");
         good(shell->documentSession()->setLayerVisible("paint",true));
         probe->completion({true,false,"annual_expired","owner",false,true});(void)loop.poll();
         check(shell->documentSession()->readOnly.get() && !shell->documentSession()->undo(),
               "annual expiry left document editing enabled");
+        check(shell->notifications()->hasAction.get(),"renewal fixture did not queue the restriction notice");
+        shell->notifications()->report("Unrelated failure");
+        probe->completion({true,true,"licensed","owner",false,false,1'900'000'200});(void)loop.poll();
+        check(!shell->documentSession()->readOnly.get() && shell->notifications()->current()=="Unrelated failure" &&
+              !shell->notifications()->hasAction.get(),
+              "renewal kept a stale view-only notice or discarded an unrelated notification");
         license->close();
     } catch (const std::exception& error) {std::cerr<<error.what()<<'\n';return 1;}
 }

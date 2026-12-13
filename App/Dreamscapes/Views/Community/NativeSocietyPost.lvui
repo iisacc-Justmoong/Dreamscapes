@@ -5,7 +5,6 @@ EventListener(id: "societyPostSurface", width: 0, height: 0, flex: 1, onSizeChan
         HStack(spacing: Metric.space8, alignment: .center) {
             Label(text: "Society post", style: .header2, flex: 1)
             LabelButton(id: "publishSaveDraft", text: "Save draft", tone: .default, enabled: vm.canSaveDraft, onClick: vm.saveDraft)
-            LabelButton(id: "societyPublish", text: "Publish to Society", tone: .primary, enabled: vm.canPublish, onClick: vm.publish)
         }
         Label(id: "societyCommunityStatus", text: vm.communityStatus, style: .caption)
         if (vm.draftMessage != "") { Label(id: "publishDraftMessage", text: vm.draftMessage, style: .caption) }

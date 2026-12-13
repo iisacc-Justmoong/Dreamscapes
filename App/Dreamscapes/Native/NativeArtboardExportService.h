@@ -5,6 +5,7 @@
 #include <iiGUI/Desktop.h>
 #include <iiSDKCore>
 #include <atomic>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <string>
@@ -12,6 +13,24 @@
 #include <vector>
 
 namespace dreamscapes::native {
+// Result of an explicitly authorized file export. A failure can follow one or
+// more successful exclusive creates; written retains those paths in order.
+struct ArtboardFileResult final {
+    std::vector<std::string> written;
+    std::string error;
+};
+// Validate the whole selection before any file is created. The immutable
+// document and selection remain caller-owned; this function performs no I/O.
+[[nodiscard]] ii::core::Result<void> validateArtboardExport(
+    const iiSharedCanvas::Document &,const std::vector<ArtboardExportSelection> &,
+    const ArtboardExportOptions &);
+// Synchronous worker operation shared by the GUI, CLI and MCP. The caller
+// grants one destination directory and keeps the cancellation flag alive.
+// No existing file is replaced; errors retain paths already written.
+[[nodiscard]] ArtboardFileResult writeArtboardExports(
+    const iiSharedCanvas::Document &,const std::vector<ArtboardExportSelection> &,
+    const std::filesystem::path &,const std::shared_ptr<std::atomic_bool> &,
+    const ArtboardExportOptions &);
 // Window-scoped export coordinator. It owns no OS resource until an explicitly
 // injected picker and worker are invoked; a captured document snapshot remains
 // immutable and alive until its worker finishes or the service is closed.
@@ -24,6 +43,9 @@ class ArtboardExportService final : public std::enable_shared_from_this<Artboard
     void setPicker(Picker);
     // Captures the selected IDs, frame, and document before opening the picker.
     [[nodiscard]] ii::core::Result<void> exportSelected(std::vector<std::string>,ArtboardExportOptions = {});
+    // Captures caller-ordered canvases and their independent image frames
+    // before opening the picker. A worker writes numbered files one at a time.
+    [[nodiscard]] ii::core::Result<void> exportFrames(std::vector<ArtboardExportSelection>,ArtboardExportOptions = {});
     // Cancel pending work and disconnect completion on the owner thread.
     void close();
     ii::core::Observable<bool> available{false},busy{false};

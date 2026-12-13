@@ -1,9 +1,10 @@
 import vm NativeRemakeExportBackend
-EventListener(id: "remakeExportSurface", width: 0, height: 0, flex: 1, onSizeChanged: vm.sizeChanged) {
+@Static let resizeRemakeExport: (Double, Double) -> Void = vm.sizeHandler(Metric.space18 + Metric.space18)
+EventListener(id: "remakeExportSurface", width: 0, height: 0, flex: 1, onSizeChanged: resizeRemakeExport) {
     VStack(id: "remakeExportPanel", width: vm.width, height: vm.height, padding: Metric.space18,
            spacing: Metric.space12, alignment: .stretch, backgroundColor: Color.subSurface) {
         Label(id: "remakeExportTitle", text: vm.reviewing ? "Review export" : "Export artboards", style: .body)
-        Label(text: vm.reviewing ? "Verify the files before exporting." : "Prepare local files from this document.",
+        Label(text: vm.reviewing ? "Verify the files before exporting." : "Select canvases in export order.",
               style: .caption, color: Color.text.description)
         Label(id: "remakeExportDocument", text: vm.title, style: .body, elideRight: true)
         HStack(spacing: Metric.space8, alignment: .center) {
@@ -13,17 +14,28 @@ EventListener(id: "remakeExportSurface", width: 0, height: 0, flex: 1, onSizeCha
         if (!vm.reviewing) {
             VStack(spacing: Metric.space8, alignment: .stretch) {
                 VStack(height: Metric.size256 - Metric.space16, spacing: 0, alignment: .stretch) {
-                    for (item in vm.rows, key: item.id, id: "remakeExportArtboards", itemHeight: Metric.size44,
-                         height: 0, flex: 1, overscan: 1) {
+                    for (item in vm.rows, key: item.id, id: "remakeExportArtboards", itemHeight: Metric.size44 + Metric.size48,
+                         measureHeight: true, width: vm.contentWidth, height: 0, flex: 1, overscan: 1) {
                         VStack(spacing: Metric.space2, alignment: .stretch) {
-                            CheckBox(id: "remakeExportInclude", text: item.name, checked: item.included,
+                            CheckBox(id: "remakeExportInclude", text: item.label, checked: item.included,
                                      onToggled: item.setIncluded)
                             Label(text: item.dimensions, style: .caption, color: Color.text.description)
+                            if (item.showFrame) {
+                                VStack(spacing: Metric.space2, alignment: .stretch) {
+                                    Slider(id: "remakeExportFrame", from: 1, to: item.frameMaximum, stepSize: 1,
+                                           value: item.frameValue, width: vm.contentWidth, size: .mini,
+                                           accessibilityName: item.label, onMoved: item.moveFrame)
+                                    Label(id: "remakeExportFrameLabel", text: item.frameLabel, style: .caption,
+                                          color: Color.text.description)
+                                }
+                            }
                         }
                     }
                 }
-                CheckBox(id: "remakeExportNumbered", text: "Number files in document order", checked: vm.numbered,
-                         onToggled: vm.setNumbered)
+                Label(text: "Files are numbered from 01 in selection order.", style: .caption, color: Color.text.description)
+                Label(text: "Media", style: .caption)
+                ListItemSelector(id: "remakeExportFormat", options: vm.formatNames, currentIndex: vm.formatIndex,
+                                 accessibilityName: "Media", onCurrentIndexChanged: vm.selectFormat)
                 Label(text: "Platform", style: .caption)
                 ListItemSelector(id: "remakeExportProfile", options: vm.profileNames, currentIndex: vm.profileIndex,
                                  accessibilityName: "Platform", onCurrentIndexChanged: vm.selectProfile)
@@ -35,7 +47,7 @@ EventListener(id: "remakeExportSurface", width: 0, height: 0, flex: 1, onSizeCha
                     Label(text: "Files", style: .caption, flex: 1)
                     Label(id: "remakeExportFiles", text: vm.filesLabel, style: .caption)
                 }
-                if (vm.numbered) {Label(text: "Numbered files in document order", style: .caption)}
+                Label(text: "Numbered files in selection order", style: .caption)
                 Label(text: "Choose a destination when exporting.", style: .caption, color: Color.text.description)
             }
         }

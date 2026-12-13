@@ -1079,29 +1079,71 @@ SNS 채널 연결, 실파일 업로드, SNS 게시, Windows·Linux, 설치와 �
 [Buffer 전송 검토](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=2028-4299)에 기록했다.
 
 
+## 독립 생성과 긴 영상의 현재 범위
+
+홈과 독립 Image·Video 화면에서 시작한 생성은 열린 문서와 선택된 캔버스를 생성 대상으로
+지정하지 않는다. 해당 화면에서 고른 크기와 설정을 사용한다. 에디터에서 사용자가 명시적으로
+캔버스 생성을 시작한 경우에는 선택한 캔버스와 문서 세대를 작업에 고정한다. 미저장 문서는
+독립 생성 결과를 열 때 조용히 교체하지 않는다.
+
+고급 Video 화면에서 30초를 넘는 길이를 입력할 수 있으며 생성 요청은 에디터의 기존
+전체 프레임 디코딩 예산 때문에 사전에 거부되지 않는다. 변경된 iiLocalDiffusion 워커는
+고정 4,097프레임 상한과 기본 300초 인코딩 제한을 두지 않는다. 문서 프레임 번호의
+정수 표현 범위와 각 모델·런타임의 실제 메모리, 코덱 및 저장 공간 한도는 남는다.
+앱이 사용하는 설치된 워커도 이 변경을 포함하도록 갱신되어야 하며, 현재 설치본의 갱신이나
+실제 모델 추론은 수행하지 않았다.
+
+**긴 영상의 가져오기·미리보기·편집은 아직 완성되지 않았다.** 현재 `.iisc`의 비디오
+자산은 디코딩된 프레임을 소유하며, 가져오기와 결과 미리보기는 영상을 모두 읽는다.
+기존 가져오기 경로의 압축 입력 256 MiB, 최대 4,096프레임, 디코딩 작업 공간 512 MiB
+제한이 남아 있고 입력 영상의 오디오 스트림도 보존하지 못해 거부한다. 따라서 생성 또는
+내보내기에서 긴 타임라인을 허용해도 임의의 긴 영상 파일을 에디터에서 편집할 수 있다는
+뜻은 아니다. 사용자가 결정한 계약은 원본 영상 데이터를 단일 `.iisc`에 내장하고 필요한
+프레임만 읽는 것이며, 저장 형식·스냅샷 수명·프레임 렌더러와 가져오기 경로의 구현이
+아직 필요하다.
+
 ## 플랫폼 내보내기와 Society 게시 초안
 
-[플랫폼 선택 내보내기](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=2034-5287),
+[캔버스 순서와 프레임 선택 내보내기](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=2053-7372),
 [Society 게시 초안](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=2035-7851),
 [Integration 상태](https://www.figma.com/design/bn8O4AHKr1X9DWnhR1TgEy/Dreamscapes?node-id=2036-6057)를
 현재 설계 근거로 사용한다. Society 시안의 여러 이미지 정렬과 풍부한 게시 메타데이터는
 후속 설계이며 현재 구현 범위가 아니다. 기존 Buffer 시안은 보존하되 보관 상태로 표시했다.
 
-- 내보내기의 `Platform` 필드에는 Original과 X, Facebook, Instagram, Threads, Pinterest,
-  Pixiv, ArtStation, Tumblr, Mastodon, LinkedIn, YouTube를 제공한다. 기존 설계의 이미지
-  크기 프로필은 PNG를 만들고 Pixiv와 ArtStation은 원본 크기의 PNG를 만든다. 원본 비율을
-  유지하고 지정 크기에서 남는 부분은 투명하다. 이 값은 플랫폼이 현재 업로드를 수락한다는
-  보증이 아니다. 각 플랫폼 프로필은 대지 하나를 선택하며 Original은 여러 대지를 출력한다.
-- YouTube 프로필은 사용 가능한 비디오 코덱이 있으면 시각 타임라인을 MP4로 출력하고
-  오디오는 포함하지 않는다. 코덱이 없으면 내보내기를 비활성화한다. 모든 선택지는 사용자가
-  지정한 위치에 로컬 파일을 만들며 외부 서비스에 로그인하거나 전송하지 않는다.
-- Society 게시 화면은 현재 캔버스의 프레임을 미리 보고 제목과 설명을 편집해 `.iisc`에
-  저장한다. 읽기 전용이면 편집과 초안 저장을 막는다. 기존 문서에 남은 다른 플랫폼의
-  메타데이터는 삭제하지 않는다. 환경설정의 Integration은 Society 연결 상태만 표시한다.
-- Society Community에는 아직 연결 가능한 게시 서비스 계약이 없다. 따라서 `Publish to
-  Society`는 비활성이며 실제 계정 연결·업로드·원격 게시·예약은 구현하거나 검증하지
-  않았다. 저장된 초안이 게시되었다는 뜻은 아니다. 서비스 구현 이후 명시적인 인증,
-  전송 결과와 오류 계약이 필요하다.
+- 내보내기 화면은 현재 문서에 표시된 캔버스에서 대상을 선택한다. 선택한 순서대로
+  `01-`, `02-`부터 번호를 붙여 각 캔버스를 별도 파일로 순차 저장한다. 선택을 해제한
+  후 다시 선택하면 순서의 맨 뒤로 이동한다. 기존 파일을 덮어쓰지 않으며 중간에
+  실패하면 이미 저장된 파일과 오류를 알린다.
+- `Media`에서 이미지 PNG와 비디오 MP4를 선택한다. 이미지에서 타임라인이 두 프레임
+  이상이면 선택한 캔버스마다 별도의 슬라이더와 1부터 시작하는 프레임 번호를 표시한다.
+  각 슬라이더가 지정한 시점의 이미지를 저장하며 선택은 원본 타임라인을 변경하지 않는다.
+  문서를 바꾸면 이전 선택이 초기화되고 새 문서의 캔버스를 다시 선택할 수 있다.
+- 비디오는 캔버스의 전체 시각 타임라인을 순서대로 인코딩한다. 음소거되지 않은 트랙의
+  활성 클립이 있으면 타임라인의 배치·소스 위치·게인을 반영한 오디오를 혼합해 AAC로
+  함께 저장한다. 오디오가 없으면 영상만 저장한다. 비디오 빌드는 iiVisualCodec Video
+  0.5.1 이상과 AAC 인코더가 포함된 FFmpeg 키트를 필요로 한다. 필요한 코덱이 없거나
+  오디오가 유효하지 않으면 오류를 표시하며 성공으로 처리하지 않는다.
+- `Platform`에는 Original과 X, Facebook, Instagram, Threads, Pinterest, Pixiv,
+  ArtStation, Tumblr, Mastodon, LinkedIn, YouTube 크기 프리셋이 있다. 모든 프리셋에서
+  이미지 또는 비디오와 여러 캔버스를 선택할 수 있다. 원본 비율을 유지하며 지정 크기에
+  남는 영역은 PNG에서 투명하고 MP4에서 검정이다. 프리셋은 플랫폼의 현재 업로드 수락을
+  보증하지 않는다. 결과는 지정한 위치의 로컬 파일이며 외부 서비스로 전송하지 않는다.
+- 앱과 CLI·MCP의 파일 출력은 프레임과 오디오를 일정 크기 단위로 처리해 조각화 MP4를
+  임시 파일에 기록한 뒤 완성된 결과만 원자적으로 공개한다. 전체 프레임 수나 인코딩 결과
+  바이트 수에 기존 4,096프레임·512 MiB 상한을 적용하지 않는다. 단일 프레임과 오디오
+  블록의 작업 공간, 정수 표현, 코덱 및 저장 장치의 실제 한도는 적용된다. H.264 MP4의
+  가로·세로는 각각 최소 16픽셀이면서 짝수여야 한다. 이에 필요한 `encode_sequence_stream`
+  API가 포함된 iiVisualCodec Video 빌드가 필요하다. 메모리로 바이트 전체를 반환하는 기존
+  `renderArtboardExports` API는 별도 예산을 유지한다.
+- 편집기의 `Society draft`는 Society 초안 화면을 연다. 이 화면에서 현재 캔버스의
+  프레임을 미리 보고 제목과 설명을 편집해 `.iisc`에 저장한다. 읽기 전용이면 편집과
+  초안 저장을 막는다. 기존 문서에 남은 다른 플랫폼의 메타데이터는 삭제하지 않는다.
+  환경설정의 Integration은 Society 연결 상태만 표시한다.
+- Society Community에는 아직 연결 가능한 게시 서비스 계약이 없다. 따라서 출시 화면에
+  게시 버튼을 표시하지 않고 미연결 상태를 알린다. 뷰모델의 게시 요청도 미지원 오류를
+  반환한다. 실제 계정 연결·업로드·원격 게시·예약은 구현하거나 검증하지 않았으며,
+  저장된 초안이 게시되었다는 뜻은 아니다. 서비스 구현 이후 명시적인 인증, 전송 결과와
+  오류 계약이 필요하다.
 - 이전 외부 발행 및 Buffer 서비스 소스와 검사는 기존 작업 보존을 위해 파일로 남지만
   앱의 활성 발행 빌드 경로와 해당 회귀 검사 등록에서 제외했다. 환경설정 뷰모델의 일부
   과거 설정 보조 코드는 남아 있으나 화면·공급자에 연결하지 않는다. 기존 보안 저장소
@@ -1111,8 +1153,149 @@ SNS 채널 연결, 실파일 업로드, SNS 게시, Windows·Linux, 설치와 �
   실제로 여는 세 검사는 제외했다. 플랫폼 크기 및 원본 크기의 PNG 생성, Society 초안과
   읽기 전용 상태를 자동 검사했다. iiSDKBuilder의 앱 컴파일은 성공했으나 패키징은 서로
   다른 `libLVUINative.dylib` 사본의 충돌로 실패했다. 설치·배포, 실제 GUI와 Society 서비스
-  게시, Windows·Linux는 검증하지 않았다. 내보내기와 Society 초안 전용 CLI·Python·MCP
-  작업은 아직 제공하지 않는다.
+  게시, Windows·Linux는 검증하지 않았다. 당시에는 내보내기와 Society 초안 전용
+  CLI·Python·MCP가 없었으며, 내보내기용 인터페이스의 이후 구현은 아래에 설명한다.
+- 2026-12-13 macOS arm64 `build/` Release 전체 빌드와 창을 띄우지 않는 자동 회귀
+  검사 170개가 통과했다. 출시 셸의 Society 초안 진입점, 게시 버튼 부재와 미연결 상태,
+  이미지·비디오 생성 진입점을 검사했다. iiSDKBuilder 컴파일 전용 검증과 이후 관련
+  검사 7개도 통과했다. 앱 창을 여는 세 검사와 시스템 클립보드를 쓰는 한 검사는
+  제외했으며 실제 앱 조작, 모델 추론, Society 게시, 설치와 배포는 검증하지 않았다.
+- 2026-12-13 캔버스 선택 순서와 개별 프레임, 문서 교체, PNG 및 오디오가 포함된 MP4를
+  자동 검사했다. 1,920×1,080 크기 65프레임 비디오의 길이와 오디오 스트림도 확인했다.
+  macOS arm64에서 iiSDKBuilder 컴파일 전용 빌드와 전체 빌드가 성공했고 Dreamscapes의
+  창 없는 자동 검사 170개, iiVisualCodec 자동 검사 34개가 통과했다. 창을 여는 세 검사와
+  시스템 클립보드 검사 하나는 제외했다. 실제 앱·GUI 실행, 설치, 배포 및 다른 운영체제는
+  검증하지 않았다. 이 결과가 패키징이나 원격 게시의 성공을 뜻하지는 않는다.
+
+### 내보내기 CLI·MCP·Python 연동
+
+데스크톱 실행 파일의 `export`는 저장된 `.iisc`와 연결된 현재 에디터 문서를 지원한다.
+세 인터페이스는 앱과 같은 내보내기 검증·렌더링·파일 저장 경로를 사용한다. 캔버스 ID는
+먼저 문서를 조회해 얻고, 호출자가 전달한 순서대로 `01-`, `02-`부터 번호를 붙인다.
+같은 캔버스의 중복 선택은 거부한다. 이미지는 각 캔버스에 1부터 시작하는 프레임을
+지정해야 하며 프레임이 하나인 문서도 `1`을 지정한다. 비디오는 프레임 인자를 받지 않고
+전체 타임라인과 활성 오디오를 내보낸다. 이미지·비디오와 플랫폼 크기 프리셋은 앱과
+동일하다.
+
+모든 입력·출력 경로는 절대 경로이며 `.`이나 `..` 없이 정규화해야 한다. 출력 디렉터리는
+미리 존재해야 한다. 다음 예의 실행 파일, 파일 경로와 캔버스 ID는 실제 값으로 바꾼다.
+
+```sh
+APP="/absolute/path/to/Dreamscapes"
+"$APP" export inspect --file "/absolute/work/document.iisc"
+"$APP" export write --file "/absolute/work/document.iisc" \
+  --destination "/absolute/output" --format image \
+  --canvas "canvas-b" --frame 9 --canvas "canvas-a" --frame 2
+"$APP" export write --file "/absolute/work/document.iisc" \
+  --destination "/absolute/output" --format video \
+  --canvas "canvas-b" --canvas "canvas-a"
+```
+
+`inspect` 결과의 `canvases`에는 ID·이름·크기, 최상위에는 `frame_count`와 프레임
+속도가 있다. `--profile`은 생략하거나 `original`을 쓰면 원본 크기이다. 앱과 같은
+`x`, `facebook`, `instagram`, `threads`, `pinterest`, `pixiv`, `artstation`,
+`tumblr`, `mastodon`, `linkedin`, `youtube` ID도 사용할 수 있다. `export --help`에
+전체 CLI 구문이 있다.
+
+현재 에디터를 사용하려면 그 앱 프로세스를 명시적인 로컬 소켓으로 시작해야 한다.
+이미 시작한 프로세스에 사후 활성화할 수는 없다. 소켓 경로의 부모 디렉터리는 미리
+존재해야 하고 같은 경로에 다른 파일이 없어야 하며 운영체제의 로컬 소켓 경로 길이
+제한을 따라야 한다. 32~256바이트의 예측하기 어려운 토큰을 앱과 호출 프로세스의
+`DREAMSCAPES_EXPORT_AGENT_TOKEN` 환경 변수에 같은 값으로 전달한다. 토큰은 명령행
+인자나 MCP 도구 인자에 넣지 않는다. 다음은 POSIX 셸의 예이며 앱이 준비된 뒤 조회한다.
+
+```sh
+export DREAMSCAPES_EXPORT_AGENT_TOKEN="$(openssl rand -hex 32)"
+"$APP" --export-agent-listen "/absolute/private/editor.sock" &
+"$APP" export inspect --current "/absolute/private/editor.sock"
+"$APP" export write --current "/absolute/private/editor.sock" \
+  --destination "/absolute/output" --format image --canvas "canvas-a" --frame 2
+```
+
+서로 다른 셸이나 다른 앱에서 호출할 때도 동일한 토큰을 해당 프로세스에 안전하게
+전달해야 한다. POSIX 소켓에는 소유자 전용 권한이 적용된다. 현재 에디터가 없거나
+토큰이 틀리면 오류가 반환된다. 요청 시점의 문서 스냅샷을 사용하므로 저장하지 않은
+변경을 포함하며, 이후 다른 문서로 바뀌어도 해당 내보내기에는 영향을 주지 않는다.
+
+MCP 클라이언트는 다음과 같이 `export mcp`를 표준 입출력 서버로 등록한다. 저장 파일만
+쓰면 `env`를 생략할 수 있다. 현재 에디터를 쓸 때는 앱과 같은 비밀을 제공한다.
+
+```json
+{
+  "mcpServers": {
+    "dreamscapes-export": {
+      "command": "/absolute/path/to/Dreamscapes",
+      "args": ["export", "mcp"],
+      "env": {"DREAMSCAPES_EXPORT_AGENT_TOKEN": "<same-secret-as-editor>"}
+    }
+  }
+}
+```
+
+MCP 도구는 `dreamscapes_inspect_canvases`와 `dreamscapes_export_canvases`이다.
+`tools/list`가 공개하는 스키마에 소스와 이미지 프레임의 필수 조건이 있다. 예를 들어
+현재 에디터의 이미지를 내보내는 `dreamscapes_export_canvases` 인자는 다음과 같다.
+
+```json
+{
+  "source": "current",
+  "endpoint": "/absolute/private/editor.sock",
+  "destination": "/absolute/output",
+  "format": "image",
+  "canvases": [{"id": "canvas-b", "frame": 9}, {"id": "canvas-a", "frame": 2}]
+}
+```
+
+저장 파일은 `source`를 `file`로 바꾸고 `endpoint` 대신 `path`에 `.iisc` 절대 경로를
+넣는다. 비디오는 `format`을 `video`로 바꾸고 각 캔버스의 `frame`을 생략한다. 성공 시
+MCP의 `structuredContent`와 텍스트 결과에 `ok`와 파일 목록이 있다. 실패 시 `isError`가
+참이고 텍스트 결과의 JSON에 오류와 이미 완성된 `files` 목록이 있다.
+
+Python에서는 앱 번들의 macOS `Contents/Resources/Agent/` 또는 다른 데스크톱 빌드의
+실행 파일 옆 `agent/`에 있는 `dreamscapes_export.py`를 가져온다. 다음 예의 실행 파일,
+작업 디렉터리, 파일과 캔버스 ID를 실제 값으로 바꾼다.
+
+```python
+import os
+from dreamscapes_export import ExportClient
+
+client = ExportClient("/absolute/path/to/Dreamscapes",
+                      working_directory="/absolute/work",
+                      environment=os.environ.copy())
+print(client.inspect(file="/absolute/work/document.iisc"))
+result = client.export("/absolute/output", "image", [("canvas-b", 9), ("canvas-a", 2)],
+                       file="/absolute/work/document.iisc")
+```
+
+현재 문서는 `file` 대신 `current_endpoint`를 지정한다. 비디오의 각 캔버스 프레임은
+`None`이다. `mcp_configuration()`은 같은 실행 파일·환경·작업 디렉터리의 MCP 설정을
+반환한다. `ExportError.files`에는 실패 전 완성된 파일이 담긴다. CLI는 성공 또는 실패를
+JSON과 종료 코드로 반환하며, 입력 오류·인증 오류·인코더 오류를 성공으로 처리하지
+않는다. 기존 파일은 덮어쓰지 않는다. 중간 실패나 연결 단절·시간 초과 후에는 일부
+파일이 이미 기록되었을 수 있으므로 자동 재시도하지 않는다.
+
+저장 파일의 쓰기는 새 라이선스 판정을 거치고, 현재 문서는 앱의 열람 전용 상태를 따른다.
+읽기 전용으로 전환되면 대기 중인 작업을 취소한다. MCP와 소켓의 개별 메시지 한도는
+1 MiB이고 현재 문서 연결은 최대 16개이다. 현재 문서 호출과 Python 클라이언트에는 기본
+작업 시간 제한이 없으며 Python 호출자는 필요할 때 양의 유한 `timeout`을 지정할 수 있다.
+외부 MCP 클라이언트가 자체 시간 제한을 적용할 수 있다. 데스크톱 빌드에는
+iiAgentApplicationInterface 0.1 이상이 필요하다.
+
+2026-12-13 macOS arm64에서 iiSDKBuilder 컴파일 전용 빌드와 `build/` 전체 Release
+빌드가 성공했다. 창을 열거나 시스템 클립보드를 사용하는 네 검사를 제외한 자동 회귀
+172개와 내보내기 집중 검사 9개가 통과했다. 저장 파일과 테스트용 미저장 스냅샷에 대해
+캔버스 순서, 별도 이미지 프레임, MP4 오디오, MCP 스키마·호출, 토큰 인증과 열람 전용
+상태를 검사했다. iiAgentApplicationInterface의 관련 자동 검사 2개도 통과했다. 실제 앱과
+GUI, 외부 MCP 클라이언트, Windows·Linux, 패키징·설치·배포는 실행하거나 검증하지 않았다.
+
+2026-12-13 macOS arm64에서 변경 후 iiSDKBuilder 앱 빌드와 `build/` 전체 빌드가
+성공했다. 실제 창이나 시스템 클립보드를 사용하는 4개를 제외한 자동 회귀 172개와
+열린 문서 상태의 홈 생성 추가 검사가 통과했다. 4,100프레임 MP4의 첫·마지막 프레임,
+끝 구간 오디오의 시점, 기존 파일 보존을 검사했다. iiVisualCodec 자동 검사 34개와
+iiLocalDiffusion의 영상 계획·런타임·라우팅·보간·네이티브 영상 관련 검사가 통과했다.
+영상 런타임 검사는 첫 180초 실행이 시간 초과되어 600초 한도로 다시 실행해 통과했다.
+이는 실제 앱, GUI, 모델 추론, 다른 운영체제, 패키징·설치·배포 또는 `.iisc` 지연 읽기
+완료의 증거가 아니다.
 
 ---
 수정: Codex (GPT-6) · 2026-12-11 12:27 KST · 열람 전용 권한 기반과 미연결된 라이선스 과제 기록
@@ -1139,6 +1322,10 @@ SNS 채널 연결, 실파일 업로드, SNS 게시, Windows·Linux, 설치와 �
 수정: Codex (GPT-6) · 2026-12-12 10:40 KST · 플랫폼 로컬 내보내기, Society 초안 및 현재 검증 범위 기록
 
 수정: Codex (GPT-6) · 2026-12-12 11:16 KST · 계정별 체험 이력 동기화와 검증 범위 반영
+수정: Codex (GPT-6) · 2026-12-13 18:21 KST · Society 초안 진입점과 미연결 게시 버튼 숨김 및 검증 범위 반영
+수정: Codex (GPT-6) · 2026-12-13 19:21 KST · 순서별 캔버스 내보내기, 개별 프레임 선택과 오디오 포함 비디오 계약 기록
+수정: Codex (GPT-6) · 2026-12-13 20:27 KST · 저장 파일과 현재 에디터 내보내기 CLI·MCP·Python 계약 및 검증 범위 기록
+수정: Codex (GPT-6) · 2026-12-13 21:51 KST · 독립 생성, 긴 영상 스트리밍 출력과 미완료 저장·가져오기 범위 기록
 
 ## 작성·변경 기록
 
@@ -1159,3 +1346,7 @@ SNS 채널 연결, 실파일 업로드, SNS 게시, Windows·Linux, 설치와 �
 - 변경: Codex | 2026-12-12T10:14:50+09:00 | Dreamscapes 체험·만료 판정과 검증 범위 반영
 - 변경: Codex | 2026-12-12T10:40:58+09:00 | 플랫폼 로컬 내보내기, Society 초안 및 현재 검증 범위 기록
 - 변경: Codex | 2026-12-12T11:16:41+09:00 | 계정별 체험 이력 동기화와 검증 범위 반영
+- 변경: Codex | 2026-12-13T18:21:01+09:00 | Society 초안 표시, 미연결 게시 버튼 숨김과 Release 회귀 검사 기록
+- 변경: Codex | 2026-12-13T19:21:11+09:00 | 캔버스별 프레임과 선택 순서, 순차 비디오 인코딩 및 검증 범위 기록
+- 변경: Codex | 2026-12-13T20:27:09+09:00 | 내보내기 CLI·MCP·Python 사용법, 현재 문서 연결 및 회귀 검사 기록
+- 변경: Codex | 2026-12-13T21:51:32+09:00 | 독립 생성과 순차 영상 출력의 검증 결과 및 `.iisc` 지연 읽기 미완료 범위 기록

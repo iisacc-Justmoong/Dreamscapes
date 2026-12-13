@@ -13,6 +13,21 @@ int main() {
         good(model->select("Storage"));
         check(model->category.get()=="Storage" && !model->available.get(),"category selection failed");
         check(!model->select("unknown") && model->category.get()=="Storage","unknown category was accepted");
+        auto account=WorkspaceModel::create({{"General","General"},{"Account","Account"}});
+        std::string accountUrl;
+        account->setAccountActions("society://","https://example.test/plans",[&](std::string_view url)->ii::core::Result<void> {
+            accountUrl=url;
+            if (url=="society://") return ii::core::fail(ii::core::ErrorCode::failed,"Society could not be opened");
+            return {};
+        });
+        check(account->accountActionsAvailable.get() && !account->openLicensePricing() && accountUrl.empty(),
+              "hidden account actions accepted a stale invocation");
+        good(account->select("Account"));
+        check(!account->openSocietyAccount() && accountUrl=="society://" &&
+              account->status.get()=="Society could not be opened", "Society launch failure was not shown");
+        good(account->openLicensePricing());
+        check(accountUrl=="https://example.test/plans" && account->status.get()=="Settings unavailable",
+              "the pricing action used the wrong destination or retained the previous error");
         good(model->setSnapshot("Storage",{{"path","Current location","/test",true}}));
         check(model->available.get() && model->fields.get().size()==1 && !model->fields.get()[0]->editable.get(),
               "settings were editable without a write provider");

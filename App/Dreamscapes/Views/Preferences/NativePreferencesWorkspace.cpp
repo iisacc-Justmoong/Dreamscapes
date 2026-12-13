@@ -157,6 +157,27 @@ void WorkspaceModel::project() {
         projecting_=false;
     } catch (...) {projecting_=false;throw;}
 }
+void WorkspaceModel::setAccountActions(std::string societyUrl,std::string pricingUrl,AccountUrlOpener opener) {
+    if (!writable()) return;
+    societyUrl_=std::move(societyUrl);pricingUrl_=std::move(pricingUrl);accountUrlOpener_=std::move(opener);
+    (void)accountActionsAvailable.set(!societyUrl_.empty() && !pricingUrl_.empty() && bool(accountUrlOpener_));
+}
+ii::core::Result<void> WorkspaceModel::openAccountUrl(const std::string &url) {
+    if (auto valid=writable();!valid) return valid;
+    if (category.get()!="Account")
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Account link is unavailable");
+    if (url.empty() || !accountUrlOpener_) {
+        (void)setCategoryStatus("Account","Account link is unavailable");
+        return ii::core::fail(ii::core::ErrorCode::unsupported,"Account link is unavailable");
+    }
+    auto open=accountUrlOpener_;
+    const auto destination=url;
+    auto result=open(destination);
+    (void)setCategoryStatus("Account",result?std::string{}:result.error().message);
+    return result;
+}
+ii::core::Result<void> WorkspaceModel::openSocietyAccount() {return openAccountUrl(societyUrl_);}
+ii::core::Result<void> WorkspaceModel::openLicensePricing() {return openAccountUrl(pricingUrl_);}
 void WorkspaceModel::setWriteHandler(WriteHandler value) {
     if (!writable()) return;
     write_=std::move(value);

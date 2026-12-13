@@ -26,9 +26,12 @@ class RemakeExportModel;
 // presentation values, and notifies the owning model after user selection.
 struct RemakeExportRow final {
     std::string id,name,dimensions;
-    ii::core::Observable<bool> included{true};
+    ii::core::Observable<std::string> label,frameLabel;
+    ii::core::Observable<bool> included{false},showFrame{false};
+    ii::core::Observable<double> frameValue{1},frameMaximum{1};
     std::weak_ptr<RemakeExportModel> owner;
     void setIncluded(bool);
+    void moveFrame(double);
 };
 // Presentation state for the Figma export panel. Document and export service
 // lifetimes are injected; selection never mutates the canvas document.
@@ -38,32 +41,36 @@ class RemakeExportModel final : public std::enable_shared_from_this<RemakeExport
         std::shared_ptr<ArtboardExportService>,std::function<void()> cancel,std::vector<RemakeExportProfile> = {},bool videoAvailable=false);
     [[nodiscard]] ii::core::Result<void> requestExport();
     [[nodiscard]] ii::core::Result<void> selectProfile(int);
+    [[nodiscard]] ii::core::Result<void> selectFormat(int);
     [[nodiscard]] ii::core::Result<void> review();
     void backToSelection();
-    void setNumbered(bool);
     void cancel();
-    void sizeChanged(double,double);
+    void sizeChanged(double,double,double);
     void selectionChanged();
     ii::core::Observable<std::vector<std::shared_ptr<RemakeExportRow>>> rows;
     ii::core::Observable<std::string> selectionLabel,status,outputLabel{"Original size"},formatLabel{"PNG"},filesLabel,
         layoutLabel,profileStatus;
-    ii::core::Observable<std::vector<std::string>> profileNames;
-    ii::core::Observable<int> profileIndex{0};
+    ii::core::Observable<std::vector<std::string>> profileNames,formatNames;
+    ii::core::Observable<int> profileIndex{0},formatIndex{0};
     ii::core::Observable<std::size_t> selectedCount{0};
-    ii::core::Observable<bool> canExport{false},numbered{false},reviewing{false};
-    ii::core::Observable<double> width{ii::gui::HostOptions{}.size.width},height{ii::gui::HostOptions{}.size.height};
+    ii::core::Observable<bool> canExport{false},reviewing{false};
+    ii::core::Observable<double> width{ii::gui::HostOptions{}.size.width},height{ii::gui::HostOptions{}.size.height},contentWidth{1};
     ii::core::Observable<std::string> &title;
   private:
+    friend struct RemakeExportRow;
     RemakeExportModel(std::shared_ptr<DocumentSession>,std::shared_ptr<ArtboardExportService>,std::function<void()>,
                       std::vector<RemakeExportProfile>,bool videoAvailable);
     void start();
     void updateRows(const std::vector<DocumentArtboardRow> &);
+    void setIncluded(RemakeExportRow &,bool);
+    void setFrame(RemakeExportRow &,double);
     std::shared_ptr<DocumentSession> document_;
     std::shared_ptr<ArtboardExportService> exporter_;
     std::function<void()> cancel_;
     std::vector<RemakeExportProfile> profiles_;
+    std::vector<std::string> selectionOrder_;
     bool videoAvailable_=false;
-    ii::core::ObservableSubscription boardsObserver_,busyObserver_,availableObserver_,statusObserver_;
+    ii::core::ObservableSubscription boardsObserver_,frameCountObserver_,generationObserver_,busyObserver_,availableObserver_,statusObserver_;
 };
 [[nodiscard]] ii::core::Result<void> buildRemakeExport(ii::gui::WidgetBuilder &,ii::gui::Widget,
                                                        std::shared_ptr<RemakeExportModel>);
@@ -75,20 +82,21 @@ class NativeRemakeExportBackend final {
     explicit NativeRemakeExportBackend(std::shared_ptr<dreamscapes::native::RemakeExportModel> source)
         :model(std::move(source)),rows(model->rows),selectionLabel(model->selectionLabel),status(model->status),
          outputLabel(model->outputLabel),formatLabel(model->formatLabel),filesLabel(model->filesLabel),layoutLabel(model->layoutLabel),
-         profileStatus(model->profileStatus),profileNames(model->profileNames),profileIndex(model->profileIndex),
-         title(model->title),canExport(model->canExport),numbered(model->numbered),reviewing(model->reviewing),width(model->width),height(model->height) {}
-    void sizeChanged(double width,double height){model->sizeChanged(width,height);}
+         profileStatus(model->profileStatus),profileNames(model->profileNames),formatNames(model->formatNames),
+         profileIndex(model->profileIndex),formatIndex(model->formatIndex),title(model->title),canExport(model->canExport),
+         reviewing(model->reviewing),width(model->width),height(model->height),contentWidth(model->contentWidth) {}
+    [[nodiscard]] std::function<void(double,double)> sizeHandler(double padding){return [weak=std::weak_ptr(model),padding](double w,double h){if(auto value=weak.lock())value->sizeChanged(w,h,padding);};}
     void startExport(){(void)model->requestExport();}
     void selectProfile(int index){(void)model->selectProfile(index);}
-    void setNumbered(bool value){model->setNumbered(value);}
+    void selectFormat(int index){(void)model->selectFormat(index);}
     void review(){(void)model->review();}
     void backToSelection(){model->backToSelection();}
     void cancel(){model->cancel();}
     std::shared_ptr<dreamscapes::native::RemakeExportModel> model;
     ii::core::Observable<std::vector<std::shared_ptr<dreamscapes::native::RemakeExportRow>>> &rows;
     ii::core::Observable<std::string> &selectionLabel,&status,&outputLabel,&formatLabel,&filesLabel,&layoutLabel,&profileStatus,&title;
-    ii::core::Observable<std::vector<std::string>> &profileNames;
-    ii::core::Observable<int> &profileIndex;
-    ii::core::Observable<bool> &canExport,&numbered,&reviewing;
-    ii::core::Observable<double> &width,&height;
+    ii::core::Observable<std::vector<std::string>> &profileNames,&formatNames;
+    ii::core::Observable<int> &profileIndex,&formatIndex;
+    ii::core::Observable<bool> &canExport,&reviewing;
+    ii::core::Observable<double> &width,&height,&contentWidth;
 };

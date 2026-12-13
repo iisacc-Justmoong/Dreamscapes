@@ -119,6 +119,12 @@ int main() {
               app->generationFailure()->reportText().find("CANCELED")!=std::string::npos,
               "canceled work did not expose an accurately labeled recovery report");
         app->generationFailure()->dismiss();
+        // Home generation remains independent even if an editor document and
+        // one of its canvases are currently selected.
+        iiSharedCanvas::Document opened;opened.extent={64,64};
+        opened.artboards={iiSharedCanvas::Artboard{"selected","Selected",{{0,0},{64,64}}}};
+        good(app->documentSession()->attach(std::move(opened),"Existing.iisc",true));
+        const auto priorDocument=app->documentSession()->snapshot();
         good(app->navigate("home"));
         good(app->composer()->dispatch(home::HomeComposerCommandKind::editPrompt,"  "));
         check(!app->composer()->dispatch(home::HomeComposerCommandKind::submit) &&
@@ -137,9 +143,11 @@ int main() {
         check(app->generationQueue()->jobs.get().size()==5 && app->page.get()==reviewPage &&
               vm::text(vm::get(app->generationQueue()->jobs.get().back()->request.parameters,"prompt"))=="Another quick prompt",
               "quick generation rebuilt the active review or failed to enqueue another job");
-        const auto &quickParameters = app->generationQueue()->jobs.get().back()->request.parameters;
-        check(vm::number(vm::get(quickParameters,"width"))==2304 && vm::number(vm::get(quickParameters,"height"))==4096,
-              "the selected 4K dimensions did not reach the generation queue");
+        const auto &quickRequest=app->generationQueue()->jobs.get().back()->request;
+        const auto &quickParameters=quickRequest.parameters;
+        check(!quickRequest.artboardTarget && app->documentSession()->snapshot()==priorDocument &&
+              vm::number(vm::get(quickParameters,"width"))==2304 && vm::number(vm::get(quickParameters,"height"))==4096,
+              "Home generation inherited the open canvas or lost its selected 4K dimensions");
         app->disconnectGenerationQueue();
         task=std::move(tasks.front());tasks.clear();task();(void)loop.poll();
         check(!app->generation(false)->canGenerate.get() && !app->composer()->canSubmit.get(),

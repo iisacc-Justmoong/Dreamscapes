@@ -16,6 +16,12 @@ Build with `cmake -S . -B build` and `cmake --build build --target Dreamscapes`.
 The native executable accepts `--help` and `--list-views` as non-GUI agent
 commands and `--view image` to select an initial view. Its Python inventory is available from
 `src/App/Native/dreamscapes_views.py`.
+Desktop builds also provide `export inspect`, `export write`, an `export mcp`
+stdio server, and a Python export client for saved `.iisc` files or an explicitly
+connected current editor. These interfaces share the app's ordered canvas,
+per-image frame, and timeline-audio export behavior. They require
+`iiAgentApplicationInterface` 0.1 or newer; usage and current-editor connection
+details are in [native workspace exports](docs/NativeDynamicWorkspaces.md).
 
 ## Earlier Qt application documentation
 
@@ -801,7 +807,9 @@ Screen state, parameter validation, command planning and list projections use th
 
 ---
 수정: Codex (GPT-6) · 2026-12-12 10:40 KST · 플랫폼 내보내기와 Society 초안의 현재 상태 반영
+수정: Codex (GPT-6) · 2026-12-13 20:27 KST · 내보내기 CLI·MCP·Python 진입점과 SDK 의존성 추가
 
 ## 작성·변경 기록
 
 - 변경: Codex | 2026-12-12T10:40:58+09:00 | 플랫폼 내보내기와 Society 초안의 현재 상태 반영
+- 변경: Codex | 2026-12-13T20:27:09+09:00 | 내보내기 CLI·MCP·Python과 세부 문서 안내

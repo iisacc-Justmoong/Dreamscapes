@@ -163,6 +163,9 @@ int main(int argc, char **argv) {
         good(find("remakeDocumentExport").activate(),"open document export");
         (void)take(tree->drawing_snapshot({1440,900}));
         check(take(find("remakeExportTitle").snapshot()).text=="Export artboards", "Document export panel did not open");
+        const auto choice=take(find("remakeExportInclude").snapshot()).bounds;
+        good(tree->input({.kind=ii::gui::WidgetInputKind::pointer_down,.x=choice.x+8,.y=choice.y+8,.buttons=1}),"select export canvas");
+        good(tree->input({.kind=ii::gui::WidgetInputKind::pointer_up,.x=choice.x+8,.y=choice.y+8}),"finish export selection");
         good(find("remakeExportStart").activate(),"choose export destination");
         check(bool(pickedExport),"Document export did not open the injected folder picker");
         pickedExport(ii::gui::FileDialogSelection{.canceled=true});
