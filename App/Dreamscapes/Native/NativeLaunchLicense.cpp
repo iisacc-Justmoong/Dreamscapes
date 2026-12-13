@@ -99,6 +99,8 @@ void LaunchLicense::complete(LicenseDecision value) {
     // Withdraw write authority before publishing any other denial fields;
     // grant it only after the verified decision has been fully projected.
     if (usesViewOnlyMode() && !granted) {(void)restricted.set(true);if (!active_) return;}
+    (void)trialEndsAt.set(value.trial?value.trialEndsAt:0);if (!active_) return;
+    (void)trialDaysRemaining.set(value.trial?value.trialDaysRemaining:-1);if (!active_) return;
     (void)code.set(std::move(value.code));if (!active_) return;
     (void)connected.set(value.connected);if (!active_) return;
     (void)subject.set(value.connected?std::move(value.subject):std::string{});if (!active_) return;

@@ -1,7 +1,9 @@
 #pragma once
 #include "ViewValue.h"
+#include <cmath>
 #include <functional>
 #include <iiSDKCore>
+#include <limits>
 
 namespace dreamscapes::vm {
 inline constexpr int defaultImageShortSide = 1536;
@@ -60,9 +62,10 @@ class VideoDraft final {
     explicit VideoDraft(Resize resize)
         : values_(videoDefaults({})), resize_(std::move(resize)), edits_([this](const VideoEdit &edit) {
               auto plan = planVideoEdit(values_, invalid_, edit);
+              const auto frames = number(get(plan.values, "duration")) * number(get(plan.values, "fps"));
               if (plan.valid && plan.resize && resize_ &&
-                  !resize_(static_cast<int>(number(get(plan.values, "duration")) * number(get(plan.values, "fps"))),
-                           number(get(plan.values, "fps")))) {
+                  (!std::isfinite(frames) || frames > std::numeric_limits<int>::max() ||
+                   !resize_(static_cast<int>(frames), number(get(plan.values, "fps"))))) {
                   plan.valid = false;
                   auto invalid = object(plan.invalidInputs);
                   invalid[edit.key] = Value(true);

@@ -105,6 +105,9 @@ int main() {
             detail::WidgetFrameHooks hooks;
             hooks.events=[&]() -> ii::core::Result<ii::runtime::EventLoop *> {return &events;};
             auto shell=NativeApplicationShell::create(queueReadySvg);
+            std::string accountUrl;
+            shell->preferencesWorkspace()->setAccountActions("society://","https://example.test/plans",
+                [&](std::string_view value)->ii::core::Result<void> {accountUrl=value;return {};});
             const auto rows=shell->sidebar()->rows.get();
             const std::vector<std::pair<std::string,std::string>> expectedRows{
                 {"home","nodeshomeFolder"}, {"home-divider",""}, {"canvas","imagefitContent"},
@@ -176,6 +179,28 @@ int main() {
             (void)take(tree->drawing_snapshot({1000,700}));
             check(contains("preferenceHeading") && shell->preferencesWorkspace()->category.get()=="Account" &&
                   contains("titleBarAccount"),"the account control did not open Account preferences");
+            auto activateBySuffix=[&](std::string_view suffix) {
+                for (const auto &node:take(tree->snapshots())) if (node.id.ends_with(suffix)) {
+                    good(take(tree->find(node.id)).activate());return;
+                }
+                throw std::runtime_error("account action widget is missing");
+            };
+            activateBySuffix("accountOpenPricing");
+            check(accountUrl=="https://example.test/plans","pricing button did not reach the injected opener");
+            activateBySuffix("accountOpenSociety");
+            check(accountUrl=="society://","Society button did not reach the injected opener");
+            good(shell->navigate("home"));
+            auto probe=std::make_shared<TestLicenseProbe>();
+            auto license=LaunchLicense::create(events,probe,LicenseFailureMode::viewOnly);
+            shell->setLaunchLicense(license);good(license->start());
+            probe->completion({false,false,"society_unavailable",{}});(void)events.poll();
+            (void)take(tree->drawing_snapshot({1000,700}));
+            auto notifications=take(tree->find("applicationErrorNotifications"));
+            auto popup=take(notifications.content_item("errorNotification"));
+            good(take(popup.popup_content("notificationAction")).activate());
+            check(shell->preferencesWorkspace()->category.get()=="Account" && !shell->atHome.get() &&
+                  shell->documentSession()->readOnly.get(),"license notification did not open read-only account settings");
+            license->close();
             tree->close();
         }
         {
@@ -929,9 +954,11 @@ int main() {
         for (const auto &node:draw()) if (node.id.ends_with("/editorPlay")) play=take(state->find(node.id));
         good(play.activate());
         check(shell->editorWorkspace()->playText.get()=="Pause","timeline play did not reach its native model");
-        Widget publish;
-        for (const auto &node : draw()) if (node.id.ends_with("/editorPublish")) publish=take(state->find(node.id));
-        good(publish.activate());
+        Widget societyDraft;
+        for (const auto &node : draw()) if (node.id.ends_with("/editorSocietyDraft")) societyDraft=take(state->find(node.id));
+        check(!societyDraft.is_null() && take(societyDraft.snapshot()).text=="Society draft",
+              "the editor did not identify the Society draft action");
+        good(societyDraft.activate());
         check(shell->editorWorkspace()->playText.get()=="Play","timeline did not pause on editor exit");
         check(hasText("Society post"),"editor did not navigate to the publish workspace");
         (void)draw(); frameExecutor->drain(); (void)events.poll();
@@ -953,13 +980,12 @@ int main() {
         check(dialogMode==ii::gui::FileDialogMode::save && bool(dialogCompletion),
               "publish draft button did not invoke the native Save As service");
         dialogCompletion(ii::gui::FileDialogSelection{.canceled=true});
-        bool societyButton=false,oldPublishControls=false;
+        bool publishControls=false;
         for (const auto &node:draw()) {
-            if (node.id.ends_with("/societyPublish")) societyButton=!node.enabled;
-            if (node.id.ends_with("/publishStepTargets") || node.id.ends_with("/publishToBuffer") ||
-                node.id.ends_with("/publishAction")) oldPublishControls=true;
+            if (node.id.ends_with("/societyPublish") || node.id.ends_with("/publishStepTargets") ||
+                node.id.ends_with("/publishToBuffer") || node.id.ends_with("/publishAction")) publishControls=true;
         }
-        check(societyButton && !oldPublishControls && hasText("Society Community is not connected yet."),
+        check(!publishControls && hasText("Society Community is not connected yet."),
               "unavailable Society publishing or retired social actions were misrepresented");
         good(shell->navigate("editor"));
         Widget canvasTool;

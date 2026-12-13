@@ -28,7 +28,7 @@
       "document_id": "urn:iisacc:document:047887459d0d4d3b49222e75488254321571556918c4f0489c848d9d649831d3",
       "source": "README.md",
       "agent_json": "docs/Entrypoints/README.agent.json",
-      "source_sha256": "19a808fca9e8b5e5e2f65f9cfad6e41140e4745ff3444c4623e317f1ba8e821d",
+      "source_sha256": "7ceb18e232a3e5e4f288a469d73e678f66f19e006d1017194c5b6afbe63c9aea",
       "role": "overview"
     },
     {
@@ -413,7 +413,7 @@
       "document_id": "urn:iisacc:document:65cd8f883e731adcb069ba71fc56d644cd1308038a2660a6513355236e16ff8d",
       "source": "docs/NativeDynamicWorkspaces.md",
       "agent_json": "docs/NativeDynamicWorkspaces.agent.json",
-      "source_sha256": "ca9f66a0cb63056e878535d7f868c8836a43c4ba2a52ef892ad6a2486cc5d6f8",
+      "source_sha256": "ff6baaf1733a095b4f6fac36b83c69a6f75f332a4b84634c0b9e5971771314f2",
       "role": "guide"
     },
     {
@@ -504,7 +504,7 @@
       "document_id": "urn:iisacc:document:5f662fa8e186405eb7e17c9fd60db59674ef924b4e2a83346a2dcc984421fe62",
       "source": "docs/NativeLicenseOverlay.md",
       "agent_json": "docs/NativeLicenseOverlay.agent.json",
-      "source_sha256": "d516ae399a52439e4c561b6abe734368cd30965d1fd740a386dff211dc869b94",
+      "source_sha256": "a5eb9eb71660976f674356a0471fd2d4e171243988e40dc76b9935ffdc24e1b0",
       "role": "guide"
     },
     {
@@ -693,7 +693,7 @@
       "document_id": "urn:iisacc:document:a0b24bdce66a30ea973a8d5f96011b5e784ba0537ece18af63b4187fab1fa339",
       "source": "docs/SocietyAccount.md",
       "agent_json": "docs/SocietyAccount.agent.json",
-      "source_sha256": "07dfd22f64fa3277a6eca963cefca356810bc3986cee1fef531adcd2e8b8b7e2",
+      "source_sha256": "495408e1aa3ee19d98bd38b6452adf6d3933daf4455ae65ee8a49defd8999eb3",
       "role": "guide"
     },
     {

@@ -7,6 +7,10 @@
 #include "NativeSocietyLicense.h"
 #include "NativeTrialLicense.h"
 #include "NativeTrialStorage.h"
+#ifdef DREAMSCAPES_NATIVE_EXPORT_AGENT
+#include "NativeExportAgent.h"
+#include "NativeExportIpc.h"
+#endif
 #include <iiAccountManager/NativeAccount.h>
 #include <iiGUI/Desktop.h>
 #include "NativeAssets.h"
@@ -26,7 +30,10 @@
 #include <cstdlib>
 #include <chrono>
 #include <exception>
+#include <filesystem>
 #include <iostream>
+#include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -46,7 +53,6 @@
 #if !TARGET_OS_IPHONE
 #include <iiUpdateManager/ApplicationLifecycle.h>
 #include <mach-o/dyld.h>
-#include <optional>
 #endif
 #endif
 #if !defined(__APPLE__) && !defined(_WIN32)
@@ -58,6 +64,9 @@ struct ApplicationResources final {
     std::shared_ptr<dreamscapes::native::NativeApplicationRuntime> runtime;
     std::shared_ptr<dreamscapes::native::NativeApplicationShell> shell;
     dreamscapes::native::NativeApplicationLifecycle lifecycle;
+#ifdef DREAMSCAPES_NATIVE_EXPORT_AGENT
+    std::shared_ptr<dreamscapes::native::ExportAgentLiveServer> exportAgent;
+#endif
     void shutdown() {
         auto result=lifecycle.stop();
         if (result) return;
@@ -71,6 +80,11 @@ struct ApplicationResources final {
 };
 ii::core::Result<void> registerShellShutdown(ApplicationResources &resources,
     const std::shared_ptr<dreamscapes::native::NativeApplicationShell> &shell) {
+#ifdef DREAMSCAPES_NATIVE_EXPORT_AGENT
+    if (auto result=resources.lifecycle.add("export agent",[&resources] {
+            if (resources.exportAgent) resources.exportAgent->close();resources.exportAgent.reset();
+        }); !result) return result;
+#endif
     const std::weak_ptr<dreamscapes::native::NativeApplicationShell> weak=shell;
     const auto add=[&](std::string name,auto operation) {
         return resources.lifecycle.add(std::move(name),[weak,operation] {
@@ -199,6 +213,44 @@ int main(int argc,char **argv) {
 #endif
     std::vector<std::string_view> arguments;
     for (int i=1;i<argc;++i) arguments.emplace_back(argv[i]);
+#ifdef DREAMSCAPES_NATIVE_EXPORT_AGENT
+    // The secret is supplied by the launching user, never a command argument
+    // or an MCP field. Starting the local editor endpoint is explicitly opt-in.
+    const auto secretValue=std::getenv("DREAMSCAPES_EXPORT_AGENT_TOKEN");
+    std::string exportToken=secretValue?secretValue:"";
+    if (secretValue) {
+#if defined(_WIN32)
+        if (_putenv_s("DREAMSCAPES_EXPORT_AGENT_TOKEN","")!=0) {std::cerr<<"Cannot protect the export agent token.\n";return 1;}
+#else
+        if (unsetenv("DREAMSCAPES_EXPORT_AGENT_TOKEN")!=0) {std::cerr<<"Cannot protect the export agent token.\n";return 1;}
+#endif
+    }
+    if (!arguments.empty() && arguments.front()=="export") {
+        if (!clearLegacyPublicationEnvironment()) {std::cerr<<"Cannot clear deprecated publishing credentials.\n";return 1;}
+        ExportAgentLicense license=[] {
+#ifdef DREAMSCAPES_NATIVE_RESIDENT_CLIENT
+            return residentAccessAllowed();
+#else
+            return false;
+#endif
+        };
+        ExportAgentCurrent current=[exportToken](std::string_view tool,const ii::json::Value &value) {
+            return callCurrentExportAgent(tool,value,exportToken);
+        };
+        return runExportAgentCli(std::span<const std::string_view>(arguments).subspan(1),std::cin,std::cout,std::cerr,license,current);
+    }
+    std::optional<std::filesystem::path> exportEndpoint;
+    std::vector<std::string_view> guiArguments;
+    for (std::size_t index=0;index<arguments.size();++index) {
+        if (arguments[index]=="--export-agent-listen") {
+            if (exportEndpoint || ++index>=arguments.size()) {std::cerr<<"Invalid export agent endpoint.\n";return 2;}
+            auto path=ii::core::path_from_utf8(arguments[index]);
+            if (!path || !path->is_absolute() || path->lexically_normal()!=*path) {std::cerr<<"Export agent endpoint must be an absolute normalized path.\n";return 2;}
+            exportEndpoint=std::move(*path);
+        } else guiArguments.push_back(arguments[index]);
+    }
+    arguments=std::move(guiArguments);
+#endif
     // Retain an explicit local cleanup path for credentials from old versions.
     // Removing a stored grant does not revoke it at the provider.
     if (arguments.size()==2 && arguments[0]=="--publishing-forget") {
@@ -267,11 +319,17 @@ int main(int argc,char **argv) {
         ii::gui::host_capabilities().backend==ii::gui::HostBackend::cocoa;
     if (nativeTitleControls) options.chrome=ii::gui::WindowChrome::custom;
     auto windowLink=std::make_shared<std::weak_ptr<NativeApplicationWindow>>();
-    auto window=NativeApplicationWindow::create(std::move(options),[initialView=std::move(initialView),windowLink,resources,nativeTitleControls](ii::runtime::EventLoop &loop) mutable
+    auto window=NativeApplicationWindow::create(std::move(options),[initialView=std::move(initialView),windowLink,resources,nativeTitleControls
+#ifdef DREAMSCAPES_NATIVE_EXPORT_AGENT
+            ,exportEndpoint=std::move(exportEndpoint),exportToken=std::move(exportToken)
+#endif
+            ](ii::runtime::EventLoop &loop) mutable
             -> ii::core::Result<NativeApplicationWindow::Content> {
         if (&loop!=&resources->runtime->eventLoop())
             return ii::core::fail(ii::core::ErrorCode::failed,"Native window did not use the Core application event loop");
         auto shell=NativeApplicationShell::create(queueReadySvg);
+        shell->preferencesWorkspace()->setAccountActions(societyAccountUrl,licensePricingUrl,
+            [](std::string_view url) {return ii::gui::open_external_url(url);});
         if (nativeTitleControls) shell->titleBar()->setWindowFeatures(true,[windowLink]() -> ii::core::Result<void> {
             if (auto window=windowLink->lock()) return window->beginWindowDrag();
             return ii::core::fail(ii::core::ErrorCode::closed,"Native window is closed");
@@ -314,6 +372,18 @@ int main(int argc,char **argv) {
                 if (auto owner=weakResources.lock()) return owner->runtime->post(RuntimeLane::general,std::move(task));
                 return false;
             }); !connected) return std::unexpected(connected.error());
+#ifdef DREAMSCAPES_NATIVE_EXPORT_AGENT
+        if (exportEndpoint) {
+            const std::weak_ptr<NativeApplicationShell> weakShell=shell;
+            auto agent=ExportAgentLiveServer::listen(loop,shell->documentSession(),[weakResources](ii::runtime::Task task) {
+                    if (auto owner=weakResources.lock()) return owner->runtime->post(RuntimeLane::general,std::move(task));
+                    return false;
+                },[weakShell] {if (auto owner=weakShell.lock()) return owner->editorActive();return false;},
+                std::move(*exportEndpoint),std::move(exportToken));
+            if (!agent) return std::unexpected(agent.error());
+            resources->exportAgent=std::move(*agent);
+        }
+#endif
         const auto explicitSocietyRoot=environmentPath("SOCIETY_CONTAINER_PATH");
         SocietyStorageAccess societyStorage;
 #ifdef DREAMSCAPES_NATIVE_RESIDENT_CLIENT

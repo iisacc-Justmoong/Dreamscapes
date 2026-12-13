@@ -34,15 +34,14 @@ int main() {
         auto host=take(state->content_host({},"society",{1000,700}));
         good(host.set_content([&](ii::gui::WidgetBuilder &builder){return community::buildWorkspace(builder,{},model);}));
         (void)take(state->drawing_snapshot({1000,700}));
-        bool status=false,button=false,oldControl=false,titleDisabled=false;
+        bool status=false,publishControl=false,titleDisabled=false;
         for (const auto &node:take(state->snapshots())) {
             if (node.id.ends_with("/societyCommunityStatus")) status=node.text.find("not connected")!=std::string::npos;
-            if (node.id.ends_with("/societyPublish")) button=!node.enabled;
             if (node.text_input && node.accessibility_name=="Title") titleDisabled=!node.enabled;
-            if (node.id.ends_with("/publishToBuffer") || node.id.ends_with("/publishStepTargets") ||
-                node.id.ends_with("/publishAction")) oldControl=true;
+            if (node.id.ends_with("/societyPublish") || node.id.ends_with("/publishToBuffer") ||
+                node.id.ends_with("/publishStepTargets") || node.id.ends_with("/publishAction")) publishControl=true;
         }
-        check(status && button && !oldControl,"Society draft exposed a non-Society publishing action");
+        check(status && !publishControl,"an unavailable publishing action was visible in the Society draft");
         check(titleDisabled,"view-only document exposed an editable Society title");
         good(document->setReadOnly(false));
         (void)take(state->drawing_snapshot({1000,700}));

@@ -38,3 +38,8 @@ resources/
 /resources/iiSDKBuilder/*
 !/resources/iiSDKBuilder/macos-release.json
 !/resources/iiSDKBuilder/windows-x64.json
+
+# Keep the public account and pricing destinations with the application.
+!/resources/native/
+/resources/native/*
+!/resources/native/license-links.json

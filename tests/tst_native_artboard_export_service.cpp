@@ -2,11 +2,14 @@
 #include "Dreamscapes/Native/NativeRemakeExport.h"
 #include <iiFileProvider>
 #include <iiVisualCodec>
+#include <algorithm>
 #if DREAMSCAPES_VIDEO_EXPORT
 #include <iiVisualCodec/VideoCodec.h>
 #endif
 #include <filesystem>
+#include <cmath>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -87,21 +90,40 @@ int main() {
             {"id":"pixiv","label":"Pixiv","layout":"Original","width":0,"height":0,"format":"png"}]})");
         check(bool(choices),"platform profile fixture was rejected");
         auto panel=RemakeExportModel::create(document,service,[]{},*choices);
-        panel->rows.get()[1]->setIncluded(false);
+        panel->rows.get()[0]->setIncluded(true);
         const auto selectedProfile=root.path()/"selected-platform";iiFileProvider::native::File::createDirectories(selectedProfile);
         good(panel->selectProfile(1));good(panel->requestExport());
         complete(ii::gui::FileDialogSelection{.paths={selectedProfile.string()}});run();
-        const auto selectedBytes=iiFileProvider::native::File::read(selectedProfile/"Coast.png");
+        const auto selectedBytes=iiFileProvider::native::File::read(selectedProfile/"01-Coast.png");
         const auto selectedImage=ii::visual::image::decode(std::span(reinterpret_cast<const std::uint8_t *>(selectedBytes.data()),selectedBytes.size()));
         check(selectedImage && selectedImage->width==4 && selectedImage->height==4,
               "selected platform did not reach the actual exported image");
         const auto originalProfile=root.path()/"original-platform";iiFileProvider::native::File::createDirectories(originalProfile);
         good(panel->selectProfile(2));good(panel->requestExport());
         complete(ii::gui::FileDialogSelection{.paths={originalProfile.string()}});run();
-        const auto originalBytes=iiFileProvider::native::File::read(originalProfile/"Coast.png");
+        const auto originalBytes=iiFileProvider::native::File::read(originalProfile/"01-Coast.png");
         const auto originalImage=ii::visual::image::decode(std::span(reinterpret_cast<const std::uint8_t *>(originalBytes.data()),originalBytes.size()));
         check(originalImage && originalImage->width==2 && originalImage->height==3,
               "original-size platform selection changed the artboard dimensions");
+        auto animated=source;animated.timeline={{24,1},2};
+        animated.assets.emplace_back(RasterAsset{"red",makeRasterLayer(2,3,0xffff0000)});
+        animated.assets.emplace_back(RasterAsset{"blue",makeRasterLayer(3,2,0xff0000ff)});
+        LayerProperties firstLayer{"layer-a","A"};firstLayer.artboardId="a";
+        LayerProperties secondLayer{"layer-b","B"};secondLayer.artboardId="b";
+        animated.layers.emplace_back(DynamicBitmapLayer{firstLayer,KeyframedSource{{0}}});
+        animated.layers.emplace_back(DynamicBitmapLayer{secondLayer,KeyframedSource{{0}}});
+        animated.frames={{0,{{"layer-a","red"},{"layer-b","blue"}}}};
+        good(document->attach(animated,"Animated.iisc"));
+        auto orderedPanel=RemakeExportModel::create(document,service,[]{},*choices);
+        orderedPanel->rows.get()[1]->setIncluded(true);orderedPanel->rows.get()[1]->moveFrame(2);
+        orderedPanel->rows.get()[0]->setIncluded(true);orderedPanel->rows.get()[0]->moveFrame(1);
+        const auto orderedFolder=root.path()/"ordered";iiFileProvider::native::File::createDirectories(orderedFolder);
+        good(orderedPanel->requestExport());complete(ii::gui::FileDialogSelection{.paths={orderedFolder.string()}});run();
+        check(service->written.get().size()==2 && service->written.get()[0].ends_with("01-Story.png") &&
+              service->written.get()[1].ends_with("02-Coast.png") &&
+              fs::exists(orderedFolder/"01-Story.png") && fs::exists(orderedFolder/"02-Coast.png"),
+              "The export worker did not write files in explicit selection order");
+        good(document->attach(source,"Canvas.iisc"));
 #if DREAMSCAPES_VIDEO_EXPORT
         const auto video=root.path()/"video";iiFileProvider::native::File::createDirectories(video);
         ArtboardExportOptions movie;movie.format=ArtboardExportFormat::mp4;movie.outputExtent=CanvasExtent{16,16};
@@ -110,6 +132,44 @@ int main() {
         const auto movieResult=ii::visual::video::decode(std::span(reinterpret_cast<const std::uint8_t *>(videoBytes.data()),videoBytes.size()));
         check(movieResult && movieResult->frames.size()==1 && movieResult->info.width==16 &&
               service->written.get().size()==1,"The worker did not publish the encoded MP4");
+        // The old in-memory encoder rejected any timeline above 4096 frames.
+        // Exercise the actual shared file writer with sound at the far end so
+        // a truncated movie or silently omitted late audio cannot pass.
+        Document longMovie;longMovie.extent={16,16};longMovie.timeline={{120,1},4100};
+        longMovie.artboards={Artboard{"long","Long",{{0,0},{16,16}},0xff224466,true}};
+        longMovie.assets.emplace_back(RasterAsset{"start",makeRasterLayer(16,16,0xffff0000)});
+        longMovie.assets.emplace_back(RasterAsset{"end",makeRasterLayer(16,16,0xff0000ff)});
+        LayerProperties animatedLayer{"long-layer","Animation"};animatedLayer.artboardId="long";
+        longMovie.layers.emplace_back(DynamicBitmapLayer{animatedLayer,KeyframedSource{{0,4099}}});
+        longMovie.frames={{0,{{"long-layer","start"}}},{4099,{{"long-layer","end"}}}};
+        longMovie.audioAssets.push_back({"late",48000,1,std::vector<std::int16_t>(800,16384)});
+        longMovie.audioTracks.push_back({"late-track","Late",false,0,
+            {{"late-clip","Late","late",4098,2,0,0,true}}});
+        const auto longFolder=root.path()/"long-video";iiFileProvider::native::File::createDirectories(longFolder);
+        auto cancel=std::make_shared<std::atomic_bool>(false);
+        movie.numberedFiles=true;
+        const auto longResult=writeArtboardExports(longMovie,{{"long",0}},longFolder,cancel,movie);
+        if (!longResult.error.empty()) std::cerr<<longResult.error<<'\n';
+        check(longResult.error.empty() && longResult.written.size()==1 &&
+              fs::exists(longFolder/"01-Long.mp4"),"Long timeline did not reach the shared streaming file writer");
+        const auto longBytes=iiFileProvider::native::File::read(longFolder/"01-Long.mp4");
+        const auto longInput=std::span(reinterpret_cast<const std::uint8_t *>(longBytes.data()),longBytes.size());
+        ii::visual::video::Limits longLimits;longLimits.frames=4200;
+        const auto longVideo=ii::visual::video::decode(longInput,longLimits);
+        const auto longAudio=ii::visual::video::decode_audio(longInput,1);
+        double firstSound=std::numeric_limits<double>::infinity();
+        if (longAudio) for (const auto &chunk:longAudio->chunks) for (std::size_t i=0;i<chunk.samples.size();++i)
+            if (std::abs(chunk.samples[i])>.1f) firstSound=std::min(firstSound,
+                double(chunk.pts)*longAudio->time_base.numerator/longAudio->time_base.denominator+
+                double(i/longAudio->channels)/longAudio->sample_rate);
+        check(longVideo && longVideo->frames.size()==4100 &&
+              longVideo->frames.front().image.rgba[0]>180 && longVideo->frames.back().image.rgba[2]>180 &&
+              longAudio && std::abs(firstSound-4098.0/120)<.05,
+              "The long movie lost frame order or placed late timeline audio at the wrong time");
+        const auto conflict=writeArtboardExports(longMovie,{{"long",0}},longFolder,cancel,movie);
+        check(conflict.written.empty() && !conflict.error.empty() &&
+              iiFileProvider::native::File::read(longFolder/"01-Long.mp4")==longBytes,
+              "A streamed export overwrote an existing movie");
 #endif
         good(service->exportSelected({"a"}));complete(ii::gui::FileDialogSelection{.canceled=true});
         check(!service->busy.get() && jobs.empty(),"Canceling the picker started an export");

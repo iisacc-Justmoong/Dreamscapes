@@ -43,6 +43,20 @@ int main(){
               "switching artboards redirected or applied an in-flight generation");
         auto draft=shell->generation(false);
         good(draft->selectModelAt(0));good(draft->edit("prompt","A second scene"));
+        // Global generation is independent even while a different artboard is
+        // selected; only the editor's explicit action captures a target.
+        good(shell->navigate("image"));
+        good(draft->edit("width","1024"));good(draft->edit("height","1024"));
+        good(draft->submit());
+        const auto independent=shell->generationQueue()->jobs.get().back();
+        check(!independent->request.artboardTarget &&
+              vm::number(vm::get(independent->request.parameters,"width"))==1024 &&
+              vm::number(vm::get(independent->request.parameters,"height"))==1024 &&
+              shell->documentSession()->snapshot()==snapshot,
+              "Global generation inherited the open document's selected artboard");
+        check(tasks.size()==1,"Independent generation did not enter the worker queue");
+        task=std::move(tasks.front());tasks.clear();task();(void)loop.poll();
+        good(shell->navigate("home"));
         int closed=0,reviewed=0;
         auto panel=native::RemakeGenerationModel::create(shell->documentSession(),draft,
             [shell](vm::Value values){return shell->submitArtboardGeneration(false,std::move(values));},
@@ -103,6 +117,12 @@ int main(){
             throw std::runtime_error("Missing shipping editor control "+std::string(id));};
         check(take(shippingFind("editorElementsTool").snapshot()).visible && shell->editorWorkspace()->elementsPanelActive.get(),
               "The shipping route did not mount the precision editor");
+        const auto draftAction=take(shippingFind("editorSocietyDraft").snapshot());
+        check(draftAction.visible && draftAction.enabled && draftAction.text=="Society draft",
+              "The shipping editor did not expose the Society draft accurately");
+        for(const auto &node:take(shippingState->snapshots()))
+            check(!node.visible || !node.id.ends_with("/editorPublish"),
+                  "The shipping editor exposed the retired social publishing entry");
         good(shippingFind("editorGenerateTool").activate());
         check(take(shippingFind("remakeGenerationTitle").snapshot()).text=="Local image generation",
               "The precision editor lost its image generation inspector");
@@ -115,6 +135,17 @@ int main(){
         good(shippingFind("editorGenerateVideo").activate());
         check(take(shippingFind("remakeGenerationTitle").snapshot()).text=="Local video generation",
               "The precision editor lost its video generation inspector");
+        good(shippingFind("editorSocietyDraft").activate());
+        check(take(shippingFind("societyCommunityStatus").snapshot()).text.find("not connected")!=std::string::npos &&
+              !shell->publishingWorkspace()->canPublish.get() && !shell->publishingWorkspace()->publish(),
+              "The shipping Society draft misrepresented an unavailable community service");
+        check(take(shippingFind("publishSaveDraft").snapshot()).visible,
+              "The shipping Society draft lost its local save action");
+        for(const auto &node:take(shippingState->snapshots()))
+            check(!node.visible || (!node.id.ends_with("/societyPublish") && !node.id.ends_with("/publishToBuffer") &&
+                  !node.id.ends_with("/publishStepTargets") && !node.id.ends_with("/publishAction")),
+                  "The shipping Society draft exposed an unavailable publishing control");
+        good(shell->navigate("editor"));
         good(shippingFind("editorHome").activate());
         if (!shell->atHome.get() || shell->editorWorkspace()->hostAvailable.get())
             throw std::runtime_error("Leaving precision editor: home="+std::to_string(shell->atHome.get())+

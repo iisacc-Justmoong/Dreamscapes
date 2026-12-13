@@ -103,10 +103,16 @@ int main() {try {
     check(!session->licensed.get() && session->restricted.get() && !stored,
           "a fresh offline device created an unverified local trial");
     paid->completion({true,false,"trial_active","owner",true,false,now+30*86400,now+30*86400});pump(loop);
-    check(session->licensed.get() && !session->restricted.get() && session->code.get()=="trial_active",
+    check(session->licensed.get() && !session->restricted.get() && session->code.get()=="trial_active" &&
+          session->trialDaysRemaining.get()==30 && session->trialEndsAt.get()==now+30*86400,
           "the verified account trial did not grant editing");
-    now+=30*86400;pump(loop,1200);
-    check(!session->licensed.get() && session->restricted.get() && session->code.get()=="trial_expired",
+    now+=86400;pump(loop,1200);
+    check(session->trialDaysRemaining.get()==29,"the displayed trial days did not update during the session");
+    now+=29*86400-1;pump(loop,1200);
+    check(session->trialDaysRemaining.get()==1 && session->licensed.get(),"a partial day was not rounded up");
+    now+=1;pump(loop,1200);
+    check(!session->licensed.get() && session->restricted.get() && session->code.get()=="trial_expired" &&
+          session->trialDaysRemaining.get()==-1 && session->trialEndsAt.get()==0,
           "trial remained active at its 30-day deadline");
     paid->completion({true,true,"licensed","owner",false,false,now+60});pump(loop);
     check(session->licensed.get() && !session->restricted.get(),"paid renewal did not restore editing");
@@ -157,6 +163,7 @@ int main() {try {
     check(bool(grace->start()),"trial verification grace did not start");pump(graceLoop);
     const auto trialEnds=now+30*86400;
     gracePaid->completion({true,false,"trial_active","owner",true,false,now+7*86400,trialEnds});pump(graceLoop);
+    check(grace->trialDaysRemaining.get()==30,"trial days were calculated from the shorter proof lease");
     now+=7*86400;pump(graceLoop,1200);
     check(grace->restricted.get() && grace->code.get()=="grace_exhausted",
           "the seven-day proof lease was confused with the thirty-day trial deadline");

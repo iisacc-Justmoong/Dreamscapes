@@ -19,7 +19,9 @@ if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
     # source layout is available. Installed consumers can supply a different
     # kit explicitly or through the normal pkg-config search path.
     set(_dreamscapes_ffmpeg_pc "${DREAMSCAPES_FFMPEG_PKGCONFIG_DIR}")
-    if(NOT WIN32 AND NOT _dreamscapes_ffmpeg_pc AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dependencies/prefix/lib/pkgconfig/libavcodec.pc")
+    if(NOT WIN32 AND NOT _dreamscapes_ffmpeg_pc AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dreamscapes-av-kit/lib/pkgconfig/libavcodec.pc")
+        set(_dreamscapes_ffmpeg_pc "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dreamscapes-av-kit/lib/pkgconfig")
+    elseif(NOT WIN32 AND NOT _dreamscapes_ffmpeg_pc AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dependencies/prefix/lib/pkgconfig/libavcodec.pc")
         set(_dreamscapes_ffmpeg_pc "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dependencies/prefix/lib/pkgconfig")
     endif()
     if(_dreamscapes_ffmpeg_pc)
@@ -35,9 +37,9 @@ if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
     endif()
     set(_dreamscapes_codec_hints "$ENV{HOME}/.local/SDK/iiVisualCodec")
     if(NOT WIN32)
-        list(PREPEND _dreamscapes_codec_hints "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dreamscapes-video-stage")
+        list(PREPEND _dreamscapes_codec_hints "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dreamscapes-av-stage")
     endif()
-    find_package(iiVisualCodec 0.4.3 CONFIG REQUIRED COMPONENTS Image Video HINTS ${_dreamscapes_codec_hints})
+    find_package(iiVisualCodec 0.5.1 CONFIG REQUIRED COMPONENTS Image Video HINTS ${_dreamscapes_codec_hints})
 else()
     find_package(iiVisualCodec CONFIG REQUIRED COMPONENTS Image HINTS "$ENV{HOME}/.local/SDK/iiVisualCodec")
 endif()
@@ -186,6 +188,7 @@ lvui_generate(NAME NativeCanvasWorkspace SOURCE App/Dreamscapes/Views/Home/Nativ
     INCLUDES Dreamscapes/Views/Home/NativeCanvasWorkspaceView.h OUTPUT_VARIABLE _native_canvas_workspace)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/preferences-categories.txt"
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/license-links.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/empty-canvas.svg"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/figma-inventory.json"
     "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/export-profiles.json"
@@ -200,6 +203,9 @@ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/empty-canvas.svg"
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/figma-inventory.json" DREAMSCAPES_REMAKE_INVENTORY_JSON)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/design/remake/export-profiles.json" DREAMSCAPES_REMAKE_EXPORT_PROFILES_JSON)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/preferences-categories.txt" DREAMSCAPES_PREFERENCES_CATEGORIES)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/license-links.json" _dreamscapes_license_links)
+string(JSON DREAMSCAPES_SOCIETY_ACCOUNT_URL GET "${_dreamscapes_license_links}" society)
+string(JSON DREAMSCAPES_LICENSE_PRICING_URL GET "${_dreamscapes_license_links}" pricing)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/native/canvas-presets.json" DREAMSCAPES_CANVAS_CATALOG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/file.json" DREAMSCAPES_FILE_PANEL_CATALOG)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/resources/viewmodels/tools.json" DREAMSCAPES_TOOL_CATALOG)
@@ -336,9 +342,46 @@ if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
     target_link_libraries(DreamscapesNativeViewApp PRIVATE iiVisualCodec::Video)
 endif()
 
+# The desktop agent adapter uses the same native export worker as the GUI.
+# Mobile and web builds do not expose a process-stdio or local-socket server.
+if(NOT IOS AND NOT ANDROID AND NOT EMSCRIPTEN)
+    set(_dreamscapes_agent_hints "$ENV{HOME}/.local/SDK/iiAgentApplicationInterface")
+    if(NOT WIN32 AND NOT CMAKE_CROSSCOMPILING)
+        list(PREPEND _dreamscapes_agent_hints "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiAgentApplicationInterface/resources/dependencies/dreamscapes-agent-stage")
+    endif()
+    find_package(iiAgentApplicationInterface 0.1 CONFIG REQUIRED HINTS ${_dreamscapes_agent_hints})
+    # A static SDK exposes its shared precision backend as an imported target.
+    # On Windows that runtime is in bin/, while the static archive is in lib/.
+    if(TARGET iiagent_precision_backend)
+        set(_dreamscapes_agent_precision "$<TARGET_FILE:iiagent_precision_backend>")
+    else()
+        set(_dreamscapes_agent_precision "$<TARGET_FILE_DIR:iiAgentApplicationInterface::iiAgentApplicationInterface>/${CMAKE_SHARED_LIBRARY_PREFIX}iiagent_precision_schema${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    endif()
+    target_sources(DreamscapesNativeViewApp PRIVATE
+        App/Dreamscapes/Native/NativeExportAgent.h App/Dreamscapes/Native/NativeExportAgent.cpp
+        App/Dreamscapes/Native/NativeExportCli.cpp
+        App/Dreamscapes/Native/NativeExportIpc.h App/Dreamscapes/Native/NativeExportIpc.cpp
+        App/Dreamscapes/Native/NativeExportMcp.h App/Dreamscapes/Native/NativeExportMcp.cpp)
+    target_link_libraries(DreamscapesNativeViewApp PRIVATE iiAgentApplicationInterface::iiAgentApplicationInterface)
+    set(DREAMSCAPES_NATIVE_EXPORT_AGENT ON)
+endif()
+
 add_executable(Dreamscapes MACOSX_BUNDLE App/Dreamscapes/Native/NativeMain.cpp)
 target_compile_definitions(Dreamscapes PRIVATE
     DREAMSCAPES_VERSION_MAJOR=${PROJECT_VERSION_MAJOR})
+if(DREAMSCAPES_NATIVE_EXPORT_AGENT)
+    target_compile_definitions(Dreamscapes PRIVATE DREAMSCAPES_NATIVE_EXPORT_AGENT=1)
+    set(_dreamscapes_export_python "${CMAKE_CURRENT_SOURCE_DIR}/App/Dreamscapes/Agent/dreamscapes_export.py")
+    if(APPLE AND NOT IOS)
+        target_sources(Dreamscapes PRIVATE "${_dreamscapes_export_python}")
+        set_source_files_properties("${_dreamscapes_export_python}" PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/Agent")
+    else()
+        add_custom_command(TARGET Dreamscapes POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:Dreamscapes>/agent"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${_dreamscapes_export_python}" "$<TARGET_FILE_DIR:Dreamscapes>/agent/dreamscapes_export.py"
+            VERBATIM)
+    endif()
+endif()
 if(WIN32)
     target_link_libraries(Dreamscapes PRIVATE advapi32)
 endif()
@@ -423,12 +466,27 @@ if(TARGET DreamscapesNativeFileImages)
     target_link_libraries(Dreamscapes PRIVATE DreamscapesNativeFileImages)
     target_compile_definitions(Dreamscapes PRIVATE DREAMSCAPES_NATIVE_REVIEW_IMAGES=1)
 endif()
+if(DREAMSCAPES_NATIVE_EXPORT_AGENT AND (WIN32 OR (UNIX AND NOT APPLE)))
+    get_target_property(_dreamscapes_agent_type iiAgentApplicationInterface::iiAgentApplicationInterface TYPE)
+    if(_dreamscapes_agent_type STREQUAL "SHARED_LIBRARY")
+        add_custom_command(TARGET Dreamscapes POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:iiAgentApplicationInterface::iiAgentApplicationInterface>"
+                "$<TARGET_FILE_DIR:Dreamscapes>" VERBATIM)
+    endif()
+    add_custom_command(TARGET Dreamscapes POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${_dreamscapes_agent_precision}"
+            "$<TARGET_FILE_DIR:Dreamscapes>" VERBATIM)
+endif()
 if(APPLE AND NOT IOS)
     find_program(DREAMSCAPES_CODESIGN_EXECUTABLE codesign REQUIRED)
     # The bundle is searched before SDK paths. Refresh each selected shared
     # library before signing so a prior build cannot substitute an older ABI.
     set(_dreamscapes_shared_bundle_libraries "")
-    foreach(_dreamscapes_bundle_target IN ITEMS LVUI::LVUI LVUI::Native iiAccountManager::Native iiUpdateManager::Native)
+    set(_dreamscapes_bundle_targets LVUI::LVUI LVUI::Native iiAccountManager::Native iiUpdateManager::Native)
+    if(DREAMSCAPES_NATIVE_EXPORT_AGENT)
+        list(APPEND _dreamscapes_bundle_targets iiAgentApplicationInterface::iiAgentApplicationInterface)
+    endif()
+    foreach(_dreamscapes_bundle_target IN LISTS _dreamscapes_bundle_targets)
         get_target_property(_dreamscapes_bundle_type ${_dreamscapes_bundle_target} TYPE)
         if(_dreamscapes_bundle_type STREQUAL "SHARED_LIBRARY")
             list(APPEND _dreamscapes_shared_bundle_libraries "$<TARGET_FILE:${_dreamscapes_bundle_target}>")
@@ -458,6 +516,14 @@ if(APPLE AND NOT IOS)
             endif()
         endif()
     endforeach()
+    if(DREAMSCAPES_NATIVE_EXPORT_AGENT)
+        list(APPEND _dreamscapes_runtime_bundle_pairs "${_dreamscapes_agent_precision}" "${CMAKE_SHARED_LIBRARY_PREFIX}iiagent_precision_schema${CMAKE_SHARED_LIBRARY_SUFFIX}")
+        add_custom_command(TARGET Dreamscapes POST_BUILD
+            COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${_dreamscapes_agent_precision}"
+                "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks/${CMAKE_SHARED_LIBRARY_PREFIX}iiagent_precision_schema${CMAKE_SHARED_LIBRARY_SUFFIX}"
+            VERBATIM)
+    endif()
     # The shared build directory can contain a prior bundle signature. Replace
     # it after linking so it matches the new native executable and resources.
     add_custom_command(TARGET Dreamscapes POST_BUILD
@@ -665,6 +731,20 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     target_compile_definitions(DreamscapesArtboardExportServiceTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources"
         DREAMSCAPES_VIDEO_EXPORT=$<BOOL:${DREAMSCAPES_VIDEO_EXPORT}>)
     add_test(NAME Dreamscapes.ArtboardExportService COMMAND DreamscapesArtboardExportServiceTests)
+    if(DREAMSCAPES_NATIVE_EXPORT_AGENT)
+        add_executable(DreamscapesNativeExportAgentTests tests/tst_native_export_agent.cpp)
+        target_compile_definitions(DreamscapesNativeExportAgentTests PRIVATE
+            DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+            DREAMSCAPES_VIDEO_EXPORT=$<BOOL:${DREAMSCAPES_VIDEO_EXPORT}>)
+        target_link_libraries(DreamscapesNativeExportAgentTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Image iiJson::iiJson
+            iiAgentApplicationInterface::iiAgentApplicationInterface)
+        if(DREAMSCAPES_VIDEO_EXPORT)
+            target_link_libraries(DreamscapesNativeExportAgentTests PRIVATE iiVisualCodec::Video)
+        endif()
+        add_test(NAME Dreamscapes.NativeExportAgent COMMAND DreamscapesNativeExportAgentTests)
+        add_test(NAME Dreamscapes.ExportPythonClient COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_export_python_client.py" "${_dreamscapes_export_python}")
+    endif()
     add_executable(DreamscapesNativeCanvasFilesTests tests/tst_native_canvas_files.cpp)
     target_compile_definitions(DreamscapesNativeCanvasFilesTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
     target_link_libraries(DreamscapesNativeCanvasFilesTests PRIVATE DreamscapesNativeViewApp)

@@ -1,6 +1,8 @@
 #include "NativeArtboardExportService.h"
 #include "NativeArtboardExport.h"
 #include <iiFileProvider>
+#include <iiFileProviderNativeDevice.h>
+#include <algorithm>
 #include <filesystem>
 #include <limits>
 #include <mutex>
@@ -18,38 +20,105 @@ fs::path pathFrom(std::string_view value) {
     return fs::path(bytes);
 }
 std::string utf8(const fs::path &path) {const auto value=path.u8string();return {value.begin(),value.end()};}
-struct ExportResult final {std::vector<std::string> written;std::string error;};
+}
+ii::core::Result<void> validateArtboardExport(const iiSharedCanvas::Document &snapshot,
+    const std::vector<ArtboardExportSelection> &selection,const ArtboardExportOptions &options) {
+    if (selection.empty()) return ii::core::fail(ErrorCode::invalid_argument,"Select at least one canvas");
+    if (options.format!=ArtboardExportFormat::png && options.format!=ArtboardExportFormat::mp4)
+        return ii::core::fail(ErrorCode::invalid_argument,"Unknown canvas export format");
+    if (options.format==ArtboardExportFormat::mp4 && !videoExportAvailable())
+        return ii::core::fail(ErrorCode::unsupported,"A video encoder is unavailable");
+    if (options.numberedFiles && (!options.firstSequence || selection.size()-1>std::numeric_limits<std::size_t>::max()-options.firstSequence))
+        return ii::core::fail(ErrorCode::out_of_range,"Export numbering is invalid");
+    std::set<std::string,std::less<>> unique;
+    for (const auto &item:selection) if (item.id.empty() || !iiSharedCanvas::findArtboard(snapshot,item.id) ||
+        item.frame>=snapshot.timeline.frameCount || !unique.insert(item.id).second)
+        return ii::core::fail(ErrorCode::invalid_argument,"An export canvas or frame is missing or duplicated");
+    return {};
+}
 // The worker is the only owner of file-write authority. Each create is atomic
 // and exclusive; prior successful paths are returned on any later failure.
-ExportResult exportFiles(const iiSharedCanvas::Document &document,iiSharedCanvas::FrameIndex frame,
-                         const std::vector<std::string> &ids,const fs::path &directory,
-                         const std::shared_ptr<std::atomic_bool> &canceled,const ArtboardExportOptions &options) {
-    ExportResult result;
+ArtboardFileResult writeArtboardExports(const iiSharedCanvas::Document &document,const std::vector<ArtboardExportSelection> &selection,const fs::path &directory,
+                                       const std::shared_ptr<std::atomic_bool> &canceled,const ArtboardExportOptions &options) {
+    ArtboardFileResult result;
+    if (!canceled || !directory.is_absolute() || directory.lexically_normal()!=directory) {result.error="Choose an absolute export folder";return result;}
+    if (auto valid=validateArtboardExport(document,selection,options);!valid) {result.error=valid.error().message;return result;}
     if (canceled->load()) {result.error="Export canceled";return result;}
-    auto encoded=renderArtboardExports(document,frame,ids,options);
-    if (!encoded) {result.error=encoded.error().message;return result;}
-    for (const auto &file:*encoded) {
-        if (canceled->load()) {result.error="Export canceled";return result;}
+    if (options.format==ArtboardExportFormat::mp4) {
+        auto names=artboardExportFilenames(document,selection,options);
+        if (!names) {result.error=names.error().message;return result;}
+        for (std::size_t i=0;i<selection.size();++i) {
+            if (canceled->load()) {result.error="Export canceled";return result;}
+            const auto destination=directory/pathFrom((*names)[i]);
+            try {
+                iiFileProvider::native::AtomicSave staged;staged.open(destination);
+                ArtboardVideoOutput sink{
+                    [&](std::span<const std::uint8_t> bytes)->ii::core::Result<void> {
+                        try {
+                            std::size_t offset=0;
+                            while (offset<bytes.size()) {
+                                const auto remaining=std::min<std::size_t>(bytes.size()-offset,
+                                    static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()));
+                                const auto written=staged.device().write(
+                                    reinterpret_cast<const char *>(bytes.data()+offset),static_cast<std::int64_t>(remaining));
+                                if (written<=0 || static_cast<std::uint64_t>(written)>remaining)
+                                    return ii::core::fail(ErrorCode::failed,"Cannot write the staged video");
+                                offset+=static_cast<std::size_t>(written);
+                            }
+                            return {};
+                        } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot write the staged video",std::current_exception());}
+                    },
+                    [&](std::uint64_t offset)->ii::core::Result<void> {
+                        try {
+                            if (offset>std::uint64_t(std::numeric_limits<std::int64_t>::max()) ||
+                                !staged.device().seek(static_cast<std::int64_t>(offset)))
+                                return ii::core::fail(ErrorCode::out_of_range,"Cannot seek in the staged video");
+                            return {};
+                        } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot seek in the staged video",std::current_exception());}
+                    }};
+                auto encoded=streamArtboardVideo(document,selection[i],options,sink,[&]{return canceled->load();});
+                if (!encoded) {result.error=encoded.error().message;return result;}
+                if (canceled->load()) {result.error="Export canceled";return result;}
+                const auto published=staged.commit(false);
+                if (!published.succeeded) {result.error="Cannot export "+(*names)[i]+": "+published.message;return result;}
+                result.written.push_back(utf8(destination));
+            } catch (const std::exception &error) {result.error="Cannot export "+(*names)[i]+": "+error.what();return result;}
+              catch (...) {result.error="Cannot export "+(*names)[i];return result;}
+        }
+        return result;
+    }
+    auto write=[&](const EncodedArtboard &file) {
+        if (canceled->load()) {result.error="Export canceled";return;}
         const auto destination=directory/pathFrom(file.filename);
         try {
             iiFileProvider::native::File::create(destination,
                 std::string_view(reinterpret_cast<const char *>(file.bytes.data()),file.bytes.size()));
             result.written.push_back(utf8(destination));
-        } catch (const std::exception &error) {
-            result.error=std::string("Cannot export ")+file.filename+": "+error.what();return result;
-        } catch (...) {result.error=std::string("Cannot export ")+file.filename;return result;}
+        } catch (const std::exception &error) {result.error=std::string("Cannot export ")+file.filename+": "+error.what();}
+          catch (...) {result.error=std::string("Cannot export ")+file.filename;}
+    };
+    if (options.numberedFiles) {
+        for (std::size_t i=0;i<selection.size();++i) {
+            if (canceled->load()) {result.error="Export canceled";return result;}
+            auto itemOptions=options;itemOptions.firstSequence+=i;
+            auto encoded=renderArtboardExports(document,std::vector<ArtboardExportSelection>{selection[i]},itemOptions);
+            if (!encoded) {result.error=encoded.error().message;return result;}
+            (void)write(encoded->front());if (!result.error.empty()) return result;
+        }
+    } else {
+        auto encoded=renderArtboardExports(document,selection,options);
+        if (!encoded) {result.error=encoded.error().message;return result;}
+        for (const auto &file:*encoded) {(void)write(file);if (!result.error.empty()) return result;}
     }
     return result;
 }
-}
 struct ArtboardExportService::Request final {
     std::shared_ptr<const iiSharedCanvas::Document> snapshot;
-    iiSharedCanvas::FrameIndex frame;
-    std::vector<std::string> ids;
+    std::vector<ArtboardExportSelection> selection;
     ArtboardExportOptions options;
 };
 struct ArtboardExportService::Bridge final {
-    struct Completion final {std::uint64_t id;ExportResult result;};
+    struct Completion final {std::uint64_t id;ArtboardFileResult result;};
     std::mutex mutex;std::optional<Completion> completion;
     ii::runtime::EventLoop::Sender sender;ii::runtime::TaskToken wake;bool closed=false;
 };
@@ -85,21 +154,22 @@ void ArtboardExportService::setPicker(Picker picker) {
 }
 ii::core::Result<void> ArtboardExportService::exportSelected(std::vector<std::string> ids,ArtboardExportOptions options) {
     if (owner_!=std::this_thread::get_id()) return ii::core::fail(ErrorCode::wrong_executor,"Export requires its owner thread");
+    const auto frame=document_->frame.get();
+    if (frame<0) return ii::core::fail(ErrorCode::out_of_range,"The selected frame is unavailable");
+    std::vector<ArtboardExportSelection> selection;selection.reserve(ids.size());
+    for (auto &id:ids) selection.push_back({std::move(id),static_cast<iiSharedCanvas::FrameIndex>(frame)});
+    return exportFrames(std::move(selection),std::move(options));
+}
+ii::core::Result<void> ArtboardExportService::exportFrames(std::vector<ArtboardExportSelection> selection,ArtboardExportOptions options) {
+    if (owner_!=std::this_thread::get_id()) return ii::core::fail(ErrorCode::wrong_executor,"Export requires its owner thread");
     if (document_->readOnly.get()) return ii::core::fail(ErrorCode::unsupported,"Export is unavailable in view-only mode");
     if (!active_ || !picker_) return ii::core::fail(ErrorCode::unsupported,"Export destination is unavailable");
     if (busy.get()) return ii::core::fail(ErrorCode::busy,"An export is already running");
     auto snapshot=document_->snapshot();
-    if (!snapshot || ids.empty()) return ii::core::fail(ErrorCode::invalid_argument,"Select at least one artboard");
-    if (options.format==ArtboardExportFormat::mp4 && (ids.size()!=1 || !videoExportAvailable()))
-        return ii::core::fail(ErrorCode::unsupported,"Select one artboard and an available video encoder");
-    std::set<std::string,std::less<>> unique;
-    for (const auto &id:ids) if (id.empty() || !iiSharedCanvas::findArtboard(*snapshot,id) || !unique.insert(id).second)
-        return ii::core::fail(ErrorCode::invalid_argument,"An export artboard is missing or duplicated");
-    const auto frame=document_->frame.get();
-    if (frame<0 || std::uint64_t(frame)>=snapshot->timeline.frameCount)
-        return ii::core::fail(ErrorCode::out_of_range,"The selected frame is unavailable");
+    if (!snapshot) return ii::core::fail(ErrorCode::invalid_argument,"Select at least one canvas");
+    if (auto valid=validateArtboardExport(*snapshot,selection,options);!valid) return valid;
     if (next_==std::numeric_limits<std::uint64_t>::max()) return ii::core::fail(ErrorCode::out_of_range,"Export identity exhausted");
-    Request request{std::move(snapshot),static_cast<iiSharedCanvas::FrameIndex>(frame),std::move(ids),std::move(options)};
+    Request request{std::move(snapshot),std::move(selection),std::move(options)};
     ii::gui::FileDialogOptions dialog;dialog.mode=ii::gui::FileDialogMode::directory;dialog.title="Choose export folder";
     const auto id=++next_;current_=id;dialogPending_=true;
     (void)written.set({});(void)status.set({});(void)busy.set(true);
@@ -126,7 +196,7 @@ void ArtboardExportService::picked(std::uint64_t id,Request request,ii::core::Re
     if (!active_ || current_!=id || canceled->load()) return;
     bool accepted=false;
     try {accepted=submit_([bridge,canceled,id,request=std::move(request),directory] {
-        auto result=exportFiles(*request.snapshot,request.frame,request.ids,directory,canceled,request.options);
+        auto result=writeArtboardExports(*request.snapshot,request.selection,directory,canceled,request.options);
         {std::lock_guard lock(bridge->mutex);if (bridge->closed) return;bridge->completion.emplace(Bridge::Completion{id,std::move(result)});}
         (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
     });} catch (...) {accepted=false;}

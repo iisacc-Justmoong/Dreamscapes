@@ -151,9 +151,16 @@ class TrialAndPaidProbe final : public LicenseProbe,public std::enable_shared_fr
         if (now<=0 || now<highWater_) result={false,false,"clock_rollback",{}};
         else if (!paidReady_) return;
         else result=paid_;
+        // The account trial deadline, not the shorter verification lease,
+        // determines the displayed days. A positive partial day counts as one.
+        if (result.trial && result.trialEndsAt>now && now>0) {
+            const auto remaining=result.trialEndsAt-now;
+            result.trialDaysRemaining=remaining/86400+(remaining%86400!=0);
+        }
         if (last_ && last_->connected==result.connected && last_->licensed==result.licensed &&
             last_->trial==result.trial && last_->code==result.code && last_->subject==result.subject &&
             last_->expiresAt==result.expiresAt && last_->trialEndsAt==result.trialEndsAt &&
+            last_->trialDaysRemaining==result.trialDaysRemaining &&
             last_->definitiveDenial==result.definitiveDenial) return;
         last_=result;auto callback=completion_;callback(std::move(result));
     }

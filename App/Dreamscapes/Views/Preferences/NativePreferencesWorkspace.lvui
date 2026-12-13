@@ -15,6 +15,13 @@ EventListener(id: "preferencesSurface", width: 0, height: 0, flex: 1, onSizeChan
         VStack(width: vm.detailWidth, padding: Metric.space8, spacing: Metric.space8, alignment: .stretch) {
             Label(id: "preferenceHeading", text: vm.category, style: .header2)
             Label(id: "preferenceStatus", text: vm.status, style: .caption)
+            if (vm.category == "Account") {
+                VStack(spacing: Metric.space8, alignment: .stretch) {
+                    Label(text: vm.accountGuidance, style: .body)
+                    LabelButton(id: "accountOpenSociety", text: "Open Society", tone: .primary, enabled: vm.accountActionsAvailable, onClick: vm.openSocietyAccount)
+                    LabelButton(id: "accountOpenPricing", text: "View plans and pricing", tone: .primary, enabled: vm.accountActionsAvailable, onClick: vm.openLicensePricing)
+                }
+            }
             if (vm.category == "Integration") {
                 VStack(spacing: Metric.space8, alignment: .stretch) {
                     Label(text: "Society Community", style: .header2)

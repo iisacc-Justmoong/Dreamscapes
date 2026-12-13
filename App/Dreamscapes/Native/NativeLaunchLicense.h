@@ -16,6 +16,8 @@ struct LicenseDecision final {
     std::int64_t expiresAt=0;
     // For account trials this may be later than the signed verification lease.
     std::int64_t trialEndsAt=0;
+    // Negative means that no verified remaining-day count is available.
+    std::int64_t trialDaysRemaining=-1;
 };
 // The caller chooses whether a failed launch check blocks navigation or keeps
 // the existing workspace available without write authority. This does not
@@ -48,6 +50,8 @@ class LaunchLicense final : public std::enable_shared_from_this<LaunchLicense> {
     // The observable is owned and published on the session's owner thread.
     ii::core::Observable<bool> checking{false},decided{false},connected{false},licensed{false},gateVisible{false},restricted{false};
     ii::core::Observable<std::string> code,subject;
+    // Published on the owner thread; never extends the signed trial grant.
+    ii::core::Observable<std::int64_t> trialEndsAt{0},trialDaysRemaining{-1};
     [[nodiscard]] bool usesViewOnlyMode() const noexcept {return mode_==LicenseFailureMode::viewOnly;}
   private:
     struct Bridge;

@@ -5,8 +5,10 @@ Popover(id: "errorNotification", width: vm.width,
         motionEnabled: false, accessibilityName: "Error notification") {
     HStack(spacing: Metric.space8, alignment: .center) {
         VStack(spacing: Metric.space4, alignment: .stretch, flex: 1) {
-            Label(text: "Error", style: .body)
+            Label(text: vm.title, style: .body)
             Label(text: vm.message, style: .caption)
+            LabelButton(id: "notificationAction", text: vm.actionLabel, tone: .primary,
+                        visible: vm.hasAction, enabled: vm.hasAction, onClick: vm.activate)
         }
         IconButton(id: "dismissErrorNotification", iconName: "generalclose", tone: .borderless,
                    accessibilityName: "Dismiss notification", onClick: vm.dismiss)

@@ -95,10 +95,13 @@ int main(){
             }
             good(shell->navigate(video?"video":"image"));
             auto draft=shell->generation(video);good(draft->selectModelAt(0));good(draft->edit("prompt","A changing scene"));
+            good(draft->edit("width","128"));good(draft->edit("height","96"));
+            const auto prior=shell->documentSession()->snapshot();
             good(draft->submit());
             const auto job=shell->generationQueue()->jobs.get().back();
-            check(existingDocument==bool(job->request.artboardTarget),"Generation did not capture the active document target");
-            if(existingDocument)check(job->request.artboardTarget->artboardId=="selected","Generation captured the wrong artboard");
+            check(!job->request.artboardTarget && vm::number(vm::get(job->request.parameters,"width"))==128 &&
+                  vm::number(vm::get(job->request.parameters,"height"))==96 && shell->documentSession()->snapshot()==prior,
+                  "Independent generation inherited the selected document or changed its dimensions");
             auto run=[&]{check(jobs.size()==1,"Expected one queued operation");auto task=std::move(jobs.front());jobs.clear();task();(void)loop.poll();};
             run();
             ii::runtime::FrameLoop frames(loop);
@@ -122,6 +125,13 @@ int main(){
                 (void)find("reviewMediaFrame");
             }
             check(gallery->canEdit.get(),"Generated media could not open in the editor");
+            if(existingDocument){
+                gallery->edit();
+                check(jobs.empty() && !shell->canvasFiles()->error.get().empty() &&
+                      shell->documentSession()->snapshot()==prior,
+                      "Independent results replaced an unsaved document without confirmation");
+                state->close();shell->disconnectGenerationQueue();shell->disconnectCanvasFiles();return;
+            }
             gallery->edit();check(jobs.size()==1,"Editor import did not run on the file worker");
             check(!gallery->canEdit.get(),"Review allowed another edit while the first import was running");
             gallery->edit();check(jobs.size()==1 && shell->canvasFiles()->error.get().empty(),"A repeated edit disrupted the in-flight import");
@@ -149,22 +159,14 @@ int main(){
             good(shell->documentSession()->undo());
             check(layerProperties(shell->documentSession()->snapshot()->layers.front()).opacity==1.0,
                   "Undo did not restore the generated layer opacity");
-            if (existingDocument) {
-                good(shell->documentSession()->undo());
-                check(shell->documentSession()->snapshot()->layers.empty(),
-                      "Undo did not remove the applied generation result");
-                good(shell->documentSession()->redo());
-                check(shell->documentSession()->snapshot()->layers.size()==1,
-                      "Redo did not restore the applied generation result");
-            }
             good(shell->documentSession()->redo());
             check(layerProperties(shell->documentSession()->snapshot()->layers.front()).opacity==0.5,
                   "Redo did not restore the generated layer opacity");
             state->close();shell->disconnectGenerationQueue();shell->disconnectCanvasFiles();
         };
         runCase(false,false);runCase(true,false);runCase(false,true);runCase(true,true);
-        // An output that cannot fit the editor must be rejected before the
-        // generation worker starts, for both a new document and an artboard.
+        // Generation must not be capped by the editor's old eager-decoding
+        // budget, whether or not a document happens to be open.
         for (const bool existingDocument:{false,true}) {
             ii::runtime::EventLoop capacityLoop;std::vector<ii::runtime::Task> pending;
             auto capacity=NativeApplicationShell::create(queueReadySvg);
@@ -178,16 +180,16 @@ int main(){
             }
             good(capacity->navigate("video"));auto draft=capacity->generation(true);
             good(draft->selectModelAt(0));good(draft->edit("prompt","A large scene"));
-            if(!existingDocument){good(draft->edit("width","1920"));good(draft->edit("height","1088"));}
-            const auto rejected=draft->submit();
-            check(!rejected && pending.empty() && capacity->generationQueue()->jobs.get().empty(),
-                  "An uneditable video started generation");
-            check(rejected.error().message.find("editor")!=std::string::npos,
-                  "Video capacity rejection did not explain the editor limit");
+            good(draft->edit("width","1920"));good(draft->edit("height","1088"));
+            good(draft->edit("duration","180"));
+            good(draft->submit());
+            check(pending.size()==1 && capacity->generationQueue()->jobs.get().size()==1 &&
+                  !capacity->generationQueue()->jobs.get().front()->request.artboardTarget &&
+                  vm::number(vm::get(capacity->generationQueue()->jobs.get().front()->request.parameters,"duration"))==180,
+                  "An independent video was blocked by the editor's decoded-frame budget");
             capacity->disconnectGenerationQueue();
         }
-        // A legacy document without a board cannot be silently replaced by a
-        // generated result; reject before starting an expensive generation.
+        // A legacy document with no artboard must not block independent generation.
         ii::runtime::EventLoop loop;std::vector<ii::runtime::Task> tasks;
         auto legacy=NativeApplicationShell::create(queueReadySvg);
         good(legacy->setGenerationModelCatalog({{"image-a","Image A",true,false}}));
@@ -196,8 +198,10 @@ int main(){
         Document withoutBoard;withoutBoard.extent={64,64};good(legacy->documentSession()->attach(withoutBoard,"Legacy.iisc",true));
         good(legacy->navigate("image"));good(legacy->generation(false)->selectModelAt(0));
         good(legacy->generation(false)->edit("prompt","A scene"));
-        check(!legacy->generation(false)->submit() && tasks.empty() && legacy->documentSession()->document()->artboards.empty(),
-              "Generation started without an editable target in the open document");
+        good(legacy->generation(false)->submit());
+        check(tasks.size()==1 && !legacy->generationQueue()->jobs.get().back()->request.artboardTarget &&
+              legacy->documentSession()->document()->artboards.empty(),
+              "An unrelated legacy document changed an independent generation");
         legacy->disconnectGenerationQueue();
         ii::runtime::EventLoop closedLoop;
         auto closed=NativeApplicationShell::create(queueReadySvg);

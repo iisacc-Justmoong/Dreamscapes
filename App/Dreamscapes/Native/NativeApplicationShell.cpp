@@ -365,7 +365,9 @@ ii::core::Result<void> NativeApplicationShell::navigate(const std::string &key) 
 void NativeApplicationShell::setLaunchLicense(std::shared_ptr<LaunchLicense> value) {
     if (license_==value) return;
     licenseGateObserver_={};licenseCheckingObserver_={};licenseDecidedObserver_={};licenseAccessObserver_={};licenseGateBridge_.reset();
+    licenseTrialDaysObserver_={};
     licenseConnectedObserver_={};licenseGrantObserver_={};licenseSubjectObserver_={};licenseCodeObserver_={};
+    notifications_->discard(NotificationTopic::licenseRestriction);
     auto previous=std::exchange(license_,std::move(value));
     if (previous && previous->usesViewOnlyMode() && (!license_ || !license_->usesViewOnlyMode()))
         (void)documentSession_->setReadOnly(false);
@@ -382,8 +384,11 @@ void NativeApplicationShell::setLaunchLicense(std::shared_ptr<LaunchLicense> val
             const auto expected=source.lock();
             if (auto shell=weak.lock();shell && expected && shell->license_==expected) {
                 (void)shell->documentSession_->setReadOnly(restricted);
-                if (restricted && expected->decided.get())
-                    shell->notifications_->report("View-only mode. Open Society to verify your Dreamscapes license.");
+                if (shell->license_!=expected) return;
+                if (!restricted) shell->notifications_->discard(NotificationTopic::licenseRestriction);
+                shell->updateLicensePreferences();
+                if (restricted && shell->license_==expected && expected->decided.get())
+                    shell->notifyLicenseRestriction();
             }
         });
         (void)documentSession_->setReadOnly(license_->restricted.get());
@@ -401,20 +406,43 @@ void NativeApplicationShell::setLaunchLicense(std::shared_ptr<LaunchLicense> val
     licenseCodeObserver_=license_->code.observe([weak,source](const auto &,std::uint64_t) {
         if (auto shell=weak.lock();shell && shell->license_==source.lock()) shell->updateLicensePreferences();
     });
+    licenseTrialDaysObserver_=license_->trialDaysRemaining.observe([weak,source](auto,std::uint64_t) {
+        if (auto shell=weak.lock();shell && shell->license_==source.lock()) shell->updateLicensePreferences();
+    });
     licenseDecidedObserver_=license_->decided.observe([weak,source,update](bool finished,std::uint64_t revision) {
         update(finished,revision);
         const auto expected=source.lock();
         if (auto shell=weak.lock();shell && expected && shell->license_==expected && finished &&
             expected->usesViewOnlyMode() && expected->restricted.get())
-            shell->notifications_->report("View-only mode. Open Society to verify your Dreamscapes license.");
+            shell->notifyLicenseRestriction();
     });
     updateLicensePreferences();updateLicenseGate();
 }
+void NativeApplicationShell::notifyLicenseRestriction() {
+    const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
+    notifications_->report("Open account settings to verify your license.","Open account",[weak] {
+        if (auto shell=weak.lock()) {
+            if (auto selected=shell->preferencesWorkspace_->select("Account");selected)
+                (void)shell->navigate("preferences");
+        }
+    },"View-only mode",NotificationTopic::licenseRestriction);
+}
 void NativeApplicationShell::updateLicensePreferences() {
     const auto session=license_;
-    if (!session) {(void)preferencesWorkspace_->clearSnapshot("Account");return;}
+    if (!session) {
+        (void)preferencesWorkspace_->accountGuidance.set("Open Society to verify your license, or view plans and pricing.");
+        (void)preferencesWorkspace_->clearSnapshot("Account");return;
+    }
     const bool finished=session->decided.get(),connected=finished && session->connected.get();
-    const auto status=finished?(session->licensed.get() && session->code.get()=="trial_active"?"Trial":
+    const auto days=session->trialDaysRemaining.get();
+    const std::string trial=days>0?"Trial · "+std::to_string(days)+(days==1?" day remaining":" days remaining"):"Trial";
+    const bool trialActive=finished && session->licensed.get() && session->code.get()=="trial_active";
+    (void)preferencesWorkspace_->accountGuidance.set(trialActive?
+        "Verification may be required before the trial ends.":
+        "Open Society to verify your license, or view plans and pricing.");
+    const std::string status=finished?(trialActive?trial:
+        session->usesViewOnlyMode() && session->restricted.get()?
+            (connected?"View-only · Not licensed":"View-only · Verification unavailable"):
         connected?(session->licensed.get()?"Licensed":"Not licensed"):"Unavailable"):
         (session->checking.get()?"Checking":"Not checked");
     const auto subject=connected && !session->subject.get().empty()?session->subject.get():std::string{"Unavailable"};
@@ -544,9 +572,8 @@ ii::core::Result<generation::Queue::Job> NativeApplicationShell::enqueueGenerati
             width<=0 || height<=0 || fps<=0 || duration<=0 || std::floor(width)!=width || std::floor(height)!=height ||
             width>limit || height>limit || !std::isfinite(frameCount) || frameCount<1 || frameCount>limit)
             return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Video dimensions, duration or frame rate are invalid");
-        if (auto budget=validateCanvasVideoBudget(static_cast<std::uint32_t>(width),static_cast<std::uint32_t>(height),
-                static_cast<std::uint32_t>(frameCount));!budget)
-            return std::unexpected(budget.error());
+        // An editor's decoded-frame memory budget must not reject a generation
+        // request. The worker reports its own model and output limitations.
     }
     const auto &draft=composer_->snapshot.get();
     const auto modelLabel=draft.modelId==model && draft.video==video?draft.modelLabel:std::string{};
@@ -559,11 +586,9 @@ ii::core::Result<generation::Queue::Job> NativeApplicationShell::enqueueGenerati
     return *queued;
 }
 ii::core::Result<void> NativeApplicationShell::submitGeneration(bool video,vm::Value parameters) {
-    // Quick and advanced generation share the selected board contract when a
-    // document is open. The immutable queue request retains that identity.
-    auto queued=documentSession_->hasDocument.get()
-        ? submitArtboardGeneration(video,std::move(parameters))
-        : enqueueGeneration(video,std::move(parameters));
+    // Home and the independent generation views do not acquire a document or
+    // artboard target. The editor invokes submitArtboardGeneration explicitly.
+    auto queued=enqueueGeneration(video,std::move(parameters));
     if (!queued) return std::unexpected(queued.error());
     if (!reviewRoute_) if (auto shown=navigate("review");!shown && workspace_) (void)workspace_->setError(shown.error().message);
     return {};

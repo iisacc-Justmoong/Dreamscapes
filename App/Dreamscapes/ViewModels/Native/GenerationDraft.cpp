@@ -91,7 +91,7 @@ VideoEditPlan planVideoEdit(const Value &values, const Value &invalid, const Vid
     }
     static const std::map<std::string, std::pair<double, double>, std::less<>> ranges{{"width", {32, 4096}},
                                                                                       {"height", {32, 4096}},
-                                                                                      {"duration", {1, 30}},
+                                                                                      {"duration", {1, double(std::numeric_limits<int>::max())}},
                                                                                       {"fps", {12, 120}},
                                                                                       {"outputCount", {1, 1000}},
                                                                                       {"steps", {1, 1000}},
