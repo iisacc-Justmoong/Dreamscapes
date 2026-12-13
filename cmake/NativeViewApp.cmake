@@ -516,8 +516,20 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
     add_test(NAME Dreamscapes.NativeViewConversion COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_view_conversion.py")
+    set(_native_binary_test_args)
+    if(WIN32 AND CMAKE_LINKER)
+        get_filename_component(_native_binary_linker "${CMAKE_LINKER}" NAME)
+        string(TOLOWER "${_native_binary_linker}" _native_binary_linker)
+        if(_native_binary_linker MATCHES "^link(\\.exe)?$")
+            list(APPEND _native_binary_test_args --msvc-linker "${CMAKE_LINKER}")
+        endif()
+    endif()
     add_test(NAME Dreamscapes.NativeViewAppBinary COMMAND "${Python3_EXECUTABLE}" -B
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_app_binary.py" "$<TARGET_FILE:Dreamscapes>")
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_app_binary.py" "$<TARGET_FILE:Dreamscapes>"
+        ${_native_binary_test_args})
+    set_tests_properties(Dreamscapes.NativeViewAppBinary PROPERTIES SKIP_RETURN_CODE 77)
+    add_test(NAME Dreamscapes.WindowsPEDependencies COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_windows_pe_dependencies.py")
     if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
         add_executable(DreamscapesNativeHomeLandingWidgetTests tests/tst_native_home_landing_widget.cpp)
         target_include_directories(DreamscapesNativeHomeLandingWidgetTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")

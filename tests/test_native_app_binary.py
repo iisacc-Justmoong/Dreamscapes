@@ -79,3 +79,14 @@ if sys.platform == "darwin":
     signed = subprocess.run(["codesign", "--verify", "--strict", str(bundle)], text=True, capture_output=True)
     if signed.returncode:
         raise SystemExit(f"native app bundle signature is invalid: {signed.stderr.strip()}")
+elif sys.platform == "win32":
+    if len(sys.argv) != 4 or sys.argv[2] != "--msvc-linker":
+        print("Windows PE import inspection is unavailable without the MSVC linker", file=sys.stderr)
+        raise SystemExit(77)
+    from windows_pe_dependencies import audit_binary
+
+    try:
+        dependencies = audit_binary(binary, sys.argv[3])
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    print(f"Checked {len(dependencies)} direct static and delay-load DLL imports")
