@@ -14,8 +14,10 @@ struct CanvasFileModel::Request final {
     std::string artboard;
     iiSharedCanvas::FrameIndex start=0;
     std::filesystem::path path;
+    std::filesystem::path stagingRoot;
     std::optional<CanvasFileVersion> version;
     std::shared_ptr<const iiSharedCanvas::Document> snapshot;
+    DocumentMediaRead media;
     Resolve resolve;
 };
 struct CanvasFileModel::Bridge final {
@@ -26,13 +28,14 @@ struct CanvasFileModel::Bridge final {
     ii::runtime::TaskToken wake;
     bool closed=false;
 };
-CanvasFileModel::CanvasFileModel(std::shared_ptr<DocumentSession> document,ii::runtime::EventLoop::Sender sender,Submit submit)
-    : document_(std::move(document)),sender_(std::move(sender)),submit_(std::move(submit)) {
+CanvasFileModel::CanvasFileModel(std::shared_ptr<DocumentSession> document,ii::runtime::EventLoop::Sender sender,Submit submit,
+    std::filesystem::path stagingRoot)
+    : document_(std::move(document)),sender_(std::move(sender)),submit_(std::move(submit)),stagingRoot_(std::move(stagingRoot)) {
     if (!document_ || !submit_) throw std::invalid_argument("Canvas file model requires a document and worker");
 }
 std::shared_ptr<CanvasFileModel> CanvasFileModel::create(std::shared_ptr<DocumentSession> document,
-    ii::runtime::EventLoop &loop,Submit submit) {
-    auto value=std::shared_ptr<CanvasFileModel>(new CanvasFileModel(std::move(document),loop.sender(),std::move(submit)));
+    ii::runtime::EventLoop &loop,Submit submit,std::filesystem::path stagingRoot) {
+    auto value=std::shared_ptr<CanvasFileModel>(new CanvasFileModel(std::move(document),loop.sender(),std::move(submit),std::move(stagingRoot)));
     value->start(); return value;
 }
 void CanvasFileModel::start() {
@@ -72,8 +75,11 @@ ii::core::Result<void> CanvasFileModel::open(std::filesystem::path pathValue,Res
     if (auto valid=writable(); !valid) return valid;
     if (document_->hasDocument.get() && document_->dirty.get())
         return ii::core::fail(ErrorCode::busy,"Save the current canvas before opening another");
-    if (!supportsCanvasInput(pathValue)) return ii::core::fail(ErrorCode::invalid_argument,"Choose an absolute canvas or supported image file path");
-    Request request; request.action=isCanvasImage(pathValue)?Request::Action::Import:Request::Action::Open;
+    if (!supportsCanvasInput(pathValue)) return ii::core::fail(ErrorCode::invalid_argument,"Choose an absolute canvas, image or video file path");
+    if (isCanvasVideo(pathValue) && !videoImportAvailable())
+        return ii::core::fail(ErrorCode::unsupported,"Video import is unavailable");
+    Request request; request.action=isCanvasVideo(pathValue)?Request::Action::ImportVideo:
+        isCanvasImage(pathValue)?Request::Action::Import:Request::Action::Open;
     request.path=std::move(pathValue);
     request.resolve=std::move(resolve);
     return submit(std::move(request));
@@ -132,10 +138,11 @@ ii::core::Result<void> CanvasFileModel::submit(Request request) {
     if (next_==std::numeric_limits<std::uint64_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Canvas file operation identity is exhausted");
     request.id=++next_; request.generation=request.targetGeneration.value_or(document_->documentGeneration.get()); request.revision=document_->revision.get();
+    request.stagingRoot=stagingRoot_;
     const bool reading=request.action==Request::Action::Open || request.action==Request::Action::Import || request.action==Request::Action::ImportVideo ||
         request.action==Request::Action::ImportArtboard || request.action==Request::Action::ImportArtboardVideo;
     if (!reading && document_->readOnly.get()) return ii::core::fail(ErrorCode::unsupported,"This canvas is open in view-only mode");
-    if (!reading) request.snapshot=document_->snapshot();
+    if (!reading) {request.snapshot=document_->snapshot();request.media=document_->media();}
     openStop_=std::stop_source{};writing_=!reading;
     current_=request.id; (void)busy.set(true); (void)error.set({});
     (void)status.set(request.action==Request::Action::ImportArtboard?"Applying generated image…":
@@ -161,11 +168,11 @@ ii::core::Result<void> CanvasFileModel::submit(Request request) {
                 else if (prepared) switch (request.action) {
                 case Request::Action::Open: result=openCanvasFile(request.path); break;
                 case Request::Action::Import: result=importCanvasImage(request.path); break;
-                case Request::Action::ImportVideo: result=importCanvasVideo(request.path,stop); break;
+                case Request::Action::ImportVideo: result=importCanvasVideo(request.path,stop,request.stagingRoot); break;
                 case Request::Action::ImportArtboard: result=importCanvasImage(request.path); break;
-                case Request::Action::ImportArtboardVideo: result=importCanvasVideo(request.path,stop); break;
-                case Request::Action::Save: result=saveCanvasFile(*request.version,*request.snapshot); break;
-                case Request::Action::SaveAs: result=createCanvasFile(request.path,*request.snapshot); break;
+                case Request::Action::ImportArtboardVideo: result=importCanvasVideo(request.path,stop,request.stagingRoot); break;
+                case Request::Action::Save: result=saveCanvasFile(*request.version,*request.snapshot,request.media); break;
+                case Request::Action::SaveAs: result=createCanvasFile(request.path,*request.snapshot,request.media); break;
                 }
             } catch (...) {result=ii::core::fail(ErrorCode::failed,"Canvas file operation failed",std::current_exception());}
             {
@@ -212,7 +219,8 @@ void CanvasFileModel::deliver() {
         if (request.action==Request::Action::ImportArtboardVideo) {
             auto *video=assets.size()==1?std::get_if<iiSharedCanvas::VideoAsset>(&assets.front()):nullptr;
             if (!video) {(void)status.set({});(void)error.set("The generated video could not be decoded");finish();return;}
-            auto inserted=document_->insertGeneratedVideo(request.generation,request.artboard,std::move(*video),request.start,name);
+            auto inserted=document_->insertGeneratedVideo(request.generation,request.artboard,std::move(*video),request.start,name,
+                std::move(result->document.audioAssets),std::move(result->media));
             if (!inserted) {(void)status.set({});(void)error.set(inserted.error().message);finish();return;}
             (void)status.set("Generated video added to its artboard");
             if (auto handler=opened_) try {handler();} catch (...) {(void)error.set("Video applied, but navigation failed");}
@@ -230,7 +238,7 @@ void CanvasFileModel::deliver() {
     if (reading) {
         const auto name=result->version.path.filename().u8string();
         const bool imported=request.action==Request::Action::Import || request.action==Request::Action::ImportVideo;
-        if (auto attached=document_->attach(std::move(result->document),std::string(name.begin(),name.end()),imported); !attached) {
+        if (auto attached=document_->attach(std::move(result->document),std::string(name.begin(),name.end()),imported,std::move(result->media)); !attached) {
             (void)status.set({}); (void)error.set(attached.error().message); finish(); return;
         }
         if (imported) {
@@ -250,7 +258,7 @@ void CanvasFileModel::deliver() {
     }
     version_=std::move(result->version);
     const auto text=version_->path.u8string(); (void)path.set(std::string(text.begin(),text.end()));
-    auto acknowledged=document_->acknowledgeSave(request.generation,request.revision,*request.snapshot,std::move(result->document));
+    auto acknowledged=document_->acknowledgeSave(request.generation,request.revision,*request.snapshot,std::move(result->document),std::move(result->media));
     if (!acknowledged) {
         (void)status.set("Canvas was saved"); (void)error.set(acknowledged.error().message); finish(); return;
     }

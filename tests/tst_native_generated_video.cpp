@@ -37,12 +37,16 @@ int main(){
         const auto path=temporary.path()/"generated.mp4";
         const auto &bytes=output.front().bytes;
         iiFileProvider::native::File::write(path,std::string(reinterpret_cast<const char *>(bytes.data()),bytes.size()));
-        const auto decoded=take(importCanvasVideo(path));
+        const auto decoded=take(importCanvasVideo(path,{},temporary.path()));
         const auto *video=decoded.document.assets.size()==1?std::get_if<VideoAsset>(&decoded.document.assets.front()):nullptr;
-        check(video && video->frames.size()==2 && video->frameRate.numerator==12 && video->frameRate.denominator==1 &&
-              ((video->frames[0].pixels[0]>>16)&0xff)>150 && (video->frames[1].pixels[0]&0xff)>150,
+        const auto red=resolveDocumentVideo(decoded.document,0,decoded.media);
+        const auto blue=resolveDocumentVideo(decoded.document,1,decoded.media);
+        check(video && video->encoded && video->encoded->frameCount==2 && video->frames.empty() &&
+              video->frameRate.numerator==12 && video->frameRate.denominator==1 &&
+              red.frames.size()==1 && blue.frames.size()==1 &&
+              ((red.frames[0].pixels.pixels[0]>>16)&0xff)>150 && (blue.frames[0].pixels.pixels[0]&0xff)>150,
               "The generated video did not preserve its frames and rational rate");
-        const auto subtitles=importCanvasVideo(std::filesystem::path(DREAMSCAPES_TEST_RESOURCES)/"test/video/display-subtitle-only.mkv");
+        const auto subtitles=importCanvasVideo(std::filesystem::path(DREAMSCAPES_TEST_RESOURCES)/"test/video/display-subtitle-only.mkv",{},temporary.path());
         check(!subtitles && subtitles.error().code==ii::core::ErrorCode::unsupported,
               "Video application silently discarded a subtitle stream");
 
@@ -86,16 +90,24 @@ int main(){
         check(shell->canvasFiles()->busy.get() && jobs.size()==1,"Video application did not use the file worker");
         good(shell->documentSession()->editPublication("title","Edited while decoding"));run();
         const auto *result=shell->documentSession()->document();
+        if (!result || result->layers.size()!=1 || result->timeline.frameCount!=7 ||
+            shell->documentSession()->selectedArtboard.get()!="b")
+            std::cerr<<"Video apply status: "<<shell->canvasFiles()->status.get()<<"; error: "<<shell->canvasFiles()->error.get()
+                     <<"; layers: "<<(result?result->layers.size():0)<<"; frames: "<<(result?result->timeline.frameCount:0)
+                     <<"; selected: "<<shell->documentSession()->selectedArtboard.get()<<'\n';
         check(result && result->layers.size()==1 && result->timeline.frameCount==7 &&
               shell->documentSession()->selectedArtboard.get()=="b" && shell->documentSession()->layers.get().empty() &&
               result->publicationMetadata && result->publicationMetadata->title=="Edited while decoding" &&
               sourceSnapshot->layers.empty(),"Applying video lost its captured target or intervening edits");
         const auto *layer=std::get_if<VideoLayer>(&result->layers.front());
+        const auto targetRed=resolveDocumentVideo(*result,3,shell->documentSession()->media());
+        const auto targetBlue=resolveDocumentVideo(*result,5,shell->documentSession()->media());
+        const auto saved=createCanvasFile(temporary.path()/"generated-canvas.iisc",*result,shell->documentSession()->media());
         check(layer && layer->properties.artboardId==std::optional<std::string>{"a"} && layer->properties.frameRange &&
               layer->properties.frameRange->firstFrame==3 && layer->properties.frameRange->lastFrame==6 &&
-              resolveVideoFrameAt(*result,*layer,3) && resolveVideoFrameAt(*result,*layer,5) &&
-              resolveVideoFrameAt(*result,*layer,3)->pixels[0]!=resolveVideoFrameAt(*result,*layer,5)->pixels[0] &&
-              encodeIisc(*result).ok(),"Video layer timing, frame order or serialization is incorrect");
+              targetRed.frames.size()==1 && targetBlue.frames.size()==1 &&
+              targetRed.frames[0].pixels.pixels[0]!=targetBlue.frames[0].pixels.pixels[0] &&
+              saved && openCanvasFile(temporary.path()/"generated-canvas.iisc"),"Video layer timing, frame order or serialization is incorrect");
         auto wrong=entry;wrong["path"]=vm::Value((temporary.path()/"unrelated.mp4").string());
         check(!shell->applyGenerationResult(vm::Value(wrong)),"An unrelated video was accepted as the generation output");
         const auto oldGeneration=shell->documentSession()->documentGeneration.get();

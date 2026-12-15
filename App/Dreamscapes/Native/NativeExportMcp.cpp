@@ -26,6 +26,12 @@ std::vector<agent::ApplicationCommandDescriptor> commands() {
 const Value *field(const Object &object,std::string_view key) {
     const auto found=object.find(key);return found==object.end()?nullptr:&found->second;
 }
+// Borrow an object only while its owning parsed value remains alive. A
+// missing or differently typed value is reported to the existing RPC path.
+const Object *objectValue(const Value *value) {
+    if (!value) return nullptr;
+    const auto result=value->get<Object>();return result?&result->get():nullptr;
+}
 std::optional<std::string> text(const Object &object,std::string_view key) {
     const auto *value=field(object,key);if (!value) return {};
     const auto result=value->get<std::string>();return result?std::optional(result->get()):std::nullopt;
@@ -59,9 +65,9 @@ bool serveExportMcp(std::istream &input,std::ostream &output,const ExportMcpDisp
         if (oversized) reply=rpcError(Value(),-32700,"MCP message exceeds the input limit");
         else {
             const auto parsed=ii::json::parse(line,{.input_bytes=messageLimit,.string_bytes=messageLimit});
-            const auto object=parsed?parsed->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ii::core::ErrorCode::invalid_argument,"Invalid JSON")};
-            const auto method=object?text(object->get(),"method"):std::nullopt;
-            const Value *id=object?field(object->get(),"id"):nullptr;
+            const auto *object=objectValue(parsed?&*parsed:nullptr);
+            const auto method=object?text(*object,"method"):std::nullopt;
+            const Value *id=object?field(*object,"id"):nullptr;
             if (method=="notifications/initialized" && initialized && !id) {ready=true;continue;}
             if (method=="initialize" && initialized && id) reply=rpcError(*id,-32600,"MCP is already initialized");
             else if (method && *method!="initialize" && *method!="ping" && !ready && id)
@@ -74,15 +80,15 @@ bool serveExportMcp(std::istream &input,std::ostream &output,const ExportMcpDisp
                     // SDK negotiation defaults to its latest version. Reply
                     // with the requested version when it is one we support.
                     auto response=ii::json::parse(reply);
-                    const auto body=response?response->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ii::core::ErrorCode::invalid_argument,"Invalid response")};
-                    const auto *params=object?field(object->get(),"params"):nullptr;
-                    const auto paramsObject=params?params->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ii::core::ErrorCode::invalid_argument,"Invalid params")};
+                    const auto *body=objectValue(response?&*response:nullptr);
+                    const auto *params=object?field(*object,"params"):nullptr;
+                    const auto *paramsObject=objectValue(params);
                     if (body && paramsObject) {
-                        auto top=body->get();const auto result=field(top,"result");
-                        const auto resultObject=result?result->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ii::core::ErrorCode::invalid_argument,"Invalid result")};
+                        auto top=*body;const auto result=field(top,"result");
+                        const auto *resultObject=objectValue(result);
                         if (resultObject) {
-                            auto details=resultObject->get();
-                            const auto version=text(paramsObject->get(),"protocolVersion");
+                            auto details=*resultObject;
+                            const auto version=text(*paramsObject,"protocolVersion");
                             const std::set<std::string,std::less<>> supported{"2024-11-05","2025-03-26","2025-06-18","2025-11-25"};
                             if (version && supported.contains(*version)) details.insert_or_assign("protocolVersion",Value(*version));
                             details.insert_or_assign("serverInfo",Value(Object{{"name",Value("Dreamscapes Export")},{"version",Value("0.1.0")}}));

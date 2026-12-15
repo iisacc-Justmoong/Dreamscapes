@@ -36,13 +36,16 @@ int main(){
         if(!encoded)throw std::runtime_error(encoded.error().message);
         const auto path=temporary.path()/"default.mp4";
         iiFileProvider::native::File::write(path,std::string(reinterpret_cast<const char *>(encoded->data()),encoded->size()));
-        auto result=importCanvasVideo(path);
+        auto result=importCanvasVideo(path,{},temporary.path());
         if(!result)throw std::runtime_error("Default video could not open in the editor: "+result.error().message);
         const auto &document=result->document;
         const auto *video=document.assets.size()==1?std::get_if<iiSharedCanvas::VideoAsset>(&document.assets.front()):nullptr;
-        check(video && video->frames.size()==std::size_t(count) && document.timeline.frameRate.numerator==std::uint32_t(fps) &&
+        check(video && video->encoded && video->encoded->frameCount==std::uint32_t(count) && video->frames.empty() &&
+              document.timeline.frameRate.numerator==std::uint32_t(fps) &&
               document.timeline.frameCount==std::uint32_t(count) && document.artboards.size()==1,
               "Default generation lost its frames, rate or target artboard");
-        check(iiSharedCanvas::encodeIisc(document).ok(),"Default generated video cannot be saved as an editor document");
+        const auto saved=createCanvasFile(temporary.path()/"default.iisc",document,result->media);
+        check(bool(saved) && bool(openCanvasFile(temporary.path()/"default.iisc")),
+              "Default generated video cannot be saved as an editor document");
     }catch(const std::exception &error){std::cerr<<error.what()<<'\n';return 1;}
 }

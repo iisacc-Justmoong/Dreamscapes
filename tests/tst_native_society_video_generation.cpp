@@ -67,6 +67,12 @@ int main() {
             argument(plan->arguments,"--fps")=="24" && argument(plan->arguments,"--seed").empty(),
             "quick video settings were not preserved as worker arguments");
         plan->staging.reset();
+        auto longRequest=request;auto longValues=vm::object(longRequest.parameters);
+        longValues["duration"]=vm::Value(3600);longRequest.parameters=vm::Value(std::move(longValues));
+        auto longPlan=native::prepareSocietyVideoGeneration(longRequest,active,options);
+        check(longPlan && argument(longPlan->arguments,"--duration")=="3600",
+              "A long video generation request was limited before reaching the worker");
+        longPlan->staging.reset();
         // A sharded PyTorch video model is selected as one logical source and
         // passed intact to the worker; its component identities must remain stable.
         const auto splitDir=root/"Models"/"Checkpoint"/"split-video";

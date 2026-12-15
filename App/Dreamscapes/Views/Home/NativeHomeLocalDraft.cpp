@@ -28,7 +28,7 @@ std::vector<HomeComposerChoice> numberedChoices(std::initializer_list<int> value
     }
     return result;
 }
-const HomeComposerChoices &choices(bool video) {
+const HomeComposerChoices &choices(bool video,bool advanced=false) {
     static const HomeComposerChoices image = [] {
         auto counts = numberedChoices({1,2,3,4,5,6,7,8,9,10,15,20,25,30,40,50,100,200,500,1000}, " images");
         counts.front().label = "1 image";
@@ -47,7 +47,16 @@ const HomeComposerChoices &choices(bool video) {
         result.counts = std::move(counts);
         return result;
     }();
-    return video ? motion : image;
+    // Reuse the existing advanced Video screen for durations outside the
+    // quick presets. Keep immutable menu snapshots stable across draft edits.
+    static const HomeComposerChoices motionWithCustom = [] {
+        auto result=motion;
+        auto durations=motion.durations.entries();
+        durations.push_back({"custom","Custom…"});
+        result.durations=std::move(durations);
+        return result;
+    }();
+    return video ? (advanced ? motionWithCustom : motion) : image;
 }
 
 std::string resolutionLabel(int width, int height) {
@@ -228,7 +237,7 @@ ii::core::Result<void> NativeHomeLocalDraft::synchronize(const vm::Value &state)
         value.modelId = selection.selected;
         value.modelLabel = found == selection.choices.end() ? std::string{} : found->label;
     }
-    value.choices = choices(value.video);
+    value.choices = choices(value.video,bool(advanced_));
     if (!value.video) {
         const bool sameRatio = !current.video && current.aspectRatio == value.aspectRatio;
         value.choices.resolutions = sameRatio && !current.choices.resolutions.empty()
@@ -254,7 +263,11 @@ ii::core::Result<void> NativeHomeLocalDraft::command(const HomeComposerCommand &
     case Kind::chooseRatio: key="aspectRatio"; value=vm::Value(command.value); break;
     case Kind::chooseResolution: key="shortSide"; break;
     case Kind::chooseCount: key="generationCount"; break;
-    case Kind::chooseDuration: key="videoDuration"; break;
+    case Kind::chooseDuration:
+        if (command.value=="custom" && model_->snapshot.get().video && advanced_) {
+            auto callback=advanced_;return callback(true);
+        }
+        key="videoDuration"; break;
     case Kind::chooseFrameRate: key="videoFps"; break;
     case Kind::applySeed: key="seed"; break;
     case Kind::randomSeed: key="seed"; value=vm::Value(-1); break;

@@ -75,6 +75,9 @@ int main(){
         check(before->layers.empty() && tasks.size()==1,"Review did not dispatch video decoding");
         run();
         const auto after=shell->documentSession()->snapshot();
+        if (after->layers.size()!=1 || shell->documentSession()->selectedArtboard.get()!="b")
+            std::cerr<<"Video review apply status: "<<shell->canvasFiles()->status.get()<<"; error: "<<shell->canvasFiles()->error.get()
+                     <<"; layers: "<<after->layers.size()<<"; selected: "<<shell->documentSession()->selectedArtboard.get()<<'\n';
         check(after->layers.size()==1 && shell->documentSession()->selectedArtboard.get()=="b",
               "Video review changed the wrong board or selection");
         const auto *layer=std::get_if<VideoLayer>(&after->layers.front());

@@ -30,7 +30,7 @@ struct ArtboardFileResult final {
 [[nodiscard]] ArtboardFileResult writeArtboardExports(
     const iiSharedCanvas::Document &,const std::vector<ArtboardExportSelection> &,
     const std::filesystem::path &,const std::shared_ptr<std::atomic_bool> &,
-    const ArtboardExportOptions &);
+    const ArtboardExportOptions &,const DocumentMediaRead &media = {});
 // Window-scoped export coordinator. It owns no OS resource until an explicitly
 // injected picker and worker are invoked; a captured document snapshot remains
 // immutable and alive until its worker finishes or the service is closed.

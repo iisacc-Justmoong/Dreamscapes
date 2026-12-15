@@ -1,5 +1,6 @@
 #pragma once
 
+#include "NativeDocumentMedia.h"
 #include <Document/Document.h>
 #include <Document/DocumentHistory.h>
 #include <iiSDKCore>
@@ -47,7 +48,8 @@ struct DocumentLayerRow final {
 class DocumentSession final : public std::enable_shared_from_this<DocumentSession> {
   public:
     static std::shared_ptr<DocumentSession> create();
-    [[nodiscard]] ii::core::Result<void> attach(iiSharedCanvas::Document,std::string name,bool isNew=false);
+    [[nodiscard]] ii::core::Result<void> attach(iiSharedCanvas::Document,std::string name,bool isNew=false,
+        DocumentMediaRead media={});
     // The window owns this access decision and changes it on the session's
     // owner thread. Read-only sessions still admit document opening, selection
     // and timeline seeking; edits and history changes return an error without
@@ -102,7 +104,8 @@ class DocumentSession final : public std::enable_shared_from_this<DocumentSessio
     // The existing timeline is extended to contain the entire result, and
     // concurrent edits to the same still-open document are preserved.
     [[nodiscard]] ii::core::Result<std::string> insertGeneratedVideo(std::uint64_t generation,std::string_view artboard,
-        iiSharedCanvas::VideoAsset video,iiSharedCanvas::FrameIndex start,std::string name);
+        iiSharedCanvas::VideoAsset video,iiSharedCanvas::FrameIndex start,std::string name,
+        std::vector<iiSharedCanvas::AudioAsset> audio={},DocumentMediaRead media={});
     // Inserts both the vector asset and its layer as one document revision.
     [[nodiscard]] ii::core::Result<std::string> insertVectorDrawing(std::string,std::vector<iiSharedCanvas::VectorPath>);
     [[nodiscard]] ii::core::Result<void> commitBackgroundFill(editor::PreparedBackgroundFill);
@@ -121,12 +124,15 @@ class DocumentSession final : public std::enable_shared_from_this<DocumentSessio
     // Reconciles an already committed file with the same document generation.
     // Returns false when later edits remain unsaved.
     [[nodiscard]] ii::core::Result<bool> acknowledgeSave(std::uint64_t generation,std::uint64_t revision,
-        const iiSharedCanvas::Document &captured,iiSharedCanvas::Document confirmed);
+        const iiSharedCanvas::Document &captured,iiSharedCanvas::Document confirmed,DocumentMediaRead media={});
     [[nodiscard]] const iiSharedCanvas::Document *document() const noexcept;
     [[nodiscard]] bool hasCurrentLayerSelection() const;
     // Immutable snapshots keep the exact prior document alive on workers.
     // Only the owner thread may acquire a new snapshot.
     [[nodiscard]] std::shared_ptr<const iiSharedCanvas::Document> snapshot() const;
+    // The media handle belongs to the same captured document generation; its
+    // immutable ranges can be retained by workers independently of the view.
+    [[nodiscard]] DocumentMediaRead media() const {return media_;}
     ii::core::Observable<bool> hasDocument{false},dirty{false},readOnly{false};
     ii::core::Observable<bool> canUndo{false},canRedo{false};
     ii::core::Observable<std::string> historyStatus;
@@ -152,6 +158,7 @@ class DocumentSession final : public std::enable_shared_from_this<DocumentSessio
     [[nodiscard]] ii::core::Result<void> updateArtboard(std::string_view,std::optional<std::string>,std::optional<std::size_t>);
     const std::thread::id owner_=std::this_thread::get_id();
     std::shared_ptr<iiSharedCanvas::Document> document_;
+    DocumentMediaRead media_;
     struct HistoryState final {
         std::shared_ptr<iiSharedCanvas::Document> document;
         std::size_t bytes=0;

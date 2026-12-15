@@ -1,5 +1,6 @@
 #pragma once
 
+#include "NativeDocumentMedia.h"
 #include <Document/Document.h>
 #include <iiSDKCore>
 #include <cstdint>
@@ -57,7 +58,7 @@ struct ArtboardVideoOutput final {
 [[nodiscard]] ii::core::Result<void> streamArtboardVideo(
     const iiSharedCanvas::Document &,const ArtboardExportSelection &,
     const ArtboardExportOptions &,const ArtboardVideoOutput &,
-    const std::function<bool()> &canceled = {});
+    const std::function<bool()> &canceled = {},const DocumentMediaRead &media = {});
 
 // Render the specified board IDs from the caller's immutable document at one
 // frame. IDs must exist and be unique; invalid input or encoding failure returns
@@ -65,12 +66,12 @@ struct ArtboardVideoOutput final {
 // synchronous and intended for an injected worker, not the UI thread.
 [[nodiscard]] ii::core::Result<std::vector<EncodedArtboard>> renderArtboardExports(
     const iiSharedCanvas::Document &,iiSharedCanvas::FrameIndex,const std::vector<std::string> &ids,
-    const ArtboardExportOptions &options = {});
+    const ArtboardExportOptions &options = {},const DocumentMediaRead &media = {});
 // Uses caller selection order and a separately chosen frame for each image.
 // Video always covers the document timeline and includes its audible audio.
 // Each output is independent; any validation or encoding failure returns an
 // error without creating files or mutating the borrowed document.
 [[nodiscard]] ii::core::Result<std::vector<EncodedArtboard>> renderArtboardExports(
     const iiSharedCanvas::Document &,const std::vector<ArtboardExportSelection> &,
-    const ArtboardExportOptions &options = {});
+    const ArtboardExportOptions &options = {},const DocumentMediaRead &media = {});
 } // namespace dreamscapes::native

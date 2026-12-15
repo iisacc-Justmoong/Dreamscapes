@@ -1,4 +1,5 @@
 #include "NativeEditorFrame.h"
+#include "Dreamscapes/Native/NativeDocumentMedia.h"
 #include <algorithm>
 #include <cmath>
 #include <mutex>
@@ -129,8 +130,12 @@ void FramePresenter::request() {
     const iiSharedCanvas::CanvasExtent output{std::max(1,static_cast<int>(std::floor(region.extent.width*scale))),
                                               std::max(1,static_cast<int>(std::floor(region.extent.height*scale)))};
     const auto sampling=output==region.extent?iiSharedCanvas::RasterSampling::Nearest:iiSharedCanvas::RasterSampling::Smooth;
-    const auto id=queue_->request(std::move(snapshot),static_cast<iiSharedCanvas::FrameIndex>(document_->frame.get()),
-                                  {{region,output,sampling}});
+    auto media=document_->media();
+    const auto frame=static_cast<iiSharedCanvas::FrameIndex>(document_->frame.get());
+    const auto id=media ? queue_->requestResolved(std::move(snapshot),frame,{{region,output,sampling}},
+        [media=std::move(media)](const auto &document,auto index,const auto &cancelled) {
+            return native::resolveDocumentVideo(document,index,media,cancelled);
+        }) : queue_->request(std::move(snapshot),frame,{{region,output,sampling}});
     if (!id) {(void)status.set("Canvas render request was rejected"); (void)busy.set(false); return;}
     request_=id; (void)busy.set(true);
     (void)status.set(image.get()?std::string{}:"Rendering canvas…");

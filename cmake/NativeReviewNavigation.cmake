@@ -80,7 +80,7 @@ target_link_libraries(DreamscapesReviewMediaNative PUBLIC LVUI::Native iiGUI::ii
 option(DREAMSCAPES_NATIVE_REVIEW_IMAGES "Build the native result-preview provider" ON)
 if(DREAMSCAPES_NATIVE_REVIEW_IMAGES)
     find_package(LVUI 0.1 CONFIG REQUIRED COMPONENTS ImageIO HINTS "$ENV{HOME}/.local/SDK/LVUI")
-    find_package(iiSharedCanvasNative 0.35.39 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiSharedCanvas")
+    find_package(iiSharedCanvasNative 0.54.0 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiSharedCanvas")
     find_package(iiVisualCodec CONFIG REQUIRED COMPONENTS Image HINTS "$ENV{HOME}/.local/SDK/iiVisualCodec")
     find_package(iiNetwork CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiNetwork")
     find_package(iiFileProviderNative CONFIG REQUIRED HINTS
@@ -141,8 +141,8 @@ if(DREAMSCAPES_NATIVE_REVIEW_IMAGES)
     set_target_properties(DreamscapesNativeFileImages PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_compile_features(DreamscapesNativeFileImages PUBLIC cxx_std_23)
     target_include_directories(DreamscapesNativeFileImages PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/App")
-    target_link_libraries(DreamscapesNativeFileImages PUBLIC LVUI::ImageIO iiGUI::iiGUI
-        PRIVATE ApplicationImageIOAdapter iiSharedCanvas::Native iiVisualCodec::Image iiNetwork::iiNetwork iiFileProvider::Native)
+    target_link_libraries(DreamscapesNativeFileImages PUBLIC LVUI::ImageIO iiGUI::iiGUI iiSharedCanvas::Native
+        PRIVATE ApplicationImageIOAdapter iiVisualCodec::Image iiNetwork::iiNetwork iiFileProvider::Native)
     if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         add_executable(DreamscapesCanvasPreviewEncodingTests tests/tst_canvas_preview_encoding.cpp)
         target_link_libraries(DreamscapesCanvasPreviewEncodingTests PRIVATE DreamscapesNativeFileImages iiImageCodec::iiImageCodec)

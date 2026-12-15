@@ -49,7 +49,8 @@ std::string fold(std::string text) {
 // scaling and transparent padding use the same policy for PNG and video.
 ii::core::Result<std::vector<std::uint8_t>> renderPixels(const iiSharedCanvas::Document &document,
     iiSharedCanvas::FrameIndex frame,const iiSharedCanvas::Artboard &board,
-    iiSharedCanvas::CanvasExtent extent,bool resized) {
+    iiSharedCanvas::CanvasExtent extent,bool resized,const DocumentMediaRead &media,
+    const std::function<bool()> &cancelled={}) {
     using namespace iiSharedCanvas;
     const auto source=board.region.extent;
     const ii::visual::image::Limits limits;
@@ -65,8 +66,13 @@ ii::core::Result<std::vector<std::uint8_t>> renderPixels(const iiSharedCanvas::D
         fitted.width=std::clamp<decltype(fitted.width)>(std::lround(double(source.width)*scale),1,extent.width);
         fitted.height=std::clamp<decltype(fitted.height)>(std::lround(double(source.height)*scale),1,extent.height);
     }
-    const auto rendered=resized?renderArtboard(document,frame,board.id,fitted,RasterSampling::Smooth)
-                                :renderArtboard(document,frame,board.id);
+    auto resolved=resolveDocumentVideo(document,frame,media,cancelled);
+    if (!resolved.error.empty()) return ii::core::fail(ErrorCode::failed,resolved.error);
+    std::vector<FrameBitmapOverlay> overlays;overlays.reserve(resolved.frames.size());
+    for (const auto &value:resolved.frames)
+        overlays.push_back({value.assetId,{},value.layerId,FrameResolvedVideo{value.sourceFrame,&value.pixels}});
+    const auto rendered=renderArtboardRegion(document,frame,board.id,board.region,fitted,
+                                             resized?RasterSampling::Smooth:RasterSampling::Nearest,overlays);
     if (!rendered.ok()) return ii::core::fail(ErrorCode::failed,rendered.message.empty()?"Cannot render the artboard":rendered.message);
     if (rendered.pixels.width!=fitted.width || rendered.pixels.height!=fitted.height ||
         rendered.pixels.pixels.size()!=std::uint64_t(fitted.width)*std::uint64_t(fitted.height))
@@ -132,7 +138,7 @@ ii::core::Result<std::vector<std::string>> artboardExportFilenames(
 
 ii::core::Result<void> streamArtboardVideo(const iiSharedCanvas::Document &document,
     const ArtboardExportSelection &selection,const ArtboardExportOptions &options,
-    const ArtboardVideoOutput &output,const std::function<bool()> &canceled) {
+    const ArtboardVideoOutput &output,const std::function<bool()> &canceled,const DocumentMediaRead &media) {
 #if DREAMSCAPES_VIDEO_EXPORT
     using namespace iiSharedCanvas;
     namespace video=ii::visual::video;
@@ -155,11 +161,11 @@ ii::core::Result<void> streamArtboardVideo(const iiSharedCanvas::Document &docum
             if (clip.enabled && clip.startFrame<count) {
                 const auto *asset=findAudioAsset(document,clip.assetId);
                 if (!asset || !asset->sampleRate || !asset->channelCount || asset->channelCount>2 ||
-                    asset->samples.empty() || asset->samples.size()%asset->channelCount)
+                    (asset->encoded ? !media : asset->samples.empty() || asset->samples.size()%asset->channelCount))
                     return ii::core::fail(ErrorCode::unsupported,"An audible timeline clip has unsupported or missing audio");
             }
         auto borrowed=std::shared_ptr<const Document>(&document,[](const Document*){});
-        auto mixed=editor::TimelineAudioMixer::create(std::move(borrowed),0);
+        auto mixed=editor::TimelineAudioMixer::create(std::move(borrowed),0,media,canceled);
         if (!mixed) return std::unexpected(mixed.error());
         std::optional<video::StreamAudio> audio;
         if (mixed->hasContent()) {
@@ -171,7 +177,7 @@ ii::core::Result<void> streamArtboardVideo(const iiSharedCanvas::Document &docum
                 }};
         }
         video::FrameProducer produce=[&](std::size_t index)->video::Result<image::Image> {
-            auto rgba=renderPixels(document,static_cast<FrameIndex>(index),*board,extent,options.outputExtent.has_value());
+            auto rgba=renderPixels(document,static_cast<FrameIndex>(index),*board,extent,options.outputExtent.has_value(),media,canceled);
             if (!rgba) return std::unexpected(image::Error{image::ErrorCode::codec_failure,rgba.error().message});
             for (std::size_t at=0;at<rgba->size();at+=4) {
                 const auto alpha=std::uint32_t((*rgba)[at+3]);
@@ -203,21 +209,21 @@ ii::core::Result<void> streamArtboardVideo(const iiSharedCanvas::Document &docum
         return {};
     } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot stream the video",std::current_exception());}
 #else
-    (void)document;(void)selection;(void)options;(void)output;(void)canceled;
+    (void)document;(void)selection;(void)options;(void)output;(void)canceled;(void)media;
     return ii::core::fail(ErrorCode::unsupported,"Video export is unavailable in this build");
 #endif
 }
 ii::core::Result<std::vector<EncodedArtboard>> renderArtboardExports(
     const iiSharedCanvas::Document &document,iiSharedCanvas::FrameIndex frame,const std::vector<std::string> &ids,
-    const ArtboardExportOptions &options) {
+    const ArtboardExportOptions &options,const DocumentMediaRead &media) {
     std::vector<ArtboardExportSelection> selection;selection.reserve(ids.size());
     for (const auto &id:ids) selection.push_back({id,frame});
-    return renderArtboardExports(document,selection,options);
+    return renderArtboardExports(document,selection,options,media);
 }
 
 ii::core::Result<std::vector<EncodedArtboard>> renderArtboardExports(
     const iiSharedCanvas::Document &document,const std::vector<ArtboardExportSelection> &selection,
-    const ArtboardExportOptions &options) {
+    const ArtboardExportOptions &options,const DocumentMediaRead &media) {
     using namespace iiSharedCanvas;
     if (selection.empty() || !document.timeline.frameCount ||
         (options.numberedFiles && (!options.firstSequence || selection.size()-1>std::numeric_limits<std::size_t>::max()-options.firstSequence)))
@@ -241,13 +247,13 @@ ii::core::Result<std::vector<EncodedArtboard>> renderArtboardExports(
                     if (clip.enabled && clip.startFrame<count) {
                         const auto *asset=findAudioAsset(document,clip.assetId);
                         if (!asset || !asset->sampleRate || !asset->channelCount || asset->channelCount>2 ||
-                            asset->samples.empty() || asset->samples.size()%asset->channelCount)
+                            (asset->encoded ? !media : asset->samples.empty() || asset->samples.size()%asset->channelCount))
                             return ii::core::fail(ErrorCode::unsupported,"An audible timeline clip has unsupported or missing audio");
                     }
                 // The mixer keeps this non-owning handle only inside the synchronous
                 // render call; its caller keeps the immutable document alive.
                 auto borrowed=std::shared_ptr<const Document>(&document,[](const Document*){});
-                auto mixer=editor::TimelineAudioMixer::create(std::move(borrowed),0);
+                auto mixer=editor::TimelineAudioMixer::create(std::move(borrowed),0,media);
                 if (!mixer) return std::unexpected(mixer.error());
                 if (mixer->hasContent()) {
                     const auto frames=mixer->frameCount();
@@ -278,7 +284,7 @@ ii::core::Result<std::vector<EncodedArtboard>> renderArtboardExports(
                 // Rendering stays synchronous against the immutable snapshot;
                 // the codec requests one frame at a time in timeline order.
                 ii::visual::video::FrameProducer produce=[&](std::size_t index)->ii::visual::video::Result<ii::visual::image::Image> {
-                    auto rgba=renderPixels(document,static_cast<FrameIndex>(index),board,extent,options.outputExtent.has_value());
+                    auto rgba=renderPixels(document,static_cast<FrameIndex>(index),board,extent,options.outputExtent.has_value(),media);
                     if (!rgba) return std::unexpected(ii::visual::image::Error{
                         ii::visual::image::ErrorCode::codec_failure,rgba.error().message});
                     // H.264 has no alpha; composite explicitly against black.
@@ -323,7 +329,7 @@ ii::core::Result<std::vector<EncodedArtboard>> renderArtboardExports(
                 pixels>std::numeric_limits<std::size_t>::max()/4)
                 return ii::core::fail(ErrorCode::out_of_range,"Selected canvases exceed the export pixel limit");
             totalPixels+=pixels;
-            auto rgba=renderPixels(document,item.frame,board,extent,options.outputExtent.has_value());
+            auto rgba=renderPixels(document,item.frame,board,extent,options.outputExtent.has_value(),media);
             if (!rgba) return std::unexpected(rgba.error());
             auto encoded=ii::visual::image::encode_png({static_cast<std::uint32_t>(extent.width),
                 static_cast<std::uint32_t>(extent.height),ii::visual::image::PixelFormat::rgba8,0,*rgba},limits);

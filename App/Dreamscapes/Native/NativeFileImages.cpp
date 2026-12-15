@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace dreamscapes::native {
@@ -57,13 +58,21 @@ std::optional<std::string> loaderAddress(std::string_view address) {
 
 class CanvasFileReader final : public lvui::native::ImageFileReader {
   public:
+    explicit CanvasFileReader(CanvasPreviewReader preview):preview_(std::move(preview)) {}
     ii::core::Result<std::string> read(const std::filesystem::path &path, std::size_t maximum) override {
         try {
             if (!canvasPath(path)) return iiFileProvider::native::File::read(path, maximum);
-            const auto pathBytes = path.u8string();
-            auto preview = iiSharedCanvas::readIiscPreview(std::string(pathBytes.begin(), pathBytes.end()));
-            if (!preview.ok()) return ii::core::fail(ErrorCode::failed, preview.result.message);
-            const auto &source = preview.pixels;
+            RasterLayer source;
+            if (preview_) {
+                auto preview=preview_(path);
+                if (!preview) return std::unexpected(preview.error());
+                source=std::move(*preview);
+            } else {
+                const auto pathBytes = path.u8string();
+                auto preview = iiSharedCanvas::readIiscPreview(std::string(pathBytes.begin(), pathBytes.end()));
+                if (!preview.ok()) return ii::core::fail(ErrorCode::failed, preview.result.message);
+                source=std::move(preview.pixels);
+            }
             std::vector<std::uint8_t> rgba;
             rgba.reserve(source.pixels.size() * 4);
             for (const auto pixel : source.pixels) {
@@ -81,18 +90,20 @@ class CanvasFileReader final : public lvui::native::ImageFileReader {
             return ii::core::fail(ErrorCode::failed, error.what(), std::current_exception());
         }
     }
+  private:
+    CanvasPreviewReader preview_;
 };
 } // namespace
 
 class NativeFileImages::Impl final {
   public:
     lvui::native::ImageLoader loader;
-    Impl(ii::runtime::EventLoop &loop, ii::runtime::Runtime &workers)
-        : loader(loop, workers, lvui::native::ImageSourceOptions{.file_reader = std::make_shared<CanvasFileReader>()}) {}
+    Impl(ii::runtime::EventLoop &loop, ii::runtime::Runtime &workers,CanvasPreviewReader preview)
+        : loader(loop, workers, lvui::native::ImageSourceOptions{.file_reader = std::make_shared<CanvasFileReader>(std::move(preview))}) {}
 };
 
-NativeFileImages::NativeFileImages(ii::runtime::EventLoop &loop, ii::runtime::Runtime &workers)
-    : impl_(std::make_unique<Impl>(loop, workers)) {}
+NativeFileImages::NativeFileImages(ii::runtime::EventLoop &loop, ii::runtime::Runtime &workers,CanvasPreviewReader preview)
+    : impl_(std::make_unique<Impl>(loop, workers,std::move(preview))) {}
 NativeFileImages::~NativeFileImages() = default;
 std::shared_ptr<const ii::gui::RasterImage>
 NativeFileImages::image(std::string_view source, std::uint32_t width, std::uint32_t height) const {

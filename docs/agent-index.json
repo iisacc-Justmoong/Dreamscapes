@@ -28,7 +28,7 @@
       "document_id": "urn:iisacc:document:047887459d0d4d3b49222e75488254321571556918c4f0489c848d9d649831d3",
       "source": "README.md",
       "agent_json": "docs/entrypoints/README.agent.json",
-      "source_sha256": "0fdb2d167dd0e38f1e950bb8f4c3ed0d5e610009e29de3061f161b8c80050a4c",
+      "source_sha256": "04f82edcf9cbea2f3f904ac2f6629997c707e43f2c4d2d259ffb496bf271f500",
       "role": "overview"
     },
     {
@@ -294,7 +294,7 @@
       "document_id": "urn:iisacc:document:55f37221b057aafc4e6fd71a1f535686a337c621a0de7ca048577ac4ad1f9da6",
       "source": "docs/GenerationProcess.md",
       "agent_json": "docs/GenerationProcess.agent.json",
-      "source_sha256": "2a84dea02a58a5b490cd9d4ce8c8d2b1a1bc47fd1d80969dea18f501495402e8",
+      "source_sha256": "de6303229a5746ef585e42274e4038f7e477c482626daeaab34e688422e776e5",
       "role": "guide"
     },
     {
@@ -413,7 +413,7 @@
       "document_id": "urn:iisacc:document:65cd8f883e731adcb069ba71fc56d644cd1308038a2660a6513355236e16ff8d",
       "source": "docs/NativeDynamicWorkspaces.md",
       "agent_json": "docs/NativeDynamicWorkspaces.agent.json",
-      "source_sha256": "ff6baaf1733a095b4f6fac36b83c69a6f75f332a4b84634c0b9e5971771314f2",
+      "source_sha256": "2a3a856ff529ba53e7367d00b71aa446ec0634c0bbabc612fc1ce5a398ea87c1",
       "role": "guide"
     },
     {

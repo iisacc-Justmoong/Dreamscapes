@@ -10,7 +10,7 @@ find_package(ZLIB REQUIRED)
 find_package(iiDeviceMultimedia 0.2 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiDeviceMultimedia")
 find_package(iiFileProviderObjects CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiFileProvider")
 find_package(iiSocietyHelper CONFIG REQUIRED COMPONENTS Monitoring HINTS "$ENV{HOME}/.local/SDK/iiSocietyHelper")
-find_package(iiLocalDiffusion 0.6.2 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiLocalDiffusion")
+find_package(iiLocalDiffusion 0.6.3 CONFIG REQUIRED HINTS "$ENV{HOME}/.local/SDK/iiLocalDiffusion")
 find_path(DREAMSCAPES_IILD_INCLUDE_DIR Generation/ImageParameters.hpp
     HINTS "${iiLocalDiffusion_DIR}/../../.." "$ENV{HOME}/.local/SDK/iiLocalDiffusion"
     PATH_SUFFIXES include REQUIRED)
@@ -39,7 +39,7 @@ if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
     if(NOT WIN32)
         list(PREPEND _dreamscapes_codec_hints "${CMAKE_CURRENT_SOURCE_DIR}/../../SDK/iiVisualCodec/resources/dreamscapes-av-stage")
     endif()
-    find_package(iiVisualCodec 0.5.1 CONFIG REQUIRED COMPONENTS Image Video HINTS ${_dreamscapes_codec_hints})
+    find_package(iiVisualCodec 0.5.2 CONFIG REQUIRED COMPONENTS Image Video HINTS ${_dreamscapes_codec_hints})
 else()
     find_package(iiVisualCodec CONFIG REQUIRED COMPONENTS Image HINTS "$ENV{HOME}/.local/SDK/iiVisualCodec")
 endif()
@@ -226,6 +226,7 @@ add_library(DreamscapesNativeViewApp STATIC
     App/Dreamscapes/Native/NativeLicenseBridge.h App/Dreamscapes/Native/NativeLicenseBridge.cpp
     App/Dreamscapes/Native/NativeLicenseGateView.h App/Dreamscapes/Native/NativeLicenseGateView.cpp
     App/Dreamscapes/Native/NativeDocumentSession.h App/Dreamscapes/Native/NativeDocumentSession.cpp
+    App/Dreamscapes/Native/NativeDocumentMedia.h App/Dreamscapes/Native/NativeDocumentMedia.cpp
     App/Dreamscapes/Native/NativeDocumentHistory.cpp
     App/Dreamscapes/Native/NativeDocumentMasks.cpp
     App/Dreamscapes/Native/NativeDocumentVector.cpp
@@ -338,8 +339,16 @@ set_property(SOURCE App/Dreamscapes/Native/NativeArtboardExport.cpp APPEND PROPE
     DREAMSCAPES_VIDEO_EXPORT=$<BOOL:${DREAMSCAPES_VIDEO_EXPORT}>)
 set_property(SOURCE App/Dreamscapes/Native/NativeCanvasFiles.cpp APPEND PROPERTY COMPILE_DEFINITIONS
     DREAMSCAPES_VIDEO_IMPORT=$<BOOL:${DREAMSCAPES_VIDEO_IMPORT}>)
+set_property(SOURCE App/Dreamscapes/Views/Result/NativeReviewVideoPlayback.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    DREAMSCAPES_VIDEO_IMPORT=$<BOOL:${DREAMSCAPES_VIDEO_IMPORT}>)
+set_property(SOURCE App/Dreamscapes/Native/NativeDocumentMedia.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+    DREAMSCAPES_DOCUMENT_VIDEO=$<OR:$<BOOL:${DREAMSCAPES_VIDEO_IMPORT}>,$<BOOL:${DREAMSCAPES_VIDEO_EXPORT}>>)
 if(DREAMSCAPES_VIDEO_EXPORT OR DREAMSCAPES_VIDEO_IMPORT)
     target_link_libraries(DreamscapesNativeViewApp PRIVATE iiVisualCodec::Video)
+endif()
+if(DREAMSCAPES_VIDEO_IMPORT)
+    target_sources(DreamscapesNativeViewApp PRIVATE
+        App/Dreamscapes/Views/Result/NativeReviewVideoAudio.h App/Dreamscapes/Views/Result/NativeReviewVideoAudio.cpp)
 endif()
 
 # The desktop agent adapter uses the same native export worker as the GUI.
@@ -412,7 +421,7 @@ target_include_directories(Dreamscapes PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(Dreamscapes PRIVATE DreamscapesNativeViewApp DreamscapesNativeApplicationRuntime)
 set(DREAMSCAPES_DIFFUSION_EXECUTABLE "" CACHE FILEPATH "iiLocalDiffusion launcher for the native app")
 set(_dreamscapes_worker "${DREAMSCAPES_DIFFUSION_EXECUTABLE}")
-if(NOT _dreamscapes_worker)
+if(NOT _dreamscapes_worker AND NOT IOS AND NOT ANDROID AND NOT EMSCRIPTEN)
     set(_dreamscapes_worker_names iild-generate)
     if(WIN32)
         list(PREPEND _dreamscapes_worker_names iild-generate.exe)
@@ -420,9 +429,11 @@ if(NOT _dreamscapes_worker)
     find_program(_dreamscapes_package_worker NAMES ${_dreamscapes_worker_names}
         PATHS "${iiLocalDiffusion_DIR}/../../../bin" NO_DEFAULT_PATH NO_CACHE)
     set(_dreamscapes_worker "${_dreamscapes_package_worker}")
-    if(_dreamscapes_worker)
-        target_compile_definitions(Dreamscapes PRIVATE DREAMSCAPES_DIFFUSION_PACKAGE_WORKER=1)
+    get_filename_component(_dreamscapes_worker_dir "${_dreamscapes_worker}" DIRECTORY)
+    if(NOT _dreamscapes_worker OR NOT EXISTS "${_dreamscapes_worker_dir}/iild-generate.capabilities.json")
+        message(FATAL_ERROR "iiLocalDiffusion 0.6.3 or newer must provide its generation worker, or DREAMSCAPES_DIFFUSION_EXECUTABLE must be set explicitly")
     endif()
+    target_compile_definitions(Dreamscapes PRIVATE DREAMSCAPES_DIFFUSION_PACKAGE_WORKER=1)
 endif()
 if(_dreamscapes_worker)
     cmake_path(SET _dreamscapes_worker NORMALIZE "${_dreamscapes_worker}")
@@ -713,6 +724,14 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         add_test(NAME Dreamscapes.ArtboardVideoExport COMMAND DreamscapesArtboardVideoExportTests)
     endif()
     if(DREAMSCAPES_VIDEO_IMPORT AND DREAMSCAPES_VIDEO_EXPORT)
+        add_executable(DreamscapesReviewVideoAudioTests tests/tst_review_video_audio.cpp)
+        target_link_libraries(DreamscapesReviewVideoAudioTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)
+        add_test(NAME Dreamscapes.ReviewVideoAudio COMMAND DreamscapesReviewVideoAudioTests)
+        add_executable(DreamscapesLongDocumentMediaTests tests/tst_long_document_media.cpp)
+        target_compile_definitions(DreamscapesLongDocumentMediaTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        target_link_libraries(DreamscapesLongDocumentMediaTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video iiVisualCodec::Image iiJson::iiJson)
+        add_test(NAME Dreamscapes.LongDocumentMedia COMMAND DreamscapesLongDocumentMediaTests)
+        set_tests_properties(Dreamscapes.LongDocumentMedia PROPERTIES TIMEOUT 300)
         add_executable(DreamscapesReviewVideoPlaybackTests tests/tst_review_video_playback.cpp)
         target_compile_definitions(DreamscapesReviewVideoPlaybackTests PRIVATE DREAMSCAPES_TEST_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/resources")
         target_link_libraries(DreamscapesReviewVideoPlaybackTests PRIVATE DreamscapesNativeViewApp iiVisualCodec::Video)

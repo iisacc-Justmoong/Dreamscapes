@@ -752,7 +752,12 @@ ii::core::Result<void> NativeApplicationShell::connectCanvasFiles(ii::runtime::E
     if (!submit) return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Canvas file worker is required");
     try {
         auto previewSubmit=submit;
-        auto model=CanvasFileModel::create(documentSession_,loop,submit);
+        std::error_code stagingError;
+        auto stagingRoot=std::filesystem::temp_directory_path(stagingError);
+        if (!stagingError) stagingRoot=std::filesystem::canonical(stagingRoot,stagingError);
+        if (stagingError || !stagingRoot.is_absolute() || !std::filesystem::is_directory(stagingRoot,stagingError) || stagingError)
+            return ii::core::fail(ii::core::ErrorCode::failed,"Video staging location is unavailable");
+        auto model=CanvasFileModel::create(documentSession_,loop,submit,std::move(stagingRoot));
         auto exporter=ArtboardExportService::create(documentSession_,loop,submit);
         auto reviewSave=ReviewFileSave::create(loop,std::move(submit),documentSession_);
         exporter->setPicker(canvasFilePicker_);
@@ -1300,8 +1305,9 @@ ii::core::Result<void> NativeApplicationShell::chooseCanvasFile(bool save) {
     options.mode=save?ii::gui::FileDialogMode::save:ii::gui::FileDialogMode::open;
     options.title=save?"Save canvas":"Open canvas";
     options.filters=save?std::vector<ii::gui::FileFilter>{{"Dreamscapes canvas",{"iisc"}}}:
-        std::vector<ii::gui::FileFilter>{{"Supported files",{"iisc","png","jpg","jpeg","bmp","webp","tif","tiff","tga"}},
-            {"Dreamscapes canvas",{"iisc"}},{"Images",{"png","jpg","jpeg","bmp","webp","tif","tiff","tga"}}};
+        std::vector<ii::gui::FileFilter>{{"Supported files",{"iisc","png","jpg","jpeg","bmp","webp","tif","tiff","tga","mp4","mov","mkv","avi"}},
+            {"Dreamscapes canvas",{"iisc"}},{"Images",{"png","jpg","jpeg","bmp","webp","tif","tiff","tga"}},
+            {"Videos",{"mp4","mov","mkv","avi"}}};
     const std::weak_ptr<NativeApplicationShell> weak=shared_from_this();
     const std::weak_ptr<CanvasFileModel> expected=canvasFiles_;
     const auto generation=documentSession_->documentGeneration.get();

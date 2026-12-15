@@ -63,7 +63,10 @@ std::vector<LayerInformationRow> informationFor(const iiSharedCanvas::Document *
                 extent(value.pixels.width,value.pixels.height);
                 depth="8 bit / channel";
             } else if constexpr (std::is_same_v<T,VideoAsset>) {
-                if (!value.frames.empty()) {
+                if (value.encoded) {
+                    extent(value.encoded->extent.width,value.encoded->extent.height);
+                    depth="8 bit / channel";
+                } else if (!value.frames.empty()) {
                     extent(value.frames.front().width,value.frames.front().height);
                     depth="8 bit / channel";
                 }

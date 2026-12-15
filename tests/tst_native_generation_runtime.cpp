@@ -35,6 +35,29 @@ int main() {
             .requireConfiguredExecutable=false});
         check(command && command->size()==1 && command->front()==worker.string(),
             "relocating the app made its SDK package hint mandatory");
+        const auto marker=worker.parent_path()/"iild-generate.capabilities.json";
+        fs::create_directories(marker.parent_path());
+        auto strict=GenerationWorkerPaths{.sdkRoot=sdk,.configuredExecutable=temp.path()/"missing",
+                                          .requireConfiguredExecutable=false,.requireLongVideo=true,.requireAutoQ8=true};
+        check(!findGenerationWorker(strict),"An old relocated worker was accepted without a capability declaration");
+        iiFileProvider::native::File::write(marker,"{\"video_duration\":\"limited\"}");
+        check(!findGenerationWorker(strict),"A worker without long-video capability was accepted");
+        iiFileProvider::native::File::write(marker,"{\"schema\":2,\"video_duration\":\"unbounded-request-v1\"}");
+        check(!findGenerationWorker(strict),"An unknown capability schema was accepted");
+        iiFileProvider::native::File::write(marker,"{\"schema\":1,\"video_duration\":\"unbounded-request-v1\"}");
+        check(!findGenerationWorker(strict),"An older worker without automatic Q8 support was accepted");
+        iiFileProvider::native::File::write(marker,"{\"schema\":1,\"video_duration\":\"unbounded-request-v1\",\"auto_q8\":\"native-krea2-budget-v1\"}");
+        command=findGenerationWorker(strict);
+        check(command && command->front()==worker.string(),"A relocated long-video worker was rejected");
+        strict.configuredExecutable=configured;
+        check(!findGenerationWorker(strict),"An old build-selected worker silently replaced a capable fallback");
+        iiFileProvider::native::File::write(configured.parent_path()/"iild-generate.capabilities.json",
+                                           "{\"schema\":1,\"video_duration\":\"unbounded-request-v1\",\"auto_q8\":\"native-krea2-budget-v1\"}");
+        command=findGenerationWorker(strict);
+        check(command && command->front()==configured.string(),"A capable build-selected worker was rejected");
+        strict.explicitExecutable=alternate;
+        command=findGenerationWorker(strict);
+        check(command && command->front()==alternate.string(),"An explicit worker override was not honored");
         check(!findGenerationWorker({{},sdk,{},true}),"a Windows script without an interpreter was accepted");
         const auto python=temp.path()/"python.exe";iiFileProvider::native::File::write(python,"fixture");
         command=findGenerationWorker({{},sdk,python,true});

@@ -39,7 +39,8 @@ ii::core::Result<void> validateArtboardExport(const iiSharedCanvas::Document &sn
 // The worker is the only owner of file-write authority. Each create is atomic
 // and exclusive; prior successful paths are returned on any later failure.
 ArtboardFileResult writeArtboardExports(const iiSharedCanvas::Document &document,const std::vector<ArtboardExportSelection> &selection,const fs::path &directory,
-                                       const std::shared_ptr<std::atomic_bool> &canceled,const ArtboardExportOptions &options) {
+                                       const std::shared_ptr<std::atomic_bool> &canceled,const ArtboardExportOptions &options,
+                                       const DocumentMediaRead &media) {
     ArtboardFileResult result;
     if (!canceled || !directory.is_absolute() || directory.lexically_normal()!=directory) {result.error="Choose an absolute export folder";return result;}
     if (auto valid=validateArtboardExport(document,selection,options);!valid) {result.error=valid.error().message;return result;}
@@ -76,7 +77,7 @@ ArtboardFileResult writeArtboardExports(const iiSharedCanvas::Document &document
                             return {};
                         } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot seek in the staged video",std::current_exception());}
                     }};
-                auto encoded=streamArtboardVideo(document,selection[i],options,sink,[&]{return canceled->load();});
+                auto encoded=streamArtboardVideo(document,selection[i],options,sink,[&]{return canceled->load();},media);
                 if (!encoded) {result.error=encoded.error().message;return result;}
                 if (canceled->load()) {result.error="Export canceled";return result;}
                 const auto published=staged.commit(false);
@@ -101,12 +102,12 @@ ArtboardFileResult writeArtboardExports(const iiSharedCanvas::Document &document
         for (std::size_t i=0;i<selection.size();++i) {
             if (canceled->load()) {result.error="Export canceled";return result;}
             auto itemOptions=options;itemOptions.firstSequence+=i;
-            auto encoded=renderArtboardExports(document,std::vector<ArtboardExportSelection>{selection[i]},itemOptions);
+            auto encoded=renderArtboardExports(document,std::vector<ArtboardExportSelection>{selection[i]},itemOptions,media);
             if (!encoded) {result.error=encoded.error().message;return result;}
             (void)write(encoded->front());if (!result.error.empty()) return result;
         }
     } else {
-        auto encoded=renderArtboardExports(document,selection,options);
+        auto encoded=renderArtboardExports(document,selection,options,media);
         if (!encoded) {result.error=encoded.error().message;return result;}
         for (const auto &file:*encoded) {(void)write(file);if (!result.error.empty()) return result;}
     }
@@ -116,6 +117,7 @@ struct ArtboardExportService::Request final {
     std::shared_ptr<const iiSharedCanvas::Document> snapshot;
     std::vector<ArtboardExportSelection> selection;
     ArtboardExportOptions options;
+    DocumentMediaRead media;
 };
 struct ArtboardExportService::Bridge final {
     struct Completion final {std::uint64_t id;ArtboardFileResult result;};
@@ -169,7 +171,7 @@ ii::core::Result<void> ArtboardExportService::exportFrames(std::vector<ArtboardE
     if (!snapshot) return ii::core::fail(ErrorCode::invalid_argument,"Select at least one canvas");
     if (auto valid=validateArtboardExport(*snapshot,selection,options);!valid) return valid;
     if (next_==std::numeric_limits<std::uint64_t>::max()) return ii::core::fail(ErrorCode::out_of_range,"Export identity exhausted");
-    Request request{std::move(snapshot),std::move(selection),std::move(options)};
+    Request request{std::move(snapshot),std::move(selection),std::move(options),document_->media()};
     ii::gui::FileDialogOptions dialog;dialog.mode=ii::gui::FileDialogMode::directory;dialog.title="Choose export folder";
     const auto id=++next_;current_=id;dialogPending_=true;
     (void)written.set({});(void)status.set({});(void)busy.set(true);
@@ -196,7 +198,7 @@ void ArtboardExportService::picked(std::uint64_t id,Request request,ii::core::Re
     if (!active_ || current_!=id || canceled->load()) return;
     bool accepted=false;
     try {accepted=submit_([bridge,canceled,id,request=std::move(request),directory] {
-        auto result=writeArtboardExports(*request.snapshot,request.selection,directory,canceled,request.options);
+        auto result=writeArtboardExports(*request.snapshot,request.selection,directory,canceled,request.options,request.media);
         {std::lock_guard lock(bridge->mutex);if (bridge->closed) return;bridge->completion.emplace(Bridge::Completion{id,std::move(result)});}
         (void)bridge->sender.signal(bridge->wake,ii::runtime::Clock::now());
     });} catch (...) {accepted=false;}

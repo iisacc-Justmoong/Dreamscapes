@@ -82,7 +82,8 @@ ii::core::Result<ExportAgentRequest> parseExportAgentRequest(std::string_view to
         }
     }
     const auto *canvasField=field(fields,"canvases");
-    const auto canvases=canvasField?canvasField->get<Array>():ii::core::Result<std::reference_wrapper<const Array>>{ii::core::fail(ErrorCode::invalid_argument,"Missing canvases")};
+    if (!canvasField) return ii::core::fail(ErrorCode::invalid_argument,"Choose between 1 and 4096 canvases");
+    const auto canvases=canvasField->get<Array>();
     if (!canvases || canvases->get().empty() || canvases->get().size()>4096)
         return ii::core::fail(ErrorCode::invalid_argument,"Choose between 1 and 4096 canvases");
     for (const auto &entry:canvases->get()) {
@@ -116,9 +117,9 @@ ExportAgentResult inspectExportDocument(const iiSharedCanvas::Document &document
         {"frame_rate_denominator",Value(document.timeline.frameRate.denominator)},{"canvases",Value(std::move(boards))}})};
 }
 ExportAgentResult executeExportSnapshot(const ExportAgentRequest &request,const iiSharedCanvas::Document &document,
-                                        const std::shared_ptr<std::atomic_bool> &canceled) {
+                                        const std::shared_ptr<std::atomic_bool> &canceled,const DocumentMediaRead &media) {
     if (request.operation==ExportAgentRequest::Operation::inspect) return inspectExportDocument(document);
-    const auto result=writeArtboardExports(document,request.selection,request.destination,canceled,request.options);
+    const auto result=writeArtboardExports(document,request.selection,request.destination,canceled,request.options,media);
     if (!result.error.empty()) return exportAgentFailure(result.error,result.written);
     return {true,Value(Object{{"ok",Value(true)},{"files",Value(outputPaths(result.written))}})};
 }
@@ -135,7 +136,7 @@ ExportAgentResult dispatchExportAgent(std::string_view tool,const Value &argumen
             return exportAgentFailure("Export is unavailable in view-only mode");
         auto loaded=openCanvasFile(request->location);
         if (!loaded) return exportAgentFailure(loaded.error().message);
-        return executeExportSnapshot(*request,loaded->document,std::make_shared<std::atomic_bool>(false));
+        return executeExportSnapshot(*request,loaded->document,std::make_shared<std::atomic_bool>(false),loaded->media);
     } catch (const std::exception &error) {return exportAgentFailure(error.what());}
       catch (...) {return exportAgentFailure("Export request failed");}
 }

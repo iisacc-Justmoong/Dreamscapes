@@ -1,9 +1,36 @@
 #include "NativeGenerationRuntime.h"
+#include <iiFileProvider>
+#include <iiJson>
 #include <iiSDKCore>
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 
 namespace dreamscapes::native {
+namespace {
+// The capability file is installed beside the launcher, independently of
+// the package's data-directory layout.
+// This bounded, read-only check never starts a worker or executes model code.
+bool supportsCapability(const std::filesystem::path &worker,std::string_view key,std::string_view expected) {
+    try {
+        const auto marker=worker.parent_path()/"iild-generate.capabilities.json";
+        const auto bytes=iiFileProvider::native::File::read(marker,4096);
+        const auto parsed=ii::json::parse(bytes,{.input_bytes=4096,.string_bytes=1024});
+        if (!parsed) return false;
+        const auto object=parsed->get<ii::json::Value::Object>();
+        if (!object) return false;
+        const auto schema=object->get().find("schema");
+        if (schema==object->get().end()) return false;
+        const auto signedVersion=schema->second.get<std::int64_t>();
+        const auto unsignedVersion=schema->second.get<std::uint64_t>();
+        if ((!signedVersion || signedVersion->get()!=1) && (!unsignedVersion || unsignedVersion->get()!=1)) return false;
+        const auto found=object->get().find(std::string(key));
+        if (found==object->get().end()) return false;
+        const auto value=found->second.get<std::string>();
+        return value && value->get()==expected;
+    } catch (...) {return false;}
+}
+}
 ii::core::Result<std::vector<std::string>> findGenerationWorker(const GenerationWorkerPaths &paths) {
     using ii::core::ErrorCode;
     namespace fs=std::filesystem;
@@ -26,6 +53,12 @@ ii::core::Result<std::vector<std::string>> findGenerationWorker(const Generation
         else worker=paths.sdkRoot/"bin"/"iild-generate";
     }
     if (!available(worker,true)) return ii::core::fail(ErrorCode::failed,"The configured iiLocalDiffusion worker is unavailable or not executable");
+    if (paths.requireLongVideo && paths.explicitExecutable.empty() &&
+        !supportsCapability(worker,"video_duration","unbounded-request-v1"))
+        return ii::core::fail(ErrorCode::unsupported,"The iiLocalDiffusion worker does not declare long-video support; update the SDK worker");
+    if (paths.requireAutoQ8 && paths.explicitExecutable.empty() &&
+        !supportsCapability(worker,"auto_q8","native-krea2-budget-v1"))
+        return ii::core::fail(ErrorCode::unsupported,"The iiLocalDiffusion worker does not support automatic Q8; update the SDK worker");
     auto encoded=ii::core::path_to_utf8(worker);
     if (!encoded) return ii::core::fail(ErrorCode::invalid_argument,"The worker path is not valid UTF-8");
     auto extension=worker.extension().string();

@@ -163,6 +163,20 @@ SocietyStorageAccess localSocietyStorage(fs::path selection, fs::path root) {
         case SocietyListingKind::modelEntries:
             return browseSocietyModelEntries(selection,root);
         case SocietyListingKind::section:
+            if (request.section=="models") {
+                // A generation cache needs only the selected Models section,
+                // not a second recursive catalogue of its potentially large contents.
+                auto selected=iiSocietyHelper::Monitoring::readSelection(selection);
+                if (!selected) return ii::core::fail(ErrorCode::failed,"Society storage unavailable: "+selected.error());
+                if (!root.empty() && root!=selected->root)
+                    return ii::core::fail(ErrorCode::unsupported,"The configured Society root differs from the shared selection");
+                auto section=describeSocietySection(selected->root,"models");
+                auto after=iiSocietyHelper::Monitoring::readSelection(selection);
+                if (!section || !after || after->root!=selected->root || after->containerId!=selected->containerId ||
+                    section->containerId!=selected->containerId)
+                    return ii::core::fail(ErrorCode::busy,"Society selection changed while resolving its model section");
+                return section;
+            }
             // The local browse validates the selection both before and after reading it.
             return browseSociety(selection,request.section,"","",root);
         case SocietyListingKind::directory:

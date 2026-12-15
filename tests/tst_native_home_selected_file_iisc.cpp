@@ -7,6 +7,7 @@
 #include <iiSDKCore>
 #include <algorithm>
 #include <chrono>
+#include <atomic>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
@@ -83,6 +84,21 @@ void exercise(const std::filesystem::path &resources) {
     }
     check(hasPreview(take(state->drawing_snapshot({515, 493})), true) &&
           iiFileProvider::native::File::read(path) == replacement, "updated iisc preview was not refreshed safely");
+    std::atomic_bool called=false;
+    auto injected=std::make_shared<native::NativeFileImages>(loop,workers,
+        [&](const std::filesystem::path &requested)->ii::core::Result<RasterLayer> {
+            if (requested!=path) return ii::core::fail(ii::core::ErrorCode::invalid_argument,"Wrong preview source");
+            called=true;return makeRasterLayer(40,20,0x80ff0000U);
+        });
+    const auto injectedAddress=address(path,"injected");
+    const auto injectedDeadline=std::chrono::steady_clock::now()+10s;
+    std::shared_ptr<const ii::gui::RasterImage> injectedImage;
+    while (!(injectedImage=injected->image(injectedAddress,40,20)) && std::chrono::steady_clock::now()<injectedDeadline) {
+        loop.poll();std::this_thread::sleep_for(1ms);
+    }
+    check(called && injectedImage && injectedImage->rgba()[0]==255,
+          "The image worker did not use the injected document preview reader");
+    injected.reset();
     good(root.clear_content()); model.reset(); images.reset(); (void)workers.wait_idle(); loop.poll(); state->close();
 }
 }

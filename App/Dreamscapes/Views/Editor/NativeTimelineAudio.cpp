@@ -55,7 +55,8 @@ class HardwareOutput final : public TimelineAudioOutput {
     std::optional<ii::device::Endpoint> endpoint_;
 };
 }
-ii::core::Result<TimelineAudioMixer> TimelineAudioMixer::create(std::shared_ptr<const Document> document,FrameIndex first) {
+ii::core::Result<TimelineAudioMixer> TimelineAudioMixer::create(std::shared_ptr<const Document> document,FrameIndex first,
+    native::DocumentMediaRead media,std::function<bool()> cancelled) {
     if (!document || first>=document->timeline.frameCount)
         return ii::core::fail(ErrorCode::invalid_argument,"Choose a frame inside the audio timeline");
     const auto rate=document->timeline.frameRate;
@@ -63,6 +64,7 @@ ii::core::Result<TimelineAudioMixer> TimelineAudioMixer::create(std::shared_ptr<
     if (!frames || !rate.numerator || !rate.denominator)
         return ii::core::fail(ErrorCode::invalid_argument,"The audio timeline rate is invalid");
     TimelineAudioMixer mixer;mixer.document_=std::move(document);mixer.frameCount_=*frames;
+    mixer.media_=std::move(media);mixer.cancelled_=std::move(cancelled);
     const auto secondsPerFrame=static_cast<long double>(rate.denominator)/rate.numerator;
     mixer.startSeconds_=first*secondsPerFrame;
     for (const auto &track:mixer.document_->audioTracks) if (!track.muted) for (const auto &clip:track.clips) if (clip.enabled) {
@@ -70,7 +72,8 @@ ii::core::Result<TimelineAudioMixer> TimelineAudioMixer::create(std::shared_ptr<
             return ii::core::fail(ErrorCode::invalid_argument,"The audio track gain is invalid");
         const auto *asset=findAudioAsset(*mixer.document_,clip.assetId);
         if (!asset || !asset->sampleRate || !asset->channelCount || asset->channelCount>2 ||
-            asset->samples.empty() || asset->samples.size()%asset->channelCount) continue;
+            (asset->encoded ? !mixer.media_ : asset->samples.empty() || asset->samples.size()%asset->channelCount))
+            return ii::core::fail(ErrorCode::unsupported,"An audible timeline clip has unsupported or missing audio");
         const auto start=static_cast<long double>(clip.startFrame)*secondsPerFrame;
         const auto end=(static_cast<long double>(clip.startFrame)+clip.durationFrames)*secondsPerFrame;
         const auto begin=clampFrame((start-mixer.startSeconds_)*timelineAudioRate,*frames);
@@ -88,18 +91,39 @@ ii::core::Result<void> TimelineAudioMixer::mix(std::uint64_t first,std::span<flo
     const auto end=first+output.size()/channels;
     for (const auto &span:spans_) {
         const auto begin=std::max(first,span.begin),finish=std::min(end,span.end);
-        const auto sourceCount=span.asset->samples.size()/span.asset->channelCount;
+        if (begin>=finish) continue;
+        const auto sourceCount=span.asset->encoded ? span.asset->encoded->sampleFrames :
+            std::uint64_t(span.asset->samples.size()/span.asset->channelCount);
+        std::uint64_t blockFirst=0;std::vector<float> decoded;
+        if (span.asset->encoded) {
+            const auto sourcePosition=[&](std::uint64_t index) {
+                const auto time=startSeconds_+static_cast<long double>(index)/timelineAudioRate;
+                return (time-span.clipStart)*span.asset->sampleRate+span.sourceOffset;
+            };
+            const auto lower=sourcePosition(begin),upper=sourcePosition(finish-1);
+            if (upper<0 || lower>=sourceCount) continue;
+            blockFirst=lower<=0 ? 0 : static_cast<std::uint64_t>(lower);
+            const auto last=upper>=sourceCount-1 ? sourceCount-1 : static_cast<std::uint64_t>(upper);
+            const auto blockEnd=last<sourceCount-1 ? last+2 : last+1;
+            const auto count=blockEnd-blockFirst;
+            if (count>std::numeric_limits<std::size_t>::max()/span.asset->channelCount)
+                return ii::core::fail(ErrorCode::out_of_range,"Audio mix block is unrepresentable");
+            decoded.resize(static_cast<std::size_t>(count)*span.asset->channelCount);
+            if (auto loaded=native::readDocumentAudio(*span.asset,blockFirst,decoded,media_,cancelled_);!loaded) return loaded;
+        }
         for (auto index=begin;index<finish;++index) {
             const auto time=startSeconds_+static_cast<long double>(index)/timelineAudioRate;
             const auto position=(time-span.clipStart)*span.asset->sampleRate+span.sourceOffset;
             if (position<0 || position>=sourceCount) continue;
-            const auto left=static_cast<std::size_t>(position),right=std::min(left+1,sourceCount-1);
+            const auto left=static_cast<std::uint64_t>(position),right=std::min(left+1,sourceCount-1);
             const auto fraction=position-left;
             for (std::size_t channel=0;channel<channels;++channel) {
                 const auto c=std::min<std::size_t>(channel,span.asset->channelCount-1);
-                const auto a=span.asset->samples[left*span.asset->channelCount+c];
-                const auto b=span.asset->samples[right*span.asset->channelCount+c];
-                mixed[(index-first)*channels+channel]+=(a*(1-fraction)+b*fraction)*span.gain/32768.0L;
+                const auto a=span.asset->encoded ? decoded[static_cast<std::size_t>(left-blockFirst)*span.asset->channelCount+c] :
+                    span.asset->samples[static_cast<std::size_t>(left)*span.asset->channelCount+c]/32768.0F;
+                const auto b=span.asset->encoded ? decoded[static_cast<std::size_t>(right-blockFirst)*span.asset->channelCount+c] :
+                    span.asset->samples[static_cast<std::size_t>(right)*span.asset->channelCount+c]/32768.0F;
+                mixed[(index-first)*channels+channel]+=(a*(1-fraction)+b*fraction)*span.gain;
             }
         }
     }
@@ -108,7 +132,7 @@ ii::core::Result<void> TimelineAudioMixer::mix(std::uint64_t first,std::span<flo
 }
 ii::core::Result<void> streamTimelineAudio(const TimelineAudioRequest &request,std::stop_token stop,
     TimelineAudioOutputFactory factory,TimelineAudioNow now,TimelineAudioWait wait) {
-    auto mixer=TimelineAudioMixer::create(request.document,request.firstFrame);
+    auto mixer=TimelineAudioMixer::create(request.document,request.firstFrame,request.media,[stop]{return stop.stop_requested();});
     if (!mixer) return std::unexpected(mixer.error());
     if (!mixer->hasContent() || stop.stop_requested()) return {};
     if (!factory) factory=[] {return std::make_unique<HardwareOutput>();};
@@ -179,7 +203,8 @@ void TimelineAudio::playbackChanged(bool playing) {
     if (!document || std::ranges::none_of(document->audioTracks,[](const auto &track) {
             return !track.muted && std::ranges::any_of(track.clips,[](const auto &clip){return clip.enabled;});
         })) return;
-    TimelineAudioRequest request{std::move(document),static_cast<FrameIndex>(document_->frame.get()),playback_->origin()};
+    TimelineAudioRequest request{std::move(document),static_cast<FrameIndex>(document_->frame.get()),playback_->origin(),
+        document_->media()};
     stop_=std::make_shared<std::stop_source>();auto stop=stop_;auto bridge=bridge_;auto runner=runner_;
     bool accepted=false;
     try {accepted=submit_([request=std::move(request),stop,bridge,runner=std::move(runner),id] {

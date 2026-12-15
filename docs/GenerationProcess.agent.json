@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/GenerationProcess.md",
-    "sha256": "2a84dea02a58a5b490cd9d4ce8c8d2b1a1bc47fd1d80969dea18f501495402e8",
-    "bytes": 7659,
-    "line_count": 64,
+    "sha256": "de6303229a5746ef585e42274e4038f7e477c482626daeaab34e688422e776e5",
+    "bytes": 19526,
+    "line_count": 184,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -57,9 +57,9 @@
       "kind": "heading",
       "start_line": 5,
       "end_line": 5,
-      "raw": "## 작업자 경계\n",
+      "raw": "## 체크포인트 재읽기 회귀 방지\n",
       "level": 2,
-      "title": "작업자 경계"
+      "title": "체크포인트 재읽기 회귀 방지"
     },
     {
       "id": "b000006",
@@ -72,166 +72,168 @@
       "id": "b000007",
       "kind": "paragraph",
       "start_line": 7,
-      "end_line": 7,
-      "raw": "프로세스 시작, 비동기 파이프 읽기·부분 쓰기, 실행 상태 확인, 취소 및 소유한 하위 프로세스 회수는 전용 네이티브 작업자에서 수행한다. 프로그램과 인자는 개별 문자열로 전달하며 셸을 통하지 않는다. 환경 변경은 Core의 `EnvironmentPatch`로 적용한다. 플랫폼의 프로세스 지원 여부는 SDK의 capability 계약을 따른다.\n"
+      "end_line": 12,
+      "raw": "네이티브 이미지 생성은 선택한 원본 또는 승인된 Q8 사본을 익명 메모리에 준비한\n후에만 시작한다. 기본 확산과 Hires의 매 단계 또는 GPU 가중치 퇴거 후에 모델\n파일을 다시 읽는 경로로 전환해서는 안 된다. 준비 결과가 상주 저장을 확인하지\n못하거나 메모리 적재가 실패하면 생성은 실패해야 한다. 새 모델 선택, 명시적\n런타임 해제 또는 워커 재시작 후의 재적재와 최초 Q8 변환은 별도이다.\n운영체제의 압축·스왑은 애플리케이션의 체크포인트 재읽기와 구분한다.\n"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 8,
-      "end_line": 8,
+      "start_line": 13,
+      "end_line": 13,
       "raw": "\n"
     },
     {
       "id": "b000009",
       "kind": "paragraph",
-      "start_line": 9,
-      "end_line": 9,
-      "raw": "작업자는 공용 iiSDKCore `Runtime`에 제출하여 재사용한다. 앱 종료 신호에서는 접수를 닫고 모든 소유한 세션에 중단 의도를 전달한 뒤 Runtime을 회수한다. 개별 화면 소멸은 작업자를 기다리지 않는다. 앱 종료 시의 회수는 화면을 제거하는 경로와 별도의 수명 경계이다.\n"
+      "start_line": 14,
+      "end_line": 24,
+      "raw": "SDK의 `NativeCheckpointNoRereadCpu`, `NativeCheckpointNoRereadMetal`,\n`NativeCheckpointNoRereadMetalPrivate`는 원본·Q8 합성 가중치와 파일 기반\n대조군을 사용해 반복 계산과 퇴거 뒤의 원본 독립성을 검사한다. macOS에서는 해당\n계산 중 지정된 파일 열기·읽기·매핑 API 호출도 감시하고 감시 자체를 대조한다.\n공유 Metal에서는 정렬된 합성 F32·Q8 가중치가 준비 및 퇴거 후 익명 원본을\n직접 참조하는지 검사하며, 별도 GPU 버퍼로 복사하는 대조군을 거부한다.\n실제 자동 배치에서 사용하는 CPU 가중치 보관과 Metal 계산의 조합도 공유·비공유\nMetal에서 반복 퇴거, 재준비 및 파일 기반 대조군으로 검사한다.\n워커 준비 및 Q8 브리지 검사도 함께 유지한다. 적용 경로와 예외, 플랫폼별 검사 범위는\n[iiLocalDiffusion 네이티브 이미지 계약](../../../SDK/iiLocalDiffusion/docs/native-image-generation.md#체크포인트-반복-읽기-금지-계약)을 따른다.\n이 검사는 실제 대형 모델의 추론 시간이나 운영체제 스왑 부재를 보증하지 않는다.\n"
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 10,
-      "end_line": 10,
+      "start_line": 25,
+      "end_line": 25,
       "raw": "\n"
     },
     {
       "id": "b000011",
-      "kind": "paragraph",
-      "start_line": 11,
-      "end_line": 11,
-      "raw": "작업자에서 GUI로 보내는 출력 대기량은 1 MiB로 제한한다. 가득 차면 읽기 관심을 중단하고 GUI가 소비한 뒤 다시 등록한다. 양쪽의 한 번 처리량은 64 KiB이며, 출력 이벤트 뒤에 종료 이벤트를 넣어 마지막 결과나 오류를 빠뜨리지 않는다. 기존 생성 프로토콜, 작업 순서, 캐시 재사용 및 결과 공개 경로는 유지한다.\n"
+      "kind": "heading",
+      "start_line": 26,
+      "end_line": 26,
+      "raw": "## 작업자 경계\n",
+      "level": 2,
+      "title": "작업자 경계"
     },
     {
       "id": "b000012",
       "kind": "blank",
-      "start_line": 12,
-      "end_line": 12,
+      "start_line": 27,
+      "end_line": 27,
       "raw": "\n"
     },
     {
       "id": "b000013",
       "kind": "paragraph",
-      "start_line": 13,
-      "end_line": 13,
-      "raw": "작업별 입출력·프리뷰 디렉터리와 워커 실행 디렉터리는 공유 수명으로 붙인다. 유효한 결과를 받은 뒤 작업 입력 수명을 해제하며, 취소 또는 화면 제거 시에는 Core가 프로세스를 회수할 때까지 유지한다. 완료 상태는 기존 비동기 파일 정리가 끝난 뒤에 공개한다. 화면 소멸자는 프로세스 종료를 기다리지 않으며 작업자의 수명은 UI 객체에 의존하지 않는다.\n"
+      "start_line": 28,
+      "end_line": 28,
+      "raw": "프로세스 시작, 비동기 파이프 읽기·부분 쓰기, 실행 상태 확인, 취소 및 소유한 하위 프로세스 회수는 전용 네이티브 작업자에서 수행한다. 프로그램과 인자는 개별 문자열로 전달하며 셸을 통하지 않는다. 환경 변경은 Core의 `EnvironmentPatch`로 적용한다. 플랫폼의 프로세스 지원 여부는 SDK의 capability 계약을 따른다.\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 14,
-      "end_line": 14,
+      "start_line": 29,
+      "end_line": 29,
       "raw": "\n"
     },
     {
       "id": "b000015",
-      "kind": "heading",
-      "start_line": 15,
-      "end_line": 15,
-      "raw": "## 취소와 진행 감시\n",
-      "level": 2,
-      "title": "취소와 진행 감시"
+      "kind": "paragraph",
+      "start_line": 30,
+      "end_line": 30,
+      "raw": "작업자는 공용 iiSDKCore `Runtime`에 제출하여 재사용한다. 앱 종료 신호에서는 접수를 닫고 모든 소유한 세션에 중단 의도를 전달한 뒤 Runtime을 회수한다. 개별 화면 소멸은 작업자를 기다리지 않는다. 앱 종료 시의 회수는 화면을 제거하는 경로와 별도의 수명 경계이다.\n"
     },
     {
       "id": "b000016",
-      "kind": "blank",
-      "start_line": 16,
-      "end_line": 16,
-      "raw": "\n"
-    },
-    {
-      "id": "b000017",
-      "kind": "paragraph",
-      "start_line": 17,
-      "end_line": 17,
-      "raw": "Core의 취소는 소유한 프로세스 트리를 종료하고 직접 자식을 회수한다. 기존 GUI의 PID 기반 신호 전송과 최대 1초 종료 대기를 제거했다. 이 경로의 생성기는 비공개 임시 파일에만 쓰며 최종 파일 공개는 별도 검증 작업이 담당한다. 임의의 다른 프로세스는 취소 대상에 포함하지 않는다.\n"
-    },
-    {
-      "id": "b000018",
-      "kind": "blank",
-      "start_line": 18,
-      "end_line": 18,
-      "raw": "\n"
-    },
-    {
-      "id": "b000019",
-      "kind": "heading",
-      "start_line": 19,
-      "end_line": 19,
-      "raw": "## 이미지 모델과 엔진 선택\n",
-      "level": 2,
-      "title": "이미지 모델과 엔진 선택"
-    },
-    {
-      "id": "b000020",
-      "kind": "blank",
-      "start_line": 20,
-      "end_line": 20,
-      "raw": "\n"
-    },
-    {
-      "id": "b000021",
-      "kind": "paragraph",
-      "start_line": 21,
-      "end_line": 21,
-      "raw": "Diffusers 워커의 `iild-dependency-progress-v1`은 실제로 새로 적재된 의존성 모듈 수가 증가한 경우에만 준비 진행으로 반영한다. 같은 값이나 감소한 값은 무진행 제한을 연장하지 않는다. 이 수치에는 전체 완료율을 가정하지 않으며, 작업이 바뀌면 이전 값을 지운다.\n"
-    },
-    {
-      "id": "b000022",
-      "kind": "blank",
-      "start_line": 22,
-      "end_line": 22,
-      "raw": "\n"
-    },
-    {
-      "id": "b000023",
-      "kind": "paragraph",
-      "start_line": 23,
-      "end_line": 30,
-      "raw": "MOSS 변환기, 텍스트 인코더 또는 VAE가 iiLocalDiffusion 단일 파일 패키지에 들어 있으면\n구성 요소별 원본을 해시 검증 후 작업 캐시에 준비하여 워커에 명시적으로 전달한다.\n패키지 내 모델을 네이티브 Stable Diffusion 엔진에 보내거나 패키지 전체를 변환기\n가중치로 오인하지 않는다. 구성 요소가 모호하거나 손상되면 사유를 반환한다.\n이전 FLUX.2 VAE 이름 규칙은 검증된 구성에 맞게 변환하며 텐서 데이터는 바꾸지 않는다.\n구성 요소 복원에는 작업 캐시의 추가 저장 공간이 필요하고, 취소 시 복원 작업도 중단한다.\n빌드는 선택된 iiLocalDiffusion SDK의 헤더와 실행기를 사용해야 한다. 환경에 등록된\n이전 SDK 헤더가 우선되어 다른 버전의 라이브러리와 섞이지 않도록 한다.\n"
-    },
-    {
-      "id": "b000024",
       "kind": "blank",
       "start_line": 31,
       "end_line": 31,
       "raw": "\n"
     },
     {
-      "id": "b000025",
+      "id": "b000017",
       "kind": "paragraph",
       "start_line": 32,
-      "end_line": 38,
-      "raw": "생성 큐는 SDK의 제한된 모델 헤더 검사를 화면 스레드 밖에서 수행한다. 같은 이름 공간의\nMOSS Image 텐서 서명과 부동소수점 또는 Comfy INT8 메타데이터가 감지되면\n네이티브 SD 엔진 대신 MOSS Diffusers 워커를 선택한다. 기존 네이티브 가중치 캐시는 워커\n시작 전에 비동기로 해제한다. 검사 중 취소는 결과가 돌아온 뒤 작업을 취소하며 엔진을\n시작하지 않는다. 화면 종료는 검사를 기다리지 않는다. 모르는 모델은 기존 선택 경로로\n넘기고, 직접 선택한 원본 파일은 변경하지 않는다. INT8 ConvRot 형식·스케일의 전체 검증은\n워커에서 수행한다.\n"
+      "end_line": 32,
+      "raw": "작업자에서 GUI로 보내는 출력 대기량은 1 MiB로 제한한다. 가득 차면 읽기 관심을 중단하고 GUI가 소비한 뒤 다시 등록한다. 양쪽의 한 번 처리량은 64 KiB이며, 출력 이벤트 뒤에 종료 이벤트를 넣어 마지막 결과나 오류를 빠뜨리지 않는다. 기존 생성 프로토콜, 작업 순서, 캐시 재사용 및 결과 공개 경로는 유지한다.\n"
     },
     {
-      "id": "b000026",
+      "id": "b000018",
+      "kind": "blank",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "\n"
+    },
+    {
+      "id": "b000019",
+      "kind": "paragraph",
+      "start_line": 34,
+      "end_line": 34,
+      "raw": "작업별 입출력·프리뷰 디렉터리와 워커 실행 디렉터리는 공유 수명으로 붙인다. 유효한 결과를 받은 뒤 작업 입력 수명을 해제하며, 취소 또는 화면 제거 시에는 Core가 프로세스를 회수할 때까지 유지한다. 완료 상태는 기존 비동기 파일 정리가 끝난 뒤에 공개한다. 화면 소멸자는 프로세스 종료를 기다리지 않으며 작업자의 수명은 UI 객체에 의존하지 않는다.\n"
+    },
+    {
+      "id": "b000020",
+      "kind": "blank",
+      "start_line": 35,
+      "end_line": 35,
+      "raw": "\n"
+    },
+    {
+      "id": "b000021",
+      "kind": "heading",
+      "start_line": 36,
+      "end_line": 36,
+      "raw": "## 취소와 진행 감시\n",
+      "level": 2,
+      "title": "취소와 진행 감시"
+    },
+    {
+      "id": "b000022",
+      "kind": "blank",
+      "start_line": 37,
+      "end_line": 37,
+      "raw": "\n"
+    },
+    {
+      "id": "b000023",
+      "kind": "paragraph",
+      "start_line": 38,
+      "end_line": 38,
+      "raw": "Core의 취소는 소유한 프로세스 트리를 종료하고 직접 자식을 회수한다. 기존 GUI의 PID 기반 신호 전송과 최대 1초 종료 대기를 제거했다. 이 경로의 생성기는 비공개 임시 파일에만 쓰며 최종 파일 공개는 별도 검증 작업이 담당한다. 임의의 다른 프로세스는 취소 대상에 포함하지 않는다.\n"
+    },
+    {
+      "id": "b000024",
       "kind": "blank",
       "start_line": 39,
       "end_line": 39,
       "raw": "\n"
     },
     {
+      "id": "b000025",
+      "kind": "heading",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "## 이미지 모델과 엔진 선택\n",
+      "level": 2,
+      "title": "이미지 모델과 엔진 선택"
+    },
+    {
+      "id": "b000026",
+      "kind": "blank",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "\n"
+    },
+    {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 40,
-      "end_line": 50,
-      "raw": "프롬프트, 네거티브 프롬프트, 크기, 스텝, 시드 및 지원되는 CFG는 전달하고 결과는 기존\n공개 경로에서 검증한다. MOSS는 가로·세로가 16의 배수여야 한다. 지원하지 않는 샘플러,\n적용된 제어·참조·LoRA 등은 무시하지 않고 오류에 나열한다. MOSS 파이프라인은 현재 공통\n중간 미리보기 콜백을 지원하지 않는다. 디노이징이 실제 한 단계를 완료하면 진행 단계와\n전체 단계를 표시하고 워커 진행 감시를 갱신한다. 워커가 실제 텐서 로딩 또는 양자화 순전파의\n완료 바이트를 보고하면 해당 진행량도 표시하고 감시를 갱신한다.\n워커가 없거나 필수 인코더·토크나이저·VAE가 없으면 해당 이유를 반환한다. Society에\nMOSS 인코더·설정·토크나이저 등록이 없으면 SDK의 검증된 로컬 카탈로그도 확인한다.\nSociety 리소스 카탈로그 자체가 없으면 빈 경로로 SDK 카탈로그를 가리지 않는다.\n등록된 Society 항목이 손상되거나 불완전하면 자동으로 대체하지 않는다. 헤더 인식은\n리소스 완비나 실제 생성 성공의 보증이 아니다.\n"
+      "start_line": 42,
+      "end_line": 42,
+      "raw": "Diffusers 워커의 `iild-dependency-progress-v1`은 실제로 새로 적재된 의존성 모듈 수가 증가한 경우에만 준비 진행으로 반영한다. 같은 값이나 감소한 값은 무진행 제한을 연장하지 않는다. 이 수치에는 전체 완료율을 가정하지 않으며, 작업이 바뀌면 이전 값을 지운다.\n"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 51,
-      "end_line": 51,
+      "start_line": 43,
+      "end_line": 43,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 52,
+      "start_line": 44,
       "end_line": 54,
-      "raw": "`Dreamscapes.ImageModelRouting`은 합성 체크포인트와 가짜 워커로 엔진 선택, 파라미터\n전달, 미지원 설정 및 비동기 검사 취소를 검증한다. 사전 학습 모델의 실제 생성이나\n이미지 품질 검사는 아니다.\n"
+      "raw": "MOSS 변환기, 텍스트 인코더 또는 VAE가 iiLocalDiffusion 단일 파일 패키지에 들어 있으면\n구성 요소별 원본을 해시 검증 후 Society의 비공개 지속 캐시에 준비하여 워커에 명시적으로 전달한다.\n패키지 내 모델을 네이티브 Stable Diffusion 엔진에 보내거나 패키지 전체를 변환기\n가중치로 오인하지 않는다. 구성 요소가 모호하거나 손상되면 사유를 반환한다.\n이전 FLUX.2 VAE 이름 규칙은 검증된 구성에 맞게 변환하며 텐서 데이터는 바꾸지 않는다.\n선택된 Society의 `.society-runtime/dreamscapes/iiLocalDiffusion/cache/image`가 이미지 워커의\n캐시이다. 생성 전에 현재 드라이브와 모델 영역의 신원을 확인하고 중간 경로의 심볼릭 링크와\n리디렉션을 거부한다. 작업별 출력·미리보기는 별도 비공개 디렉터리에 남으며 작업 종료 시\n이 디렉터리를 정리해도 캐시는 유지된다. 워커는 원본 신원과 캐시 내용을 검증하고 복원물을\n원자적으로 게시한다. 구성 요소 복원에는 지속 캐시의 추가 저장 공간이 필요하고, 취소 시\n진행 중인 복원 작업도 중단한다.\n"
     },
     {
       "id": "b000030",
@@ -244,66 +246,320 @@
       "id": "b000031",
       "kind": "paragraph",
       "start_line": 56,
-      "end_line": 56,
-      "raw": "진행 감시 타이머가 만료되면 GUI에서 기다리는 대신 네이티브 출력 확인을 요청한다. 먼저 도착한 출력이 전달된 다음 확인 이벤트를 처리한다. 진행이 갱신되었거나 작업이 바뀌었거나 공개·취소가 시작되었다면 이전 타이머의 판단을 버린다. 단순 heartbeat는 진행으로 간주하지 않는다.\n"
+      "end_line": 73,
+      "raw": "이미지 워커는 `--auto-q8`을 전달한다. Apple 기기에서 지원되는 통합 Krea 2\n체크포인트가 관측된 메모리 예산보다 크면 SDK가 위 지속 캐시에 Q8_0 혼합 정밀도 사본을 준비하고\n이 사본을 상주시킨다. 원본은 변경하지 않으며 다음 작업은 검증된 사본을 재사용한다.\n첫 변환은 추가 디스크 공간과 시간이 필요하고, 정밀도가 낮아져 같은 시드의 출력이\n원본과 달라질 수 있다. 모델 종류와 메모리 조건이 해당하지 않으면 원본을 사용한다.\n생성 보고서는 Q8 사용과 캐시 적중·준비 시간을 기록한다.\n워커가 보고한 실제 정밀도, 최초 준비의 캐시 적중 여부와 준비 시간은 최종 PNG의\n`Dreamscapes.Parameters` 생성 기록에도 보존한다. Q8을 사용한 결과의 `modelPrecision`은\n`q8_0_mixed`이며 VAE 등 일부 구성 요소는 더 높은 정밀도를 유지한다. 네이티브 워커의 `fixture.seed`와\n기존 최상위 `seed`는 실제 시드로 해석하며 두 값이 모두 있고 서로 다르면 게시하지 않는다.\nPOSIX의 파생 가중치와 캐시 메타데이터는 소유자 전용 권한으로 게시된다.\n캐시 파일은 숨김 이름으로 게시해 파일 제공자의 자동 미리보기 작업이 가중치 적재와\n다음 작업의 재사용에 영향을 주지 않게 한다.\n패키지에서 자동 검색한 워커는 실행 전 기능 파일의 `auto_q8` 계약을 확인한다.\n구버전 워커가 새 인자를 받지 못하면 SDK 워커 갱신 사유를 반환한다. 사용자가 명시적으로\n선택한 대체 워커는 해당 인자를 직접 지원해야 한다.\n빌드는 선택된 iiLocalDiffusion SDK의 헤더와 실행기를 사용해야 한다. 환경에 등록된\n이전 SDK 헤더가 우선되어 다른 버전의 라이브러리와 섞이지 않도록 한다.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 58,
-      "end_line": 58,
-      "raw": "워커가 종료된 뒤에도 확인 이벤트는 같은 출력 FIFO의 끝에 넣는다. 별도의 GUI 콜백으로 전달하면 64 KiB씩 나누어 전달하는 출력의 다음 차례를 추월할 수 있기 때문이다. 작업자가 아직 종료 중이어서 명령을 받지 못한 경우에는 GUI를 막지 않고 재요청한다. `terminalProbeFollowsAllBufferedOutput` 검사는 네이티브 종료까지 GUI 전달을 보류한 뒤 이 순서를 검사한다.\n"
+      "start_line": 75,
+      "end_line": 81,
+      "raw": "생성 큐는 SDK의 제한된 모델 헤더 검사를 화면 스레드 밖에서 수행한다. 같은 이름 공간의\nMOSS Image 텐서 서명과 부동소수점 또는 Comfy INT8 메타데이터가 감지되면\n네이티브 SD 엔진 대신 MOSS Diffusers 워커를 선택한다. 기존 네이티브 가중치 캐시는 워커\n시작 전에 비동기로 해제한다. 검사 중 취소는 결과가 돌아온 뒤 작업을 취소하며 엔진을\n시작하지 않는다. 화면 종료는 검사를 기다리지 않는다. 모르는 모델은 기존 선택 경로로\n넘기고, 직접 선택한 원본 파일은 변경하지 않는다. INT8 ConvRot 형식·스케일의 전체 검증은\n워커에서 수행한다.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 82,
+      "end_line": 82,
       "raw": "\n"
     },
     {
       "id": "b000035",
-      "kind": "heading",
-      "start_line": 60,
-      "end_line": 60,
-      "raw": "## 검증 범위\n",
-      "level": 2,
-      "title": "검증 범위"
+      "kind": "paragraph",
+      "start_line": 83,
+      "end_line": 93,
+      "raw": "프롬프트, 네거티브 프롬프트, 크기, 스텝, 시드 및 지원되는 CFG는 전달하고 결과는 기존\n공개 경로에서 검증한다. MOSS는 가로·세로가 16의 배수여야 한다. 지원하지 않는 샘플러,\n적용된 제어·참조·LoRA 등은 무시하지 않고 오류에 나열한다. MOSS 파이프라인은 현재 공통\n중간 미리보기 콜백을 지원하지 않는다. 디노이징이 실제 한 단계를 완료하면 진행 단계와\n전체 단계를 표시하고 워커 진행 감시를 갱신한다. 워커가 실제 텐서 로딩 또는 양자화 순전파의\n완료 바이트를 보고하면 해당 진행량도 표시하고 감시를 갱신한다.\n워커가 없거나 필수 인코더·토크나이저·VAE가 없으면 해당 이유를 반환한다. Society에\nMOSS 인코더·설정·토크나이저 등록이 없으면 SDK의 검증된 로컬 카탈로그도 확인한다.\nSociety 리소스 카탈로그 자체가 없으면 빈 경로로 SDK 카탈로그를 가리지 않는다.\n등록된 Society 항목이 손상되거나 불완전하면 자동으로 대체하지 않는다. 헤더 인식은\n리소스 완비나 실제 생성 성공의 보증이 아니다.\n"
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 94,
+      "end_line": 94,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 62,
-      "raw": "`Dreamscapes.GenerationProcess`는 문자열·환경·작업 디렉터리, 바이너리 입력과 반복 요청의 PID 재사용, 다량 출력 중 GUI 이벤트 처리, 비정상 종료의 마지막 출력, 즉시 취소·실행 실패, 소유한 하위 프로세스 회수, 관찰자에 의한 UI 삭제, 실제 컨트롤러 종료와 임시 파일 회수를 검사한다. 기존 `Dreamscapes.Generation` 및 `LocalSociety` 검사는 바꾸지 않고 함께 수행한다.\n"
+      "start_line": 95,
+      "end_line": 97,
+      "raw": "`Dreamscapes.ImageModelRouting`은 합성 체크포인트와 가짜 워커로 엔진 선택, 파라미터\n전달, 미지원 설정 및 비동기 검사 취소를 검증한다. 사전 학습 모델의 실제 생성이나\n이미지 품질 검사는 아니다.\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 98,
+      "end_line": 98,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 64,
-      "end_line": 64,
+      "start_line": 99,
+      "end_line": 99,
+      "raw": "진행 감시 타이머가 만료되면 GUI에서 기다리는 대신 네이티브 출력 확인을 요청한다. 먼저 도착한 출력이 전달된 다음 확인 이벤트를 처리한다. 진행이 갱신되었거나 작업이 바뀌었거나 공개·취소가 시작되었다면 이전 타이머의 판단을 버린다. 단순 heartbeat는 진행으로 간주하지 않는다.\n"
+    },
+    {
+      "id": "b000040",
+      "kind": "blank",
+      "start_line": 100,
+      "end_line": 100,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "paragraph",
+      "start_line": 101,
+      "end_line": 101,
+      "raw": "워커가 종료된 뒤에도 확인 이벤트는 같은 출력 FIFO의 끝에 넣는다. 별도의 GUI 콜백으로 전달하면 64 KiB씩 나누어 전달하는 출력의 다음 차례를 추월할 수 있기 때문이다. 작업자가 아직 종료 중이어서 명령을 받지 못한 경우에는 GUI를 막지 않고 재요청한다. `terminalProbeFollowsAllBufferedOutput` 검사는 네이티브 종료까지 GUI 전달을 보류한 뒤 이 순서를 검사한다.\n"
+    },
+    {
+      "id": "b000042",
+      "kind": "blank",
+      "start_line": 102,
+      "end_line": 102,
+      "raw": "\n"
+    },
+    {
+      "id": "b000043",
+      "kind": "heading",
+      "start_line": 103,
+      "end_line": 103,
+      "raw": "## 검증 범위\n",
+      "level": 2,
+      "title": "검증 범위"
+    },
+    {
+      "id": "b000044",
+      "kind": "blank",
+      "start_line": 104,
+      "end_line": 104,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "paragraph",
+      "start_line": 105,
+      "end_line": 105,
+      "raw": "`Dreamscapes.GenerationProcess`는 문자열·환경·작업 디렉터리, 바이너리 입력과 반복 요청의 PID 재사용, 다량 출력 중 GUI 이벤트 처리, 비정상 종료의 마지막 출력, 즉시 취소·실행 실패, 소유한 하위 프로세스 회수, 관찰자에 의한 UI 삭제, 실제 컨트롤러 종료와 임시 파일 회수를 검사한다. 기존 `Dreamscapes.Generation` 및 `LocalSociety` 검사는 바꾸지 않고 함께 수행한다.\n"
+    },
+    {
+      "id": "b000046",
+      "kind": "blank",
+      "start_line": 106,
+      "end_line": 106,
+      "raw": "\n"
+    },
+    {
+      "id": "b000047",
+      "kind": "paragraph",
+      "start_line": 107,
+      "end_line": 117,
+      "raw": "2026-12-15 Apple M1 Max 32 GiB에서 iisacc Standard Artwork Model의 APFS 복제본과\n빈 Q8 캐시를 사용해 네이티브 생성 큐 서비스, 실제 워커 전송 및 격리된 Society 영역\n게시를 화면 없이 실행했다. 1024×1024 한 장, 기본 확산 52단계와 고해상도 보정\n18단계, seed 1234, 기본 수정자 비활성 조건에서 프로세스 시작부터 게시 결과의 별도\n보존과 종료까지 `/usr/bin/time` 실제 시간은 57분 12.38초였다. Dreamscapes 빌드는\n시험 시작 시 같은 볼륨에서 병행했다. PNG는 RGB이며 `modelPrecision`은\n`q8_0_mixed`, 최초 `q8CacheHit`은 false, Q8 준비 시간은 약 718.89초였다.\n18,594,995,584바이트 사본은 다른 프로세스에서 캐시 적중을 확인했다. 기본 확산\n10단계 이후 20초 표본에서 해당 프로세스의 디스크 읽기·페이지인 증가가 없었다.\n이 측정은 특정 기기와 부하에 한정되며 GUI 조작, 설치본 갱신 또는 다른 기기에서의\n시간을 검증하지 않는다.\n"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 118,
+      "end_line": 118,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "paragraph",
+      "start_line": 119,
+      "end_line": 122,
+      "raw": "설치 앱에서 최초 Q8 변환을 포함한 별도 GUI 시험은 생성 버튼 직전부터 PNG 게시까지\n59분 54.553초였으며 완료 표시는 1시간 9.270초까지 확인됐다. 실제 완료 표시의 최초\n시각은 기록되지 않았으므로 1시간 이내 완료를 판정할 수 없다. 이 시험도 별도 소켓의\n수정된 Society 데몬을 사용했다. [측정 근거](../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/artwork-installed-app-20261215.evidence.json)를 보존한다.\n"
+    },
+    {
+      "id": "b000050",
+      "kind": "blank",
+      "start_line": 123,
+      "end_line": 123,
+      "raw": "\n"
+    },
+    {
+      "id": "b000051",
+      "kind": "paragraph",
+      "start_line": 124,
+      "end_line": 134,
+      "raw": "같은 기기에서 2026-12-15 설치된 Dreamscapes 0.3.5와 iiLocalDiffusion 0.6.3으로\n실제 화면의 Artwork 1024×1024 한 장을 다시 생성했다. 새 워커가 기존 Q8 캐시를\n다시 적재했으며 최초 변환 시간은 이 재사용 측정에 포함되지 않는다. 기본 확산\n52단계와 고해상도 보정 18단계를 마친 뒤, 생성 버튼을 누르기 직전부터 PNG 게시\n관찰까지 48분 2.041초, 완료 화면을 관찰하기까지 48분 14.937초였다. 후자는 실제\n완료 시각의 상한이다. PNG는 1024×1024 RGB이며 `q8CacheHit=true`,\n`modelPrecision=q8_0_mixed`로 기록됐다. 실제 계정의 서명된 체험 권한은 별도\n소켓의 수정된 Society 데몬으로 확인했다. 기존 개발 데몬이 사용된 일반 실행에서는\n앱이 다시 보기 전용으로 열렸다. 따라서 이 GUI 측정은\n기본 Society 경로의 정상 동작이나 최초 Q8 변환 포함 시간을 보증하지 않는다.\n[측정 원본과 범위](../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/artwork-installed-app-cache-recheck-20261215.evidence.json)를 보존했다.\n"
+    },
+    {
+      "id": "b000052",
+      "kind": "blank",
+      "start_line": 135,
+      "end_line": 135,
+      "raw": "\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "paragraph",
+      "start_line": 136,
+      "end_line": 143,
+      "raw": "이후 기본 Society 소켓에 연결한 설치 앱에서 같은 1024×1024 요청을 다시 실행했다.\n기존 Q8 사본을 새 워커에 적재한 시간을 포함해 PNG 게시 관찰까지 43분 35.509초,\n앱의 `Complete 1` 관찰까지 43분 45.147초였다. PNG는 RGB이며 Q8 캐시 적중이\n기록됐다. 기본 `1/52` 이후와 `47/52` 이전의 프로세스 읽기 표본 차이는\n344,064바이트, 보정 `1/18`과 `16/18` 관측에 가까운 표본 차이는 81,920바이트였다.\n운영체제의 스왑을 포함한 프로세스 자원 표본이며 파일별 연속 I/O 감사는 아니다.\n기본 Society 데몬은 당시 소스 빌드 개발본이었고 최초 Q8 변환 시간은 포함되지\n않았다. [측정 근거](../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/installed-default-broker-run-8kvuv7h3/summary.evidence.json)를 보존한다.\n"
+    },
+    {
+      "id": "b000054",
+      "kind": "blank",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "\n"
+    },
+    {
+      "id": "b000055",
+      "kind": "paragraph",
+      "start_line": 145,
+      "end_line": 147,
+      "raw": "설치 SDK의 별도 첫 단계 진단에서는 같은 Q8 파일의 익명 저장, Metal 확산 가중치\n매핑과 CPU 보관 텍스트 가중치의 Metal 전송을 관찰했다. 이 진단은 전체 생성이나\n앞선 시험의 메모리 증가 원인을 증명하지 않는다. [진단 근거](../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/q8-placement-first-step-ogijxs43/summary.evidence.json)를 보존한다.\n"
+    },
+    {
+      "id": "b000056",
+      "kind": "blank",
+      "start_line": 148,
+      "end_line": 148,
+      "raw": "\n"
+    },
+    {
+      "id": "b000057",
+      "kind": "paragraph",
+      "start_line": 149,
+      "end_line": 149,
       "raw": "닫기 시간 측정은 SIGTERM을 무시하는 격리된 프로세스를 대상으로 소멸자 시간과 이후 회수 시간을 분리한다. 이 결과는 전체 앱 종료 시간, 실제 모델 추론 속도 또는 화면 FPS를 뜻하지 않는다. 설치본 교체와 실행 중 앱 재시작은 별도 배포 증거가 있어야 확인된 것으로 취급한다.\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 150,
+      "end_line": 150,
+      "raw": "\n"
+    },
+    {
+      "id": "b000059",
+      "kind": "thematic_break",
+      "start_line": 151,
+      "end_line": 151,
+      "raw": "---\n"
+    },
+    {
+      "id": "b000060",
+      "kind": "paragraph",
+      "start_line": 152,
+      "end_line": 166,
+      "raw": "수정: Codex (GPT-6) · 2026-12-15 00:05 KST · Society 이미지 구성 요소의 지속 캐시 계약 기록\n수정: Codex (GPT-6) · 2026-12-15 02:41 KST · 이미지 워커의 메모리 기반 Q8 준비 계약 추가\n수정: Codex (GPT-6) · 2026-12-15 02:49 KST · Q8 캐시 접근 권한 기록\n수정: Codex (GPT-6) · 2026-12-15 02:57 KST · 워커의 자동 Q8 기능 호환성 확인 추가\n수정: Codex (GPT-6) · 2026-12-15 03:01 KST · 출력 이미지에 실제 정밀도와 시드 기록\n수정: Codex (GPT-6) · 2026-12-15 04:35 KST · Q8 캐시의 미리보기 제외 계약 기록\n수정: Codex (GPT-6) · 2026-12-15 06:48 KST · 혼합 정밀도의 PNG 기록 명확화\n수정: Codex (GPT-6) · 2026-12-15 07:45 KST · 빈 캐시의 실제 앱 큐·게시 성능 측정 기록\n수정: Codex (GPT-6) · 2026-12-15 10:31 KST · 네이티브 워커의 체크포인트 재읽기 금지 계약 추가\n수정: Codex (GPT-6) · 2026-12-15 10:58 KST · macOS 파일 접근 회귀 검사 기록\n수정: Codex (GPT-6) · 2026-12-15 12:02 KST · 설치 앱의 Q8 캐시 재사용 실측과 기본 인증 경로 한계 기록\n수정: Codex (GPT-6) · 2026-12-15 12:20 KST · 공유 Metal 원본 참조와 별도 복사 대조군 검사 기록\n수정: Codex (GPT-6) · 2026-12-15 12:45 KST · CPU 저장·Metal 계산의 재읽기 회귀 검사 기록\n수정: Codex (GPT-6) · 2026-12-15 12:53 KST · 최초 변환 GUI 관측 범위와 설치 SDK 배치 진단 기록\n수정: Codex (GPT-6) · 2026-12-15 13:46 KST · 기본 Society 연결의 설치 앱 실측과 단계별 읽기 표본 기록\n"
+    },
+    {
+      "id": "b000061",
+      "kind": "blank",
+      "start_line": 167,
+      "end_line": 167,
+      "raw": "\n"
+    },
+    {
+      "id": "b000062",
+      "kind": "heading",
+      "start_line": 168,
+      "end_line": 168,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000063",
+      "kind": "blank",
+      "start_line": 169,
+      "end_line": 169,
+      "raw": "\n"
+    },
+    {
+      "id": "b000064",
+      "kind": "list",
+      "start_line": 170,
+      "end_line": 184,
+      "raw": "- 변경: Codex | 2026-12-15T00:05:00+09:00 | 이미지 워커 캐시의 소유권, 검증 및 수명을 갱신한다.\n- 변경: Codex | 2026-12-15T02:41:29+09:00 | 자동 Q8의 조건, 원본 보존, 저장 공간 및 생성 기록을 명시한다.\n- 변경: Codex | 2026-12-15T02:49:12+09:00 | 파생 가중치와 메타데이터의 접근 권한을 명시한다.\n- 변경: Codex | 2026-12-15T02:57:09+09:00 | 이전 SDK 워커를 식별하는 기능 계약을 기록한다.\n- 변경: Codex | 2026-12-15T03:01:32+09:00 | 최종 PNG의 Q8 준비 내역과 네이티브 시드 보존 계약을 추가한다.\n- 변경: Codex | 2026-12-15T04:35:00+09:00 | Q8 캐시와 자동 미리보기 작업의 분리를 기록한다.\n- 변경: Codex | 2026-12-15T06:48:00+09:00 | Q8 변환 후 구성 요소별 정밀도 차이와 PNG 표기를 명확히 한다.\n- 변경: Codex | 2026-12-15T07:45:00+09:00 | 변환부터 게시까지의 실제 모델 측정과 적용 범위를 기록한다.\n- 변경: Codex | 2026-12-15T10:31:46+09:00 | 원본·Q8 상주, 재읽기 금지와 SDK 회귀 검사 경계를 추가한다.\n- 변경: Codex | 2026-12-15T10:58:01+09:00 | 반복 계산 중 체크포인트 접근을 감시하는 macOS 회귀 검사를 기록한다.\n- 변경: Codex | 2026-12-15T12:02:04+09:00 | 설치 앱의 1024×1024 완료 시각, 캐시 재사용 조건과 Society 기본 연결 제약을 기록한다.\n- 변경: Codex | 2026-12-15T12:20:00+09:00 | 공유 Metal의 합성 원본 직접 참조와 별도 GPU 복사 대조군 검사를 기록한다.\n- 변경: Codex | 2026-12-15T12:45:13+09:00 | CPU 저장과 Metal 계산의 퇴거, 재준비 및 파일 기반 대조군 검사를 기록한다.\n- 변경: Codex | 2026-12-15T12:53:38+09:00 | 최초 변환 포함 GUI 완료 관측 범위와 설치 SDK의 Q8 배치 진단을 기록한다.\n- 변경: Codex | 2026-12-15T13:46:43+09:00 | 기본 Society 연결의 1024×1024 완료 시각과 기본·보정 단계 읽기 표본을 기록한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T00:05:00+09:00 | 이미지 워커 캐시의 소유권, 검증 및 수명을 갱신한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T02:41:29+09:00 | 자동 Q8의 조건, 원본 보존, 저장 공간 및 생성 기록을 명시한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T02:49:12+09:00 | 파생 가중치와 메타데이터의 접근 권한을 명시한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T02:57:09+09:00 | 이전 SDK 워커를 식별하는 기능 계약을 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T03:01:32+09:00 | 최종 PNG의 Q8 준비 내역과 네이티브 시드 보존 계약을 추가한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T04:35:00+09:00 | Q8 캐시와 자동 미리보기 작업의 분리를 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T06:48:00+09:00 | Q8 변환 후 구성 요소별 정밀도 차이와 PNG 표기를 명확히 한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T07:45:00+09:00 | 변환부터 게시까지의 실제 모델 측정과 적용 범위를 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T10:31:46+09:00 | 원본·Q8 상주, 재읽기 금지와 SDK 회귀 검사 경계를 추가한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T10:58:01+09:00 | 반복 계산 중 체크포인트 접근을 감시하는 macOS 회귀 검사를 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T12:02:04+09:00 | 설치 앱의 1024×1024 완료 시각, 캐시 재사용 조건과 Society 기본 연결 제약을 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T12:20:00+09:00 | 공유 Metal의 합성 원본 직접 참조와 별도 GPU 복사 대조군 검사를 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T12:45:13+09:00 | CPU 저장과 Metal 계산의 퇴거, 재준비 및 파일 기반 대조군 검사를 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T12:53:38+09:00 | 최초 변환 포함 GUI 완료 관측 범위와 설치 SDK의 Q8 배치 진단을 기록한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T13:46:43+09:00 | 기본 Society 연결의 1024×1024 완료 시각과 기본·보정 단계 읽기 표본을 기록한다.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -319,131 +575,260 @@
       "block_id": "b000005",
       "parent_id": "b000001",
       "level": 2,
-      "title": "작업자 경계",
-      "anchor": "작업자-경계",
+      "title": "체크포인트 재읽기 회귀 방지",
+      "anchor": "체크포인트-재읽기-회귀-방지",
       "start_line": 5
     },
     {
-      "block_id": "b000015",
+      "block_id": "b000011",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작업자 경계",
+      "anchor": "작업자-경계",
+      "start_line": 26
+    },
+    {
+      "block_id": "b000021",
       "parent_id": "b000001",
       "level": 2,
       "title": "취소와 진행 감시",
       "anchor": "취소와-진행-감시",
-      "start_line": 15
+      "start_line": 36
     },
     {
-      "block_id": "b000019",
+      "block_id": "b000025",
       "parent_id": "b000001",
       "level": 2,
       "title": "이미지 모델과 엔진 선택",
       "anchor": "이미지-모델과-엔진-선택",
-      "start_line": 19
+      "start_line": 40
     },
     {
-      "block_id": "b000035",
+      "block_id": "b000043",
       "parent_id": "b000001",
       "level": 2,
       "title": "검증 범위",
       "anchor": "검증-범위",
-      "start_line": 60
+      "start_line": 103
+    },
+    {
+      "block_id": "b000062",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 168
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000007",
-        "line": 7,
-        "text": "프로세스 시작, 비동기 파이프 읽기·부분 쓰기, 실행 상태 확인, 취소 및 소유한 하위 프로세스 회수는 전용 네이티브 작업자에서 수행한다. 프로그램과 인자는 개별 문자열로 전달하며 셸을 통하지 않는다. 환경 변경은 Core의 `EnvironmentPatch`로 적용한다. 플랫폼의 프로세스 지원 여부는 SDK의 capability 계약을 따른다.",
+        "line": 9,
+        "text": "파일을 다시 읽는 경로로 전환해서는 안 된다. 준비 결과가 상주 저장을 확인하지",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 10,
+        "text": "못하거나 메모리 적재가 실패하면 생성은 실패해야 한다. 새 모델 선택, 명시적",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 23,
+        "text": "[iiLocalDiffusion 네이티브 이미지 계약](../../../SDK/iiLocalDiffusion/docs/native-image-generation.md#체크포인트-반복-읽기-금지-계약)을 따른다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 24,
+        "text": "이 검사는 실제 대형 모델의 추론 시간이나 운영체제 스왑 부재를 보증하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000013",
-        "line": 13,
+        "line": 28,
+        "text": "프로세스 시작, 비동기 파이프 읽기·부분 쓰기, 실행 상태 확인, 취소 및 소유한 하위 프로세스 회수는 전용 네이티브 작업자에서 수행한다. 프로그램과 인자는 개별 문자열로 전달하며 셸을 통하지 않는다. 환경 변경은 Core의 `EnvironmentPatch`로 적용한다. 플랫폼의 프로세스 지원 여부는 SDK의 capability 계약을 따른다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000019",
+        "line": 34,
         "text": "작업별 입출력·프리뷰 디렉터리와 워커 실행 디렉터리는 공유 수명으로 붙인다. 유효한 결과를 받은 뒤 작업 입력 수명을 해제하며, 취소 또는 화면 제거 시에는 Core가 프로세스를 회수할 때까지 유지한다. 완료 상태는 기존 비동기 파일 정리가 끝난 뒤에 공개한다. 화면 소멸자는 프로세스 종료를 기다리지 않으며 작업자의 수명은 UI 객체에 의존하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000017",
-        "line": 17,
+        "block_id": "b000023",
+        "line": 38,
         "text": "Core의 취소는 소유한 프로세스 트리를 종료하고 직접 자식을 회수한다. 기존 GUI의 PID 기반 신호 전송과 최대 1초 종료 대기를 제거했다. 이 경로의 생성기는 비공개 임시 파일에만 쓰며 최종 파일 공개는 별도 검증 작업이 담당한다. 임의의 다른 프로세스는 취소 대상에 포함하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000021",
-        "line": 21,
+        "block_id": "b000027",
+        "line": 42,
         "text": "Diffusers 워커의 `iild-dependency-progress-v1`은 실제로 새로 적재된 의존성 모듈 수가 증가한 경우에만 준비 진행으로 반영한다. 같은 값이나 감소한 값은 무진행 제한을 연장하지 않는다. 이 수치에는 전체 완료율을 가정하지 않으며, 작업이 바뀌면 이전 값을 지운다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000023",
-        "line": 26,
+        "block_id": "b000029",
+        "line": 47,
         "text": "가중치로 오인하지 않는다. 구성 요소가 모호하거나 손상되면 사유를 반환한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000023",
-        "line": 29,
-        "text": "빌드는 선택된 iiLocalDiffusion SDK의 헤더와 실행기를 사용해야 한다. 환경에 등록된",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000025",
-        "line": 36,
-        "text": "시작하지 않는다. 화면 종료는 검사를 기다리지 않는다. 모르는 모델은 기존 선택 경로로",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000025",
-        "line": 37,
-        "text": "넘기고, 직접 선택한 원본 파일은 변경하지 않는다. INT8 ConvRot 형식·스케일의 전체 검증은",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000027",
-        "line": 43,
-        "text": "중간 미리보기 콜백을 지원하지 않는다. 디노이징이 실제 한 단계를 완료하면 진행 단계와",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000027",
-        "line": 46,
-        "text": "워커가 없거나 필수 인코더·토크나이저·VAE가 없으면 해당 이유를 반환한다. Society에",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
-        "block_id": "b000027",
-        "line": 49,
-        "text": "등록된 Society 항목이 손상되거나 불완전하면 자동으로 대체하지 않는다. 헤더 인식은",
+        "block_id": "b000031",
+        "line": 65,
+        "text": "기존 최상위 `seed`는 실제 시드로 해석하며 두 값이 모두 있고 서로 다르면 게시하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000031",
-        "line": 56,
-        "text": "진행 감시 타이머가 만료되면 GUI에서 기다리는 대신 네이티브 출력 확인을 요청한다. 먼저 도착한 출력이 전달된 다음 확인 이벤트를 처리한다. 진행이 갱신되었거나 작업이 바뀌었거나 공개·취소가 시작되었다면 이전 타이머의 판단을 버린다. 단순 heartbeat는 진행으로 간주하지 않는다.",
+        "line": 71,
+        "text": "선택한 대체 워커는 해당 인자를 직접 지원해야 한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 72,
+        "text": "빌드는 선택된 iiLocalDiffusion SDK의 헤더와 실행기를 사용해야 한다. 환경에 등록된",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 79,
+        "text": "시작하지 않는다. 화면 종료는 검사를 기다리지 않는다. 모르는 모델은 기존 선택 경로로",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 80,
+        "text": "넘기고, 직접 선택한 원본 파일은 변경하지 않는다. INT8 ConvRot 형식·스케일의 전체 검증은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 86,
+        "text": "중간 미리보기 콜백을 지원하지 않는다. 디노이징이 실제 한 단계를 완료하면 진행 단계와",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 89,
+        "text": "워커가 없거나 필수 인코더·토크나이저·VAE가 없으면 해당 이유를 반환한다. Society에",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 92,
+        "text": "등록된 Society 항목이 손상되거나 불완전하면 자동으로 대체하지 않는다. 헤더 인식은",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000039",
-        "line": 64,
+        "line": 99,
+        "text": "진행 감시 타이머가 만료되면 GUI에서 기다리는 대신 네이티브 출력 확인을 요청한다. 먼저 도착한 출력이 전달된 다음 확인 이벤트를 처리한다. 진행이 갱신되었거나 작업이 바뀌었거나 공개·취소가 시작되었다면 이전 타이머의 판단을 버린다. 단순 heartbeat는 진행으로 간주하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000047",
+        "line": 117,
+        "text": "시간을 검증하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000051",
+        "line": 133,
+        "text": "기본 Society 경로의 정상 동작이나 최초 Q8 변환 포함 시간을 보증하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000055",
+        "line": 147,
+        "text": "앞선 시험의 메모리 증가 원인을 증명하지 않는다. [진단 근거](../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/q8-placement-first-step-ogijxs43/summary.evidence.json)를 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 149,
         "text": "닫기 시간 측정은 SIGTERM을 무시하는 격리된 프로세스를 대상으로 소멸자 시간과 이후 회수 시간을 분리한다. 이 결과는 전체 앱 종료 시간, 실제 모델 추론 속도 또는 화면 FPS를 뜻하지 않는다. 설치본 교체와 실행 중 앱 재시작은 별도 배포 증거가 있어야 확인된 것으로 취급한다.",
         "basis": "lexical_match",
         "context": "paragraph"
+      },
+      {
+        "block_id": "b000060",
+        "line": 160,
+        "text": "수정: Codex (GPT-6) · 2026-12-15 10:31 KST · 네이티브 워커의 체크포인트 재읽기 금지 계약 추가",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000064",
+        "line": 178,
+        "text": "- 변경: Codex | 2026-12-15T10:31:46+09:00 | 원본·Q8 상주, 재읽기 금지와 SDK 회귀 검사 경계를 추가한다.",
+        "basis": "lexical_match",
+        "context": "list"
       }
     ],
     "commands": [],
-    "links": [],
+    "links": [
+      {
+        "block_id": "b000009",
+        "label": "iiLocalDiffusion 네이티브 이미지 계약",
+        "target": "../../../SDK/iiLocalDiffusion/docs/native-image-generation.md#체크포인트-반복-읽기-금지-계약",
+        "kind": "relative",
+        "line": 23
+      },
+      {
+        "block_id": "b000049",
+        "label": "측정 근거",
+        "target": "../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/artwork-installed-app-20261215.evidence.json",
+        "kind": "relative",
+        "line": 122
+      },
+      {
+        "block_id": "b000051",
+        "label": "측정 원본과 범위",
+        "target": "../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/artwork-installed-app-cache-recheck-20261215.evidence.json",
+        "kind": "relative",
+        "line": 134
+      },
+      {
+        "block_id": "b000053",
+        "label": "측정 근거",
+        "target": "../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/installed-default-broker-run-8kvuv7h3/summary.evidence.json",
+        "kind": "relative",
+        "line": 143
+      },
+      {
+        "block_id": "b000055",
+        "label": "진단 근거",
+        "target": "../../../SDK/iiLocalDiffusion/resources/outputs/verification/diffusion-performance-20261214/q8-placement-first-step-ogijxs43/summary.evidence.json",
+        "kind": "relative",
+        "line": 147
+      }
+    ],
     "tables": []
   },
   "provenance": {

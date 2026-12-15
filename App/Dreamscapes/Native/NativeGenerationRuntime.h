@@ -11,6 +11,11 @@ struct GenerationWorkerPaths final {
     bool windows=false;
     std::filesystem::path configuredExecutable;
     bool requireConfiguredExecutable=true;
+    // Automatic package discovery must identify a worker that accepts long
+    // video requests. An explicit user-selected executable remains authoritative.
+    bool requireLongVideo=false;
+    // The selected worker must accept the image queue's automatic Q8 option.
+    bool requireAutoQ8=false;
 };
 // Performs filesystem checks only; call from a worker, not the GUI thread.
 [[nodiscard]] ii::core::Result<std::vector<std::string>> findGenerationWorker(const GenerationWorkerPaths &);

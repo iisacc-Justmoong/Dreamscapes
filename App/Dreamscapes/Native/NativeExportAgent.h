@@ -40,7 +40,7 @@ struct ExportAgentResult final {
 // Execute a validated request on an immutable snapshot. The caller owns the
 // authorization decision, cancellation flag and supplied destination path.
 [[nodiscard]] ExportAgentResult executeExportSnapshot(const ExportAgentRequest &,
-    const iiSharedCanvas::Document &,const std::shared_ptr<std::atomic_bool> &);
+    const iiSharedCanvas::Document &,const std::shared_ptr<std::atomic_bool> &,const DocumentMediaRead &media = {});
 // Produce the same structured failure for CLI, MCP and live IPC clients.
 [[nodiscard]] ExportAgentResult exportAgentFailure(std::string,std::vector<std::string> written={});
 

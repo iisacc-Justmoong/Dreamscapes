@@ -143,15 +143,37 @@ int main(){
                   "Generated media did not become an editable artboard layer");
             if(video){
                 const auto *layer=std::get_if<VideoLayer>(&document->layers.front());
-                check(layer && document->timeline.frameCount>=2 && resolveVideoFrameAt(*document,*layer,0) &&
-                      resolveVideoFrameAt(*document,*layer,1),"Generated video did not reach the editor timeline");
-                const auto first=renderArtboard(*document,0,document->artboards.front().id);
-                const auto last=renderArtboard(*document,document->timeline.frameCount-1,document->artboards.front().id);
+                const auto *source=layer?std::get_if<StaticSource>(&layer->source):nullptr;
+                const auto *asset=source?findVideoAsset(*document,source->assetId):nullptr;
+                check(layer && asset && document->timeline.frameCount>=2,"Generated video did not reach the editor timeline");
+                auto render=[&](FrameIndex frame) {
+                    if (!asset->encoded) {
+                        check(resolveVideoFrameAt(*document,*layer,frame),"Legacy video frame is unavailable");
+                        return renderArtboard(*document,frame,document->artboards.front().id);
+                    }
+                    auto decoded=resolveDocumentVideo(*document,frame,shell->documentSession()->media());
+                    check(decoded.error.empty() && decoded.frames.size()==1,"Embedded video frame is unavailable");
+                    std::vector<FrameBitmapOverlay> overlays;
+                    for (const auto &value:decoded.frames)
+                        overlays.push_back({value.assetId,{},value.layerId,FrameResolvedVideo{value.sourceFrame,&value.pixels}});
+                    const auto &board=document->artboards.front();
+                    return renderArtboardRegion(*document,frame,board.id,board.region,board.region.extent,
+                                                RasterSampling::Nearest,overlays);
+                };
+                const auto first=render(0);
+                const auto last=render(document->timeline.frameCount-1);
                 check(first.ok() && last.ok() && !first.pixels.pixels.empty() && !last.pixels.pixels.empty() &&
                       first.pixels.pixels.front()!=last.pixels.pixels.front(),
                       "Generated video frames did not reach the editor renderer");
+                if (asset->encoded) {
+                    const auto savedPath=temporary.path()/"flow-video.iisc";
+                    const auto saved=createCanvasFile(savedPath,*document,shell->documentSession()->media());
+                    const auto reopened=openCanvasFile(savedPath);
+                    check(saved && reopened && resolveDocumentVideo(reopened->document,1,reopened->media).error.empty(),
+                          "Embedded video editor document could not be saved and reopened");
+                } else check(encodeIisc(*document).ok(),"Generated editor document cannot be saved");
             }else check(std::get_if<StaticBitmapLayer>(&document->layers.front()),"Generated image did not become a bitmap layer");
-            check(encodeIisc(*document).ok(),"Generated editor document cannot be saved");
+            if (!video) check(encodeIisc(*document).ok(),"Generated editor document cannot be saved");
             good(shell->documentSession()->selectLayer(layerProperties(document->layers.front()).id));
             good(shell->documentSession()->setLayerOpacity(layerProperties(document->layers.front()).id,0.5));
             check(layerProperties(shell->documentSession()->snapshot()->layers.front()).opacity==0.5,

@@ -86,6 +86,11 @@ int main() {
         check(!model->dispatch(HomeComposerCommandKind::chooseAttachments),"unavailable attachment picker accepted a command");
         bool opened=false,video=false;
         draft->setAdvancedHandler([&](bool isVideo) -> ii::core::Result<void> {opened=true; video=isVideo; return {};});
+        const auto durationBefore=model->snapshot.get().videoDuration;
+        good(model->dispatch(HomeComposerCommandKind::chooseDuration,"custom"));
+        check(opened && video && model->snapshot.get().videoDuration==durationBefore,
+              "Custom video duration did not open the existing advanced input without changing the quick preset");
+        opened=false;video=false;
         good(model->dispatch(HomeComposerCommandKind::advanced));
         check(opened && video,"Advanced did not use the current media type");
         good(model->dispatch(HomeComposerCommandKind::randomSeed));

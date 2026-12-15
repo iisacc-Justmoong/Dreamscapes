@@ -119,6 +119,10 @@ int main() {
               "Home video settings did not reach Advanced");
         video->setSubmitHandler([](vm::Value){return ii::core::Result<void>{};});
         check(video->canGenerate.get(),"valid video draft did not enable generation");
+        good(video->edit("duration","3600"));
+        check(video->canGenerate.get() && vm::number(vm::get(video->parameters(),"duration"))==3600,
+              "Advanced video rejected a duration longer than the Home presets");
+        good(video->edit("duration","3"));
         good(video->select("camera1","pan-left"));good(video->select("camera2","pan-right"));
         check(!video->canGenerate.get() && video->validationStatus.get().find("camera")!=std::string::npos,
               "conflicting video camera motions remained submittable");

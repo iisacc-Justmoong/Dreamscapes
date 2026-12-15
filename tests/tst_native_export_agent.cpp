@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <expected>
 #include <filesystem>
 #include <future>
 #include <iostream>
@@ -27,7 +28,9 @@ using Array=Value::Array;
 namespace {
 void check(bool ok,const char *message) {if (!ok) throw std::runtime_error(message);}
 void good(ii::core::Result<void> value) {if (!value) throw std::runtime_error(value.error().message);}
-template<class T>T take(ii::core::Result<T> value) {if (!value) throw std::runtime_error(value.error().message);return std::move(*value);}
+template<class T,class E>T take(std::expected<T,E> value) {
+    if (!value) throw std::runtime_error(std::string(value.error().message));return std::move(*value);
+}
 std::string json(const Value &value) {auto output=ii::json::stringify(value);if (!output) throw std::runtime_error(output.error().message);return *output;}
 Value parse(std::string_view source) {auto value=ii::json::parse(source);if (!value) throw std::runtime_error(value.error().message);return std::move(*value);}
 const Value &get(const Value &value,std::string_view key) {auto field=value.find(key);if (!field) throw std::runtime_error("Missing JSON field");return field->get();}

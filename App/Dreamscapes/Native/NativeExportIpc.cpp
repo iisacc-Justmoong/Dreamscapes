@@ -97,7 +97,8 @@ void ExportAgentLiveServer::State::Peer::receive() {
         requested=true;
         if (end+1!=input.size()) {state->finish(id,exportAgentFailure("Invalid local export request"));return;}
         auto parsed=ii::json::parse(std::string_view(input).substr(0,end),{.input_bytes=messageLimit,.string_bytes=messageLimit});
-        const auto object=parsed?parsed->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ErrorCode::invalid_argument,"Invalid request")};
+        if (!parsed) {state->finish(id,exportAgentFailure("Invalid local export request"));return;}
+        const auto object=parsed->get<Object>();
         if (!object || object->get().size()!=3) {state->finish(id,exportAgentFailure("Invalid local export request"));return;}
         const auto credential=text(object->get(),"token"),tool=text(object->get(),"tool");
         const auto *arguments=field(object->get(),"arguments");
@@ -121,10 +122,11 @@ void ExportAgentLiveServer::State::Peer::receive() {
             state->finish(id,exportAgentFailure(valid.error().message));return;
         }
         canceled=std::make_shared<std::atomic_bool>(false);auto flag=canceled;
+        auto media=state->document->media();
         const auto weak=owner;const auto key=id;auto sender=state->sender;
-        const bool accepted=state->submit([weak,key,sender,snapshot=std::move(snapshot),request=std::move(*request),flag]() mutable {
+        const bool accepted=state->submit([weak,key,sender,snapshot=std::move(snapshot),request=std::move(*request),flag,media=std::move(media)]() mutable {
             ExportAgentResult result;
-            try {result=executeExportSnapshot(request,*snapshot,flag);}
+            try {result=executeExportSnapshot(request,*snapshot,flag,media);}
             catch (...) {result=exportAgentFailure("Current editor export worker failed");}
             (void)sender.post([weak,key,result=std::move(result)]() mutable {if (auto active=weak.lock()) active->finish(key,result);});
         });
@@ -178,8 +180,11 @@ ExportAgentResult callCurrentExportAgent(std::string_view tool,const Value &argu
             received+=bytes;const auto end=received.find('\n');if (end==std::string::npos) return;
             if (end+1!=received.size()) {result=exportAgentFailure("Invalid current editor response");return;}
             auto parsed=ii::json::parse(std::string_view(received).substr(0,end),{.input_bytes=messageLimit,.string_bytes=messageLimit});
-            const auto object=parsed?parsed->get<Object>():ii::core::Result<std::reference_wrapper<const Object>>{ii::core::fail(ErrorCode::invalid_argument,"Invalid response")};
-            const auto *ok=object?field(object->get(),"ok"):nullptr;const auto flag=ok?ok->get<bool>():ii::core::Result<std::reference_wrapper<const bool>>{ii::core::fail(ErrorCode::invalid_argument,"Invalid response")};
+            if (!parsed) {result=exportAgentFailure("Invalid current editor response");return;}
+            const auto object=parsed->get<Object>();
+            const auto *ok=object?field(object->get(),"ok"):nullptr;
+            if (!ok) {result=exportAgentFailure("Invalid current editor response");return;}
+            const auto flag=ok->get<bool>();
             if (!flag) result=exportAgentFailure("Invalid current editor response");
             else result=ExportAgentResult{flag->get(),std::move(*parsed)};
         };

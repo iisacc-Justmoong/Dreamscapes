@@ -17,7 +17,8 @@ class CanvasFileModel final : public std::enable_shared_from_this<CanvasFileMode
     /// Prepares a referenced file on the file worker before opening its bytes.
     /// The returned local path must match the captured path.
     using Resolve=std::function<ii::core::Result<std::filesystem::path>(std::stop_token)>;
-    static std::shared_ptr<CanvasFileModel> create(std::shared_ptr<DocumentSession>,ii::runtime::EventLoop &,Submit);
+    static std::shared_ptr<CanvasFileModel> create(std::shared_ptr<DocumentSession>,ii::runtime::EventLoop &,Submit,
+        std::filesystem::path stagingRoot={});
     ~CanvasFileModel();
     [[nodiscard]] ii::core::Result<void> open(std::filesystem::path,Resolve resolve={});
     // Open a reviewed generated video as a new unsaved editor document. The
@@ -43,7 +44,7 @@ class CanvasFileModel final : public std::enable_shared_from_this<CanvasFileMode
   private:
     struct Bridge;
     struct Request;
-    CanvasFileModel(std::shared_ptr<DocumentSession>,ii::runtime::EventLoop::Sender,Submit);
+    CanvasFileModel(std::shared_ptr<DocumentSession>,ii::runtime::EventLoop::Sender,Submit,std::filesystem::path);
     void start();
     [[nodiscard]] ii::core::Result<void> submit(Request);
     [[nodiscard]] ii::core::Result<void> writable() const;
@@ -53,6 +54,7 @@ class CanvasFileModel final : public std::enable_shared_from_this<CanvasFileMode
     std::shared_ptr<DocumentSession> document_;
     ii::runtime::EventLoop::Sender sender_;
     Submit submit_;
+    std::filesystem::path stagingRoot_;
     std::shared_ptr<Bridge> bridge_;
     ii::runtime::TaskToken wake_;
     ii::core::ObservableSubscription identityObserver_,dirtyObserver_,documentObserver_,accessObserver_;

@@ -218,8 +218,10 @@ Values contents(const Document &doc,const native::DocumentSession &session) {
     out["Derived.bitmapPixelModel"]="8-bit channels · ARGB32";
     out["VideoAsset.id"]=records(videos,[](const auto *video){return recorded(video->id);});
     out["VideoAsset.frameRate.numerator/denominator"]=records(videos,[](const auto *video){return recorded(video->id)+" · "+rate(video->frameRate);});
-    out["VideoAsset.frames.count"]=records(videos,[](const auto *video){return recorded(video->id)+" · "+number(video->frames.size());});
-    out["VideoAsset.frames[].width/height"]=records(videos,[](const auto *video){return recorded(video->id)+"\n"+records(video->frames,[](const auto &frame){return dimensions(frame.width,frame.height);});});
+    out["VideoAsset.frames.count"]=records(videos,[](const auto *video){return recorded(video->id)+" · "+number(video->encoded?video->encoded->frameCount:video->frames.size());});
+    out["VideoAsset.frames[].width/height"]=records(videos,[](const auto *video){return recorded(video->id)+"\n"+
+        (video->encoded?dimensions(video->encoded->extent.width,video->encoded->extent.height):
+         records(video->frames,[](const auto &frame){return dimensions(frame.width,frame.height);}));});
     out["VideoPlayback.sourceInFrame"]=records(videoLayers,[](const auto *video){return recorded(video->properties.id)+" · "+number(video->playback.sourceInFrame);});
     out["VideoPlayback.sourceOutFrame"]=records(videoLayers,[](const auto *video){return recorded(video->properties.id)+" · "+(video->playback.sourceOutFrame?number(*video->playback.sourceOutFrame)+" (exclusive)":"Asset end");});
     out["VideoPlayback.endBehavior"]=records(videoLayers,[](const auto *video){return recorded(video->properties.id)+" · "+(video->playback.endBehavior==VideoEndBehavior::Hold?"Hold":"Transparent");});
@@ -227,8 +229,10 @@ Values contents(const Document &doc,const native::DocumentSession &session) {
         const auto &p=layerProperties(layer);return recorded(p.id)+" · "+(p.frameRange?number(p.frameRange->firstFrame)+" — "+number(p.frameRange->lastFrame)+" (inclusive)":"Entire timeline");});
 #define AUDIO(member, expression) out["AudioAsset." member]=records(doc.audioAssets,[](const auto &asset){return expression;})
     AUDIO("id",recorded(asset.id));AUDIO("sampleRate",recorded(asset.id)+" · "+number(asset.sampleRate)+" Hz");
-    AUDIO("channelCount",recorded(asset.id)+" · "+number(asset.channelCount));AUDIO("samples.count",recorded(asset.id)+" · "+number(asset.samples.size()));
-    AUDIO("derivedDuration",recorded(asset.id)+" · "+(asset.sampleRate && asset.channelCount?number(double(asset.samples.size())/asset.sampleRate/asset.channelCount)+" s":"Unavailable"));
+    AUDIO("channelCount",recorded(asset.id)+" · "+number(asset.channelCount));
+    AUDIO("samples.count",recorded(asset.id)+" · "+number(asset.encoded?double(asset.encoded->sampleFrames)*asset.channelCount:double(asset.samples.size())));
+    AUDIO("derivedDuration",recorded(asset.id)+" · "+(asset.sampleRate && asset.channelCount?
+        number(asset.encoded?double(asset.encoded->sampleFrames)/asset.sampleRate:double(asset.samples.size())/asset.sampleRate/asset.channelCount)+" s":"Unavailable"));
 #undef AUDIO
 #define TRACK(member, format) out["AudioTrackLayer." #member]=records(doc.audioTracks,[](const auto &track){return format(track.member);})
     TRACK(id,recorded);TRACK(name,recorded);TRACK(muted,yes);

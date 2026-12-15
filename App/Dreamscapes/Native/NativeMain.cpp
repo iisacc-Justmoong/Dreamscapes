@@ -23,6 +23,7 @@
 #endif
 #ifdef DREAMSCAPES_NATIVE_REVIEW_IMAGES
 #include "NativeFileImages.h"
+#include "NativeCanvasFiles.h"
 #endif
 #include <iiSocietyHelper>
 #include <iiSDKCore>
@@ -338,7 +339,7 @@ int main(int argc,char **argv) {
         if (auto registered=registerShellShutdown(*resources,shell); !registered)
             return std::unexpected(registered.error());
 #ifdef DREAMSCAPES_NATIVE_REVIEW_IMAGES
-        shell->setReviewImageResolver(std::make_shared<NativeFileImages>(loop,resources->runtime->workers()));
+        shell->setReviewImageResolver(std::make_shared<NativeFileImages>(loop,resources->runtime->workers(),previewCanvasFile));
 #endif
         if (auto connected=shell->connectFrameRenderer(loop,std::make_shared<dreamscapes::editor::RuntimeFrameExecutor>(resources->runtime->workers())); !connected)
             return std::unexpected(connected.error());
@@ -402,6 +403,7 @@ int main(int argc,char **argv) {
             GenerationWorkerPaths paths;
             paths.explicitExecutable=environmentPath("IILD_GENERATOR_EXECUTABLE");
             paths.python=environmentPath("IILD_PYTHON_EXECUTABLE");
+            paths.requireAutoQ8=true;
 #ifdef DREAMSCAPES_DIFFUSION_EXECUTABLE
             const auto configuredWorker=ii::core::path_from_utf8(DREAMSCAPES_DIFFUSION_EXECUTABLE);
             paths.configuredExecutable=configuredWorker?configuredWorker->lexically_normal():
@@ -409,6 +411,7 @@ int main(int argc,char **argv) {
 #endif
 #ifdef DREAMSCAPES_DIFFUSION_PACKAGE_WORKER
             paths.requireConfiguredExecutable=false;
+            paths.requireLongVideo=true;
 #endif
             auto home=environmentPath("HOME");
 #if defined(_WIN32)

@@ -1,5 +1,6 @@
 #pragma once
 #include "NativeTimelinePlayback.h"
+#include "Dreamscapes/Native/NativeDocumentMedia.h"
 #include <iiSDKCore>
 #include <chrono>
 #include <functional>
@@ -15,13 +16,14 @@ struct TimelineAudioRequest final {
     std::shared_ptr<const iiSharedCanvas::Document> document;
     iiSharedCanvas::FrameIndex firstFrame=0;
     ii::runtime::Clock::time_point origin;
+    native::DocumentMediaRead media;
 };
 
 // A bounded mixer borrows one immutable IISC snapshot for its lifetime.
 class TimelineAudioMixer final {
   public:
     [[nodiscard]] static ii::core::Result<TimelineAudioMixer> create(std::shared_ptr<const iiSharedCanvas::Document>,
-                                                                    iiSharedCanvas::FrameIndex);
+        iiSharedCanvas::FrameIndex,native::DocumentMediaRead={},std::function<bool()> cancelled={});
     [[nodiscard]] ii::core::Result<void> mix(std::uint64_t firstSampleFrame,std::span<float> interleavedStereo) const;
     [[nodiscard]] std::uint64_t frameCount() const noexcept {return frameCount_;}
     [[nodiscard]] bool hasContent() const noexcept {return !spans_.empty();}
@@ -32,6 +34,8 @@ class TimelineAudioMixer final {
         long double clipStart=0,gain=1;
     };
     std::shared_ptr<const iiSharedCanvas::Document> document_;
+    native::DocumentMediaRead media_;
+    std::function<bool()> cancelled_;
     std::vector<Span> spans_;
     std::uint64_t frameCount_=0;
     long double startSeconds_=0;

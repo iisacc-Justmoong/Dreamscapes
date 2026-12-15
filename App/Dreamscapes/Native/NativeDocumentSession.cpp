@@ -7,6 +7,7 @@
 #include <limits>
 #include <map>
 #include <numbers>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -79,10 +80,16 @@ ii::core::Result<void> DocumentSession::detachForEdit(bool visual) {
     } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot detach the document for editing",std::current_exception());}
     return {};
 }
-ii::core::Result<void> DocumentSession::attach(iiSharedCanvas::Document document,std::string name,bool isNew) {
+ii::core::Result<void> DocumentSession::attach(iiSharedCanvas::Document document,std::string name,bool isNew,
+    DocumentMediaRead media) {
     if (auto valid=writable(); !valid) return valid;
     if (name.empty() || !iiSharedCanvas::validate(document).ok())
         return ii::core::fail(ErrorCode::invalid_argument,"Invalid canvas document");
+    const bool requiresMedia=std::ranges::any_of(document.assets,[](const auto &asset) {
+        const auto *video=std::get_if<iiSharedCanvas::VideoAsset>(&asset);return video && video->encoded.has_value();
+    }) || std::ranges::any_of(document.audioAssets,[](const auto &audio){return audio.encoded.has_value();});
+    if (requiresMedia && !media)
+        return ii::core::fail(ErrorCode::invalid_argument,"Document media access is unavailable");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() ||
         visualRevision.get()==std::numeric_limits<std::uint64_t>::max() ||
         documentGeneration.get()==std::numeric_limits<std::uint64_t>::max())
@@ -95,7 +102,7 @@ ii::core::Result<void> DocumentSession::attach(iiSharedCanvas::Document document
     const auto frames=document.timeline.frameCount;
     try {document_=std::make_shared<iiSharedCanvas::Document>(std::move(document));}
     catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot attach canvas document",std::current_exception());}
-    resetHistory(isNew);
+    media_=std::move(media);resetHistory(isNew);
     selectedLayerGeneration_=0;
     (void)documentGeneration.set(documentGeneration.get()+1);
     (void)title.set(std::move(name)); (void)dimensions.set(std::to_string(width)+" × "+std::to_string(height)+" px");
@@ -836,20 +843,23 @@ ii::core::Result<std::string> DocumentSession::insertGeneratedImage(std::uint64_
     } catch (...) {return ii::core::fail(ErrorCode::failed,"Cannot apply the generated image",std::current_exception());}
 }
 ii::core::Result<std::string> DocumentSession::insertGeneratedVideo(std::uint64_t generation,std::string_view artboard,
-    iiSharedCanvas::VideoAsset video,iiSharedCanvas::FrameIndex start,std::string name) {
+    iiSharedCanvas::VideoAsset video,iiSharedCanvas::FrameIndex start,std::string name,
+    std::vector<iiSharedCanvas::AudioAsset> audio,DocumentMediaRead media) {
     using namespace iiSharedCanvas;
     if (auto valid=editable();!valid) return std::unexpected(valid.error());
     if (!document_ || documentGeneration.get()!=generation)
         return ii::core::fail(ErrorCode::cancelled,"The generation target document is no longer open");
     const auto *board=findArtboard(*document_,std::string(artboard));
-    if (!board || video.frames.empty() || !video.frameRate.numerator || !video.frameRate.denominator ||
+    const auto sourceFrames=video.encoded ? std::uint64_t(video.encoded->frameCount) : std::uint64_t(video.frames.size());
+    if (!board || !sourceFrames || (video.encoded && (!media || video.encoded->extent!=board->region.extent)) ||
+        !video.frameRate.numerator || !video.frameRate.denominator ||
         !document_->timeline.frameRate.numerator || !document_->timeline.frameRate.denominator ||
         start>=document_->timeline.frameCount || std::ranges::any_of(video.frames,[&](const auto &pixels) {
             return pixels.width!=board->region.extent.width || pixels.height!=board->region.extent.height;
         })) return ii::core::fail(ErrorCode::invalid_argument,"The generated video no longer matches its target artboard or timeline");
     if (editingStructure_ || selectingArtboard_) return ii::core::fail(ErrorCode::busy,"Another document edit is in progress");
     if (revision.get()==std::numeric_limits<std::uint64_t>::max() || visualRevision.get()==std::numeric_limits<std::uint64_t>::max() ||
-        video.frames.size()>std::numeric_limits<std::uint32_t>::max())
+        sourceFrames>std::numeric_limits<std::uint32_t>::max())
         return ii::core::fail(ErrorCode::out_of_range,"Document revision or video duration is exhausted");
     // Compare 96-bit rational products exactly without compiler-specific
     // integers or rounding at frame boundaries.
@@ -860,7 +870,7 @@ ii::core::Result<std::string> DocumentSession::insertGeneratedVideo(std::uint64_
     };
     const auto docRate=document_->timeline.frameRate;
     const auto numerator=product(std::uint64_t(docRate.numerator)*video.frameRate.denominator,
-                                 static_cast<std::uint32_t>(video.frames.size()));
+                                 static_cast<std::uint32_t>(sourceFrames));
     const auto denominator=std::uint64_t(docRate.denominator)*video.frameRate.numerator;
     const auto limit=std::numeric_limits<FrameIndex>::max()-start;
     if (!limit || product(denominator,limit)<numerator)
@@ -874,6 +884,28 @@ ii::core::Result<std::string> DocumentSession::insertGeneratedVideo(std::uint64_
     struct Guard {bool &value;explicit Guard(bool &v):value(v){value=true;}~Guard(){value=false;}} guard(editingStructure_);
     try {
         auto candidate=std::make_shared<Document>(*document_);
+        std::set<std::string,std::less<>> importedIds,existingIds;
+        auto collect=[&](const Document &value,auto &ids) {
+            for (const auto &entry:value.assets) if (const auto *item=std::get_if<VideoAsset>(&entry);item && item->encoded) {
+                ids.insert(item->encoded->mediaId);ids.insert(item->encoded->timestampIndexMediaId);
+            }
+            for (const auto &item:value.audioAssets) if (item.encoded) ids.insert(item.encoded->mediaId);
+        };
+        collect(*candidate,existingIds);
+        if (video.encoded) {importedIds.insert(video.encoded->mediaId);importedIds.insert(video.encoded->timestampIndexMediaId);}
+        for (const auto &item:audio) if (item.encoded) importedIds.insert(item.encoded->mediaId);
+        if ((!importedIds.empty() && !media) || std::ranges::any_of(importedIds,[&](const auto &id){return existingIds.contains(id);}))
+            return ii::core::fail(ErrorCode::invalid_argument,"Generated media is unavailable or conflicts with this document");
+        auto combined=media_;
+        if (!importedIds.empty()) {
+            combined=[prior=media_,next=std::move(media),ids=std::move(importedIds)](
+                std::string_view id,std::uint64_t offset,std::span<std::uint8_t> output)->ii::core::Result<std::size_t> {
+                if (ids.contains(id)) return next(id,offset,output);
+                if (prior) return prior(id,offset,output);
+                return ii::core::fail(ErrorCode::invalid_argument,"Document media is unavailable");
+            };
+            candidate->formatVersion={CurrentFormatMajor,CurrentFormatMinor};
+        }
         auto unique=[&](std::string_view prefix,auto exists) {
             for (std::uint64_t number=1;number<std::numeric_limits<std::uint64_t>::max();++number) {
                 auto value=std::string(prefix)+std::to_string(number);
@@ -895,11 +927,25 @@ ii::core::Result<std::string> DocumentSession::insertGeneratedVideo(std::uint64_
         properties.artboardId=std::string(artboard);properties.frameRange=LayerFrameRange{start,static_cast<FrameIndex>(end-1)};
         const auto added=editor.insertLayer(VideoLayer{std::move(properties),StaticSource{asset},{}},candidate->layers.size());
         if (!added.ok()) return ii::core::fail(ErrorCode::invalid_argument,added.message);
+        for (auto &sound:audio) {
+            const auto audioId=unique("audio.generated.",[&](const auto &id){return findAsset(*candidate,id) || findAudioAsset(*candidate,id);});
+            const auto trackId=unique("track.generated.",[&](const auto &id){return findLayer(*candidate,id) || findAudioTrack(*candidate,id);});
+            const auto clipId=unique("clip.generated.",[&](const auto &id){return std::ranges::any_of(candidate->audioTracks,
+                [&](const auto &track){return findAudioClip(track,id)!=nullptr;});});
+            const auto required=audioSampleFrameCount(low,docRate,sound.sampleRate);
+            if (!required || !*required || !sound.encoded)
+                return ii::core::fail(ErrorCode::unsupported,"Generated audio cannot be aligned to this timeline");
+            sound.id=audioId;sound.encoded->sampleFrames=*required;
+            if (sound.encoded->leadingSilence>*required) sound.encoded->leadingSilence=*required;
+            candidate->audioAssets.push_back(std::move(sound));
+            candidate->audioTracks.push_back(AudioTrackLayer{trackId,"Generated audio",false,0,
+                {AudioClip{clipId,"Generated audio",audioId,start,low,0,0,true}}});
+        }
         const auto verified=validate(*candidate);
         if (!verified.ok()) return ii::core::fail(ErrorCode::invalid_argument,verified.issues.front().message);
         auto rows=detail::projectLayers(*candidate,selectedArtboard.get(),shared_from_this(),layers.get());
         const auto count=candidate->timeline.frameCount;
-        document_=std::move(candidate);(void)layers.set(std::move(rows));
+        document_=std::move(candidate);media_=std::move(combined);(void)layers.set(std::move(rows));
         if (documentGeneration.get()!=generation) return ii::core::fail(ErrorCode::cancelled,"The active document changed while applying the result");
         (void)frameCount.set(count);
         if (documentGeneration.get()!=generation) return ii::core::fail(ErrorCode::cancelled,"The active document changed while applying the result");
@@ -1145,7 +1191,7 @@ ii::core::Result<void> DocumentSession::removePublicationSetting(std::string_vie
     return result.changed?changed(generation,false):ii::core::Result<void>{};
 }
 ii::core::Result<bool> DocumentSession::acknowledgeSave(std::uint64_t generation,std::uint64_t savedRevision,
-    const iiSharedCanvas::Document &captured,iiSharedCanvas::Document confirmed) {
+    const iiSharedCanvas::Document &captured,iiSharedCanvas::Document confirmed,DocumentMediaRead media) {
     if (auto valid=writable(); !valid) return std::unexpected(valid.error());
     if (!document_ || documentGeneration.get()!=generation)
         return ii::core::fail(ErrorCode::cancelled,"The active document changed while saving");
@@ -1156,6 +1202,7 @@ ii::core::Result<bool> DocumentSession::acknowledgeSave(std::uint64_t generation
             // The SDK may stamp authorship while committing. Preserve its
             // confirmed document without disturbing selection or playhead.
             document_=std::make_shared<iiSharedCanvas::Document>(std::move(confirmed));
+            if (media) media_=std::move(media);
             acknowledgeHistorySave();
             const auto committedRevision=savedRevision+1;
             (void)revision.set(committedRevision);

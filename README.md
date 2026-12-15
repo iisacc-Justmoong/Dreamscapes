@@ -12,16 +12,21 @@
 > [Native generation view models](docs/NativeDynamicGeneration.md), and
 > [Native editor and workspace view models](docs/NativeDynamicWorkspaces.md).
 
-Build with `cmake -S . -B build` and `cmake --build build --target Dreamscapes`. The default native build requires `iiSharedCanvasNative` 0.35.39 and `iiGraphicAdjust` 0.6.2 or compatible newer packages. Desktop also requires `iiSocietyHelperNative` 0.12.1 or a compatible newer package.
+Use iiSDKBuilder with an appropriate manifest, such as `resources/iiSDKBuilder/macos-release.json`, as the standard build entry point; generated build artifacts remain in `build/`. The native media path requires `iiSharedCanvasNative` 0.54.0 and `iiVisualCodec` 0.5.2 or compatible newer packages, in addition to `iiGraphicAdjust` 0.6.2. Desktop also requires `iiLocalDiffusion` 0.6.3 with its adjacent long-video worker capability file and `iiSocietyHelperNative` 0.12.1 or compatible newer packages.
 The native executable accepts `--help` and `--list-views` as non-GUI agent
 commands and `--view image` to select an initial view. Its Python inventory is available from
-`src/App/Native/dreamscapes_views.py`.
+`App/Dreamscapes/Native/dreamscapes_views.py`.
 Desktop builds also provide `export inspect`, `export write`, an `export mcp`
 stdio server, and a Python export client for saved `.iisc` files or an explicitly
 connected current editor. These interfaces share the app's ordered canvas,
 per-image frame, and timeline-audio export behavior. They require
 `iiAgentApplicationInterface` 0.1 or newer; usage and current-editor connection
 details are in [native workspace exports](docs/NativeDynamicWorkspaces.md).
+Imported supported video and timeline audio are embedded in one `.iisc` working
+file; preview, editing and export resolve only the requested media ranges. Home,
+Image and Video generation do not implicitly target an open editor canvas.
+Supported input formats, resource limits and verification boundaries are described
+in the same workspace guide.
 
 ## Earlier Qt application documentation
 
@@ -812,8 +817,11 @@ Screen state, parameter validation, command planning and list projections use th
 수정: Codex (GPT-6) · 2026-12-12 10:40 KST · 플랫폼 내보내기와 Society 초안의 현재 상태 반영
 수정: Codex (GPT-6) · 2026-12-13 20:27 KST · 내보내기 CLI·MCP·Python 진입점과 SDK 의존성 추가
 
+수정: Codex (GPT-6) · 2026-12-14 01:24 KST · 긴 영상 저장과 SDK·워커 요구 사항 갱신
+
 ## 작성·변경 기록
 
 - 변경: Codex | 2026-12-12T10:40:58+09:00 | 플랫폼 내보내기와 Society 초안의 현재 상태 반영
 - 변경: Codex | 2026-12-13T20:27:09+09:00 | 내보내기 CLI·MCP·Python과 세부 문서 안내
 - 변경: Codex | 2026-12-13T22:28:38+09:00 | 이전 Windows 빌드 문서의 역사적 범위를 명시한다.
+- 변경: Codex | 2026-12-14T01:24:50+09:00 | 긴 영상 저장과 SDK·워커 요구 사항 갱신

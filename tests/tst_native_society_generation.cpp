@@ -61,8 +61,27 @@ int main() {
         generation::QueueRequest request{"Image","Checkpoint/model.safetensors",parameters,"Model",source};
         generation::QueueCancellation cancellation;
         const native::SocietyGenerationOptions options{selection,{},temp.path()};
+        const auto redirected=root/".society-runtime",outside=temp.path()/"outside-cache";
+        fs::create_directory(outside);
+        std::error_code linkError;
+        fs::create_directory_symlink(outside,redirected,linkError);
+        if (!linkError) {
+            check(!native::prepareSocietyGeneration(request,cancellation,options),
+                "a redirected persistent image cache was accepted");
+            check(fs::is_empty(outside),"image cache preparation wrote through a redirected directory");
+            fs::remove(redirected);
+        }
         auto plan=native::prepareSocietyGeneration(request,cancellation,options);
         check(bool(plan),plan?"":"quick generation preparation failed");
+        const auto persistentCache=root/".society-runtime"/"dreamscapes"/"iiLocalDiffusion"/"cache"/"image";
+        check(samePath(argument(plan->arguments,"--cache-dir"),persistentCache) && fs::is_directory(persistentCache),
+            "image worker did not use the selected Society drive's persistent cache");
+        iiFileProvider::native::File::write(persistentCache/"retained-fixture","cached component");
+        auto repeatedPlan=native::prepareSocietyGeneration(request,cancellation,options);
+        check(repeatedPlan && samePath(argument(repeatedPlan->arguments,"--cache-dir"),persistentCache),
+            "repeated image generation did not reuse the same cache");
+        repeatedPlan->staging.reset();
+        check(fs::exists(persistentCache/"retained-fixture"),"worker cleanup removed the persistent model cache");
         const auto legacy=model.parent_path()/"legacy.safetensors.index.json";
         iiFileProvider::native::File::write(legacy,std::string("\x80\x02\x8a\x0a\x6c\xfc\x9c\x46\xf9\x20\x6a\xa8\x50\x19\x2e",15)+"fixture");
         const auto legacyListing=native::browseSocietyModels(selection);check(bool(legacyListing),"legacy model inventory failed");
@@ -101,6 +120,8 @@ int main() {
             argument(plan->arguments,"--seed").empty(),"quick request lost its selected model or generation parameters");
         check(std::ranges::find(plan->arguments,"--hires-fix")!=plan->arguments.end(),
             "quick generation did not explicitly enable the SDK's Hires default");
+        check(std::ranges::find(plan->arguments,"--auto-q8")!=plan->arguments.end(),
+            "image worker did not opt into memory-aware Q8 preparation");
         for (const auto &[setting, flag] : {
                 std::pair{vm::Value(false), "--no-hires-fix"},
                 std::pair{vm::Value(true), "--hires-fix"},
@@ -168,7 +189,7 @@ int main() {
         request.parameters=vm::Value(std::move(overflow));
         check(!native::prepareSocietyGeneration(request,cancellation,options),"an image batch accepted seed overflow");
         auto single=vm::object(parameters);single["outputCount"]=vm::Value(1);request.parameters=vm::Value(single);
-        auto makeOutput=[&](generation::WorkerJobPlan &job,bool corrupt) {
+        auto makeOutput=[&](generation::WorkerJobPlan &job,bool corrupt,bool fixtureSeed=false) {
             const auto output=fs::path(vm::text(vm::get(job.context,"outputDirectory")));fs::create_directories(output);
             std::vector<std::uint8_t> pixels(512*768*4,255);
             ii::visual::image::ImageView view{512,768,ii::visual::image::PixelFormat::rgba8,0,pixels};
@@ -180,13 +201,18 @@ int main() {
                 const auto file=output/name.str();iiFileProvider::native::File::write(file,std::as_bytes(std::span(*png)));
                 outputs.emplace_back(vm::Object{{"path",vm::Value(file.string())},
                     {"sha256",vm::Value(corrupt?std::string(64,'0'):sha256(*png))}});
-                images.emplace_back(vm::Object{{"seed",vm::Value(42+index)}});
+                vm::Object image{{"performance",vm::Value(vm::Object{{"q8_cache_used",vm::Value(true)},
+                        {"preparation",vm::Value(vm::Object{{"q8_disk_cache_hit",vm::Value(false)},
+                            {"q8_preparation_ms",vm::Value(123.5)}})}})}};
+                if (fixtureSeed) image["fixture"]=vm::Value(vm::Object{{"seed",vm::Value(42+index)}});
+                else image["seed"]=vm::Value(42+index);
+                images.emplace_back(std::move(image));
             }
             put(output/"generation.json",vm::Value(vm::Object{{"schema",vm::Value("iild-standalone-image-v1")},
                 {"status",vm::Value("complete")},{"outputs",vm::Value(std::move(outputs))},{"images",vm::Value(std::move(images))}}));
         };
         auto outputPlan=native::prepareSocietyGeneration(request,cancellation,options);check(bool(outputPlan),"output fixture preparation failed");
-        makeOutput(*outputPlan,false);generation::QueueCompletion finished{generation::QueueState::Completed,{}};
+        makeOutput(*outputPlan,false,true);generation::QueueCompletion finished{generation::QueueState::Completed,{}};
         outputPlan->staging->workerFinished(finished);std::vector<vm::Value> published;
         auto wrongRoot=options;const auto readStorage=options.storageReader();
         wrongRoot.readStorage=[readStorage](const native::SocietyStorageQuery &query,native::SocietyStorageAccess::Canceled canceled) {
@@ -212,6 +238,29 @@ int main() {
             "published image lost its proven metadata or Society identity");
         auto decoded=ii::visual::image::decode(std::span(reinterpret_cast<const std::uint8_t *>(savedBytes.data()),savedBytes.size()));
         check(decoded && decoded->width==512 && decoded->height==768,"published image is not a readable image of the requested size");
+        auto recorded=native::readGenerationRecipe(std::span(reinterpret_cast<const std::uint8_t *>(savedBytes.data()),savedBytes.size()));
+        check(recorded && recorded->has_value(),"published image lost its generation recipe");
+        auto parsedRecipe=vm::parseJson(**recorded);
+        check(parsedRecipe && vm::text(vm::get(*parsedRecipe,"modelPrecision"))=="q8_0_mixed" &&
+            vm::get(*parsedRecipe,"q8CacheHit").kind()==ii::core::ValueKind::boolean &&
+            !std::get<bool>(vm::get(*parsedRecipe,"q8CacheHit").storage()) &&
+            vm::number(vm::get(*parsedRecipe,"q8PreparationMilliseconds"),-1)==123.5,
+            "published image lost the actual Q8 precision and preparation evidence");
+        auto conflictPlan=native::prepareSocietyGeneration(request,cancellation,options);
+        check(bool(conflictPlan),"conflicting seed fixture preparation failed");
+        makeOutput(*conflictPlan,false,true);conflictPlan->staging->workerFinished(finished);
+        const auto conflictRecord=fs::path(vm::text(vm::get(conflictPlan->context,"outputDirectory")))/"generation.json";
+        auto parsedConflict=vm::parseJson(iiFileProvider::native::File::read(conflictRecord));
+        check(bool(parsedConflict),"conflicting seed record unavailable");
+        auto conflictObject=vm::object(*parsedConflict);
+        auto conflictImages=vm::array(vm::get(*parsedConflict,"images"));
+        auto conflictImage=vm::object(conflictImages.front());conflictImage["seed"]=vm::Value(43);
+        conflictImages.front()=vm::Value(std::move(conflictImage));
+        conflictObject["images"]=vm::Value(std::move(conflictImages));put(conflictRecord,vm::Value(std::move(conflictObject)));
+        std::vector<vm::Value> conflicts;
+        const auto rejectedConflict=native::publishSocietyGeneration(*conflictPlan,cancellation,options,[&](auto value){conflicts.push_back(std::move(value));});
+        check(!rejectedConflict && conflicts.empty() && rejectedConflict.error().message.find("conflicting resolved seed")!=std::string::npos,
+            "conflicting native and top-level seeds were accepted");
         auto noSeedPlan=native::prepareSocietyGeneration(request,cancellation,options);check(bool(noSeedPlan),"seedless fixture preparation failed");
         makeOutput(*noSeedPlan,false);noSeedPlan->staging->workerFinished(finished);
         const auto seedlessRecord=fs::path(vm::text(vm::get(noSeedPlan->context,"outputDirectory")))/"generation.json";

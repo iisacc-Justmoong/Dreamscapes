@@ -5,7 +5,9 @@
 #include "NativeSocietyModels.h"
 #include <Generation/ImageParameters.hpp>
 #include <iiFileProvider>
+#include <iiFileProviderStorage.h>
 #include <iiJson>
+#include <iiSocietyContainer>
 #include <iiVisualCodec/ImageCodec.h>
 #include <iiSDKCore>
 #include <openssl/evp.h>
@@ -13,6 +15,7 @@
 #include <array>
 #include <charconv>
 #include <cctype>
+#include <cmath>
 #include <iomanip>
 #include <limits>
 #include <optional>
@@ -82,6 +85,45 @@ ii::core::Result<iiLocalDiffusion::ImageParameters> imageParameters(const genera
         return ii::core::fail(ErrorCode::unsupported,"Unsupported image generation parameter: "+key);
     return values;
 }
+
+// The selected Society drive owns reusable derived model files. Keep them in
+// its private runtime area rather than the replicated Models inventory. Validate
+// each directory independently; the worker checks content identities and commits.
+ii::core::Result<std::filesystem::path> imageCacheDirectory(const SocietyStorageAccess::Read &read,
+    const vm::Value &source,const generation::QueueCancellation &cancellation) {
+    namespace fs=std::filesystem;
+    const auto canceled=[&]{return cancellation.load();};
+    auto models=read({"models","","",SocietyListingKind::section},canceled);
+    if (!models) return std::unexpected(models.error());
+    const auto rootBytes=models->root.generic_u8string();
+    const std::string root(rootBytes.begin(),rootBytes.end());
+    if (root!=vm::text(vm::get(source,"root")) || models->containerId!=vm::text(vm::get(source,"containerId")))
+        return ii::core::fail(ErrorCode::busy,"The selected Society container changed");
+    auto current=models->root;
+    iiSocietyContainer::FileTree container(current);
+    if (!current.is_absolute() || !container.isValid() || container.rootPath()!=current)
+        return ii::core::fail(ErrorCode::failed,"Society container is unavailable or redirected");
+    for (const auto *name:{".society-runtime","dreamscapes","iiLocalDiffusion","cache","image"}) {
+        if (cancellation.load()) return ii::core::fail(ErrorCode::cancelled,"Generation was canceled");
+        auto next=current/name;
+        std::error_code error;
+        auto status=fs::symlink_status(next,error);
+        if (error==std::errc::no_such_file_or_directory || (!error && !fs::exists(status))) {
+            error.clear();
+            (void)iiFileProvider::native::createDirectory(next,error);
+            if (error) return ii::core::fail(ErrorCode::failed,"Cannot create the Society image cache: "+error.message());
+            status=fs::symlink_status(next,error);
+        }
+        iiSocietyContainer::FileTree child(next);
+        if (error || fs::is_symlink(status) || !fs::is_directory(status) || !child.isValid() || child.rootPath()!=next)
+            return ii::core::fail(ErrorCode::failed,"Society image cache is unavailable or redirected");
+        current=std::move(next);
+    }
+    auto after=read({"models","","",SocietyListingKind::section},canceled);
+    if (!after || after->root!=models->root || after->containerId!=models->containerId || after->sectionPath!=models->sectionPath)
+        return ii::core::fail(ErrorCode::busy,"Society Models directory changed while preparing the cache");
+    return current;
+}
 }
 ii::core::Result<generation::WorkerJobPlan> prepareSocietyGeneration(const generation::QueueRequest &request,
     const generation::QueueCancellation &cancellation,const SocietyGenerationOptions &options) {
@@ -92,8 +134,11 @@ ii::core::Result<generation::WorkerJobPlan> prepareSocietyGeneration(const gener
     const bool quick=vm::boolean(vm::get(request.parameters,"quick"));
     auto values=imageParameters(request,quick);
     if (!values) return std::unexpected(values.error());
-    auto model=resolveSocietyModel(options.storageReader(),request.modelSource,[&] {return cancellation.load();});
+    const auto read=options.storageReader();
+    auto model=resolveSocietyModel(read,request.modelSource,[&] {return cancellation.load();});
     if (!model) return std::unexpected(model.error());
+    auto persistentCache=imageCacheDirectory(read,request.modelSource,cancellation);
+    if (!persistentCache) return std::unexpected(persistentCache.error());
     if (cancellation.load()) return ii::core::fail(ErrorCode::cancelled,"Generation was canceled");
     try {
         std::error_code error;
@@ -102,8 +147,8 @@ ii::core::Result<generation::WorkerJobPlan> prepareSocietyGeneration(const gener
             return ii::core::fail(ErrorCode::invalid_argument,"Generation staging root must be an existing, unredirected absolute directory");
         auto staging=std::make_shared<GenerationStaging>(parent);
         if (!staging->directory.isValid()) return ii::core::fail(ErrorCode::failed,"Cannot create private generation staging");
-        const auto directory=staging->directory.path(),output=directory/"output",cache=directory/"cache";
-        auto path=ii::core::path_to_utf8(*model),out=ii::core::path_to_utf8(output),cachePath=ii::core::path_to_utf8(cache),
+        const auto directory=staging->directory.path(),output=directory/"output";
+        auto path=ii::core::path_to_utf8(*model),out=ii::core::path_to_utf8(output),cachePath=ii::core::path_to_utf8(*persistentCache),
              stagePath=ii::core::path_to_utf8(directory),identifier=ii::core::path_to_utf8(directory.filename());
         if (!path || !out || !cachePath || !stagePath || !identifier)
             return ii::core::fail(ErrorCode::invalid_argument,"Generation paths must be valid UTF-8");
@@ -112,7 +157,7 @@ ii::core::Result<generation::WorkerJobPlan> prepareSocietyGeneration(const gener
         std::vector<std::string> arguments{"--model-path",*path,"--prompt",text("prompt"),"--negative-prompt",text("negativePrompt"),
             "--width",std::to_string(number("width")),"--height",std::to_string(number("height")),
             "--num-images",std::to_string(number("outputCount")),"--device","auto","--output-dir",*out,
-            "--cache-dir",*cachePath,"--no-default-modifiers"};
+            "--cache-dir",*cachePath,"--auto-q8","--no-default-modifiers"};
         if (number("seed")>=0) {arguments.emplace_back("--seed");arguments.push_back(std::to_string(number("seed")));}
         const auto hires=std::get<bool>(values->values.at("hiresFix"));
         arguments.emplace_back(hires?"--hires-fix":"--no-hires-fix");
@@ -217,10 +262,34 @@ ii::core::Result<void> publishSocietyGeneration(const generation::WorkerJobPlan 
                 return fail(ErrorCode::failed,"Generated image is unreadable or has the wrong dimensions");
             auto recipe=vm::object(parameters);
             std::optional<std::int64_t> resolvedSeed;
-            if (!images.empty() && vm::has(images[index],"seed")) {
-                const auto seed=integer(vm::get(images[index],"seed"));
-                if (!seed || *seed<0) return fail(ErrorCode::failed,"Generation record has an invalid resolved seed");
-                resolvedSeed=*seed;recipe["resolvedSeed"]=vm::Value(*seed);
+            if (!images.empty()) {
+                const auto &image=images[index];
+                const auto &fixture=vm::get(image,"fixture");
+                for (const auto *record:{&image,&fixture}) if (vm::has(*record,"seed")) {
+                    const auto seed=integer(vm::get(*record,"seed"));
+                    if (!seed || *seed<0 || (resolvedSeed && *resolvedSeed!=*seed))
+                        return fail(ErrorCode::failed,"Generation record has an invalid or conflicting resolved seed");
+                    resolvedSeed=*seed;
+                }
+                if (resolvedSeed) recipe["resolvedSeed"]=vm::Value(*resolvedSeed);
+                // Worker staging is removed after publication. Preserve the
+                // actual precision decision and first preparation evidence in
+                // the image recipe, with no temporary filesystem paths.
+                const auto &performance=vm::get(image,"performance");
+                if (const auto *used=std::get_if<bool>(&vm::get(performance,"q8_cache_used").storage())) {
+                    // Q8 conversion retains selected components (such as the
+                    // VAE) at higher precision; do not label the whole model
+                    // as uniformly quantized.
+                    recipe["modelPrecision"]=vm::Value(*used?"q8_0_mixed":"source");
+                    if (*used) {
+                        const auto &preparation=vm::get(performance,"preparation");
+                        if (const auto *hit=std::get_if<bool>(&vm::get(preparation,"q8_disk_cache_hit").storage()))
+                            recipe["q8CacheHit"]=vm::Value(*hit);
+                        const auto milliseconds=vm::number(vm::get(preparation,"q8_preparation_ms"),-1);
+                        if (std::isfinite(milliseconds) && milliseconds>=0)
+                            recipe["q8PreparationMilliseconds"]=vm::Value(milliseconds);
+                    }
+                }
             }
             auto json=dreamscapes::vm::stringifyJson(vm::Value(std::move(recipe)));
             if (!json) return fail(ErrorCode::failed,"Cannot encode generation metadata");
