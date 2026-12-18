@@ -291,6 +291,13 @@
       "role": "guide"
     },
     {
+      "document_id": "urn:iisacc:document:ccb605fb529fe12f4153db3c4cc9a6d571469d1cbcaae0ba14e69b1129934d93",
+      "source": "docs/FirstLaunchMetrics.md",
+      "agent_json": "docs/FirstLaunchMetrics.agent.json",
+      "source_sha256": "3f8824fa8995d3c7db659bb15aa88324c6a05ed506f03c414d4e33c50f7ec197",
+      "role": "guide"
+    },
+    {
       "document_id": "urn:iisacc:document:55f37221b057aafc4e6fd71a1f535686a337c621a0de7ca048577ac4ad1f9da6",
       "source": "docs/GenerationProcess.md",
       "agent_json": "docs/GenerationProcess.agent.json",
@@ -679,7 +686,7 @@
       "document_id": "urn:iisacc:document:6d367f0cd2378a7896f02b6243214a9a7087647dd3eb7f718f14d051299d4a0c",
       "source": "docs/SingleAppBuild.md",
       "agent_json": "docs/SingleAppBuild.agent.json",
-      "source_sha256": "5602200b33e607b7f5520438f0ceb2d684a9a127825ebe9ec3cc81bad29012a6",
+      "source_sha256": "952fc3d6529d16776e0ff5787d5c16c968e1760b759e8ba4eb500fcfa00b2cf1",
       "role": "guide"
     },
     {

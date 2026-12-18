@@ -363,6 +363,10 @@ if(NOT IOS AND NOT ANDROID AND NOT EMSCRIPTEN)
     # On Windows that runtime is in bin/, while the static archive is in lib/.
     if(TARGET iiagent_precision_backend)
         set(_dreamscapes_agent_precision "$<TARGET_FILE:iiagent_precision_backend>")
+    elseif(WIN32)
+        # Cargo's Windows cdylib has no CMake library prefix, including for
+        # MinGW. Copy the filename actually imported by the shared agent DLL.
+        set(_dreamscapes_agent_precision "$<TARGET_FILE_DIR:iiAgentApplicationInterface::iiAgentApplicationInterface>/iiagent_precision_schema.dll")
     else()
         set(_dreamscapes_agent_precision "$<TARGET_FILE_DIR:iiAgentApplicationInterface::iiAgentApplicationInterface>/${CMAKE_SHARED_LIBRARY_PREFIX}iiagent_precision_schema${CMAKE_SHARED_LIBRARY_SUFFIX}")
     endif()
@@ -375,7 +379,20 @@ if(NOT IOS AND NOT ANDROID AND NOT EMSCRIPTEN)
     set(DREAMSCAPES_NATIVE_EXPORT_AGENT ON)
 endif()
 
+option(IISACC_FIRST_LAUNCH_PING "Enable anonymous first-launch reporting after policy publication" OFF)
+option(IISACC_DIRECT_DISTRIBUTION "Build for verified direct distribution" OFF)
+set(IISACC_FIRST_LAUNCH_ENDPOINT "https://iisacc.com/api/install/first-launch" CACHE STRING "Anonymous report endpoint")
+if(NOT IISACC_FIRST_LAUNCH_ENDPOINT MATCHES "^https://[A-Za-z0-9.-]+(:[0-9]+)?/[A-Za-z0-9/_-]+$")
+    message(FATAL_ERROR "First-launch endpoint must be a plain HTTPS URL")
+endif()
 add_executable(Dreamscapes MACOSX_BUNDLE App/Dreamscapes/Native/NativeMain.cpp)
+target_sources(Dreamscapes PRIVATE App/FirstLaunchMetrics.h App/FirstLaunchMetrics.cpp)
+target_link_libraries(Dreamscapes PRIVATE iiNetwork::iiNetwork)
+if(IISACC_FIRST_LAUNCH_PING AND IISACC_DIRECT_DISTRIBUTION AND
+   ((APPLE AND NOT IOS) OR (WIN32 AND NOT WINDOWS_STORE)))
+    target_compile_definitions(Dreamscapes PRIVATE IISACC_FIRST_LAUNCH_ENABLED=1
+        IISACC_FIRST_LAUNCH_VERSION="${PROJECT_VERSION}" IISACC_FIRST_LAUNCH_ENDPOINT="${IISACC_FIRST_LAUNCH_ENDPOINT}")
+endif()
 target_compile_definitions(Dreamscapes PRIVATE
     DREAMSCAPES_VERSION_MAJOR=${PROJECT_VERSION_MAJOR})
 if(DREAMSCAPES_NATIVE_EXPORT_AGENT)
@@ -535,12 +552,33 @@ if(APPLE AND NOT IOS)
                 "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks/${CMAKE_SHARED_LIBRARY_PREFIX}iiagent_precision_schema${CMAKE_SHARED_LIBRARY_SUFFIX}"
             VERBATIM)
     endif()
+    set(DREAMSCAPES_MACOS_RUNTIME_SNAPSHOT "" CACHE FILEPATH
+        "Explicit snapshot of the dylibs selected for a self-contained macOS distribution")
+    if(DREAMSCAPES_MACOS_RUNTIME_SNAPSHOT)
+        find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+        set_property(TARGET Dreamscapes APPEND PROPERTY LINK_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/cmake/bundle_native_runtime.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/cmake/single-app/deploy_macos.py"
+            "${DREAMSCAPES_MACOS_RUNTIME_SNAPSHOT}")
+        add_custom_command(TARGET Dreamscapes POST_BUILD
+            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/cmake/bundle_native_runtime.py"
+                "$<TARGET_BUNDLE_DIR:Dreamscapes>" "${DREAMSCAPES_MACOS_RUNTIME_SNAPSHOT}"
+            VERBATIM)
+    endif()
     # The shared build directory can contain a prior bundle signature. Replace
     # it after linking so it matches the new native executable and resources.
+    option(DREAMSCAPES_UNSIGNED_BUILD_VERIFICATION "Skip ad-hoc signing for unsigned build verification" OFF)
+    if(DREAMSCAPES_UNSIGNED_BUILD_VERIFICATION)
+        # Apple Silicon's linker otherwise adds its own ad-hoc signature even
+        # when the explicit post-build codesign step is skipped.
+        target_link_options(Dreamscapes PRIVATE "LINKER:-no_adhoc_codesign")
+    endif()
+    if(NOT DREAMSCAPES_UNSIGNED_BUILD_VERIFICATION)
     add_custom_command(TARGET Dreamscapes POST_BUILD
-        COMMAND "${DREAMSCAPES_CODESIGN_EXECUTABLE}" --force --sign -
+        COMMAND "${DREAMSCAPES_CODESIGN_EXECUTABLE}" --force --deep --sign -
             --entitlements "${_dreamscapes_mac_entitlements}" "$<TARGET_BUNDLE_DIR:Dreamscapes>"
         VERBATIM)
+    endif()
     if(BUILD_TESTING AND _dreamscapes_shared_bundle_libraries)
         find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
         add_test(NAME Dreamscapes.NativeLvuiPackage
@@ -555,6 +593,18 @@ if(APPLE AND NOT IOS)
 endif()
 
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
+    add_executable(DreamscapesFirstLaunchMetricsTests tests/first_launch_metrics.cpp App/FirstLaunchMetrics.cpp)
+    target_compile_features(DreamscapesFirstLaunchMetricsTests PRIVATE cxx_std_23)
+    target_include_directories(DreamscapesFirstLaunchMetricsTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/App")
+    target_compile_definitions(DreamscapesFirstLaunchMetricsTests PRIVATE IISACC_FIRST_LAUNCH_TESTING=1)
+    target_link_libraries(DreamscapesFirstLaunchMetricsTests PRIVATE iiNetwork::iiNetwork)
+    add_test(NAME Dreamscapes.FirstLaunchMetrics COMMAND DreamscapesFirstLaunchMetricsTests)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    if((APPLE AND NOT IOS) OR WIN32)
+        add_test(NAME Dreamscapes.FirstLaunchTransport COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_first_launch_transport.py"
+            "$<TARGET_FILE:DreamscapesFirstLaunchMetricsTests>" "${CMAKE_CURRENT_SOURCE_DIR}/resources")
+    endif()
     add_executable(DreamscapesErrorNotificationQueueTests tests/tst_error_notification_queue.cpp)
     target_compile_features(DreamscapesErrorNotificationQueueTests PRIVATE cxx_std_23)
     target_include_directories(DreamscapesErrorNotificationQueueTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/App")
@@ -605,8 +655,20 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_app_binary.py" "$<TARGET_FILE:Dreamscapes>"
         ${_native_binary_test_args})
     set_tests_properties(Dreamscapes.NativeViewAppBinary PROPERTIES SKIP_RETURN_CODE 77)
+    if(APPLE AND NOT IOS)
+        add_test(NAME Dreamscapes.NativeSymbolBindings COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_symbol_bindings.py" "$<TARGET_BUNDLE_DIR:Dreamscapes>")
+    endif()
     add_test(NAME Dreamscapes.WindowsPEDependencies COMMAND "${Python3_EXECUTABLE}" -B
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_windows_pe_dependencies.py")
+    if(WIN32 AND CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_OBJDUMP AND
+       _dreamscapes_agent_type STREQUAL "SHARED_LIBRARY")
+        add_test(NAME Dreamscapes.WindowsAgentPrecisionRuntime COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_windows_agent_precision.py"
+            --build-dir "${CMAKE_BINARY_DIR}"
+            --agent-dll "$<TARGET_FILE:iiAgentApplicationInterface::iiAgentApplicationInterface>"
+            --objdump "${CMAKE_OBJDUMP}" --ninja "${CMAKE_MAKE_PROGRAM}")
+    endif()
     if(DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR AND EXISTS "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}/iiGUI/WidgetState.h")
         add_executable(DreamscapesNativeHomeLandingWidgetTests tests/tst_native_home_landing_widget.cpp)
         target_include_directories(DreamscapesNativeHomeLandingWidgetTests PRIVATE "${DREAMSCAPES_IIGUI_TEST_INCLUDE_DIR}")
@@ -968,4 +1030,18 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     endif()
     target_link_libraries(DreamscapesNativeCanvasWorkspaceTests PRIVATE DreamscapesNativeViewApp)
     add_test(NAME Dreamscapes.NativeCanvasWorkspace COMMAND DreamscapesNativeCanvasWorkspaceTests)
+endif()
+
+if(APPLE AND NOT IOS AND BUILD_TESTING AND DREAMSCAPES_MACOS_RUNTIME_SNAPSHOT)
+    # Exercise the same frozen library closure shipped in the product. Shared
+    # SDKs elsewhere on the developer machine may carry an incompatible ABI.
+    get_property(_dreamscapes_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_dreamscapes_test_target IN LISTS _dreamscapes_test_targets)
+        get_target_property(_dreamscapes_test_type ${_dreamscapes_test_target} TYPE)
+        if(_dreamscapes_test_type STREQUAL "EXECUTABLE" AND _dreamscapes_test_target MATCHES "Tests$")
+            set_property(TARGET ${_dreamscapes_test_target} APPEND PROPERTY BUILD_RPATH
+                "$<TARGET_BUNDLE_DIR:Dreamscapes>/Contents/Frameworks")
+            add_dependencies(${_dreamscapes_test_target} Dreamscapes)
+        endif()
+    endforeach()
 endif()

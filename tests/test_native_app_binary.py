@@ -9,6 +9,7 @@ binary = sys.argv[1]
 if sys.platform == "darwin":
     qt_library = re.compile(r"^(?:lib)?Qt(?:(?:[0-9]+)?[A-Za-z_]|[0-9]*(?:\.|$))")
     executable = Path(binary).resolve()
+    bundle = executable.parents[2]
     checked = set()
     crypto_versions = set()
 
@@ -20,13 +21,19 @@ if sys.platform == "darwin":
         load_commands = subprocess.run(["otool", "-l", str(path)], check=True, text=True, capture_output=True).stdout
         rpaths = []
         for raw in re.findall(r"cmd LC_RPATH\s+cmdsize \d+\s+path (.*?) \(offset \d+\)", load_commands):
+            if raw.startswith("/") and not Path(raw).resolve().is_relative_to(bundle):
+                raise SystemExit(f"native application has an external runtime search path: {raw}")
             rpaths.append(raw.replace("@loader_path", str(path.parent)).replace("@executable_path", str(executable.parent)))
         rpaths += inherited_rpaths
         output = subprocess.run(["otool", "-L", str(path)], check=True, text=True, capture_output=True).stdout
+        own_ids = subprocess.run(["otool", "-D", str(path)], check=True, text=True, capture_output=True).stdout
+        own_ids = {line.strip() for line in own_ids.splitlines() if line.strip() and not line.rstrip().endswith(":")}
         for line in output.splitlines()[1:]:
             if not line[:1].isspace():
                 continue  # A universal library has an additional architecture heading.
             dependency = line.strip().split(" (compatibility version", 1)[0]
+            if dependency in own_ids:
+                continue  # LC_ID_DYLIB names this library; it is not a loaded dependency.
             if "iiSocialIntegration" in dependency:
                 raise SystemExit(f"native application still links a retired social publishing library: {dependency}")
             crypto = re.search(r"libcrypto\.(\d+)\.dylib$", dependency)
@@ -46,6 +53,8 @@ if sys.platform == "darwin":
                 found = Path(value)
                 if not found.is_file():
                     raise SystemExit(f"native application dependency is not resolvable: {dependency}")
+            if not found.resolve().is_relative_to(bundle):
+                raise SystemExit(f"native application dependency is outside its bundle: {dependency}")
             inspect(found, rpaths)
 
     inspect(executable, [])
@@ -56,7 +65,6 @@ if sys.platform == "darwin":
         raise SystemExit("native application contains QML or Qt Quick runtime symbols")
     if len(crypto_versions) > 1:
         raise SystemExit(f"native application loads incompatible OpenSSL major versions: {sorted(crypto_versions)}")
-    bundle = executable.parents[2]
     info = plistlib.loads((bundle / "Contents/Info.plist").read_bytes())
     if not info.get("CFBundleShortVersionString") or not info.get("CFBundleVersion"):
         raise SystemExit("native app bundle is missing its version metadata")

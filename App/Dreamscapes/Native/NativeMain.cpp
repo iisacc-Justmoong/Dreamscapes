@@ -1,3 +1,6 @@
+#if defined(IISACC_FIRST_LAUNCH_ENABLED)
+#include "../../FirstLaunchMetrics.h"
+#endif
 #include "NativeApplicationShellView.h"
 #include "NativeApplicationWindow.h"
 #include "NativeApplicationRuntime.h"
@@ -301,6 +304,17 @@ int main(int argc,char **argv) {
         if (!result) {std::cerr << "Dreamscapes: " << describeApplicationError(result.error()) << '\n'; return 1;}
         return *result;
     }
+#if defined(IISACC_FIRST_LAUNCH_ENABLED)
+    // Each GUI process makes at most one silent attempt. The scheduler owns its
+    // data and does not retain the UI, application runtime or account state.
+    try {
+        const auto preferences=dreamscapes::preferences::generationPreferencesPath();
+        if (!preferences.empty()) first_launch_metrics::schedule_native({
+            .enabled=true, .direct_distribution=true,
+            .marker=preferences.parent_path()/"first_launch_reported", .product="dreamscapes",
+            .app_version=IISACC_FIRST_LAUNCH_VERSION, .endpoint=IISACC_FIRST_LAUNCH_ENDPOINT});
+    } catch (...) {}
+#endif
     auto resources=std::make_shared<ApplicationResources>();
     const std::weak_ptr<ApplicationResources> weakResources=resources;
     resources->runtime=NativeApplicationRuntime::create(application,[weakResources] {
